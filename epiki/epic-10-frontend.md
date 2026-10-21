@@ -1,0 +1,278 @@
+# EPIC-10 — Frontend (React 18 + Vite)
+
+**Fazy:** 1–5 (praca równoległa) · **Estymata:** ~96 h · **Port dev:** 5173
+
+**Cel epiku:** interfejs pokrywający pełną ścieżkę klienta oraz panel administratora.
+Frontend rozwijany **równolegle** z backendem — każda funkcja backendu ma swój ekran
+w tej samej iteracji.
+
+---
+
+### I-095 — Szkielet aplikacji
+
+**Etykiety:** `frontend` `P0` · **Estymata:** 6 h · **Zależności:** I-006
+
+**Zadania:**
+- [ ] Vite + React 18 + React Router 6
+- [ ] Tailwind CSS z paletą i typografią projektu
+- [ ] React Query (`@tanstack/react-query`) z domyślną konfiguracją (retry, staleTime)
+- [ ] Klient HTTP (axios) z bazowym URL i interceptorami
+- [ ] Layout: nagłówek, nawigacja, stopka, kontener treści
+- [ ] Struktura: `pages/`, `components/`, `hooks/`, `api/`, `lib/`, `contexts/`
+- [ ] Zmienne środowiskowe Vite (`VITE_API_URL`)
+
+**Kryteria akceptacji:**
+- [ ] `npm run dev` → aplikacja na `:5173`
+- [ ] Routing działa, layout responsywny
+- [ ] Build produkcyjny bez ostrzeżeń
+
+---
+
+### I-096 — Uwierzytelnianie po stronie klienta
+
+**Etykiety:** `frontend` `security` `P0` · **Estymata:** 8 h · **Zależności:** I-010, I-095
+
+**Zadania:**
+- [ ] `AuthContext` — access token **wyłącznie w pamięci** (nigdy localStorage)
+- [ ] Formularze rejestracji i logowania z walidacją (react-hook-form + zod)
+- [ ] Interceptor axios: `Authorization: Bearer`, `withCredentials: true` dla cookie refresh
+- [ ] **Automatyczne odświeżanie tokenu przy 401** + kolejkowanie żądań w trakcie odświeżania
+- [ ] `ProtectedRoute` i `AdminRoute`
+- [ ] Odtworzenie sesji po odświeżeniu strony (wywołanie `/auth/refresh` przy starcie)
+- [ ] Wylogowanie z czyszczeniem stanu
+
+**Kryteria akceptacji:**
+- [ ] Odświeżenie strony nie wylogowuje użytkownika
+- [ ] Access token **nie występuje** w localStorage ani sessionStorage (weryfikacja w DevTools)
+- [ ] Wygaśnięcie tokenu podczas pracy → transparentne odświeżenie, użytkownik nic nie zauważa
+- [ ] Dwa równoległe żądania z wygasłym tokenem → **jedno** wywołanie `/auth/refresh`
+
+---
+
+### I-097 — Kreator profilu żywieniowego
+
+**Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-013, I-096
+
+**Zadania:**
+- [ ] Wielokrokowy formularz: dane podstawowe → aktywność → cel → restrykcje
+- [ ] Wskaźnik postępu, walidacja per krok, możliwość cofnięcia
+- [ ] Podgląd na żywo wyliczonego BMR/TDEE/makro
+- [ ] Wizualizacja rozkładu makro (wykres kołowy, Recharts)
+- [ ] Wybór alergenów (multiselect z ikonami) i typu diety
+- [ ] Ekran edycji profilu z podświetleniem zmian celów
+
+**Kryteria akceptacji:**
+- [ ] Pełny przepływ kreatora bez odświeżania strony
+- [ ] Zmiana wagi natychmiast aktualizuje podgląd celów
+- [ ] Błędy walidacji z backendu wyświetlane przy właściwych polach
+
+---
+
+### I-098 — Przeglądanie menu
+
+**Etykiety:** `frontend` `P1` · **Estymata:** 7 h · **Zależności:** I-024, I-095
+
+**Zadania:**
+- [ ] Siatka kart posiłków ze zdjęciem, makro i ceną
+- [ ] Panel filtrów: kategoria, kalorie (suwak), makro, dieta, cena
+- [ ] Wyszukiwarka z debounce
+- [ ] Paginacja lub infinite scroll (React Query `useInfiniteQuery`)
+- [ ] Modal szczegółów: składniki, alergeny, pełne makro
+- [ ] **Wyróżnienie posiłków niezgodnych z profilem** (ikona alergenu)
+- [ ] Skeleton loading i stan pusty
+
+**Kryteria akceptacji:**
+- [ ] Filtry łączą się poprawnie i są odzwierciedlone w URL (możliwość udostępnienia linku)
+- [ ] Posiłek z alergenem użytkownika jest wyraźnie oznaczony
+- [ ] Lista 300 posiłków przewija się płynnie
+
+---
+
+### I-099 — Strona główna i informacyjna
+
+**Etykiety:** `frontend` `P2` · **Estymata:** 5 h · **Zależności:** I-095
+
+**Zadania:**
+- [ ] Landing z opisem usługi i wezwaniem do działania
+- [ ] **Kalkulator kalorii dla gości** (bez logowania) — wyliczenie po stronie klienta
+- [ ] Sekcja „jak to działa”, cennik, FAQ
+- [ ] Widoczna klauzula: system nie zastępuje porady dietetyka/lekarza
+- [ ] Podstawowe SEO (tytuły, meta description)
+
+**Kryteria akceptacji:**
+- [ ] Kalkulator dla gościa daje wynik zgodny z backendem
+- [ ] Strona działa bez zalogowania
+- [ ] Klauzula prawna widoczna bez przewijania na ekranie kalkulatora
+
+---
+
+### I-100 — Generowanie i prezentacja jadłospisu
+
+**Etykiety:** `frontend` `P0` · **Estymata:** 10 h · **Zależności:** I-045, I-097
+
+**Cel:** najważniejszy ekran aplikacji.
+
+**Zadania:**
+- [ ] Przycisk „Generuj plan” z ekranem ładowania (generowanie może trwać sekundy)
+- [ ] Widok tygodniowy: 7 dni × sloty posiłkowe, siatka kart
+- [ ] Podsumowanie dnia: kalorie, makro, koszt — z porównaniem do celu
+- [ ] **Wizualizacja odchylenia** (pasek postępu: cel vs. rzeczywistość, kolor wg odchylenia)
+- [ ] Podsumowanie tygodnia: średnie kalorie, koszt, różnorodność
+- [ ] Widok mobilny: przewijanie dni w poziomie
+- [ ] Obsługa 422 (brak rozwiązania) z czytelnym komunikatem i sugestią
+
+**Kryteria akceptacji:**
+- [ ] Plan generuje się i wyświetla bez przeładowania strony
+- [ ] Dzień poza korytarzem kalorycznym jest wizualnie oznaczony
+- [ ] Komunikat przy braku rozwiązania jest zrozumiały dla laika
+- [ ] Widok czytelny na ekranie 375 px
+
+---
+
+### I-101 — Podmiana posiłku i re-optymalizacja
+
+**Etykiety:** `frontend` `P2` · **Estymata:** 6 h · **Zależności:** I-042, I-100
+
+**Zadania:**
+- [ ] Przycisk podmiany na karcie posiłku
+- [ ] Modal z propozycjami alternatyw (posortowane po dopasowaniu)
+- [ ] Blokowanie posiłków (ikona kłódki) przed re-optymalizacją
+- [ ] **Podgląd wpływu zmiany:** metryki przed/po
+- [ ] Cofnięcie zmiany (undo)
+
+**Kryteria akceptacji:**
+- [ ] Podmiana aktualizuje podsumowanie dnia bez przeładowania
+- [ ] Zablokowane posiłki pozostają po re-optymalizacji
+- [ ] Undo przywraca poprzedni stan planu
+
+---
+
+### I-102 — Czat z doradcą AI
+
+**Etykiety:** `frontend` `P1` · **Estymata:** 7 h · **Zależności:** I-048, I-096
+
+**Zadania:**
+- [ ] Widget czatu (panel boczny lub dedykowana strona)
+- [ ] Lista wiadomości z rozróżnieniem ról, wskaźnik pisania
+- [ ] Sugerowane pytania startowe („dlaczego tyle białka?”, „czym zastąpić nabiał?”)
+- [ ] Historia rozmów
+- [ ] Streaming odpowiedzi (jeśli SSE zaimplementowane)
+- [ ] **Widoczna klauzula** o charakterze informacyjnym porad
+- [ ] Obsługa 429 i 503 z komunikatem
+
+**Kryteria akceptacji:**
+- [ ] Odpowiedź pojawia się w < 5 s lub widoczny jest wskaźnik oczekiwania
+- [ ] Niedostępność AI nie blokuje reszty aplikacji
+- [ ] Klauzula widoczna w interfejsie czatu
+
+---
+
+### I-103 — Składanie zamówienia
+
+**Etykiety:** `frontend` `P1` · **Estymata:** 8 h · **Zależności:** I-055, I-100
+
+**Zadania:**
+- [ ] Podsumowanie zamówienia: plan, okres, adres, kwota
+- [ ] Wybór dat dostawy i adresu (z możliwością dodania nowego)
+- [ ] Pole kodu rabatowego z walidacją na żywo
+- [ ] Akceptacja regulaminu (checkbox wymagany)
+- [ ] Przekierowanie do Stripe Checkout
+- [ ] Strony `success` i `cancel` z odpytywaniem statusu płatności (polling)
+
+**Kryteria akceptacji:**
+- [ ] Pełna ścieżka do Stripe działa z kartą testową
+- [ ] Powrót ze Stripe pokazuje aktualny status zamówienia
+- [ ] Anulowanie płatności wraca do podsumowania bez utraty danych
+
+---
+
+### I-104 — Historia zamówień i śledzenie
+
+**Etykiety:** `frontend` `P2` · **Estymata:** 6 h · **Zależności:** I-059, I-091
+
+**Zadania:**
+- [ ] Lista zamówień z filtrem po statusie
+- [ ] Szczegóły zamówienia z osią czasu statusów
+- [ ] Harmonogram dostaw z ETA
+- [ ] Anulowanie zamówienia z potwierdzeniem
+- [ ] Ponowne zamówienie tego samego planu
+
+**Kryteria akceptacji:**
+- [ ] Oś czasu odzwierciedla `OrderStatusHistory`
+- [ ] Anulowanie po terminie pokazuje czytelny komunikat, nie surowy błąd
+- [ ] Widok działa na urządzeniu mobilnym
+
+---
+
+### I-105 — Panel administratora
+
+**Etykiety:** `frontend` `P2` · **Estymata:** 10 h · **Zależności:** I-021, I-061
+
+**Zadania:**
+- [ ] Layout panelu z nawigacją boczną, dostęp tylko dla `ADMIN`
+- [ ] CRUD posiłków: tabela, formularz, przypisywanie składników i alergenów
+- [ ] Import CSV z podglądem i raportem błędów
+- [ ] Lista zamówień z filtrami i zmianą statusu
+- [ ] Dashboard: liczba zamówień, przychód, popularne posiłki
+- [ ] **Podgląd wyników benchmarków algorytmów** (tabela + wykres)
+
+**Kryteria akceptacji:**
+- [ ] CLIENT wpisujący `/admin` → przekierowanie, brak dostępu do danych
+- [ ] Dodanie posiłku natychmiast widoczne w menu klienta
+- [ ] Widok benchmarków pokazuje dane zgodne z `results.csv`
+
+---
+
+### I-106 — Obsługa błędów i stanów granicznych
+
+**Etykiety:** `frontend` `P1` · **Estymata:** 5 h · **Zależności:** I-095
+
+**Zadania:**
+- [ ] `ErrorBoundary` z ekranem awaryjnym
+- [ ] Toasty dla błędów API z komunikatami po polsku (mapowanie kodów błędów)
+- [ ] Skeletony ładowania dla każdego widoku listowego
+- [ ] Stany puste z podpowiedzią działania („nie masz jeszcze planu — wygeneruj pierwszy”)
+- [ ] Strona 404 i 403
+- [ ] Wykrycie braku połączenia z API + komunikat
+
+**Kryteria akceptacji:**
+- [ ] Błąd 500 z API nie powoduje białego ekranu
+- [ ] Każdy widok listowy ma stan ładowania i stan pusty
+- [ ] Komunikaty są zrozumiałe dla użytkownika nietechnicznego
+
+---
+
+### I-107 — Responsywność i dostępność
+
+**Etykiety:** `frontend` `P2` · **Estymata:** 5 h · **Zależności:** I-100, I-103
+
+**Zadania:**
+- [ ] Przegląd wszystkich widoków na szerokościach 375 / 768 / 1440 px
+- [ ] Nawigacja mobilna (hamburger)
+- [ ] Kontrast zgodny z WCAG AA
+- [ ] Nawigacja klawiaturą, widoczny focus
+- [ ] `aria-label` na przyciskach ikonowych, `alt` na obrazach
+- [ ] Audyt Lighthouse
+
+**Kryteria akceptacji:**
+- [ ] Lighthouse Accessibility ≥ 90
+- [ ] Pełna ścieżka zakupowa wykonalna wyłącznie klawiaturą
+- [ ] Brak poziomego przewijania na 375 px
+
+---
+
+### I-108 — Optymalizacja wydajności frontendu
+
+**Etykiety:** `frontend` `P3` · **Estymata:** 5 h · **Zależności:** I-105
+
+**Zadania:**
+- [ ] Code splitting per trasa (`React.lazy` + `Suspense`)
+- [ ] Lazy loading obrazów posiłków
+- [ ] Memoizacja kosztownych komponentów listy
+- [ ] Konfiguracja `staleTime` i `gcTime` w React Query
+- [ ] Analiza rozmiaru bundla (`rollup-plugin-visualizer`)
+
+**Kryteria akceptacji:**
+- [ ] Początkowy bundle < 300 kB (gzip)
+- [ ] Lighthouse Performance ≥ 85
+- [ ] Panel admina nie jest ładowany dla zwykłego użytkownika

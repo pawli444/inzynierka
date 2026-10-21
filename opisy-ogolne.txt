@@ -1,0 +1,105 @@
+OPIS OGÓLNY
+Aplikacja webowa umożliwiająca zamawianie cateringowego jadłospisu dopasowanego do indywidualnych celów żywieniowych użytkownika (redukcja wagi, przyrost masy mięśniowej, utrzymanie wagi). System oparty na architekturze mikroserwisów, z wbudowanym doradcą AI.
+
+Projekt będzie zawierał szczegółową analizę zagadnienia optymalizacji. Zostaną przetestowane co najmniej 2 algorytmy optymalizacji: np. algorytm programowania liniowego, algorytm genetyczny. Obie metody zostaną porównane pod względem: czasu działania, jakości rozwiązania (zgodność z kryteriami kalorycznymi, ograniczeniami składników, różnorodnością diety etc.), zgodności z wymaganiami użytkownika. Zaimplementowany w systemie zostanie lepszy (dla tego zagadnienia) z algorytmów.
+
+MIKROSERWISY
+• users-service – rejestracja, logowanie, JWT, profil żywieniowy
+• menu-service – zarządzanie posiłkami, makroskładniki, kategorie
+• orders-service – składanie i śledzenie zamówień
+• recommendations-service – silnik rekomendacji (AI + optymalizacja)
+• payments-service – integracja ze Stripe
+• notifications-service – powiadomienia e-mail (SendGrid)
+• delivery-service – optymalizacja tras (OpenRouteService API)
+OPIS OGÓLNY
+Aplikacja webowa umożliwiająca zamawianie cateringowego
+jadłospisu dopasowanego do indywidualnych celów żywieniowych
+użytkownika (redukcja wagi, przyrost masy mięśniowej, utrzymanie
+wagi). System oparty na architekturze mikroserwisów, z wbudowanym
+doradcą AI.
+
+---
+
+MIKROSERWISY
+
+• users-service – rejestracja, logowanie, JWT, profil
+żywieniowy
+• menu-service – zarządzanie posiłkami, makroskładniki,
+kategorie
+• orders-service – składanie i śledzenie zamówień
+• recommendations-service – silnik rekomendacji (AI +
+optymalizacja)
+• payments-service – integracja ze Stripe
+• notifications-service – powiadomienia e-mail (SendGrid)
+• delivery-service – optymalizacja tras (OpenRouteService API)
+
+---
+
+ROZWIĄZANIA INŻYNIERSKIE
+
+1. System rekomendacji – na podstawie podanego celu, wagi, wzrostu
+i aktywności fizycznej system dobiera jadłospis o odpowiedniej
+kaloryczności i proporcjach makroskładników (białko /
+węglowodany / tłuszcze). Zaimplementuję algorytm filtrowania
+opartego na zawartości (content-based filtering) oraz doradcę AI
+przez Groq API (model Llama 3), który odpowiada na pytania
+dietetyczne i tłumaczy zalecenia.
+
+2. Optymalizacja diety – plan posiłków na tydzień wyznaczany
+przez solver liniowy minimalizujący koszt lub odchylenie od celu
+kalorycznego przy ograniczeniach (alergie, preferencje,
+dostępność w menu).
+
+3. Optymalizacja dostaw – trasy dostaw wyznaczane przez
+OpenRouteService API (darmowa alternatywa dla Google Maps) z
+algorytmem zachłannym (nearest neighbor) dla minimalizacji czasu i
+przebiegu kuriera.
+
+---
+
+STOS TECHNOLOGICZNY
+
+• Frontend: React 18 (Vite), React Query, Tailwind CSS
+• Backend: Node.js + Express.js (każdy mikroserwis osobno),
+komunikacja przez REST + Redis Pub/Sub
+• Baza danych: PostgreSQL, Redis (cache, sesje)
+• Autentykacja: JWT + refresh token, bcrypt
+• Płatności: Stripe API (tryb testowy)
+• Mapy / dostawy: OpenRouteService API (darmowy, open-source)
+• Powiadomienia: SendGrid (e-mail, 100 wiadomości/dzień
+bezpłatnie)
+• AI: Groq API z modelem Llama 3 (doradca dietetyczny, darmowy
+tier)
+• Konteneryzacja: Docker + Docker Compose
+
+---
+
+BEZPIECZEŃSTWO
+
+• HTTPS (TLS), nagłówki bezpieczeństwa (Helmet.js)
+• Walidacja danych wejściowych (express-validator)
+• Ochrona przed SQL Injection (ORM – Prisma), XSS, CSRF
+• Rate limiting (express-rate-limit)
+• Hashowanie haseł (bcrypt, salt rounds ≥ 12)
+• Zmienne środowiskowe dla sekretów (klucze API wyłącznie w
+plikach .env)
+
+---
+
+PLANOWANE TESTY
+
+• Testy penetracyjne – OWASP ZAP, ręczna weryfikacja OWASP Top
+10
+• Testy obciążeniowe – k6 lub Apache JMeter, analiza czasu
+odpowiedzi przy symulowanym ruchu (100–1000 równoległych
+użytkowników)
+• Testy jednostkowe i integracyjne – Jest + Supertest
+
+---
+
+CHMURA VS. LOKALNIE
+
+Rozwiązanie będzie rozwijane lokalnie (Docker Compose), z
+przygotowaniem konfiguracji pod deployment na platformę chmurowa
+(Railway.app lub AWS). W pracy omówię porównanie obu podejść
+pod kątem kosztów, skalowalności i bezpieczeństwa.
