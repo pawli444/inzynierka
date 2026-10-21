@@ -1,1 +1,6 @@
 .env
+node_modules/
+coverage/
+dist/
+*.log
+benchmarks/results*.csv

@@ -1,0 +1,34 @@
+{
+  "name": "inzynierka",
+  "version": "1.0.0",
+  "description": "NutriPlan - Platforma do optymalizacji diety cateringowej i dostaw",
+  "private": true,
+  "type": "module",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "workspaces": [
+    "services/*",
+    "libs/*",
+    "frontend"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pawli444/inzynierka.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pawli444/inzynierka/issues"
+  },
+  "homepage": "https://github.com/pawli444/inzynierka#readme",
+  "devDependencies": {
+    "eslint": "^10.13.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.9.10"
+  }
+}
