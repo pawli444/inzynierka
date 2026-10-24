@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nutriplan
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: nutriplan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nutriplan -d nutriplan_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        command: redis-server --requirepass test-only-password
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli -a test-only-password ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://nutriplan:test-only-password@localhost:5432/nutriplan_test
+      TEST_REDIS_URL: redis://:test-only-password@localhost:6379
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Start users service and wait for health
+        run: |
+          PORT=3001 SERVICE_NAME=users-service \
+            DATABASE_URL="$TEST_DATABASE_URL" REDIS_URL="$TEST_REDIS_URL" \
+            JWT_SECRET=test-only-jwt-secret-0123456789abcdef \
+            SERVICE_TOKEN=test-only-service-token-0123456789 \
+            npm run start --workspace=@nutriplan/users-service > /tmp/nutriplan-users-service.log 2>&1 &
+          ./scripts/wait-for-healthy.sh http://localhost:3001/health/ready
+      - name: Unit tests
+        run: npm test
+      - name: Integration tests
+        run: npm run test:integration
+      - name: Coverage
+        run: npm run test:coverage
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: ignore

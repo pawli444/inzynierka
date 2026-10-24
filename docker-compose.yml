@@ -1,41 +1,154 @@
-cat << 'EOF' > docker-compose.yml
+name: nutriplan
+
 services:
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: nutriplan
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: users
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and generate secrets}
+      POSTGRES_DB: postgres
+      POSTGRES_MULTIPLE_DATABASES: users,menu,orders,recommendations,payments,notifications,delivery
     ports:
-      - "5432:5432"
+      - '${POSTGRES_PORT:-5432}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/10-init-multiple-dbs.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nutriplan"]
+      test: ['CMD-SHELL', 'pg_isready -U nutriplan -d postgres']
       interval: 5s
-      retries: 5
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Copy .env.example to .env and generate secrets}
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--requirepass',
+        '${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}',
+      ]
     ports:
-      - "6379:6379"
+      - '${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redisdata:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG']
       interval: 5s
-      retries: 5
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
 
   mailhog:
-    image: mailhog/mailhog
+    image: mailhog/mailhog:v1.0.1
     ports:
-      - "8025:8025"
-      - "1025:1025"
+      - '${MAILHOG_UI_PORT:-8025}:8025'
+      - '${MAILHOG_SMTP_PORT:-1025}:1025'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8025/ || exit 1']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
 
   adminer:
-    image: adminer
+    image: adminer:4
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
     ports:
-      - "8081:8081"
+      - '${ADMINER_PORT:-8081}:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'php -r ''$$s=@fsockopen("127.0.0.1",8080); exit($$s ? 0 : 1);''']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  users-service:
+    build:
+      context: .
+      dockerfile: services/users-service/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      SERVICE_NAME: users-service
+      PORT: 3001
+      DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/users
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN in .env}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+    expose:
+      - '3001'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      SERVICE_NAME: api-gateway
+      PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN in .env}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      USERS_SERVICE_URL: http://users-service:3001
+      MENU_SERVICE_URL: http://menu-service:3002
+      ORDERS_SERVICE_URL: http://orders-service:3003
+      RECOMMENDATIONS_SERVICE_URL: http://recommendations-service:3004
+      PAYMENTS_SERVICE_URL: http://payments-service:3005
+      NOTIFICATIONS_SERVICE_URL: http://notifications-service:3006
+      DELIVERY_SERVICE_URL: http://delivery-service:3007
+    ports:
+      - '${GATEWAY_PORT:-8080}:8080'
+    depends_on:
+      users-service:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
 
 volumes:
   pgdata:
-EOF
+  redisdata:

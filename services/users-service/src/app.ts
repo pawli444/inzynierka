@@ -1,0 +1,69 @@
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import type { Express } from 'express';
+import type { Logger } from 'pino';
+import {
+  createErrorHandler,
+  createLogger,
+  notFoundHandler,
+  requestIdMiddleware,
+} from '@nutriplan/common';
+import type { UsersConfig } from './config/env.ts';
+
+export function createUsersApp({
+  config,
+  readinessCheck,
+  logger = createLogger(),
+}: {
+  config: Pick<UsersConfig, 'allowedOrigins' | 'jsonBodyLimit'>;
+  readinessCheck?: () => Promise<void>;
+  logger?: Pick<Logger, 'info' | 'error'>;
+}): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || config.allowedOrigins.includes(origin)) return callback(null, true);
+        return callback(null, false);
+      },
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
+  app.use(requestIdMiddleware);
+  app.use((req, res, next) => {
+    const startedAt = process.hrtime.bigint();
+    res.on('finish', () => {
+      logger.info(
+        {
+          method: req.method,
+          path: req.path,
+          statusCode: res.statusCode,
+          durationMs: Number(process.hrtime.bigint() - startedAt) / 1_000_000,
+          correlationId: req.correlationId,
+        },
+        'HTTP request',
+      );
+    });
+    next();
+  });
+
+  app.get('/health', (_req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
+  app.get('/health/ready', async (_req, res) => {
+    try {
+      await readinessCheck?.();
+      res.status(200).json({ status: 'ready' });
+    } catch {
+      res.status(503).json({ status: 'not_ready' });
+    }
+  });
+
+  app.use(notFoundHandler);
+  app.use(createErrorHandler({ logger }));
+  return app;
+}

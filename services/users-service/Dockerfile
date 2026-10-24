@@ -1,0 +1,26 @@
+FROM node:20-alpine AS dependencies
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY frontend/package.json ./frontend/package.json
+COPY libs/common/package.json ./libs/common/package.json
+COPY libs/contracts/package.json ./libs/contracts/package.json
+COPY services/api-gateway/package.json ./services/api-gateway/package.json
+COPY services/users-service/package.json ./services/users-service/package.json
+RUN npm ci --omit=dev --ignore-scripts
+
+FROM node:20-alpine AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node package.json ./package.json
+COPY --chown=node:node frontend/package.json ./frontend/package.json
+COPY --chown=node:node libs ./libs
+COPY --chown=node:node services/users-service ./services/users-service
+
+USER node
+EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["./node_modules/.bin/tsx", "services/users-service/src/index.ts"]

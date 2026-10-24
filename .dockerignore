@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+node_modules
+**/node_modules
+coverage
+**/coverage
+dist
+**/dist
+benchmarks/results*.csv
