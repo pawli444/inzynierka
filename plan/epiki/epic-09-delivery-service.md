@@ -1,6 +1,6 @@
 # EPIC-09 — delivery-service
 
-**Faza:** 4 (tydzień 14) · **Kamień milowy:** M4 · **Estymata:** ~46 h · **Port:** 3007
+**Faza:** 4 (tydzień 33–35) · **Kamień milowy:** M4 · **Estymata:** ~50 h · **Port:** 3007
 
 **Cel epiku:** planowanie dostaw i optymalizacja tras kuriera z użyciem OpenRouteService.
 Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
@@ -9,14 +9,15 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 
 ### I-085 — Model dostaw i generowanie z zamówień
 
-**Etykiety:** `backend` `P1` · **Estymata:** 6 h · **Zależności:** I-058
+**Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-058, I-015
 
 **Cel:** potwierdzone zamówienie automatycznie tworzy dostawy na poszczególne dni.
 
 **Zadania:**
 - [ ] Modele `Delivery`, `Route`, `RouteStop`, `DistanceMatrixCache` + migracja
+- [ ] UNIQUE(orderId, deliveryDate), opcjonalne lat/lng, geocodingStatus PENDING/VERIFIED/FAILED oraz DeliveryStatus.CANCELLED
 - [ ] Konsument `order.confirmed` → utworzenie `Delivery` dla każdego dnia dostawy
-- [ ] Pobranie adresu ze snapshotu zamówienia (współrzędne z users-service)
+- [ ] Pobranie migawki adresu z zamówienia; współrzędne do niej wyznacza I-086, bez zmieniania historii zamówienia
 - [ ] Domyślne okno czasowe dostawy (06:00–10:00), konfigurowalne per użytkownik
 - [ ] Konsument `order.cancelled` → anulowanie niezrealizowanych dostaw
 - [ ] Idempotencja konsumentów
@@ -30,14 +31,16 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 
 ### I-086 — Integracja z OpenRouteService
 
-**Etykiety:** `backend` `P1` · **Estymata:** 8 h · **Zależności:** I-085
+**Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-085
 
 **Cel:** rzeczywiste odległości i czasy przejazdu zamiast odległości w linii prostej.
 
 **Zadania:**
-- [ ] Klient ORS: `/v2/matrix/driving-car` (macierz) i `/geocode/search` (geokodowanie)
-- [ ] **Cache macierzy w bazie** — klucz = hash posortowanej listy współrzędnych, TTL 7 dni
-- [ ] Obsługa limitów darmowego tieru: ~40 zapytań/min, 500/dzień, max 50×50 lokalizacji
+- [ ] Macierz: ORS_BASE_URL + `/v2/matrix/driving-car`; geokodowanie: ORS_GEOCODING_BASE_URL + `/search` (nowe adresy HeiGIT w dokumencie 08)
+- [ ] Geokodowanie migawki adresu dostawy; adres bez poprawnych współrzędnych → stan do weryfikacji, nie zmyślona lokalizacja
+- [ ] Cache macierzy: hash uporządkowanej listy [lon,lat] (depot pierwszy), profilu jazdy i metryk; zapis tej samej kolejności points, TTL 7 dni
+- [ ] Wiersz/kolumna i mapowanie do Delivery odpowiadają kolejności wejścia; nie sortuj samych współrzędnych bez przemapowania macierzy
+- [ ] Limity endpointów odczytane z aktualnego planu konta; data i źródło zapisane, wartości konfigurowalne
 - [ ] Rate limiter po stronie klienta (kolejkowanie żądań)
 - [ ] **Fallback na odległość haversine** przy niedostępności ORS lub przekroczeniu limitu
 - [ ] Tryb `ORS_MOCK=true` — deterministyczna macierz syntetyczna dla testów i k6
@@ -45,15 +48,16 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 
 **Kryteria akceptacji:**
 - [ ] Druga identyczna macierz pobierana jest z cache (0 wywołań ORS — zweryfikowane licznikiem)
+- [ ] Te same punkty w innej kolejności nie dostają macierzy z błędnie przypisanymi wierszami; adres FAILED/PENDING nie trafia do trasy
 - [ ] Przekroczenie limitu ORS → fallback haversine, system działa dalej
 - [ ] Testy przechodzą bez dostępu do internetu (`ORS_MOCK=true`)
-- [ ] Więcej niż 50 punktów → dzielenie na porcje lub klastrowanie
+- [ ] Przekroczenie limitu lokalizacji konta → czytelny błąd; klastrowanie dopiero w I-090
 
 ---
 
 ### I-087 — Algorytm nearest neighbor
 
-**Etykiety:** `backend` `research` `P1` · **Estymata:** 6 h · **Zależności:** I-086
+**Etykiety:** `backend` `research` `P0` · **Estymata:** 6 h · **Zależności:** I-086
 
 **Cel:** zachłanne wyznaczenie trasy kuriera.
 
@@ -89,14 +93,14 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 
 **Kryteria akceptacji:**
 - [ ] 2-opt **nigdy nie pogarsza** trasy względem NN (test właściwościowy, 200 instancji)
-- [ ] Zmierzona i udokumentowana średnia poprawa (spodziewane 10–20 %)
+- [ ] Zmierzona i udokumentowana poprawa lub jej brak, bez założonego z góry procentu
 - [ ] Raport `benchmarks/routing-report.md` z wykresem
 
 ---
 
 ### I-089 — API tras i panel kuriera
 
-**Etykiety:** `backend` `P2` · **Estymata:** 6 h · **Zależności:** I-087
+**Etykiety:** `backend` `P0` · **Estymata:** 10 h · **Zależności:** I-087
 
 **Cel:** kurier dostaje uporządkowaną listę przystanków na swój dzień.
 
@@ -105,7 +109,10 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 - [ ] `GET /api/v1/routes/today` — trasa zalogowanego kuriera (rola `COURIER`)
 - [ ] `GET /api/v1/routes/:id` — szczegóły z sekwencją, ETA i adresami
 - [ ] `PATCH /api/v1/routes/:id/stops/:stopId/complete` — oznaczenie dostawy jako zrealizowanej
+- [ ] Prosty widok kuriera w React/TSX: lista przystanków i przycisk zakończenia; mapa pozostaje I-092
+- [ ] Start trasy zmienia jej dostawy ASSIGNED → IN_TRANSIT, zakończenie przystanku → DELIVERED; podstawowy postęp zamówienia obsługuje P0 I-056
 - [ ] Publikacja `delivery.completed` i `delivery.scheduled`
+- [ ] `delivery.completed` zawiera deliveryId, orderId, deliveryDate i deliveredAt; zmiana Delivery i outbox atomowo
 - [ ] Przeliczenie ETA pozostałych przystanków po opóźnieniu
 
 **Kryteria akceptacji:**

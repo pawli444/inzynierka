@@ -1,6 +1,6 @@
 # EPIC-03 — menu-service
 
-**Faza:** 1 (tydzień 3–5) · **Kamień milowy:** M1 · **Estymata:** ~40 h · **Port:** 3002
+**Faza:** 1 (tydzień 4–11) · **Kamień milowy:** M1 · **Estymata:** ~46 h · **Port:** 3002
 
 **Cel epiku:** katalog posiłków z pełną informacją odżywczą i alergenową — **paliwo dla
 optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badania z epiku E04.
@@ -18,8 +18,9 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 - [ ] **Denormalizacja makro na `Meal`** (calories, protein, carbs, fat) — solver pobiera pulę jednym zapytaniem
 - [ ] Indeksy: `(category, isAvailable)`, `(calories)`, GIN na `dietTags`
 - [ ] Ceny jako `Int` w groszach, makro jako `Decimal(6,2)`
-- [ ] Migracja + słownik 8 alergenów UE jako dane startowe
+- [ ] Migracja + słownik 14 kategorii alergenów UE jako dane startowe
 - [ ] Hook przeliczający makro `Meal` przy zmianie składu
+- [ ] Monotoniczna wersja katalogu i wersja posiłku; każdy zapis wpływający na ofertę (skład, makro, alergeny, cena, dostępność) zwiększa je w tej samej transakcji, także import
 
 **Kryteria akceptacji:**
 - [ ] `npx prisma migrate deploy` przechodzi na czystej bazie
@@ -49,23 +50,25 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 ---
 
-### I-022 — ⚠️ Seed danych: 150+ posiłków ze zróżnicowaną kalorycznością
+### I-022 — ⚠️ Seed danych: 160+ posiłków ze zróżnicowaną kalorycznością
 
-**Etykiety:** `data` `P0` · **Estymata:** 12 h · **Zależności:** I-021
+**Etykiety:** `data` `P0` · **Estymata:** 18 h · **Zależności:** I-020, I-008
 
 > **NAJWAŻNIEJSZE ZADANIE PIERWSZEGO ETAPU.** Blokuje cały epik E04. Bez zróżnicowanych
-> danych badanie porównawcze algorytmów nie wykaże żadnych różnic i praca straci rdzeń.
-> **Zrób to w tygodniu 2, nie odkładaj.**
+> danych nie da się rzetelnie ocenić metod. Brak istotnych różnic między metodami jest
+> jednak poprawnym wynikiem. **Przygotuj projekt CSV już w fazie 0; import i walidację
+> zakończ w fazie 1, przed wejściem w E04.**
 
 **Cel:** realistyczny zbiór danych umożliwiający sensowną optymalizację.
 
 **Zadania:**
-- [ ] `data/meals.csv` — min. 150 pozycji (docelowo 300), realne przepisy i wartości odżywcze
+- [ ] `data/meals.csv` — min. 160 pozycji (docelowo 300), realne przepisy i wartości odżywcze
 - [ ] Rozkład: BREAKFAST 25+, SECOND_BREAKFAST 25+, LUNCH 40+, SNACK 30+, DINNER 40+
 - [ ] **Rozrzut kaloryczny w każdej kategorii** (np. LUNCH 400–950 kcal, nie 600±30)
 - [ ] Zróżnicowane profile makro: posiłki wysokobiałkowe, wysokowęglowodanowe, wysokotłuszczowe
 - [ ] Przypisane alergeny (min. 40 % posiłków ma ≥ 1 alergen — inaczej ograniczenie jest trywialne)
 - [ ] Tagi diet: min. 30 pozycji wegetariańskich, 15 wegańskich, 40 bezglutenowych
+- [ ] Pokrycie wszystkich 5 kategorii dla obsługiwanych diet; globalna liczba tagów nie dowodzi wykonalności tygodnia
 - [ ] Zróżnicowane ceny (8–35 zł) — inaczej ograniczenie budżetowe nic nie zmienia
 - [ ] `data/ingredients.csv` — ~200 składników z wartościami na 100 g
 - [ ] Skrypt `prisma/seed.ts` importujący oba pliki, idempotentny (`upsert`)
@@ -75,28 +78,29 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 - [ ] `make seed` ładuje dane w < 30 s, ponowne uruchomienie nie duplikuje rekordów
 - [ ] Odchylenie standardowe kalorii w każdej kategorii **≥ 100 kcal**
 - [ ] Istnieje ≥ 20 posiłków dla diety wegetariańskiej w kategorii LUNCH (test wykonalności planu wegetariańskiego)
-- [ ] Skrypt walidacyjny (I-023) przechodzi bez błędów
+- [ ] Kategorie i wartości odżywcze mają jawne źródła; pełna walidacja wykonalności jest następnym zadaniem I-023 (bez zależności kołowej)
 
 ---
 
 ### I-023 — Skrypt walidacji jakości danych menu
 
-**Etykiety:** `data` `testing` `P1` · **Estymata:** 4 h · **Zależności:** I-022
+**Etykiety:** `data` `testing` `P0` · **Estymata:** 4 h · **Zależności:** I-022
 
 **Cel:** automatyczne wykrycie danych, które zepsują optymalizację.
 
 **Zadania:**
-- [ ] `scripts/validate-menu.js` — raport per kategoria: liczba, min/max/średnia/odchylenie kalorii
+- [ ] `scripts/validate-menu.ts` — raport per kategoria: liczba, min/max/średnia/odchylenie kalorii
 - [ ] Kontrola spójności makro vs. kalorie (tolerancja 10 %)
 - [ ] Kontrola słownika alergenów i tagów diet
-- [ ] **Test wykonalności:** dla 5 reprezentatywnych profili sprawdź, czy istnieje kombinacja mieszcząca się w korytarzu kalorycznym
+- [ ] **Test wykonalności:** dla 5 reprezentatywnych profili sprawdź dostarczony poprawny plan (świadka), bez zależności od przyszłego solvera z E04
+- [ ] Walidacja znanych poprawnych jadłospisów testowych zgodnie z C1–C9; dowód dolnej granicy kosztu 35 × najniższa cena dla przypadku niewykonalnego
 - [ ] Ostrzeżenie przy odchyleniu std. kalorii < 100 w kategorii
 - [ ] Uruchamianie w CI po każdej zmianie `data/*.csv`
 
 **Kryteria akceptacji:**
 - [ ] Skrypt kończy się kodem ≠ 0 przy wykryciu problemu
 - [ ] Raport w formie tabeli markdown (do wklejenia do pracy)
-- [ ] Sztucznie zepsuty rekord (200 kcal / 40 g białka) jest wykrywany
+- [ ] Sztucznie zepsuty rekord (200 kcal / 40 g białka / 30 g tłuszczu) jest wykrywany
 
 ---
 
@@ -111,11 +115,13 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 - [ ] `GET /api/v1/meals/:id` — szczegóły ze składnikami i alergenami
 - [ ] `GET /api/v1/meals/categories` i `/allergens` — słowniki
 - [ ] `GET /internal/meals?available=true` — **pełna pula dla optymalizatora**, bez paginacji, zoptymalizowana
+- [ ] Spójna migawka `{menuVersion, meals}` z wersjami posiłków; `GET /internal/meals/version` odczytuje bieżącą wersję z PostgreSQL bez starego cache
+- [ ] Endpointy wewnętrzne udostępniają aktualne ceny, skład, alergeny i dostępność do walidacji zamówienia, nie tylko historyczne makro
 - [ ] Cache Redis dla `/internal/meals` (TTL 5 min, unieważniany przy zmianie posiłku)
 - [ ] Sortowanie: cena, kalorie, nazwa
 
 **Kryteria akceptacji:**
-- [ ] `?excludeAllergens=GLUTEN,LACTOSE` nie zwraca żadnego posiłku z tymi alergenami (test)
+- [ ] `?excludeAllergens=GLUTEN,MILK` nie zwraca żadnego posiłku z tymi kategoriami alergenów (test)
 - [ ] `/internal/meals` dla 300 posiłków odpowiada w < 100 ms (z cache < 10 ms)
 - [ ] Nieprawidłowa wartość filtra → 400, nie 500
 

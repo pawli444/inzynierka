@@ -45,7 +45,7 @@ Szczegóły: [04-optymalizacja-badanie.md](04-optymalizacja-badanie.md).
 
 | Aktor | Opis |
 |---|---|
-| **Gość** | Osoba niezalogowana: przegląda menu, kalkulator kalorii, cennik |
+| **Gość** | Osoba niezalogowana: przegląda menu; kalkulator gościa i cennik jako rozszerzenie |
 | **Klient** | Zarejestrowany użytkownik: profil, plan diety, zamówienia, płatności, czat z AI |
 | **Administrator** | Zarządza menu, posiłkami, składnikami, cenami, podgląd zamówień |
 | **Kurier** | Odbiera zoptymalizowaną listę przystanków na dany dzień |
@@ -59,7 +59,7 @@ Szczegóły: [04-optymalizacja-badanie.md](04-optymalizacja-badanie.md).
 - UC-03 Wyliczenie BMR/TDEE i celów makro (Mifflin-St Jeor)
 - UC-04 Zadeklarowanie alergii, nietolerancji i wykluczeń (np. wegetarianizm)
 - UC-05 Wygenerowanie tygodniowego jadłospisu (silnik optymalizacji)
-- UC-06 Podmiana pojedynczego posiłku w planie (re-optymalizacja z blokadą pozostałych)
+- UC-06 Podmiana pojedynczego posiłku w planie (rozszerzenie P2)
 - UC-07 Złożenie zamówienia na wybrany plan i okres
 - UC-08 Opłacenie zamówienia (Stripe Checkout, tryb testowy)
 - UC-09 Śledzenie statusu zamówienia i dostawy
@@ -69,8 +69,8 @@ Szczegóły: [04-optymalizacja-badanie.md](04-optymalizacja-badanie.md).
 ### Administrator
 - UC-20 CRUD posiłków, składników, kategorii, alergenów, cen
 - UC-21 Import menu z pliku CSV/JSON (seed danych)
-- UC-22 Podgląd zamówień i ich statusów
-- UC-23 Podgląd benchmarków algorytmów optymalizacji
+- UC-22 Panel podglądu zamówień i ich statusów (rozszerzenie P2)
+- UC-23 Panel podglądu benchmarków (rozszerzenie P3; raport badawczy obowiązkowy)
 
 ### Kurier / logistyka
 - UC-30 Wygenerowanie zoptymalizowanej trasy dostaw na dany dzień
@@ -79,6 +79,10 @@ Szczegóły: [04-optymalizacja-badanie.md](04-optymalizacja-badanie.md).
 ## 1.6. Zakres MVP vs. rozszerzenia
 
 ### MVP (musi być gotowe do obrony)
+Zakres obowiązkowy to `P0` + `P1` z backlogu, wraz z ich zależnościami.
+`P0` daje podstawową demonstrację i rdzeń badawczy; `P1` uzupełnia wersję oddawaną.
+Nie utożsamiaj samego `P0` z kompletnym zakresem pracy.
+
 - users-service: rejestracja, logowanie, JWT + refresh, profil żywieniowy, BMR/TDEE
 - menu-service: katalog posiłków z pełnym makro i alergenami, filtrowanie
 - recommendations-service: content-based filtering + **oba solvery** + benchmark + doradca AI
@@ -89,6 +93,11 @@ Szczegóły: [04-optymalizacja-badanie.md](04-optymalizacja-badanie.md).
 - Frontend: pełna ścieżka klienta + prosty panel admina
 - Docker Compose uruchamiający całość jednym poleceniem
 - Testy: jednostkowe + integracyjne, raport k6, raport OWASP ZAP
+
+Uproszczenia MVP: dorośli użytkownicy (18+), 7 dni × 5 posiłków, jeden kurier/trasa na dzień,
+podstawowy panel administratora do menu, demonstracja lokalna w Docker Compose.
+Wszystkie siedem mikroserwisów, integracje i doradca AI pozostają częścią zakresu.
+Ograniczenia wieku i liczby posiłków są decyzją o zakresie prototypu, nie poradą medyczną.
 
 ### Rozszerzenia (jeśli wystarczy czasu)
 - Subskrypcje cykliczne (Stripe Subscriptions)
@@ -112,10 +121,14 @@ Szczegóły: [04-optymalizacja-badanie.md](04-optymalizacja-badanie.md).
 |---|---|---|
 | K1 | Pełna ścieżka klienta działa end-to-end | Demo bez ręcznej ingerencji w bazę |
 | K2 | Uruchomienie całości | `docker compose up` — 1 polecenie, < 5 min |
-| K3 | Jakość jadłospisu | Odchylenie od celu kcal ≤ 5 % w każdym dniu planu |
-| K4 | Zgodność z ograniczeniami twardymi | 100 % planów wolnych od zadeklarowanych alergenów |
-| K5 | Wydajność | p95 czasu odpowiedzi API < 500 ms przy 200 VU |
-| K6 | Generowanie planu | p95 < 3 s dla menu 300 posiłków, horyzont 7 dni |
+| K3 | Jakość jadłospisu | Każdy zaakceptowany dzień mieści się w domyślnym korytarzu ±8%; raport pokazuje też faktyczne odchylenie |
+| K4 | Zgodność z ograniczeniami twardymi | 100% planów dopuszczonych do zamówienia spełnia C1–C9, w tym wykluczenie alergenów |
+| K5 | Wydajność CRUD | Cel p95 < 500 ms przy 100 VU w opisanym środowisku; stress 200+ VU raportuje granicę wydajności |
+| K6 | Generowanie planu | Cel p95 < 3 s dla menu 300 i 1 równoległej generacji; limit całej operacji 8 s, osobny test współbieżności |
 | K7 | Bezpieczeństwo | Brak podatności High/Critical w raporcie OWASP ZAP |
 | K8 | Testy | Pokrycie logiki domenowej ≥ 70 % |
 | K9 | Badanie | Raport porównawczy MILP vs. GA z danymi liczbowymi i wykresami |
+
+K5–K6 są celami pomiarowymi, których spełnienie lub niespełnienie trzeba rzetelnie
+zaraportować wraz z CPU/RAM, konfiguracją, danymi i obciążeniem (dokument 07).
+Timeout i brak znalezionego planu nie mogą prowadzić do przyjęcia niepoprawnego jadłospisu.

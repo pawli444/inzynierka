@@ -13,7 +13,7 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 6 h · **Zależności:** I-006
 
 **Zadania:**
-- [ ] Vite + React 18 + React Router 6
+- [ ] Vite z szablonem `react-ts`, React 18 + React Router 6; komponenty `.tsx`, logika i klient API `.ts`, `strict` w TypeScript
 - [ ] Tailwind CSS z paletą i typografią projektu
 - [ ] React Query (`@tanstack/react-query`) z domyślną konfiguracją (retry, staleTime)
 - [ ] Klient HTTP (axios) z bazowym URL i interceptorami
@@ -30,7 +30,7 @@ w tej samej iteracji.
 
 ### I-096 — Uwierzytelnianie po stronie klienta
 
-**Etykiety:** `frontend` `security` `P0` · **Estymata:** 8 h · **Zależności:** I-010, I-095
+**Etykiety:** `frontend` `security` `P0` · **Estymata:** 8 h · **Zależności:** I-010, I-011, I-095
 
 **Zadania:**
 - [ ] `AuthContext` — access token **wyłącznie w pamięci** (nigdy localStorage)
@@ -39,6 +39,9 @@ w tej samej iteracji.
 - [ ] **Automatyczne odświeżanie tokenu przy 401** + kolejkowanie żądań w trakcie odświeżania
 - [ ] `ProtectedRoute` i `AdminRoute`
 - [ ] Odtworzenie sesji po odświeżeniu strony (wywołanie `/auth/refresh` przy starcie)
+- [ ] Po refresh pobranie `/users/me`, bo odpowiedź refresh nie zawiera usera; błędne odświeżenie kończy kolejkę bez pętli retry
+- [ ] Formularze i cookies zgodne z kontraktem §2.8: rejestracja prowadzi do logowania, logout 204, nagłówek CSRF dla sesji cookie
+- [ ] Kolejkowanie dotyczy jednej karty; ścisła polityka reuse przy równoległych kartach może wymagać ponownego logowania (ograniczenie MVP)
 - [ ] Wylogowanie z czyszczeniem stanu
 
 **Kryteria akceptacji:**
@@ -51,7 +54,7 @@ w tej samej iteracji.
 
 ### I-097 — Kreator profilu żywieniowego
 
-**Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-013, I-096
+**Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-014, I-096
 
 **Zadania:**
 - [ ] Wielokrokowy formularz: dane podstawowe → aktywność → cel → restrykcje
@@ -59,6 +62,7 @@ w tej samej iteracji.
 - [ ] Podgląd na żywo wyliczonego BMR/TDEE/makro
 - [ ] Wizualizacja rozkładu makro (wykres kołowy, Recharts)
 - [ ] Wybór alergenów (multiselect z ikonami) i typu diety
+- [ ] Walidacja 18+, stałe 5 posiłków w MVP i edycja tygodniowego budżetu z widocznym domyślnym limitem 700 zł
 - [ ] Ekran edycji profilu z podświetleniem zmian celów
 
 **Kryteria akceptacji:**
@@ -70,7 +74,7 @@ w tej samej iteracji.
 
 ### I-098 — Przeglądanie menu
 
-**Etykiety:** `frontend` `P1` · **Estymata:** 7 h · **Zależności:** I-024, I-095
+**Etykiety:** `frontend` `P0` · **Estymata:** 7 h · **Zależności:** I-024, I-095
 
 **Zadania:**
 - [ ] Siatka kart posiłków ze zdjęciem, makro i ceną
@@ -108,22 +112,24 @@ w tej samej iteracji.
 
 ### I-100 — Generowanie i prezentacja jadłospisu
 
-**Etykiety:** `frontend` `P0` · **Estymata:** 10 h · **Zależności:** I-045, I-097
+**Etykiety:** `frontend` `P0` · **Estymata:** 10 h · **Zależności:** I-045, I-046, I-051, I-097
 
 **Cel:** najważniejszy ekran aplikacji.
 
 **Zadania:**
 - [ ] Przycisk „Generuj plan” z ekranem ładowania (generowanie może trwać sekundy)
+- [ ] Wybór pierwszego dnia planu; checkout pokaże cały wygenerowany tydzień, bez zmiany dat po akceptacji
 - [ ] Widok tygodniowy: 7 dni × sloty posiłkowe, siatka kart
 - [ ] Podsumowanie dnia: kalorie, makro, koszt — z porównaniem do celu
 - [ ] **Wizualizacja odchylenia** (pasek postępu: cel vs. rzeczywistość, kolor wg odchylenia)
 - [ ] Podsumowanie tygodnia: średnie kalorie, koszt, różnorodność
 - [ ] Widok mobilny: przewijanie dni w poziomie
 - [ ] Obsługa 422 (brak rozwiązania) z czytelnym komunikatem i sugestią
+- [ ] Akceptacja poprawnego planu przez I-051 przed przejściem do zamówienia
 
 **Kryteria akceptacji:**
 - [ ] Plan generuje się i wyświetla bez przeładowania strony
-- [ ] Dzień poza korytarzem kalorycznym jest wizualnie oznaczony
+- [ ] Plan poza C1–C9 nigdy nie jest prezentowany jako gotowy do zamówienia; błąd 422/504 ma czytelny komunikat
 - [ ] Komunikat przy braku rozwiązania jest zrozumiały dla laika
 - [ ] Widok czytelny na ekranie 375 px
 
@@ -149,7 +155,7 @@ w tej samej iteracji.
 
 ### I-102 — Czat z doradcą AI
 
-**Etykiety:** `frontend` `P1` · **Estymata:** 7 h · **Zależności:** I-048, I-096
+**Etykiety:** `frontend` `P0` · **Estymata:** 7 h · **Zależności:** I-049, I-096
 
 **Zadania:**
 - [ ] Widget czatu (panel boczny lub dedykowana strona)
@@ -169,12 +175,12 @@ w tej samej iteracji.
 
 ### I-103 — Składanie zamówienia
 
-**Etykiety:** `frontend` `P1` · **Estymata:** 8 h · **Zależności:** I-055, I-100
+**Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-015, I-051, I-055, I-067, I-100
 
 **Zadania:**
 - [ ] Podsumowanie zamówienia: plan, okres, adres, kwota
-- [ ] Wybór dat dostawy i adresu (z możliwością dodania nowego)
-- [ ] Pole kodu rabatowego z walidacją na żywo
+- [ ] Daty z zaakceptowanego planu i wybór adresu (z możliwością dodania nowego); zmiana tygodnia wymaga nowego planu
+- [ ] Kody rabatowe nie należą do tego zadania; pole pojawia się dopiero z opcjonalnym I-060
 - [ ] Akceptacja regulaminu (checkbox wymagany)
 - [ ] Przekierowanie do Stripe Checkout
 - [ ] Strony `success` i `cancel` z odpytywaniem statusu płatności (polling)
@@ -182,50 +188,48 @@ w tej samej iteracji.
 **Kryteria akceptacji:**
 - [ ] Pełna ścieżka do Stripe działa z kartą testową
 - [ ] Powrót ze Stripe pokazuje aktualny status zamówienia
-- [ ] Anulowanie płatności wraca do podsumowania bez utraty danych
+- [ ] Powrót przez cancel_url pokazuje nieopłacone zamówienie i pozwala wrócić do tej samej otwartej sesji; nie oznacza CANCELLED
 
 ---
 
 ### I-104 — Historia zamówień i śledzenie
 
-**Etykiety:** `frontend` `P2` · **Estymata:** 6 h · **Zależności:** I-059, I-091
+**Etykiety:** `frontend` `P1` · **Estymata:** 6 h · **Zależności:** I-059, I-103
 
 **Zadania:**
 - [ ] Lista zamówień z filtrem po statusie
 - [ ] Szczegóły zamówienia z osią czasu statusów
-- [ ] Harmonogram dostaw z ETA
-- [ ] Anulowanie zamówienia z potwierdzeniem
-- [ ] Ponowne zamówienie tego samego planu
+- [ ] Status zamówienia i postęp realizacji; szczegółowy harmonogram/ETA dopiero z opcjonalnym I-091
+- [ ] Brak ręcznego anulowania w MVP; status wygasłej płatności aktualizuje backend po potwierdzeniu przez Stripe
+- [ ] Ponowny zakup wymaga nowego planu na nowe daty i ponownej akceptacji, zamiast ponownego użycia mealPlanId
 
 **Kryteria akceptacji:**
 - [ ] Oś czasu odzwierciedla `OrderStatusHistory`
-- [ ] Anulowanie po terminie pokazuje czytelny komunikat, nie surowy błąd
+- [ ] Wygaśnięcie sesji i oczekiwanie na jej rozstrzygnięcie mają różne, czytelne komunikaty; brak obietnicy zwrotów w MVP
 - [ ] Widok działa na urządzeniu mobilnym
 
 ---
 
 ### I-105 — Panel administratora
 
-**Etykiety:** `frontend` `P2` · **Estymata:** 10 h · **Zależności:** I-021, I-061
+**Etykiety:** `frontend` `P0` · **Estymata:** 10 h · **Zależności:** I-021, I-096
 
 **Zadania:**
 - [ ] Layout panelu z nawigacją boczną, dostęp tylko dla `ADMIN`
 - [ ] CRUD posiłków: tabela, formularz, przypisywanie składników i alergenów
 - [ ] Import CSV z podglądem i raportem błędów
-- [ ] Lista zamówień z filtrami i zmianą statusu
-- [ ] Dashboard: liczba zamówień, przychód, popularne posiłki
-- [ ] **Podgląd wyników benchmarków algorytmów** (tabela + wykres)
+- [ ] Podstawowe zadanie obejmuje wyłącznie zarządzanie menu; panel zamówień, dashboard i benchmarki pozostają rozszerzeniem realizowanym wraz z I-061/I-052
 
 **Kryteria akceptacji:**
 - [ ] CLIENT wpisujący `/admin` → przekierowanie, brak dostępu do danych
 - [ ] Dodanie posiłku natychmiast widoczne w menu klienta
-- [ ] Widok benchmarków pokazuje dane zgodne z `results.csv`
+- [ ] CRUD menu działa bez implementacji opcjonalnych API administratora zamówień i benchmarków
 
 ---
 
 ### I-106 — Obsługa błędów i stanów granicznych
 
-**Etykiety:** `frontend` `P1` · **Estymata:** 5 h · **Zależności:** I-095
+**Etykiety:** `frontend` `P0` · **Estymata:** 5 h · **Zależności:** I-095
 
 **Zadania:**
 - [ ] `ErrorBoundary` z ekranem awaryjnym
@@ -244,7 +248,7 @@ w tej samej iteracji.
 
 ### I-107 — Responsywność i dostępność
 
-**Etykiety:** `frontend` `P2` · **Estymata:** 5 h · **Zależności:** I-100, I-103
+**Etykiety:** `frontend` `P1` · **Estymata:** 5 h · **Zależności:** I-100, I-103
 
 **Zadania:**
 - [ ] Przegląd wszystkich widoków na szerokościach 375 / 768 / 1440 px

@@ -51,6 +51,7 @@ model RefreshToken {
 model NutritionProfile {
   id              String        @id @default(uuid())
   userId          String        @unique
+  version         Int           @default(1) // rośnie również przy zmianie restrykcji
   sex             Sex
   birthDate       DateTime
   heightCm        Int
@@ -64,8 +65,8 @@ model NutritionProfile {
   targetProteinG  Int
   targetCarbsG    Int
   targetFatG      Int
-  mealsPerDay     Int           @default(5)
-  weeklyBudgetPln Int?          // grosze; ograniczenie budżetowe optymalizacji
+  mealsPerDay     Int           @default(5) // walidacja MVP: wyłącznie 5
+  weeklyBudgetPln Int           @default(70000) // grosze; jawny limit 700 zł, zmienny przez użytkownika
   updatedAt       DateTime      @updatedAt
 
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -95,12 +96,13 @@ model Address {
   postalCode String
   latitude   Decimal? @db.Decimal(9,6)   // geokodowanie przez ORS przy zapisie
   longitude  Decimal? @db.Decimal(9,6)
+  verificationStatus String @default("PENDING") // weryfikacja adresu; geokodowanie dostawy w delivery-service
   isDefault  Boolean @default(false)
   user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 ```
 
-### Wzory obliczeniowe (implementacja w `services/nutrition-calculator.js`)
+### Wzory obliczeniowe (implementacja w `services/nutrition-calculator.ts`)
 
 **BMR — Mifflin-St Jeor:**
 ```
@@ -128,8 +130,11 @@ kobieta:   BMR = 10·waga[kg] + 6,25·wzrost[cm] − 5·wiek − 161
 
 Przeliczenie: 1 g białka = 4 kcal, 1 g węglowodanów = 4 kcal, 1 g tłuszczu = 9 kcal.
 
-**Zabezpieczenie:** cel kaloryczny nie może zejść poniżej BMR (mężczyźni min. 1500 kcal,
-kobiety min. 1200 kcal) — twarda walidacja + komunikat w UI.
+**Reguła prototypu:** `targetCalories = max(wynik wg celu, BMR, minimumKonfiguracyjne)`;
+minimum konfiguracyjne wynosi 1500 kcal dla mężczyzn i 1200 kcal dla kobiet.
+Stosuj tę samą regułę w API i podglądzie UI, a cele makro licz od końcowej wartości.
+To uproszczenie projektowe dla profili 18+, nie gwarancja bezpieczeństwa żywieniowego;
+dobór wzoru i ograniczenia stosowania opisz ze źródłami w pracy.
 
 ---
 
@@ -150,6 +155,7 @@ model Meal {
   fiberG        Decimal?     @db.Decimal(6,2)
   imageUrl      String?
   isAvailable   Boolean      @default(true)
+  version       Int          @default(1)
   prepTimeMin   Int?
   dietTags      String[]                  // ["VEGETARIAN","VEGAN","GLUTEN_FREE","KETO"]
   createdAt     DateTime     @default(now())
@@ -163,6 +169,12 @@ model Meal {
 }
 
 enum MealCategory { BREAKFAST SECOND_BREAKFAST LUNCH SNACK DINNER }
+
+model MenuState {
+  id        Int      @id @default(1) // jeden rekord wersji katalogu
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+}
 
 model Ingredient {
   id           String @id @default(uuid())
@@ -185,7 +197,7 @@ model MealIngredient {
 
 model Allergen {
   id    String @id @default(uuid())
-  code  String @unique     // GLUTEN, LACTOSE, NUTS, EGGS, SOY, FISH, SHELLFISH, SESAME
+  code  String @unique     // jeden ze wspólnych 14 kodów opisanych poniżej
   name  String
   meals MealAllergen[]
 }
@@ -198,6 +210,12 @@ model MealAllergen {
   @@id([mealId, allergenId])
 }
 ```
+
+Słownik 14 kategorii: `GLUTEN`, `CRUSTACEANS`, `EGGS`, `FISH`, `PEANUTS`, `SOY`,
+`MILK`, `NUTS`, `CELERY`, `MUSTARD`, `SESAME`, `SULPHITES`, `LUPIN`, `MOLLUSCS`.
+Kody i opisy są wspólne dla menu, profilu, importu i ewaluatora. `MILK` oznacza
+kategorię mleka; `LACTOSE_FREE` pozostaje osobnym tagiem diety i nie zastępuje filtra MILK.
+Podstawa słownika: [Komisja Europejska — alergeny](https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en).
 
 > **Ważne dla optymalizacji:** makro posiłku jest **denormalizowane** (zapisane wprost na `Meal`),
 > a nie liczone w locie ze składników. Solver pobiera pulę posiłków jednym zapytaniem
@@ -218,6 +236,8 @@ model MealPlan {
   targetCalories Int
   actualCalories Int
   totalCostPln   Int
+  inputSnapshot  Json                         // profil, budżet, restrykcje, wagi, tolerancje, wersja menu
+  acceptedAt     DateTime?
   // metryki jakości — zapisywane przy każdym wygenerowaniu
   calorieDeviationPct Decimal @db.Decimal(5,2)
   macroDeviationPct   Decimal @db.Decimal(5,2)
@@ -232,6 +252,9 @@ model MealPlan {
 
 enum PlanStatus { DRAFT ACCEPTED ORDERED ARCHIVED }
 enum Algorithm  { MILP GENETIC GREEDY_FALLBACK }
+
+// ACCEPTED zamraża zawartość; ORDERED jest idempotentną projekcją order.created.
+// Jeden plan można wykorzystać w jednym zamówieniu, także gdy ono później wygasło.
 
 model MealPlanDay {
   id         String   @id @default(uuid())
@@ -258,6 +281,8 @@ model MealPlanItem {
   carbsG    Decimal      @db.Decimal(6,2)
   fatG      Decimal      @db.Decimal(6,2)
   pricePln  Int
+  allergenCodes String[]             // snapshot wymagany do niezależnej walidacji C6
+  mealVersion Int                    // wersja zaakceptowanej oferty
   isLocked  Boolean      @default(false)   // użytkownik przypiął posiłek przy re-optymalizacji
   day       MealPlanDay  @relation(fields: [dayId], references: [id], onDelete: Cascade)
 }
@@ -270,14 +295,21 @@ model BenchmarkRun {
   horizonDays     Int
   mealsPerDay     Int
   runIndex        Int                 // powtórzenie (GA jest stochastyczny)
+  instanceId      String              // niezależna instancja w obrębie scenariusza
+  split           String              // tuning | evaluation
+  seed            String
+  status          String              // OPTIMAL | FEASIBLE | INFEASIBLE | TIMEOUT | ERROR
+  inputHash       String
+  codeVersion     String
+  timeLimitMs     Int
   solveTimeMs     Int
   feasible        Boolean
-  objectiveValue  Decimal   @db.Decimal(12,4)
-  calorieMape     Decimal   @db.Decimal(6,3)
-  macroMape       Decimal   @db.Decimal(6,3)
-  totalCostPln    Int
-  diversityScore  Decimal   @db.Decimal(5,4)
-  constraintViolations Int
+  objectiveValue  Decimal?  @db.Decimal(12,4)
+  calorieMape     Decimal?  @db.Decimal(6,3)
+  macroMape       Decimal?  @db.Decimal(6,3)
+  totalCostPln    Int?
+  diversityScore  Decimal?  @db.Decimal(5,4)
+  constraintViolations Int?            // null, gdy metoda nie zwróciła kandydata
   params          Json                // parametry GA / solvera
   createdAt       DateTime  @default(now())
   @@index([scenarioName, algorithm])
@@ -314,7 +346,9 @@ model Order {
   id             String      @id @default(uuid())
   orderNumber    String      @unique          // czytelny, np. NP-2026-000123
   userId         String
-  mealPlanId     String
+  mealPlanId     String      @unique // autorytatywna ochrona jednego zamówienia na plan
+  idempotencyKey String
+  requestHash    String
   status         OrderStatus @default(PENDING_PAYMENT)
   subtotalPln    Int
   deliveryFeePln Int         @default(0)
@@ -329,6 +363,8 @@ model Order {
 
   items          OrderItem[]
   history        OrderStatusHistory[]
+  completedDeliveries CompletedDelivery[]
+  @@unique([userId, idempotencyKey])
   @@index([userId, status])
 }
 
@@ -369,23 +405,60 @@ model OutboxEvent {
   id          String   @id @default(uuid())
   type        String
   payload     Json
-  publishedAt DateTime?
+  aggregateId String
+  sequence    Int          // kolejność zmian agregatu w lokalnej bazie producenta
+  publishedAt DateTime?              // pierwsze udane XADD; replay nie przesuwa tej daty
   attempts    Int      @default(0)
+  nextAttemptAt DateTime?
+  lastError   String?
+  status      String   @default("PENDING") // PENDING | PUBLISHED | DEAD
   createdAt   DateTime @default(now())
   @@index([publishedAt])
+  @@unique([aggregateId, sequence])
+}
+
+model CompletedDelivery {
+  deliveryId  String   @id
+  orderId     String
+  deliveryDate DateTime @db.Date
+  deliveredAt DateTime
+  order       Order @relation(fields: [orderId], references: [id])
+  @@unique([orderId, deliveryDate])
 }
 ```
+
+Ten model istnieje w **lokalnej bazie każdego producenta** zdarzeń biznesowych,
+także payments, users, recommendations i delivery; nie jest współdzieloną tabelą.
+Każdy konsument ma lokalny `ProcessedEvent` z kluczem `eventId` i `processedAt`.
+Zapis efektu obsługi i tego klucza musi być jedną transakcją, przed `XACK`.
+`publishedAt` oznacza dopisanie do Redis Streams, a nie obsłużenie przez wszystkie serwisy.
+Zachowujemy outbox 30 dni od pierwszego publishedAt, ProcessedEvent co najmniej 31 dni od processedAt; oczekujące
+i DEAD wymagają jawnego rozstrzygnięcia, nie czyszczenia po 7 dniach. Replay zachowuje
+eventId i kolejność producenta; procedura pełnej odbudowy jest w §2.5 architektury.
+
+Zapis Order + outbox jest jedną transakcją. `UNIQUE(mealPlanId)` i klucz żądania
+w orders rozwiązują duplikaty bez transakcji między serwisami. Recommendations
+aktualizuje ORDERED po `order.created`; opóźniona projekcja nie umożliwia drugiego zamówienia.
+ACCEPTED plan nie jest edytowany/usuwany, nie wraca do ACCEPTED po anulowaniu.
+Ponowienie zakupu oznacza nowy plan na nowe daty i nową walidację.
 
 ### Dozwolone przejścia statusów
 
 ```
 PENDING_PAYMENT → PAID → CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY → DELIVERED
-PENDING_PAYMENT → CANCELLED
-PAID | CONFIRMED  → CANCELLED → REFUNDED
+PENDING_PAYMENT → CANCELLED   (tylko potwierdzone payment.expired w MVP)
+PAID | CONFIRMED  → CANCELLED → REFUNDED   (rozszerzenie I-068, poza podstawowym MVP)
 ```
 
 Przejścia egzekwowane w warstwie serwisu przez maszynę stanów — próba nielegalnego przejścia
 zwraca `409 Conflict` z kodem `INVALID_STATE_TRANSITION`.
+Podstawowe przejścia administracyjne CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY
+należą do P0 I-056. To postęp całego tygodniowego zamówienia; DELIVERED następuje po
+wszystkich różnych dniach dostawy zapisanych w CompletedDelivery. Szczegóły każdego dnia
+mają osobne Delivery. Nie anulujemy zamówienia na podstawie lokalnego zegara ani pojedynczej
+nieudanej próby zapłaty; sesję rozstrzyga Stripe. Ręczne anulowanie i zwroty są rozszerzeniem.
+Zamówienie obejmuje wszystkie 35 pozycji zaakceptowanego planu na jego 7 dni; MVP
+nie pozwala na częściowy tydzień ani dowolne przesuwanie dat podczas checkoutu.
 
 ---
 
@@ -398,6 +471,12 @@ model Payment {
   userId                String
   stripeSessionId       String?       @unique
   stripePaymentIntentId String?       @unique
+  sessionExpiresAt      DateTime?
+  stripeCreateKey       String        @unique // stały klucz utworzenia sesji dla orderId
+  sessionCreateRequest  Json                  // niezmienne parametry, w tym expires_at i kwota
+  creationStartedAt     DateTime      @default(now())
+  creationRetryUntil    DateTime              // MVP: do 25 min od zamiaru utworzenia
+  requiresReview        Boolean       @default(false)
   amountPln             Int
   currency              String        @default("PLN")
   status                PaymentStatus @default(CREATED)
@@ -407,7 +486,7 @@ model Payment {
   refunds               Refund[]
 }
 
-enum PaymentStatus { CREATED PROCESSING SUCCEEDED FAILED REFUNDED }
+enum PaymentStatus { CREATED PROCESSING SUCCEEDED EXPIRED FAILED REFUNDED }
 
 model Refund {
   id             String   @id @default(uuid())
@@ -425,6 +504,17 @@ model ProcessedWebhook {
   processedAt   DateTime @default(now())
 }
 ```
+
+MVP używa jednej Checkout Session na Order i płatności kartą. Nieudana próba jest
+rejestrowana jako failureReason, ale nie kończy otwartej sesji. `checkout.session.completed`
+z `payment_status=paid` potwierdza zapłatę; `checkout.session.expired` kończy nieopłaconą
+sesję. Minimalne uzgadnianie stanu nierozstrzygniętych sesji jest obowiązkowym I-071.
+Payment oraz stałe parametry utworzenia sesji zapisujemy **przed** żądaniem do Stripe.
+Jeśli Stripe utworzył sesję, ale zapis jej ID się nie udał, retry w bezpiecznym oknie
+używa tego samego klucza i dokładnie tego samego payloadu — także pierwotnego expires_at.
+Automatyczne ponowienie tworzenia kończy się po 25 min; później brak ID wymaga
+uzgodnienia z webhookiem lub ręcznej weryfikacji (requiresReview), bez nowego klucza
+i bez przesuwania terminu. Nie obiecujemy wiecznej ważności idempotencji Stripe.
 
 ---
 
@@ -471,17 +561,19 @@ model Delivery {
   userId        String
   deliveryDate  DateTime       @db.Date
   address       Json
-  latitude      Decimal        @db.Decimal(9,6)
-  longitude     Decimal        @db.Decimal(9,6)
+  latitude      Decimal?       @db.Decimal(9,6)
+  longitude     Decimal?       @db.Decimal(9,6)
+  geocodingStatus String       @default("PENDING") // PENDING | VERIFIED | FAILED
   status        DeliveryStatus @default(SCHEDULED)
   timeWindowFrom String?                        // "06:00"
   timeWindowTo   String?                        // "10:00"
   routeStop     RouteStop?
   createdAt     DateTime       @default(now())
   @@index([deliveryDate, status])
+  @@unique([orderId, deliveryDate])
 }
 
-enum DeliveryStatus { SCHEDULED ASSIGNED IN_TRANSIT DELIVERED FAILED }
+enum DeliveryStatus { SCHEDULED ASSIGNED IN_TRANSIT DELIVERED FAILED CANCELLED }
 
 model Route {
   id             String   @id @default(uuid())
@@ -515,16 +607,21 @@ model RouteStop {
 
 model DistanceMatrixCache {
   id         String   @id @default(uuid())
-  cacheKey   String   @unique      // hash posortowanej listy współrzędnych
+  cacheKey   String   @unique      // hash listy współrzędnych w kolejności wejścia + profil/metryki
+  points     Json                 // ta sama uporządkowana lista [lon,lat], depot pierwszy
   matrix     Json
   createdAt  DateTime @default(now())
   expiresAt  DateTime
 }
 ```
 
-> Cache macierzy odległości jest obowiązkowy — darmowy tier OpenRouteService ma limit
-> **~40 zapytań/min i 500/dzień** dla endpointu Matrix. Bez cache testy obciążeniowe
-> wyczerpią limit w kilkanaście sekund.
+> Cache macierzy odległości jest obowiązkowy. Limity ORS zależą od endpointu i konta;
+> zapisz aktualne wartości z datą przy integracji. Testy obciążeniowe używają mocka.
+
+Trasa obejmuje wyłącznie Delivery z geocodingStatus=VERIFIED oraz oboma współrzędnymi.
+Nieznany adres pozostaje w weryfikacji i nie otrzymuje zmyślonych współrzędnych.
+Indeksy wierszy/kolumn macierzy odpowiadają dokładnie zapisanej kolejności points;
+przemieszanie wejścia wymaga nowego klucza lub jawnego przemapowania macierzy.
 
 ---
 
@@ -534,15 +631,17 @@ Minimalny zestaw potrzebny do sensownej optymalizacji i demonstracji:
 
 | Zbiór | Ilość | Uwagi |
 |---|---|---|
-| Posiłki | **min. 150, docelowo 300** | rozłożone po kategoriach: śniadania 40, II śniadania 40, obiady 80, przekąski 60, kolacje 80 |
+| Posiłki | **min. 160, docelowo 300** | rozłożone po kategoriach: śniadania 40, II śniadania 40, obiady 80, przekąski 60, kolacje 80 |
 | Składniki | ~200 | z wartościami odżywczymi na 100 g |
-| Alergeny | 8 | 8 głównych alergenów UE |
-| Użytkownicy | 10 | po ~3 na każdy cel + 1 admin + 1 kurier |
+| Alergeny | 14 | wspólny słownik kategorii UE |
+| Użytkownicy | 11 | po 3 na każdy cel + 1 admin + 1 kurier |
 | Adresy | 30 | rozrzucone w promieniu ~15 km od depotu (do testu tras) |
 
-**Krytyczne:** pula posiłków musi mieć **zróżnicowaną kaloryczność w każdej kategorii**
-(np. obiady 350–900 kcal). Jeśli wszystkie obiady mają ~600 kcal, solver nie ma czego optymalizować,
-a porównanie MILP vs. GA nie pokaże różnic. To najczęstszy błąd w tego typu projektach.
+**Krytyczne:** zróżnicowane kcal, makro, ceny i filtry pozwalają badać różne poziomy trudności.
+Walidator sprawdza wykonalność reprezentatywnych profili w każdej kategorii, również
+wegańskich i wegetariańskich. Brak różnic między metodami jest poprawnym wynikiem;
+nie dobieramy danych po to, żeby wymusić zwycięzcę. Scenariusze badawcze mają własne,
+wersjonowane instancje i jawny podział tuning/evaluation (dokument 04).
 
 Źródło danych: własny CSV oparty o tabele wartości odżywczych (np. USDA FoodData Central
 lub tabele IŻŻ). Skrypt `services/menu-service/prisma/seed.ts` importuje `data/meals.csv`.

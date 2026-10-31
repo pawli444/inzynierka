@@ -10,7 +10,7 @@ services:
     environment:
       POSTGRES_USER: nutriplan
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_MULTIPLE_DATABASES: users,menu,orders,recommendations,payments,notifications,delivery
+      POSTGRES_MULTIPLE_DATABASES: nutriplan_users,nutriplan_menu,nutriplan_orders,nutriplan_recommendations,nutriplan_payments,nutriplan_notifications,nutriplan_delivery
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init.sh
@@ -21,14 +21,18 @@ services:
 
   redis:
     image: redis:7-alpine
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping"]
 
   users-service:
     build: { context: ., dockerfile: services/users-service/Dockerfile }
     environment:
-      DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD}@postgres:5432/users
+      DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD}@postgres:5432/nutriplan_users
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
@@ -51,6 +55,7 @@ services:
 
 volumes:
   pgdata:
+  redisdata:
 ```
 
 ### Kluczowe zasady
@@ -59,33 +64,41 @@ volumes:
    inaczej serwis wystartuje przed gotowością bazy i padnie w pętli restartów.
 2. **Tylko gateway wystawia port na hosta.** Serwisy komunikują się w sieci Dockera
    po nazwach kontenerów. To też odwzorowanie produkcyjnej topologii.
-3. **`docker-compose.override.yml`** dla dev: bind mounty, `nodemon`, wystawione porty serwisów,
+3. **`docker-compose.override.yml`** dla dev: bind mounty, `tsx watch`, opcjonalnie porty serwisów,
    Adminer. Override jest wczytywany automatycznie i nie trafia do produkcji.
-4. **Migracje przy starcie:** `npx prisma migrate deploy && node src/index.js`
-   w entrypoincie — świeży klon repo działa bez ręcznych kroków.
+4. **Migracje:** osobny jednorazowy proces/obraz z Prisma CLI, uruchamiany przed aplikacją.
+   Runner startuje po sukcesie migracji i wykonuje `node dist/index.js`, nie surowy TS.
+   Prisma CLI nie może znikać przez `--omit=dev` zanim wykonają się migracje.
 
 ### Dockerfile (build wieloetapowy, użytkownik nie-root)
 
 ```dockerfile
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS build
 WORKDIR /app
-COPY package*.json ./
-COPY services/users-service/package*.json ./services/users-service/
-COPY libs/ ./libs/
-RUN npm ci --omit=dev
+COPY . .
+RUN npm ci
+RUN npx prisma generate --schema services/users-service/prisma/schema.prisma
+RUN npm run build
 
-FROM node:20-alpine AS runner
+FROM build AS migrations
+CMD ["npx", "prisma", "migrate", "deploy", "--schema", "services/users-service/prisma/schema.prisma"]
+
+FROM build AS production-deps
+RUN npm prune --omit=dev
+
+FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=deps /app/node_modules ./node_modules
-COPY services/users-service ./services/users-service
-COPY libs ./libs
-RUN npx prisma generate --schema services/users-service/prisma/schema.prisma
+COPY --from=production-deps --chown=node:node /app /app
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:3001/health || exit 1
-CMD ["sh", "-c", "npx prisma migrate deploy --schema services/users-service/prisma/schema.prisma && node services/users-service/src/index.js"]
+CMD ["node", "services/users-service/dist/index.js"]
 ```
+
+To szkic: rootowy `build` kompiluje kontrakty, common i serwisy we właściwej kolejności.
+`.dockerignore` wyklucza `.env`, `node_modules`, raporty i pliki robocze.
+Compose uruchamia etap `migrations` jako zadanie jednorazowe, a runner zależy od jego sukcesu.
 
 ## 8.2. Makefile — skróty operacyjne
 
@@ -105,7 +118,7 @@ test:      ## Testy jednostkowe i integracyjne
 bench:     ## Badanie porównawcze algorytmów
 	docker compose exec recommendations-service npm run benchmark -- --runs 30
 load:      ## Testy obciążeniowe
-	k6 run load-tests/load.js
+	k6 run load-tests/load.ts
 zap:       ## Skan bezpieczeństwa
 	./security/run-zap.sh
 ```
@@ -125,7 +138,7 @@ Wymuś w ustawieniach repo: **brak merge do `main` bez zielonego CI**.
 
 **Minimum (obowiązkowe):**
 - Logi strukturalne JSON (pino) z `correlationId` przekazywanym przez gateway do wszystkich serwisów
-- `GET /health` (liveness) i `GET /health/ready` (sprawdza DB + Redis)
+- `GET /health` (liveness) i `GET /health/ready` (DB + wymagane połączenia; awaria cache i brokera rozróżniona według dokumentu 02)
 - Redakcja wrażliwych pól w logach
 
 **Rozszerzenie (jeśli starczy czasu):**
@@ -135,39 +148,35 @@ Wymuś w ustawieniach repo: **brak merge do `main` bez zielonego CI**.
 
 ## 8.5. Lokalnie vs. chmura — porównanie (rozdział pracy)
 
-### Kryteria
+Obowiązkowe jest uruchomienie lokalne oraz analiza wariantu chmurowego. I-131 jest
+opcjonalne: bez niego raport opisuje wycenę modelową, a nie rzeczywisty pomiar chmury.
 
-| Kryterium | Docker Compose lokalnie | Railway.app | AWS (ECS Fargate + RDS) |
+| Kryterium | Docker Compose lokalnie | Railway | AWS ECS/Fargate + RDS |
 |---|---|---|---|
-| **Koszt startowy** | 0 zł (sprzęt własny) | ~5 USD/mies. hobby | ~60–120 USD/mies. przy 7 serwisach |
-| **Koszt bazy** | 0 | wliczone/plan | RDS db.t4g.micro ~15 USD/mies. |
-| **Czas wdrożenia** | minuty | ~godzina | 1–3 dni (VPC, IAM, ECS, ALB) |
-| **Skalowanie horyzontalne** | brak (jedna maszyna) | automatyczne, ograniczone | pełne, auto scaling per serwis |
-| **Wysoka dostępność** | brak | podstawowa | multi-AZ, SLA 99,99 % |
-| **TLS/certyfikaty** | ręcznie (mkcert/nginx) | automatycznie | ACM, automatycznie |
-| **Zarządzanie sekretami** | plik `.env` | zmienne środowiskowe platformy | Secrets Manager / Parameter Store |
-| **Kopie zapasowe** | ręczne `pg_dump` | automatyczne snapshoty | automatyczne, point-in-time recovery |
-| **Monitoring** | własny (Grafana) | wbudowane metryki i logi | CloudWatch, X-Ray |
-| **Bezpieczeństwo sieci** | sieć Dockera | izolacja platformy | VPC, security groups, prywatne podsieci |
-| **Vendor lock-in** | brak | niski (obrazy Docker) | wysoki (ECS, IAM, RDS) |
-| **Próg wiedzy** | niski | niski | wysoki |
-| **Przydatność do pracy inż.** | ✅ idealne do rozwoju i demo | ✅ demo online małym kosztem | ⚠️ dużo pracy, mało wartości dydaktycznej |
+| Koszt | sprzęt, energia i czas utrzymania | według aktualnego planu i zasobów | kalkulator dla wybranej konfiguracji/regionu |
+| CPU/RAM i repliki | jawne limity na własnej maszynie | zasoby i repliki według planu | osobno dla zadań ECS, RDS i cache |
+| Skalowanie | ograniczone zasobami maszyny | zależne od konfiguracji platformy | polityki autoskalowania do zaprojektowania |
+| Dostępność | jedna maszyna, brak HA | zależna od usług i planu | projekt HA i kopii zapasowych, bez przypisywania całej aplikacji SLA pojedynczej usługi |
+| TLS | lokalny certyfikat/reverse proxy | konfiguracja domeny i TLS | ACM/ALB i konfiguracja domeny |
+| Sekrety | ignorowany .env | ustawienia platformy | Secrets Manager/Parameter Store |
+| Backup | własne kopie i próby odtworzenia | opcje wybranego planu i bazy | polityka backupu RDS i test odtwarzania |
+| Monitoring | logi, docker stats, opcjonalnie Grafana | narzędzia platformy | CloudWatch i własne metryki |
+| Sieć | prywatna sieć Compose | prywatna komunikacja usług | VPC, podsieci i security groups |
+| Przenoszenie | standardowe obrazy i bazy | opis zależności od platformy | opis zależności od IAM/ECS/RDS |
 
-### Rekomendacja
+Dla każdego wariantu wyceny podaj datę, region, walutę, CPU/RAM, repliki, godziny
+pracy, bazę i jej pojemność, transfer oraz żądania/sekundę (RPS). Liczba zarejestrowanych
+użytkowników nie wyznacza sama kosztu. Porównuj te same wymagania dostępności;
+konfiguracja lokalna i AWS Multi-AZ nie są równoważne pod tym względem.
 
-1. **Rozwój i demonstracja na obronie:** Docker Compose lokalnie — pełna kontrola,
-   zero kosztów, brak ryzyka „padł internet i nie ma demo”.
-2. **Środowisko publiczne:** Railway.app — najlepszy stosunek nakładu do efektu.
-   Wdrażasz z repo, dostajesz HTTPS i domenę, mieści się w budżecie studenckim.
-3. **AWS:** opisz w pracy jako projekt architektury docelowej (diagram: ALB → ECS Fargate →
-   RDS Multi-AZ → ElastiCache, Secrets Manager, CloudWatch) z wyliczeniem kosztów
-   z AWS Pricing Calculator. **Nie musisz tego uruchamiać** — analiza porównawcza
-   z konkretnymi liczbami jest wartościowsza niż niedokończone wdrożenie.
+Źródła do wyceny: [AWS Pricing Calculator](https://calculator.aws/)
+i [cennik Railway](https://railway.com/pricing). Zapisz wynik kalkulatora i założenia
+jako załącznik, zamiast wpisywać nieaktualną stałą cenę do planu.
 
-> Uwaga praktyczna: 7 osobnych serwisów w chmurze to 7 płatnych instancji.
-> Przy wdrożeniu produkcyjnym rozważ konsolidację (np. notifications + delivery w jednym
-> procesie) i **opisz ten kompromis w pracy** — to dojrzała obserwacja architektoniczna:
-> mikroserwisy mają koszt, który trzeba uzasadnić skalą.
+Siedem mikroserwisów oznacza siedem odpowiedzialności/procesów, nie automatycznie
+siedem osobno opłacanych maszyn. Liczbę kontenerów, replik i jednostek rozliczeniowych
+pokaż w wybranej konfiguracji. Ewentualna konsolidacja może być wnioskiem z analizy;
+wersja projektu do obrony zachowuje siedem serwisów z opisu pracy.
 
 ## 8.6. Zmienne środowiskowe (`.env.example`)
 
@@ -185,16 +194,19 @@ REDIS_PASSWORD=
 JWT_SECRET=                      # min. 32 znaki losowe: openssl rand -base64 48
 JWT_ACCESS_TTL=15m
 JWT_REFRESH_TTL=7d
+JWT_ISSUER=nutriplan-users
+JWT_AUDIENCE=nutriplan-api
 BCRYPT_ROUNDS=12
 
 # --- Komunikacja wewnętrzna ---
 SERVICE_TOKEN=                   # nagłówek X-Service-Token dla tras /internal/*
 
 # --- Stripe (WYŁĄCZNIE klucze testowe) ---
-STRIPE_SECRET_KEY=sk_test_
-STRIPE_WEBHOOK_SECRET=whsec_
+STRIPE_SECRET_KEY=              # pełny klucz testowy sk_test_...
+STRIPE_WEBHOOK_SECRET=          # pełny sekret listenera/endpointu whsec_...
 STRIPE_SUCCESS_URL=http://localhost:5173/orders/success
 STRIPE_CANCEL_URL=http://localhost:5173/orders/cancel
+CHECKOUT_TTL_MINUTES=60
 
 # --- SendGrid ---
 SENDGRID_API_KEY=
@@ -203,18 +215,28 @@ EMAIL_TRANSPORT=mailhog          # mailhog | sendgrid
 
 # --- Groq (AI) ---
 GROQ_API_KEY=
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-120b
 GROQ_TIMEOUT_MS=15000
 
 # --- OpenRouteService ---
 ORS_API_KEY=
-ORS_BASE_URL=https://api.openrouteservice.org
+ORS_BASE_URL=https://api.heigit.org/openrouteservice
+ORS_GEOCODING_BASE_URL=https://api.heigit.org/pelias/v1
 DEPOT_LAT=52.2297
 DEPOT_LNG=21.0122
 
 # --- Optymalizacja ---
 OPTIMIZER_STRATEGY=milp          # milp | genetic | greedy
-OPTIMIZER_TIME_LIMIT_MS=10000
+GENERATION_DEADLINE_MS=8000
+OPTIMIZER_TIME_LIMIT_MS=4000     # metoda główna aplikacji; badanie ustawia 10000
+BENCHMARK_TIME_LIMIT_MS=10000    # równy limit wszystkich metod, bez fallbacku
+OPTIMIZER_TOP_N=40              # 0 wyłącza przycięcie w badaniu
+DEFAULT_WEEKLY_BUDGET_GR=70000
+OBJECTIVE_W_CALORIES=0.5         # start pilota, po kalibracji zamrożone wartości
+OBJECTIVE_W_COST=0.2
+OBJECTIVE_W_MACROS=0.3
+OUTBOX_RETENTION_DAYS=30
+PROCESSED_EVENT_RETENTION_DAYS=31
 GA_POPULATION=150
 GA_GENERATIONS=500
 GA_CROSSOVER_RATE=0.85
@@ -226,5 +248,13 @@ GROQ_MOCK=false
 ORS_MOCK=false
 ```
 
-**Zasada:** `.env.example` zawiera **wszystkie** klucze z pustymi wartościami i jest w repo.
-`.env` z wartościami jest w `.gitignore` i nigdy nie trafia do gita.
+**Zasada:** `.env.example` zawiera wszystkie klucze; sekrety mają puste wartości,
+a bezpieczne ustawienia mogą pokazywać wartości domyślne. `sk_test_`/`whsec_` powyżej
+to opisy prefiksów, nie poprawne klucze. `.env` jest ignorowany i nie trafia do gita.
+
+Bieżące źródła integracji (sprawdzone 2026-10-31):
+
+- [Groq: lista modeli](https://console.groq.com/docs/models) i [wycofania](https://console.groq.com/docs/deprecations): Llama 3.3 nie jest modelem dla zwykłego konta Free/Developer; używamy konfigurowalnego modelu przez klucz Groq.
+- [Migracja ORS do HeiGIT](https://ask.openrouteservice.org/t/deprecating-api-openrouteservice-org-in-favour-of-api-heigit-org/7912): macierz/trasy i geokodowanie mają różne bazowe adresy. Konto i klucz: [HeiGIT Account](https://account.heigit.org/).
+- [Parametry sesji Stripe](https://docs.stripe.com/api/checkout/sessions/create): expires_at jest zapisany przy utworzeniu; lokalny termin nie zastępuje stanu sesji.
+- [Idempotencja Stripe](https://docs.stripe.com/api/idempotent_requests): powtórzenia używają identycznych parametrów, a zapis klucza nie jest bezterminowy; odzyskanie po awarii ma jawne okno i ścieżkę ręcznej weryfikacji.

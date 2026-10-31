@@ -1,6 +1,6 @@
 # EPIC-08 — notifications-service
 
-**Faza:** 3 (tydzień 11–13) · **Kamień milowy:** M3 · **Estymata:** ~28 h · **Port:** 3006
+**Faza:** 3 (tydzień 24–32) · **Kamień milowy:** M3 · **Estymata:** ~28 h · **Port:** 3006
 
 **Cel epiku:** niezawodna wysyłka powiadomień e-mail sterowana zdarzeniami, z kolejką,
 ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
@@ -30,14 +30,14 @@ ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
 
 ### I-076 — Szablony wiadomości
 
-**Etykiety:** `backend` `P1` · **Estymata:** 7 h · **Zależności:** I-075
+**Etykiety:** `backend` `P0` · **Estymata:** 7 h · **Zależności:** I-075
 
 **Cel:** czytelne, spójne wiadomości transakcyjne.
 
 **Zadania:**
 - [ ] Silnik szablonów (Handlebars lub MJML), wersja HTML + tekstowa
 - [ ] Szablony: `WELCOME`, `EMAIL_VERIFICATION`, `PASSWORD_RESET`, `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ORDER_CONFIRMATION`, `PAYMENT_SUCCESS`, `PAYMENT_FAILED`, `ORDER_CANCELLED`, `REFUND_PROCESSED`, `DELIVERY_TOMORROW`, `DELIVERY_COMPLETED`, `MEAL_PLAN_READY`
-- [ ] Wspólny layout z nagłówkiem i stopką, link do wypisania się z powiadomień marketingowych
+- [ ] Wspólny layout z nagłówkiem i stopką dla wiadomości transakcyjnych; marketing i link wypisania dopiero z I-079
 - [ ] **Escapowanie zmiennych** — ochrona przed wstrzyknięciem HTML w treść e-maila
 - [ ] Podgląd szablonów: `GET /internal/notifications/preview/:template`
 
@@ -50,14 +50,15 @@ ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
 
 ### I-077 — Konsumenci zdarzeń
 
-**Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-076
+**Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-076, I-005
 
 **Cel:** powiadomienia wysyłane automatycznie w reakcji na zdarzenia domenowe.
 
 **Zadania:**
-- [ ] Subskrypcje: `user.registered`, `order.created`, `payment.succeeded`, `payment.failed`, `order.cancelled`, `payment.refunded`, `delivery.scheduled`, `delivery.completed`, `mealplan.generated`
+- [ ] Subskrypcje: `user.registered`, `order.created`, `payment.succeeded`, `payment.failed`, `payment.expired`, `order.cancelled`, `delivery.scheduled`, `delivery.completed`, `mealplan.generated`; payment.refunded dopiero z I-068
 - [ ] Mapowanie zdarzenie → szablon → odbiorca
-- [ ] **Idempotencja** — `ProcessedEvent` po `eventId`, ten sam event nie wysyła dwóch e-maili
+- [ ] Komunikat payment.failed dotyczy próby i możliwości ponowienia, nie twierdzi, że zamówienie anulowano; wygaśnięcie/cancelled to osobny komunikat
+- [ ] **Idempotencja** — zapis Notification i ProcessedEvent w jednej transakcji przed XACK; duplikat nie tworzy drugiego zadania wysyłki
 - [ ] Pobranie danych odbiorcy z users-service (`/internal`)
 - [ ] Obsługa braku danych odbiorcy → log `warn`, brak crashu
 
@@ -70,7 +71,7 @@ ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
 
 ### I-078 — Kolejka i ponawianie
 
-**Etykiety:** `backend` `P1` · **Estymata:** 5 h · **Zależności:** I-077
+**Etykiety:** `backend` `P0` · **Estymata:** 5 h · **Zależności:** I-077
 
 **Cel:** chwilowa awaria dostawcy nie powoduje utraty powiadomienia.
 
@@ -86,7 +87,7 @@ ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
 **Kryteria akceptacji:**
 - [ ] Symulowana awaria transportu → wiadomość ponawiana zgodnie z harmonogramem
 - [ ] Po 3 nieudanych próbach status `DEAD_LETTER`
-- [ ] Dwa równolegle działające workery nie wyślą tej samej wiadomości dwukrotnie
+- [ ] Dwa równoległe workery nie pobierają naraz tego samego zadania; awaria między akceptacją przez dostawcę a zapisem SENT ma udokumentowane ryzyko ponownej wysyłki (brak obietnicy exactly-once e-mail)
 
 ---
 
@@ -114,7 +115,9 @@ ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
 
 **Etykiety:** `backend` `security` `P2` · **Estymata:** 2 h · **Zależności:** I-078
 
-**Cel:** ochrona przed zasypaniem skrzynki i nadużyciem limitu SendGrid (100/dzień w darmowym tierze).
+**Cel:** ochrona przed zasypaniem skrzynki i przekroczeniem limitu konta SendGrid.
+Okres próbny daje 100 wiadomości/dzień przez 60 dni; dalsza wysyłka wymaga planu płatnego.
+Lokalnie używaj MailHog, rzeczywisty limit pobierz z aktualnego planu konta.
 
 **Zadania:**
 - [ ] Limit: max 10 e-maili/godz. na odbiorcę (poza krytycznymi: reset hasła, płatność)

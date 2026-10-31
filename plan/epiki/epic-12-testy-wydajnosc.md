@@ -1,11 +1,14 @@
 # EPIC-12 — Testy i wydajność
 
-**Faza:** 6 (tydzień 17–18) · **Kamień milowy:** M5 · **Estymata:** ~54 h
+**Faza:** 0–6 (praca ciągła, przegląd w tyg. 38–40) · **Kamień milowy:** M5 · **Estymata:** ~60 h
 
 **Cel epiku:** udokumentowana jakość systemu — pokrycie testami, testy obciążeniowe
 z analizą wąskich gardeł i raport przed/po optymalizacji.
 
 Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
+
+I-120 zaczyna się w fazie 0. I-121/I-122 rozwijaj przy każdej funkcji; końcowa faza
+obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów na koniec.
 
 ---
 
@@ -39,17 +42,17 @@ Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
 - [ ] `nutrition-calculator` — min. 10 przypadków z ręcznie policzonymi wartościami
 - [ ] `evaluatePlan` — wszystkie metryki na znanych przykładach
 - [ ] `milp-optimizer` — instancja o znanym optimum, infeasible, timeout
-- [ ] `genetic-optimizer` — operatory osobno, determinizm z seedem, monotoniczność fitness
+- [ ] `genetic-optimizer` — operatory, seed ze stałym budżetem generacji, elityzm według porządku dopuszczalności i Z
 - [ ] `content-based-filter` — filtrowanie alergenów, scoring, top-N
 - [ ] `order-state-machine` — wszystkie przejścia legalne i nielegalne
-- [ ] `route-optimizer` — NN i 2-opt na macierzach o znanym wyniku
+- [ ] `route-optimizer` — NN na znanych macierzach; testy 2-opt dopiero z opcjonalnym I-088
 - [ ] Testy właściwościowe (`fast-check`) dla solverów: brak alergenów, poprawność kategorii
 
 **Kryteria akceptacji:**
 - [ ] Pokrycie globalne ≥ 70 %
 - [ ] **Pokrycie `src/services/optimizers/` ≥ 90 %**
 - [ ] Testy właściwościowe: min. 200 przebiegów, zero naruszeń
-- [ ] Progi pokrycia wymuszone w `jest.config.js` (CI blokuje spadek)
+- [ ] Progi pokrycia wymuszone w `jest.config.ts` (CI blokuje spadek)
 
 ---
 
@@ -58,11 +61,12 @@ Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
 **Etykiety:** `testing` `P0` · **Estymata:** 10 h · **Zależności:** I-120
 
 **Zadania:**
-- [ ] Supertest dla wszystkich publicznych endpointów każdego serwisu
+- [ ] Supertest dla wszystkich zrealizowanych publicznych endpointów w wybranym zakresie
 - [ ] Scenariusze pozytywne i negatywne (400, 401, 403, 404, 409, 422, 429)
 - [ ] Testy przepływu zdarzeń: publikacja → konsumpcja → zmiana stanu
 - [ ] Testy idempotencji konsumentów (to samo zdarzenie dwukrotnie)
 - [ ] Testy wzorca outbox (zdarzenie zapisane mimo awarii Redis)
+- [ ] Test Streams: odbiorca offline, crash po transakcji przed XACK, odzyskanie pending i brak podwójnego efektu
 - [ ] Weryfikacja formatu odpowiedzi błędu (zgodność z konwencją)
 
 **Kryteria akceptacji:**
@@ -93,18 +97,19 @@ Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
 
 ### I-124 — Scenariusze k6
 
-**Etykiety:** `testing` `P1` · **Estymata:** 8 h · **Zależności:** I-122
+**Etykiety:** `testing` `P0` · **Estymata:** 8 h · **Zależności:** I-122
 
 **Zadania:**
-- [ ] `load-tests/smoke.js` — 1 VU, 1 min (uruchamiany w CI)
-- [ ] `load-tests/load.js` — ramp do 100 VU, plateau 10 min
-- [ ] `load-tests/stress.js` — ramp do 500 VU stopniami
-- [ ] `load-tests/spike.js` — 10 → 1000 VU w 30 s
+- [ ] `load-tests/smoke.ts` — 1 VU, 1 min (uruchamiany w CI)
+- [ ] `load-tests/load.ts` — CRUD do 100 VU, plateau 10 min; osobne `generate.ts` dla 1, potem 2/4 równoległych generacji
+- [ ] `load-tests/stress.ts` — ramp do 500 VU stopniami
+- [ ] `load-tests/spike.ts` — 10 → 1000 VU w 30 s
 - [ ] Realistyczny scenariusz użytkownika: logowanie → menu → plan → zamówienie
 - [ ] **Osobne tagowanie endpointów tanich i drogich** (progi nie mogą być uśrednione)
-- [ ] Progi: `p(95)<500`, `generatePlan p(95)<3000`, `http_req_failed rate<0.01`
+- [ ] Progi oddzielne: CRUD p95<500 ms przy 100 VU; generacja cel p95<3 s przy 1 VU, bez ogólnego progu CRUD na solver
 - [ ] **Wszystkie zewnętrzne API w trybie mock** (`STRIPE_MOCK`, `GROQ_MOCK`, `ORS_MOCK`)
 - [ ] Skrypt przygotowujący dane testowe (pula użytkowników)
+- [ ] Sprzęt, limity kontenerów, cache cold/warm, RPS, liczba workerów i izolowany profil limitów opisane w raporcie
 
 **Kryteria akceptacji:**
 - [ ] Testy nie wywołują żadnego zewnętrznego API (weryfikacja licznikiem)
@@ -115,7 +120,7 @@ Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
 
 ### I-125 — Analiza wydajności i optymalizacja
 
-**Etykiety:** `testing` `P1` · **Estymata:** 6 h · **Zależności:** I-124
+**Etykiety:** `testing` `P0` · **Estymata:** 6 h · **Zależności:** I-124
 
 **Cel:** zmierzona poprawa wydajności — rozdział pracy z porównaniem przed/po.
 
@@ -128,9 +133,9 @@ Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
 - [ ] Tabela i wykres porównawczy przed/po per endpoint
 
 **Kryteria akceptacji:**
-- [ ] p95 < 500 ms przy 200 VU dla endpointów CRUD
-- [ ] p95 < 3 s dla generowania planu
-- [ ] Udokumentowane min. 3 zidentyfikowane i naprawione wąskie gardła
+- [ ] Zmierzone p95 przy 100 VU CRUD oraz osobno generacji 1 VU; cele i ewentualne odstępstwa opisane
+- [ ] Testy 2/4 generacji i stress 200/500 VU pokazują granicę wydajności, bez ukrywania timeoutów
+- [ ] Zidentyfikowane wąskie gardła i sensowne poprawki udokumentowane, bez wymuszania konkretnej liczby usterek
 - [ ] Wykres przed/po gotowy do pracy
 
 ---
@@ -161,7 +166,7 @@ Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
 
 **Zadania:**
 - [ ] Wyłączenie menu-service → generowanie planu zwraca 503, reszta działa
-- [ ] Wyłączenie Redis → serwisy działają bez cache, zdarzenia w outboxie
+- [ ] Wyłączenie Redis → pominięcie cache, zdarzenia w outboxie, operacje wymagające ochrony limitami zwracają 503 zgodnie z §2.8; po powrocie konsumenci wznawiają obsługę
 - [ ] Wyłączenie recommendations-service → menu i zamówienia dostępne
 - [ ] Niedostępność Groq → czat 503, reszta bez zmian
 - [ ] Restart bazy → serwisy odzyskują połączenie automatycznie

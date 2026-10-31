@@ -1,6 +1,6 @@
 # EPIC-11 — Bezpieczeństwo
 
-**Faza:** 6 (tydzień 17–18) · **Kamień milowy:** M5 · **Estymata:** ~48 h
+**Faza:** 0–6 (praca ciągła, przegląd w tyg. 38–40) · **Kamień milowy:** M5 · **Estymata:** ~50 h
 
 **Cel epiku:** systematyczne zabezpieczenie systemu i **udokumentowany audyt** — rozdział pracy
 o bezpieczeństwie z raportem przed/po. Część zadań realizowana na bieżąco w epikach E02–E10;
@@ -12,7 +12,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ### I-110 — Hardening nagłówków i konfiguracji (wszystkie serwisy)
 
-**Etykiety:** `security` `P1` · **Estymata:** 5 h · **Zależności:** I-006
+**Etykiety:** `security` `P0` · **Estymata:** 5 h · **Zależności:** I-006
 
 **Zadania:**
 - [ ] Helmet z pełną CSP we wszystkich serwisach i na gatewayu
@@ -56,7 +56,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ### I-112 — Audyt uwierzytelniania i sesji
 
-**Etykiety:** `security` `P1` · **Estymata:** 6 h · **Zależności:** I-011, I-017
+**Etykiety:** `security` `P0` · **Estymata:** 6 h · **Zależności:** I-011, I-017
 
 **Zadania:**
 - [ ] Weryfikacja algorytmu JWT — odrzucenie tokenu z `alg: none` i `alg: HS256` podpisanego innym kluczem
@@ -70,14 +70,14 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 **Kryteria akceptacji:**
 - [ ] Token z `alg: none` → 401
 - [ ] Zmodyfikowany payload → 401
-- [ ] Cookie ma wszystkie wymagane atrybuty (weryfikacja nagłówka `Set-Cookie`)
-- [ ] Zestaw testów w `__tests__/security/auth.test.js`
+- [ ] Cookie ma atrybuty z §2.8: Secure=true dla produkcji, lokalny dev/test HTTP dopuszcza false; Path zgadza się przy ustawianiu i usuwaniu
+- [ ] Zestaw testów w `__tests__/security/auth.test.ts`
 
 ---
 
 ### I-113 — Audyt walidacji danych wejściowych
 
-**Etykiety:** `security` `P1` · **Estymata:** 6 h · **Zależności:** wszystkie serwisy
+**Etykiety:** `security` `P0` · **Estymata:** 6 h · **Zależności:** I-010, I-024, I-045, I-055, I-066, I-075, I-089
 
 **Zadania:**
 - [ ] Przegląd wszystkich endpointów `POST`/`PATCH`/`PUT` pod kątem walidatorów
@@ -96,7 +96,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ### I-114 — Weryfikacja rate limitingu
 
-**Etykiety:** `security` `P1` · **Estymata:** 4 h · **Zależności:** I-017, I-049
+**Etykiety:** `security` `P0` · **Estymata:** 4 h · **Zależności:** I-017, I-049
 
 **Zadania:**
 - [ ] Weryfikacja limitów na wszystkich wrażliwych trasach (wg tabeli w [06-bezpieczenstwo.md](../06-bezpieczenstwo.md))
@@ -162,7 +162,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ### I-117 — Bezpieczeństwo zależności i sekretów
 
-**Etykiety:** `security` `P1` · **Estymata:** 3 h · **Zależności:** I-007
+**Etykiety:** `security` `P0` · **Estymata:** 3 h · **Zależności:** I-007
 
 **Zadania:**
 - [ ] `npm audit --audit-level=high` w CI (blokuje merge)
@@ -182,7 +182,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ### I-118 — Bezpieczeństwo kontenerów i konfiguracja produkcyjna
 
-**Etykiety:** `security` `infra` `P2` · **Estymata:** 4 h · **Zależności:** I-002
+**Etykiety:** `security` `infra` `P1` · **Estymata:** 4 h · **Zależności:** I-002
 
 **Zadania:**
 - [ ] `USER node` we wszystkich Dockerfile'ach (brak root)

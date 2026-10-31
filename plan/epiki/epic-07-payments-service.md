@@ -1,6 +1,6 @@
 # EPIC-07 — payments-service
 
-**Faza:** 3 (tydzień 11–13) · **Kamień milowy:** M3 · **Estymata:** ~38 h · **Port:** 3005
+**Faza:** 3 (tydzień 24–32) · **Kamień milowy:** M3 · **Estymata:** ~46 h · **Port:** 3005
 
 **Cel epiku:** integracja ze Stripe w trybie testowym — bezpieczna, idempotentna obsługa płatności
 i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`).**
@@ -14,26 +14,34 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** użytkownik płaci za zamówienie przez hostowaną stronę Stripe.
 
 **Zadania:**
-- [ ] Modele `Payment`, `Refund`, `ProcessedWebhook` + migracja
+- [ ] Modele `Payment`, `Refund`, `ProcessedWebhook`, lokalny `OutboxEvent` + migracja
 - [ ] `POST /api/v1/payments/checkout` — pobranie zamówienia z orders-service (`/internal`), utworzenie sesji Stripe
 - [ ] **Kwota pobierana z orders-service, nigdy z żądania klienta**
 - [ ] `client_reference_id` = `orderId`, metadane z `userId`
 - [ ] `success_url` / `cancel_url` z konfiguracji
 - [ ] Zapis `Payment` w statusie `CREATED` z `stripeSessionId`
 - [ ] Idempotency key Stripe = `orderId` (ochrona przed podwójną sesją przy podwójnym kliknięciu)
+- [ ] Przed zewnętrznym wywołaniem trwały Payment z kluczem, hash/payloadem i stałym expires_at; konkurencyjne żądania odczytują ten sam zamiar, nie przeliczają parametrów
+- [ ] Awaria po sukcesie Stripe przed zapisem stripeSessionId → ponowne create z identycznym kluczem/payloadem odzyskuje odpowiedź; automatyczne ponowienia tylko do creationRetryUntil (25 min)
+- [ ] Po tym oknie brak ID trafia do requiresReview i uzgodnienia z webhookiem/operatorem; bez nowego klucza i nowego expires_at, które mogłyby utworzyć drugą sesję
 - [ ] Waluta PLN, kwoty w groszach
+- [ ] MVP: płatności kartą, jedna sesja na zamówienie; expires_at ustawione na 60 min i zapisane jako sessionExpiresAt
+- [ ] Przed utworzeniem sesji ponowna kontrola właściciela, statusu i terminu pierwszej dostawy ≥48 h; błąd utworzenia pozostawia zamówienie do ponowienia, bez fikcyjnego anulowania
+- [ ] Rate limit checkoutu i podstawowe logi/zgodność kwoty obowiązują w P0; rozszerzone alerty pozostają I-070
+- [ ] Powrót przez cancel_url jedynie opuszcza Checkout. Nie zamyka sesji i nie anuluje zamówienia; ponowne wejście odzyskuje tę samą otwartą sesję
 
 **Kryteria akceptacji:**
 - [ ] Sesja tworzy się z poprawną kwotą i pozycjami
 - [ ] Podwójne wywołanie dla tego samego zamówienia → ta sama sesja, nie dwie
-- [ ] Kwota w body żądania jest ignorowana (test bezpieczeństwa)
+- [ ] Restart między utworzeniem sesji w Stripe i lokalnym zapisem ID odzyskuje tę samą sesję; retry zachowuje identyczne parametry
+- [ ] Pole kwoty spoza kontraktu → 400; kwota sesji pochodzi wyłącznie z zamówienia
 - [ ] Zamówienie w statusie innym niż `PENDING_PAYMENT` → 409
 
 ---
 
 ### I-066 — Webhook Stripe z weryfikacją podpisu
 
-**Etykiety:** `backend` `security` `P0` · **Estymata:** 8 h · **Zależności:** I-065
+**Etykiety:** `backend` `security` `P0` · **Estymata:** 14 h · **Zależności:** I-065, I-005
 
 > Najbardziej wrażliwy endpoint w systemie. Brak weryfikacji podpisu = możliwość
 > potwierdzenia dowolnego zamówienia przez atakującego bez płacenia.
@@ -43,11 +51,15 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Zadania:**
 - [ ] `POST /api/v1/payments/webhook` z `express.raw({ type: 'application/json' })` — **surowe body wymagane do weryfikacji podpisu**
 - [ ] `stripe.webhooks.constructEvent(rawBody, signature, webhookSecret)` — odrzucenie przy błędzie
-- [ ] **Idempotencja:** zapis `event.id` w `ProcessedWebhook`, powtórka → 200 bez efektu
-- [ ] Obsługa `checkout.session.completed` → `Payment.SUCCEEDED` + zdarzenie `payment.succeeded`
-- [ ] Obsługa `checkout.session.expired` i `payment_intent.payment_failed` → `payment.failed`
+- [ ] Gateway przepuszcza trasę bez access JWT i bez zmiany bajtów body; weryfikacja podpisu w payments-service
+- [ ] **Idempotencja:** `event.id` w `ProcessedWebhook`, zmiana Payment i outbox w jednej transakcji; powtórka → 200 bez efektu
+- [ ] `checkout.session.completed` z payment_status=paid i zgodną kwotą/walutą → SUCCEEDED + payment.succeeded
+- [ ] `checkout.session.expired` → EXPIRED + payment.expired, o ile płatność nie jest już potwierdzona
+- [ ] `payment_intent.payment_failed` → zapis nieudanej próby i payment.failed, bez zamykania sesji, bez anulowania zamówienia i bez cofania SUCCEEDED
+- [ ] Wspólna idempotentna funkcja uzgodnienia stanu dla webhooka i I-071: blokada/warunkowa aktualizacja Payment, pojedynczy efekt i outbox nawet dla różnych event.id tego samego sukcesu
 - [ ] Obsługa `charge.refunded` → aktualizacja statusu
-- [ ] Zwrot 200 **przed** ciężkim przetwarzaniem (Stripe wymaga szybkiej odpowiedzi)
+- [ ] Zwrot 200 dopiero po poprawnej weryfikacji i trwałym zapisie transakcji; wysyłka do Streams oraz dalsze efekty poza requestem
+- [ ] Brak możliwości zapisu → 5xx, żeby Stripe mógł ponowić; restart po odpowiedzi nie gubi zdarzenia
 - [ ] Konfiguracja `stripe listen --forward-to` dla developmentu
 
 **Kryteria akceptacji:**
@@ -55,13 +67,14 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 - [ ] Żądanie ze sfałszowanym podpisem → 400
 - [ ] Ten sam `event.id` dwa razy → jedna zmiana stanu (test idempotencji)
 - [ ] Pełna ścieżka z kartą testową `4242 4242 4242 4242` kończy się statusem `CONFIRMED`
-- [ ] Karta odrzucana `4000 0000 0000 0002` → `payment.failed` → zamówienie `CANCELLED`
+- [ ] Karta odrzucana, następnie poprawna karta w tej samej sesji → zamówienie CONFIRMED bez wcześniejszego anulowania
+- [ ] Wygaśnięcie potwierdzone przez Stripe anuluje nieopłacone zamówienie; opóźnione/nieuporządkowane zdarzenia nie cofają SUCCEEDED
 
 ---
 
 ### I-067 — API statusu płatności
 
-**Etykiety:** `backend` `P1` · **Estymata:** 4 h · **Zależności:** I-066
+**Etykiety:** `backend` `P0` · **Estymata:** 4 h · **Zależności:** I-066
 
 **Cel:** klient i inne serwisy sprawdzają stan płatności.
 
@@ -79,13 +92,14 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 
 ---
 
-### I-068 — Zwroty (refunds)
+### I-068 — Anulowanie i zwroty (rozszerzenie)
 
-**Etykiety:** `backend` `P2` · **Estymata:** 6 h · **Zależności:** I-066
+**Etykiety:** `backend` `P2` · **Estymata:** 8 h · **Zależności:** I-066
 
 **Cel:** obsługa anulowania opłaconego zamówienia.
 
 **Zadania:**
+- [ ] Przed dodaniem ręcznego cancel: protokół zamknięcia otwartej sesji Stripe i rozstrzygnięcia wyścigu z zapłatą; zapłacona sesja wymaga jawnej kompensacji
 - [ ] `POST /api/v1/admin/payments/:id/refund` — pełny lub częściowy
 - [ ] Konsument `order.cancelled` dla zamówień opłaconych → automatyczny zwrot (kompensacja sagi)
 - [ ] Zapis `Refund` z `stripeRefundId`
@@ -142,18 +156,20 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 
 ---
 
-### I-071 — Rekoncyliacja płatności
+### I-071 — Minimalne uzgadnianie stanu płatności
 
-**Etykiety:** `backend` `P3` · **Estymata:** 3 h · **Zależności:** I-066
+**Etykiety:** `backend` `P0` · **Estymata:** 3 h · **Zależności:** I-066
 
-**Cel:** wykrycie płatności, których webhook nie dotarł (Redis Pub/Sub nie gwarantuje dostarczenia).
+**Cel:** wykrycie płatności, których webhook Stripe nie dotarł lub nie został poprawnie obsłużony; mechanizm uzupełnia Streams i outbox.
 
 **Zadania:**
-- [ ] Zadanie cykliczne (co 15 min): dla `Payment` w statusie `CREATED` starszych niż 10 min — odpytanie Stripe API o rzeczywisty status
-- [ ] Aktualizacja stanu i publikacja brakującego zdarzenia
+- [ ] Co 15 min: nierozstrzygnięte CREATED/PROCESSING po sessionExpiresAt lub z podejrzanie długim oczekiwaniem → odczyt sesji Stripe
+- [ ] Wspólna funkcja z I-066 potwierdza paid albo expired i atomowo zapisuje outbox; przejściowy błąd API pozostawia stan nierozstrzygnięty
+- [ ] Dla brakującego stripeSessionId odzyskanie create z utrwalonego zamiaru w dozwolonym oknie; poza nim requiresReview zamiast tworzenia nowej sesji
+- [ ] Podpisany webhook odnajduje Payment po client_reference_id/orderId i może uzupełnić brakujące ID sesji po awarii zapisu
 - [ ] Raport rozbieżności w logach
-- [ ] `GET /api/v1/admin/payments/reconciliation` — lista rozbieżności
+- [ ] Bez panelu administracyjnego w MVP; potrzebne są rozstrzygnięcie zaległej sesji, logi i ponowienia, nie rozbudowany dashboard
 
 **Kryteria akceptacji:**
-- [ ] Symulacja utraconego webhooka → rekoncyliacja naprawia stan w ciągu 15 min
+- [ ] Przy dostępnym Stripe symulacja utraconego webhooka → rekoncyliacja rozstrzyga stan w ciągu 15 min
 - [ ] Zadanie nie generuje duplikatów zdarzeń (idempotencja)

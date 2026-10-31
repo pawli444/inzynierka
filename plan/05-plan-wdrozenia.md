@@ -1,202 +1,171 @@
 # 05. Plan wdrożenia
 
-Harmonogram zakłada **20 tygodni** pracy w wymiarze ok. 15–20 h/tydzień (typowy semestr
-z pracą inżynierską). Skaluj proporcjonalnie do własnych realiów.
+Plan zachowuje siedem mikroserwisów, doradcę AI i porównanie MILP/GA. Podstawą
+harmonogramu jest suma estymat zadań, a nie założenie, że całość zmieści się w semestrze.
+Estymaty są orientacyjne; po pierwszych kilku zadaniach przelicz je według własnego tempa.
 
----
+**Wariant roboczy: 44 tygodnie przy 18 h/tydzień**, czyli 792 h dostępnego czasu.
+Zakres obowiązkowy to P0 + P1; do jego estymaty dolicz co najmniej 20% na naukę,
+integrację i poprawki. Aktualne sumy są w [backlogu](epiki/README.md).
+Przy 15 lub 20 h/tydzień przelicz czas jako `(estymata × 1,20) / godziny tygodniowo`.
+20 tygodni przy 15–20 h daje tylko 300–400 h: nie deklarujemy pełnego MVP w tym budżecie.
+Jeśli termin jest sztywny, zmiana obowiązkowego zakresu wymaga uzgodnienia z promotorem.
 
-## 5.1. Zasada nadrzędna: pionowy plaster (vertical slice)
+## 5.1. Sposób pracy i kolejność
 
-Najczęstszy błąd w projektach mikroserwisowych: budowanie siedmiu pustych serwisów naraz,
-z których żaden nie działa end-to-end. **Rób odwrotnie:**
+Buduj działającymi fragmentami: API funkcji → odpowiadający ekran → test → demonstracja.
+Numer epiku grupuje temat, ale nie oznacza, że musisz skończyć cały epik przed następnym.
+Przykład: I-010/I-011 oraz I-095/I-096 tworzą wspólnie pierwsze działające logowanie.
+Reset hasła I-016 poczeka na transport e-mail I-075, bez blokowania profilu i menu.
 
-```
-Faza 1  →  Rejestracja + profil + jeden posiłek w bazie + wyświetlenie w UI  ← DZIAŁA
-Faza 2  →  ...rozszerz o generowanie planu                                    ← DZIAŁA
-Faza 3  →  ...rozszerz o zamówienie i płatność                                ← DZIAŁA
-```
-
-Po każdej fazie system musi się uruchamiać jednym `docker compose up` i dawać się zademonstrować.
-
----
+- Wybieraj zadanie dopiero po wykonaniu jego zależności; P0 ma pierwszeństwo przy remisie.
+- E10 (frontend), E11 (bezpieczeństwo), E12 (testy) oraz dokumentacja działają przez cały projekt.
+- Tygodnie poniżej oznaczają plan pracy, nie obowiązek wykonywania opcjonalnych P2/P3.
+- Estymaty E11/E12 obejmują przygotowanie narzędzi, uzupełnianie i końcowy przegląd.
+  Testy funkcji powstają przy jej implementacji; nie pisz ich drugi raz w końcowej fazie.
+- Zacznij zbieranie danych menu w fazie 0; import i walidację zamknij przed optymalizacją.
+- Po każdej fazie system uruchamia się przez Docker Compose i ma działającą demonstrację.
 
 ## 5.2. Fazy
 
-### Faza 0 — Fundament (tydzień 1–2)
+### Faza 0 — Fundament (tydzień 1–3)
 
-**Cel:** działający szkielet, na którym da się dokładać funkcje bez tarcia.
+- I-001…I-007: monorepo TypeScript, Node.js 24 LTS, Docker, wspólne biblioteki i gateway.
+- Kontrakty DTO/OpenAPI i routing według dokumentu 02, zamiast niezależnych nazw tras.
+- Redis Streams: adapter, grupy, potwierdzenia, odzyskiwanie pending i retry/DLQ.
+- Początek I-120: narzędzia testowe i prawdziwy Redis do testowania dostarczenia zdarzeń.
+- I-008: podstawowe polecenia operacyjne; seed/benchmark nie są ukończone, dopóki nie mają implementacji.
+- Projekt CSV i dokumentowanie źródeł danych, bez czekania na pełny interfejs.
 
-- Monorepo z npm workspaces, ESLint + Prettier, konwencja commitów
-- `docker-compose.yml`: PostgreSQL, Redis, Adminer, MailHog
-- `libs/common`: logger (pino), obsługa błędów, middleware `requestId`, klient Redis, event bus
-- Szablon mikroserwisu + skrypt generujący nowy serwis z szablonu
-- api-gateway z routingiem i health checkami
-- CI (GitHub Actions): lint + testy na każdy push
-- `.env.example` ze wszystkimi zmiennymi (bez wartości!)
+**M0:** gateway + pierwszy serwis + bazy startują, health i bazowe CI działają.
 
-**Kamień milowy M0:** `docker compose up` podnosi gateway + 1 serwis, `/health` zwraca 200.
+### Faza 1 — Konto, profil i katalog (tydzień 4–11)
 
----
+- I-010/I-011/I-017: logowanie, odświeżanie sesji, podstawowa ochrona logowania.
+- I-012…I-015: kalkulator, profil 18+, restrykcje, adresy; MVP ma 5 posiłków dziennie.
+- I-020…I-024: modele, CRUD, dane startowe min. 160 posiłków (docelowo 300), walidacja.
+- I-095…I-098 i podstawowe I-105: logowanie, kreator profilu, menu, panel CRUD posiłków.
+- Początek I-106 i audytów E11: błędy, kontrola dostępu, sesje i walidacja.
 
-### Faza 1 — Tożsamość i katalog (tydzień 3–5)
+**M1:** użytkownik rejestruje się, zapisuje profil i restrykcje, przegląda menu;
+administrator zarządza posiłkami. Dane przechodzą walidację i mają reprezentatywne
+wykonalne przykłady; znane są także przykłady niewykonalne.
 
-**Cel:** użytkownik może się zarejestrować, uzupełnić profil i zobaczyć menu.
+### Faza 2 — Optymalizacja i doradca AI (tydzień 12–23)
 
-- users-service: rejestracja, logowanie, bcrypt, JWT + rotowany refresh token
-- Kalkulator BMR/TDEE/makro (Mifflin-St Jeor) — **z testami jednostkowymi na przykładach z literatury**
-- Profil żywieniowy, alergie, preferencje, adresy
-- menu-service: CRUD posiłków, kategorie, alergeny, filtrowanie, paginacja
-- **Seed 150+ posiłków ze zróżnicowaną kalorycznością** (bez tego optymalizacja nie ma sensu)
-- Frontend: layout, routing, formularze rejestracji/logowania, kreator profilu, lista menu
+1. I-030: niezależny ewaluator, wspólne C1–C9, Z i normalizacja.
+2. I-031/I-032: baseline i filtrowanie; brak historii zamówień nie blokuje generacji.
+3. I-033/I-034/I-035: MILP, GA i wybór strategii, worker oraz kontrolowane limity czasu.
+4. I-045/I-046/I-051 i I-100: generacja, błędy, prezentacja i akceptacja poprawnego planu.
+5. I-036: infrastruktura benchmarku i pilotaż; I-038: strojenie tylko na tuning.
+6. I-038 kalibruje też wspólne wagi wyłącznie na tuning. I-037 przygotowuje generator raportu; I-039 wykonuje finalne badanie na evaluation
+   narzędziem z I-036 przy 10 s oraz osobno 4 s; I-040 wybiera metodę dla budżetu aplikacyjnego.
+7. I-048/I-049/I-102: doradca AI z zabezpieczeniami i ograniczeniem przekazywanych danych.
 
-**Kamień milowy M1:** rejestracja → profil → wyliczone TDEE widoczne w UI → przeglądanie menu.
+**M2:** użytkownik dostaje poprawny plan albo konkretny błąd, może go zaakceptować
+i porozmawiać z AI. Istnieje rzetelny raport porównawczy. Cel typowego p95 generacji
+wynosi 3 s; cały request ma limit 8 s i nie akceptuje naruszeń C1–C9.
 
----
+I-045 można integrować przed końcowym badaniem; I-040 ustawia później zwycięską
+strategię domyślną. Zapisuj wyniki negatywne i brak istotnych różnic bez dobierania
+scenariuszy pod oczekiwanego zwycięzcę.
 
-### Faza 2 — Rekomendacje i optymalizacja (tydzień 6–10) ⭐ **NAJWAŻNIEJSZA**
+### Faza 3 — Zamówienie, płatność i e-mail (tydzień 24–32)
 
-**Cel:** silnik generujący jadłospis + badanie porównawcze.
+- I-055/I-056/I-057: świeżo zweryfikowany plan, idempotentne zamówienie, podstawowe statusy admina, outbox i replay.
+- I-065/I-066/I-067/I-071: jedna sesja Stripe na zamówienie, podpis webhooka, atomowy zapis i uzgadnianie nierozstrzygniętych sesji.
+- I-058: obsługa zdarzeń płatności przez Streams, idempotentne przejścia zamówienia.
+- I-075…I-078: transport, szablony i trwała kolejka e-mail; lokalnie MailHog.
+- I-016 po I-075: reset hasła. I-069: mock płatności do CI/k6.
+- I-103/I-104: akceptacja planu, adres, płatność, wynik i podstawowa historia zamówień.
+- Testy odbiorcy offline, crash przed XACK, pełnego replay Redis, dwóch zamówień na plan i nieudanej próby płatności zakończonej sukcesem.
 
-Kolejność wewnątrz fazy jest istotna:
+**M3:** płatność testowa zmienia zamówienie i tworzy e-mail; awaria odbiorcy nie gubi
+informacji o płatności. Minimum jednej rzeczywistej próby SendGrid przed zamknięciem
+integracji; nie zakładamy stałego darmowego planu. Kupony, subskrypcje i zwroty po
+opłaceniu są rozszerzeniami, nie zależnościami podstawowego checkoutu. Ręczne anulowanie
+aktywnej sesji również pozostaje rozszerzeniem; cancel_url jedynie wraca do aplikacji.
 
-1. **Ewaluator planu** (`evaluatePlan`) — wspólna funkcja oceny. **Pisz ją pierwszą**,
-   przed jakimkolwiek solverem. Bez wspólnej miary nie da się porównać algorytmów.
-2. **Baseline zachłanny** — najprostsza działająca generacja planu, punkt odniesienia i fallback.
-3. **Content-based filtering** — przygotowanie puli posiłków.
-4. **MILP** (`glpk.js`) — model, linearyzacja, limit czasu, obsługa braku rozwiązania.
-5. **GA** — reprezentacja, fitness, operatory, warunki stopu.
-6. **Harness benchmarkowy** — 10 scenariuszy × 30 powtórzeń × 3 algorytmy, zapis do CSV i bazy.
-7. **Strojenie GA** — grid search parametrów.
-8. **Analiza i raport** — tabele, wykresy, testy statystyczne, wybór algorytmu.
-9. **Wdrożenie zwycięzcy** za flagą `OPTIMIZER_STRATEGY`.
-10. **Doradca AI (Groq)** — czat z kontekstem profilu i planu, rate limit, filtr tematyczny.
+### Faza 4 — Dostawy (tydzień 33–35)
 
-**Kamień milowy M2:** użytkownik klika „Generuj plan” i po < 3 s widzi tygodniowy jadłospis
-zgodny z celem; istnieje raport porównawczy z liczbami.
+- I-085/I-086: dostawy z zamówienia, geokodowanie jego migawki adresu, macierz ORS i cache.
+- I-087/I-089: nearest neighbor, API oraz prosty widok kuriera bez mapy.
+- Jeden kurier i jedna trasa dziennie; liczba punktów zgodna z limitem konta ORS.
+- Co najmniej jedna rzeczywista próba ORS; powtarzalne testy używają mocka.
 
-> To jest faza, której **nie wolno kompresować**. Jeśli harmonogram się sypie,
-> tnij zakres w fazach 3–4, nigdy tutaj — bo to jest treść pracy dyplomowej.
+**M4:** administrator generuje trasę, kurier widzi przystanki i oznacza realizację,
+a status zamówienia uwzględnia zakończone dostawy.
 
----
+### Faza 5 — Domknięcie interfejsu (tydzień 36–37)
 
-### Faza 3 — Zamówienia, płatności, powiadomienia (tydzień 11–13)
+- Domknięcie I-106/I-107: błędy, stany puste, klawiatura, wersja mobilna.
+- Sprawdzenie całej ścieżki użytkownika i podstawowego panelu administratora.
+- Rozbudowane panele, mapa i re-optymalizacja nie są warunkiem tej fazy.
 
-- orders-service: zamówienie z planu, pozycje per dzień, maszyna stanów, outbox
-- payments-service: Stripe Checkout Session, webhook z weryfikacją podpisu, idempotencja
-- notifications-service: szablony e-mail, kolejka, retry, SendGrid (dev: MailHog)
-- Saga: `order.created` → płatność → `payment.succeeded` → `order.confirmed` → e-mail
-- Obsługa ścieżki negatywnej: `payment.failed` → anulowanie zamówienia + e-mail
-- Frontend: koszyk/podsumowanie, przekierowanie do Stripe, strony sukcesu/anulowania, historia zamówień
+### Faza 6 — Końcowa weryfikacja jakości (tydzień 38–40)
 
-**Kamień milowy M3:** pełna ścieżka zakupowa z testową kartą Stripe `4242 4242 4242 4242`
-kończy się e-mailem potwierdzającym.
+- Domknięcie E11: kontrola dostępu, sesje, rate limiting, walidacja, ZAP i raport poprawek.
+- Domknięcie I-121/I-122 i I-124/I-125: pokrycie, integracja, k6 i pomiary przed/po.
+- CRUD: cel p95 <500 ms przy 100 VU. Generowanie: osobny pomiar i test 1/2/4 równoległych operacji.
+- Mierz CPU/RAM i faktyczną granicę wydajności; 200/500 VU to test przeciążenia, nie obietnica pojemności.
 
----
+**M5:** raporty bezpieczeństwa i wydajności, brak nierozwiązanych High/Critical,
+wszystkie odstępstwa od celów wydajności opisane. Testy nie wywołują płatnych API.
 
-### Faza 4 — Dostawy (tydzień 14)
+### Faza 7 — Dokumentacja i demonstracja (tydzień 41–44)
 
-- Geokodowanie adresów przez ORS przy zapisie
-- Generowanie dostaw z potwierdzonego zamówienia
-- Macierz odległości ORS + cache (obowiązkowo — limity API!)
-- Nearest neighbor, opcjonalnie 2-opt + porównanie
-- Widok trasy dla kuriera (lista przystanków, opcjonalnie mapa Leaflet)
+- I-130: konfiguracja zbliżona do produkcyjnej z TLS i backupem; można ją sprawdzić lokalnie.
+- I-132: analiza kosztów z podaną datą i założeniami, wariant chmurowy może być wyliczeniem.
+- I-133…I-136: końcowy przegląd OpenAPI, diagramów, README i materiałów zbieranych przez cały projekt.
+- I-137: próbne demo i nagranie zapasowe.
+- I-131 (deployment online) tylko jako osobne rozszerzenie P2; nie blokuje pracy ani demo lokalnego.
 
-**Kamień milowy M4:** dla dnia z ≥ 10 dostawami system generuje trasę z sekwencją i ETA.
+**M6:** kompletna dokumentacja, wyniki badania, lokalne demo i plan awaryjny.
 
----
+## 5.3. Harmonogram i kamienie milowe
 
-### Faza 5 — Dopracowanie frontendu i UX (tydzień 15–16)
-
-- Panel administratora (CRUD menu, podgląd zamówień, podgląd benchmarków)
-- Podmiana pojedynczego posiłku w planie (re-optymalizacja z blokadą pozostałych)
-- Stany ładowania, obsługa błędów, komunikaty, walidacja formularzy
-- Responsywność (mobile-first), podstawowa dostępność (a11y): kontrast, focus, aria-label
-- Ekran „dlaczego taki plan?” — wyjaśnienie doboru posiłków (bardzo dobrze wygląda na obronie)
-
----
-
-### Faza 6 — Bezpieczeństwo i wydajność (tydzień 17–18)
-
-- Audyt OWASP Top 10 (ręczna checklista) + skan OWASP ZAP baseline i full
-- Naprawa znalezionych podatności + **raport przed/po** (to gotowy rozdział pracy)
-- Testy k6: smoke → load (100 VU) → stress (500 VU) → spike (1000 VU)
-- Optymalizacja wąskich gardeł: indeksy, cache Redis, connection pooling
-- Uzupełnienie pokrycia testami do ≥ 70 % logiki domenowej
-
-**Kamień milowy M5:** brak podatności High/Critical, p95 < 500 ms przy 200 VU.
-
----
-
-### Faza 7 — Wdrożenie i praca dyplomowa (tydzień 19–20)
-
-- Konfiguracja deploymentu (Railway.app lub AWS ECS) — przynajmniej jedno środowisko online
-- Porównanie kosztów i możliwości: lokalnie vs. chmura (rozdział pracy)
-- README, dokumentacja API (OpenAPI), diagramy (C4: kontekst, kontenery, komponenty)
-- Kompletowanie pracy: wyniki badania, wykresy, wnioski, kierunki rozwoju
-- Przygotowanie demo na obronę + scenariusz awaryjny (nagranie wideo, gdyby padł internet)
-
----
-
-## 5.3. Harmonogram zbiorczy
-
-| Tydzień | Faza | Główny rezultat |
+| Tygodnie | Faza | Kamień milowy |
 |---|---|---|
-| 1–2 | 0 — Fundament | Szkielet, Docker, CI |
-| 3–5 | 1 — Tożsamość i katalog | Auth + profil + menu + seed |
-| 6–10 | 2 — **Optymalizacja** | Solvery, benchmark, raport, AI |
-| 11–13 | 3 — Zamówienia | Orders + Stripe + e-maile |
-| 14 | 4 — Dostawy | Trasy ORS |
-| 15–16 | 5 — Frontend | Panel admina, UX, podmiana posiłku |
-| 17–18 | 6 — Bezpieczeństwo | ZAP, k6, poprawki |
-| 19–20 | 7 — Wdrożenie | Chmura, dokumentacja, praca |
+| 1–3 | 0 — Fundament | M0: Docker, gateway, wspólne biblioteki, bazowe CI |
+| 4–11 | 1 — Konto i katalog | M1: profil, restrykcje, menu, sprawdzone dane |
+| 12–23 | 2 — Optymalizacja i AI | M2: poprawny plan, akceptacja, AI i raport badawczy |
+| 24–32 | 3 — Zamówienia | M3: zamówienie, Stripe, e-mail, odporna komunikacja |
+| 33–35 | 4 — Dostawy | M4: ORS, trasa i podstawowa obsługa kuriera |
+| 36–37 | 5 — Interfejs | Ukończona podstawowa ścieżka i stany graniczne |
+| 38–40 | 6 — Weryfikacja | M5: raporty ZAP i k6, usunięte błędy |
+| 41–44 | 7 — Dokumentacja | M6: materiały pracy, instrukcja i próbne demo |
 
-## 5.4. Kamienie milowe
+To harmonogram od początku projektu, bez oceny aktualnego stanu kodu. Wykonanych
+zadań nie realizujesz ponownie; po ich weryfikacji planujesz tylko pozostały nakład.
 
-| ID | Termin | Definicja ukończenia |
-|---|---|---|
-| **M0** | koniec tyg. 2 | `docker compose up` → gateway + serwis + `/health` = 200 |
-| **M1** | koniec tyg. 5 | Rejestracja → profil → TDEE → menu w UI |
-| **M2** | koniec tyg. 10 | Generowanie planu < 3 s + raport porównawczy algorytmów |
-| **M3** | koniec tyg. 13 | Zamówienie + płatność testowa + e-mail |
-| **M4** | koniec tyg. 14 | Zoptymalizowana trasa dostaw |
-| **M5** | koniec tyg. 18 | Raport ZAP bez High/Critical + raport k6 |
-| **M6** | koniec tyg. 20 | Wdrożenie w chmurze + kompletna dokumentacja |
+## 5.4. Rejestr ryzyk
 
-## 5.5. Rejestr ryzyk
+| Ryzyko | Działanie |
+|---|---|
+| Niedoszacowanie czasu i nauka nowych narzędzi | Co najmniej 20% rezerwy, podsumowanie faktycznych godzin co 2 tygodnie |
+| Niekompletne dane lub brak wykonalnych przykładów | Wczesny CSV, I-023 przed E04, znane poprawne plany i znany przypadek niewykonalny |
+| Solver przekracza czas | Worker, całkowity deadline, ograniczona współbieżność, ewaluator wyniku |
+| Limity/ceny usług zewnętrznych | Mocki w testach, konfigurowalne limity, źródła i daty, budżet rzeczywistych prób |
+| Zagubienie lub duplikacja zdarzenia | Outbox, Streams, grupy, ACK po transakcji, idempotencja, DLQ i testy restartu |
+| Za duży zakres | Odkładanie P2/P3; zmiana siedmiu serwisów/AI/badania wyłącznie po uzgodnieniu wymagań |
+| Brak różnic w badaniu | Rzetelny wynik i analiza ograniczeń; brak wymuszania potwierdzenia hipotez |
+| Utrata danych | Git, kopie bazy, surowe wyniki i odtworzenie środowiska |
 
-| # | Ryzyko | P | Wpływ | Mitygacja |
-|---|---|---|---|---|
-| R1 | **Za mało lub zbyt jednorodne dane menu** → optymalizacja bez sensu, brak różnic między algorytmami | Wysokie | Krytyczny | Seed 300 posiłków z rozrzutem kalorycznym; walidacja rozkładu przed fazą 2 |
-| R2 | MILP nie skaluje się / zawiesza request | Średnie | Wysoki | Twardy `tmlim`, przycięcie puli przez CBF, fallback zachłanny |
-| R3 | Wyczerpanie limitów darmowych API (ORS, Groq, SendGrid) podczas testów obciążeniowych | Wysokie | Średni | Cache + mocki w testach; k6 nie dotyka zewnętrznych API |
-| R4 | Rozrost zakresu — 7 serwisów to dużo dla jednej osoby | Wysokie | Wysoki | Rygorystyczny podział MVP/rozszerzenia; delivery i admin to pierwsze kandydatury do cięcia |
-| R5 | Złożoność Dockera i sieci pochłania czas | Średnie | Średni | Faza 0 zamknięta w 2 tyg.; przy problemach — tryb lokalny bez konteneryzacji jako plan B |
-| R6 | Niespójność danych między serwisami (brak transakcji rozproszonych) | Średnie | Średni | Outbox + idempotencja + snapshoty danych w zamówieniu |
-| R7 | Zmiany w API Stripe/Groq w trakcie projektu | Niskie | Średni | Przypięte wersje SDK, warstwa adaptera |
-| R8 | Wyniki badania „nudne” (brak istotnych różnic) | Średnie | Średni | Dodanie trudnych scenariuszy (S8, S9, S10) i baseline'u — różnice ujawnią się na brzegach |
-| R9 | Utrata danych / uszkodzenie repo | Niskie | Krytyczny | GitHub + regularne push, tagowanie po każdym kamieniu milowym |
+## 5.5. Definicja ukończenia
 
-## 5.6. Definicja ukończenia (Definition of Done)
+- Kod TypeScript przechodzi sprawdzenie typów, lint i build.
+- Logika ma odpowiednie testy; endpoint ma sprawdzoną walidację, dostęp i kontrakt OpenAPI.
+- Wynik solvera spełnia C1–C9 albo operacja zwraca udokumentowany błąd.
+- Efekty zdarzeń są idempotentne, a krytyczne publikacje korzystają z outboxu.
+- Zmienne konfiguracji są opisane w `.env.example`; rzeczywiste sekrety nie trafiają do repo.
+- Funkcja startuje w Dockerze i ma obsługę ładowania/błędów w swoim ekranie, jeśli jest potrzebny.
+- Kryteria akceptacji są sprawdzone, a nie tylko odhaczone po utworzeniu pliku.
 
-Zadanie uznaje się za ukończone, gdy:
+## 5.6. Co odkładać, gdy brakuje czasu
 
-- [ ] kod przechodzi lint i buduje się bez ostrzeżeń,
-- [ ] logika domenowa ma testy jednostkowe, endpoint ma test integracyjny (Supertest),
-- [ ] dane wejściowe są walidowane (express-validator), błędy zwracane w standardowym formacie,
-- [ ] endpoint jest udokumentowany w OpenAPI,
-- [ ] brak sekretów w kodzie — wyłącznie `process.env` + wpis w `.env.example`,
-- [ ] serwis startuje w Dockerze i przechodzi health check,
-- [ ] zmiany opisane w commicie zgodnie z konwencją (`feat(users): ...`).
+1. P3: subskrypcje, kupony, mapa, rozbudowane statystyki i dodatkowe warianty algorytmów.
+2. P2: 2-opt, re-optymalizacja posiłku, panele dodatkowe, pełne E2E i deployment online.
+3. Jeżeli P0+P1 nadal nie mieszczą się w terminie, przelicz nakład i uzgodnij zakres pracy.
 
-## 5.7. Kolejność, gdy brakuje czasu (priorytety cięć)
-
-Tnij w tej kolejności — od góry:
-
-1. Panel kuriera z mapą, eksport PDF, subskrypcje cykliczne
-2. 2-opt (zostaw sam nearest neighbor)
-3. Rozbudowany panel administratora (wystarczy CRUD posiłków)
-4. Deployment do chmury (opisz konfigurację teoretycznie, uruchom lokalnie)
-5. delivery-service jako osobny serwis (może stać się modułem orders)
-
-**Nigdy nie tnij:** fazy 2 (optymalizacja + badanie), bezpieczeństwa, testów.
-To są elementy, z których obroni się praca.
+Nie usuwamy samodzielnie delivery-service, AI, porównania algorytmów, podstawowych
+zabezpieczeń ani walidacji poprawności. Powtórnie sprawdź zależności po każdym cięciu.

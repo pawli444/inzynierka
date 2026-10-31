@@ -1,9 +1,9 @@
 # EPIC-13 — Wdrożenie i dokumentacja
 
-**Faza:** 7 (tydzień 19–20) · **Kamień milowy:** M6 · **Estymata:** ~50 h
+**Faza:** 0–7 (dokumentacja ciągła, domknięcie w tyg. 41–44) · **Kamień milowy:** M6 · **Estymata:** ~50 h
 
-**Cel epiku:** system dostępny online, kompletna dokumentacja techniczna oraz materiały
-do pracy dyplomowej i obrony.
+**Cel epiku:** powtarzalne uruchomienie lokalne, kompletna dokumentacja techniczna
+i materiały do obrony. Publiczne wdrożenie I-131 jest rozszerzeniem P2.
 
 ---
 
@@ -16,7 +16,7 @@ do pracy dyplomowej i obrony.
 - [ ] Optymalizacja obrazów: build wieloetapowy, `--omit=dev`, `.dockerignore`
 - [ ] Limity zasobów per serwis (`mem_limit`, `cpus`)
 - [ ] Polityka restartu `unless-stopped`
-- [ ] nginx jako reverse proxy z TLS (Let's Encrypt / certbot)
+- [ ] nginx z TLS: lokalnie certyfikat developerski, publicznie Let's Encrypt/certbot dla własnej domeny
 - [ ] Wolumeny na dane trwałe + skrypt backupu (`pg_dump` z harmonogramem)
 
 **Kryteria akceptacji:**
@@ -53,21 +53,22 @@ do pracy dyplomowej i obrony.
 
 ### I-132 — Analiza porównawcza: lokalnie vs. chmura
 
-**Etykiety:** `docs` `research` `P1` · **Estymata:** 8 h · **Zależności:** I-131
+**Etykiety:** `docs` `research` `P0` · **Estymata:** 8 h · **Zależności:** I-125
 
 **Cel:** rozdział pracy z konkretnymi liczbami, nie ogólnikami.
 
 **Zadania:**
 - [ ] Projekt architektury AWS: ALB → ECS Fargate → RDS Multi-AZ → ElastiCache, Secrets Manager, CloudWatch
-- [ ] **Wyliczenie kosztów z AWS Pricing Calculator** dla 3 wariantów obciążenia (100 / 1000 / 10000 użytkowników)
-- [ ] Porównanie z rzeczywistym kosztem Railway i kosztem sprzętu lokalnego
+- [ ] **Wyliczenie kosztów z AWS Pricing Calculator** dla 3 wariantów z podanym CPU/RAM, replikami, ruchem RPS, bazą, transferem i regionem; liczba kont nie wystarcza do wyceny
+- [ ] Porównanie z wyceną Railway i kosztem sprzętu/energii lokalnej; koszt rzeczywisty Railway tylko jeśli wykonano opcjonalne I-131
 - [ ] Analiza wg kryteriów z [../08-devops-i-chmura.md §8.5](../08-devops-i-chmura.md): skalowalność, dostępność, bezpieczeństwo, TCO, vendor lock-in
-- [ ] **Analiza kosztu architektury mikroserwisowej** — 7 serwisów = 7 instancji; kiedy konsolidacja jest uzasadniona
+- [ ] Analiza kosztu siedmiu procesów/usług i ich replik; rozróżnienie mikroserwisu, kontenera i płatnej jednostki platformy
 - [ ] Rekomendacja z uzasadnieniem
 - [ ] Rozdział `docs/thesis/chmura-vs-lokalnie.md`
 
 **Kryteria akceptacji:**
 - [ ] Każde stwierdzenie o kosztach poparte konkretną kwotą i źródłem
+- [ ] Osobne oznaczenie pomiarów lokalnych, rachunków rzeczywistych i wycen modelowych; data cen i założenia w raporcie
 - [ ] Tabela porównawcza min. 10 kryteriów × 3 warianty
 - [ ] Diagram architektury AWS gotowy do pracy
 
@@ -75,10 +76,11 @@ do pracy dyplomowej i obrony.
 
 ### I-133 — Dokumentacja API (OpenAPI)
 
-**Etykiety:** `docs` `P1` · **Estymata:** 6 h · **Zależności:** wszystkie serwisy
+**Etykiety:** `docs` `P0` · **Estymata:** 6 h · **Zależności:** I-004
 
 **Zadania:**
 - [ ] Specyfikacja OpenAPI 3.0 dla każdego serwisu
+- [ ] Specyfikacja powstaje od pierwszego endpointu; ten issue obejmuje końcowe sprawdzenie kompletności i agregację
 - [ ] `swagger-ui-express` pod `/docs` w każdym serwisie
 - [ ] Agregacja specyfikacji na gatewayu (jedna dokumentacja całości)
 - [ ] Przykłady żądań i odpowiedzi dla każdego endpointu
@@ -94,7 +96,7 @@ do pracy dyplomowej i obrony.
 
 ### I-134 — Diagramy architektury (model C4)
 
-**Etykiety:** `docs` `P1` · **Estymata:** 6 h · **Zależności:** wszystkie serwisy
+**Etykiety:** `docs` `P0` · **Estymata:** 6 h · **Zależności:** I-006, I-035, I-058, I-087
 
 **Zadania:**
 - [ ] Poziom 1 — kontekst systemu (użytkownicy, systemy zewnętrzne)
@@ -115,7 +117,7 @@ do pracy dyplomowej i obrony.
 
 ### I-135 — README i instrukcja uruchomienia
 
-**Etykiety:** `docs` `P0` · **Estymata:** 4 h · **Zależności:** I-130
+**Etykiety:** `docs` `P0` · **Estymata:** 4 h · **Zależności:** I-002, I-006, I-008
 
 **Cel:** osoba trzecia uruchamia projekt bez pytań do autora — recenzent to sprawdzi.
 
@@ -123,7 +125,7 @@ do pracy dyplomowej i obrony.
 - [ ] Opis projektu, funkcje, zrzuty ekranu
 - [ ] Wymagania wstępne i lista kluczy API do zdobycia
 - [ ] Instrukcja krok po kroku: klon → `.env` → `make up` → `make seed` → adres
-- [ ] Konta testowe (klient, admin, kurier) z hasłami
+- [ ] Konta demonstracyjne generowane tylko w środowisku dev/test; sposób ustawienia haseł bez publikowania rzeczywistych sekretów
 - [ ] Instrukcja uruchomienia testów, benchmarków, k6 i ZAP
 - [ ] Sekcja rozwiązywania problemów (typowe błędy: zajęty port, brak klucza API, limit ORS)
 - [ ] Opis struktury repozytorium
@@ -138,7 +140,7 @@ do pracy dyplomowej i obrony.
 
 ### I-136 — Materiały do pracy dyplomowej
 
-**Etykiety:** `docs` `research` `P0` · **Estymata:** 8 h · **Zależności:** I-039, I-125, I-115
+**Etykiety:** `docs` `research` `P0` · **Estymata:** 8 h · **Zależności:** I-039, I-125, I-115, I-132, I-133, I-134
 
 **Cel:** skompletowanie wszystkich wyników w formie gotowej do włączenia do pracy.
 
@@ -163,7 +165,7 @@ do pracy dyplomowej i obrony.
 
 ### I-137 — Przygotowanie demonstracji na obronę
 
-**Etykiety:** `docs` `P1` · **Estymata:** 4 h · **Zależności:** I-131, I-135
+**Etykiety:** `docs` `P1` · **Estymata:** 4 h · **Zależności:** I-135, I-136, I-089, I-102, I-103
 
 **Zadania:**
 - [ ] Scenariusz demo (8–10 min): rejestracja → profil → generowanie planu → **przełączenie algorytmu na żywo** → czat AI → zamówienie → płatność → e-mail → trasa dostawy

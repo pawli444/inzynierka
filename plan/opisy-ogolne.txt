@@ -1,3 +1,9 @@
+MATERIAŁ ŹRÓDŁOWY — PIERWOTNY OPIS PRACY
+Wymagania funkcjonalne (7 mikroserwisów, doradca AI, porównanie algorytmów) pozostają
+obowiązujące. Poniższy zapis zachowano jako materiał źródłowy. Historyczne propozycje
+transportu zdarzeń i darmowych limitów nie są aktualnymi decyzjami technicznymi.
+Bieżący plan, stos i źródła: README.md oraz dokumenty 01–09 i epiki/.
+
 OPIS OGÓLNY
 Aplikacja webowa umożliwiająca zamawianie cateringowego jadłospisu dopasowanego do indywidualnych celów żywieniowych użytkownika (redukcja wagi, przyrost masy mięśniowej, utrzymanie wagi). System oparty na architekturze mikroserwisów, z wbudowanym doradcą AI.
 

@@ -1,6 +1,6 @@
 # EPIC-06 — orders-service
 
-**Faza:** 3 (tydzień 11–13) · **Kamień milowy:** M3 · **Estymata:** ~48 h · **Port:** 3003
+**Faza:** 3 (tydzień 24–32) · **Kamień milowy:** M3 · **Estymata:** ~65 h · **Port:** 3003
 
 **Cel epiku:** przekształcenie zaakceptowanego planu w zamówienie, obsługa cyklu życia
 zamówienia i koordynacja sagi płatniczej.
@@ -9,7 +9,7 @@ zamówienia i koordynacja sagi płatniczej.
 
 ### I-055 — Model zamówienia i składanie zamówienia
 
-**Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-045
+**Etykiety:** `backend` `P0` · **Estymata:** 12 h · **Zależności:** I-051, I-015
 
 **Cel:** użytkownik zamawia wygenerowany plan na wybrany okres.
 
@@ -19,21 +19,29 @@ zamówienia i koordynacja sagi płatniczej.
 - [ ] **Wycena po stronie serwera** — cena z menu-service, **nigdy z żądania klienta**
 - [ ] Snapshot adresu i nazw posiłków w zamówieniu (dane historyczne odporne na zmiany)
 - [ ] Generowanie czytelnego numeru zamówienia (`NP-2026-000123`)
-- [ ] Walidacja: plan należy do użytkownika, ma status `ACCEPTED`, daty w przyszłości
+- [ ] Walidacja właściciela i ACCEPTED oraz `validate-order` z recommendations: aktualne wersje profilu/menu, ceny, dostępność i C1–C9; nieaktualny plan → 409 `PLAN_STALE`, awaria walidacji → 503
+- [ ] Pierwsza dostawa co najmniej 48 h od rozpoczęcia checkoutu; wymaganie sprawdzane przy składaniu i przed otwarciem płatności
 - [ ] Publikacja `order.created` przez outbox
-- [ ] Oznaczenie planu jako `ORDERED`
+- [ ] `Idempotency-Key` wymagany: UNIQUE(userId, key) + hash znormalizowanego żądania; powtórka tego samego → istniejące zamówienie, inna treść → 409
+- [ ] Po uwierzytelnieniu i walidacji kształtu żądania najpierw odczyt istniejącego klucza/hash, dopiero dla nowego zamówienia świeża walidacja planu/menu/terminów; hash nie zależy od świeżych danych innych serwisów
+- [ ] UNIQUE(mealPlanId): dokładnie jedno zamówienie na plan w całym cyklu; inny klucz dla wykorzystanego planu → 409
+- [ ] Zapis Order, pozycji, historii i outboxu atomowo; migawka zweryfikowanej oferty zamraża dane. ORDERED w recommendations jest projekcją zdarzenia, bez transakcji między bazami
+- [ ] Zamówienie obejmuje całe 35 pozycji i daty zaakceptowanego planu; bez częściowego tygodnia lub przesuwania dat przy checkout
 
 **Kryteria akceptacji:**
-- [ ] Kwota w żądaniu jest ignorowana — serwer liczy cenę sam (test bezpieczeństwa)
+- [ ] Próba podania kwoty/cen spoza kontraktu → 400; serwer liczy cenę ze zweryfikowanej oferty
 - [ ] Zamówienie cudzego planu → 403
 - [ ] Zmiana ceny posiłku po złożeniu zamówienia nie zmienia kwoty zamówienia
 - [ ] Zamówienie z datą w przeszłości → 400
+- [ ] Dwa równoległe żądania nie tworzą dwóch zamówień; retry po utracie odpowiedzi odzyskuje istniejący wynik
+- [ ] To samo żądanie odzyskuje oryginalną migawkę również po przejściu planu do ORDERED, zmianie oferty lub niedostępności menu
+- [ ] Opóźnione `order.created` nie umożliwia drugiego zamówienia i nie zmienia zamrożonej zawartości
 
 ---
 
 ### I-056 — Maszyna stanów zamówienia
 
-**Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-055
+**Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-055, I-096
 
 **Cel:** kontrolowany, audytowalny cykl życia zamówienia.
 
@@ -44,6 +52,8 @@ zamówienia i koordynacja sagi płatniczej.
 - [ ] Nielegalne przejście → 409 z kodem `INVALID_STATE_TRANSITION`
 - [ ] Publikacja zdarzeń przy zmianach statusu
 - [ ] `GET /api/v1/orders/:id/history`
+- [ ] Podstawowy `PATCH /api/v1/admin/orders/:id/status` i prosty formularz administracyjny do CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY w P0, bez dashboardu z I-061
+- [ ] CANCELLED wyłącznie po potwierdzeniu payment.expired; DELIVERED wyłącznie po wszystkich różnych deliveryId/dniach, nie po ręcznym ustawieniu statusu
 
 **Kryteria akceptacji:**
 - [ ] Test pokrywający **wszystkie** legalne przejścia
@@ -54,43 +64,55 @@ zamówienia i koordynacja sagi płatniczej.
 
 ### I-057 — Wzorzec transactional outbox
 
-**Etykiety:** `backend` `P1` · **Estymata:** 7 h · **Zależności:** I-055
+**Etykiety:** `backend` `P0` · **Estymata:** 14 h · **Zależności:** I-055
 
-**Cel:** zdarzenia krytyczne nie giną mimo braku gwarancji dostarczenia w Redis Pub/Sub.
+**Cel:** zapis domenowy jest atomowy ze zdarzeniem, a odbiorca po restarcie może wznowić obsługę przez Redis Streams.
 
 **Zadania:**
 - [ ] Zapis zdarzenia w `OutboxEvent` **w tej samej transakcji** co zmiana stanu zamówienia
-- [ ] Worker (interwał 2 s) publikujący nieopublikowane zdarzenia i oznaczający je jako wysłane
+- [ ] Worker (interwał 2 s) dopisujący zdarzenia do Streams przez wspólny `EventBus`; oznaczenie po sukcesie `XADD`
 - [ ] Ponawianie wykładnicze przy błędzie publikacji, licznik prób
 - [ ] Po 5 nieudanych próbach → oznaczenie jako `DEAD` + log `error`
-- [ ] Czyszczenie opublikowanych zdarzeń starszych niż 7 dni
+- [ ] Retencja opublikowanych zdarzeń 30 dni, ProcessedEvent co najmniej 31 dni; PENDING/DEAD bez automatycznego usuwania
 - [ ] Metryka: liczba zdarzeń oczekujących
+- [ ] Ten sam mechanizm outbox w każdym producencie, w szczególności payments; wspólne narzędzia w I-005, osobne tabele w bazach
+- [ ] Grupy per serwis, `XACK` po transakcji efekt + `ProcessedEvent`, odzyskiwanie pending i trwała DLQ zgodnie z dokumentem 02
+- [ ] Skrypt replay po utracie wolumenu Redis: pauza, odbudowa strumieni/grup od 0-0, publikacja zachowanego okna z oryginalnymi eventId i kolejnością, wznowienie
+- [ ] PUBLISHED nie potwierdza obsługi odbiorców; powtarzamy zachowane okno, a nie zgadujemy brakujące doręczenia. Ograniczenia retencji/backupów w ADR-002
 
 **Kryteria akceptacji:**
 - [ ] Wyłączenie Redis podczas składania zamówienia → zamówienie zapisane, zdarzenie w outboxie
 - [ ] Po przywróceniu Redis zdarzenie zostaje opublikowane automatycznie
 - [ ] Rollback transakcji nie zostawia osieroconego zdarzenia w outboxie
+- [ ] Zatrzymany odbiorca przy działającym Redis → po restarcie odbiera zaległe zdarzenie
+- [ ] Awaria po zapisie efektu, przed `XACK` → ponowne dostarczenie nie duplikuje efektu
+- [ ] Pełna utrata danych Redis przy zachowanym PostgreSQL → replay odtwarza brakujące efekty, nie powiela istniejących; brak nowego eventId
 
 ---
 
 ### I-058 — Saga zamówienie–płatność
 
-**Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-057, I-065
+**Etykiety:** `backend` `P0` · **Estymata:** 12 h · **Zależności:** I-056, I-057, I-066, I-071
 
 **Cel:** spójność między serwisami bez transakcji rozproszonych.
 
 **Zadania:**
 - [ ] Konsument `payment.succeeded` → `PENDING_PAYMENT` → `PAID` → `CONFIRMED`
-- [ ] Konsument `payment.failed` → `CANCELLED` + zwolnienie planu
-- [ ] Konsument `delivery.completed` → `DELIVERED` (gdy wszystkie dostawy zrealizowane)
+- [ ] `payment.failed` opisuje próbę; nie anuluje zamówienia. Konsument `payment.expired` anuluje wyłącznie nadal nieopłacone zamówienie
+- [ ] Późno dostarczony sukces potwierdza faktycznie opłaconą sesję; brak anulowania po lokalnych 30 min i brak cofania sukcesu późniejszym błędem
+- [ ] Jeśli opóźnienie przekroczyło termin realizacji, płatność pozostaje PAID do ręcznej weryfikacji z powodem w historii; nie tworzymy dostaw w przeszłości ani fałszywego CANCELLED
+- [ ] `delivery.completed` z deliveryId i datą zapisuje CompletedDelivery + ProcessedEvent atomowo; DELIVERED po wszystkich różnych dniach zamówienia
 - [ ] **Idempotencja konsumentów** — tabela `ProcessedEvent` z `eventId`
-- [ ] Timeout płatności: zamówienie `PENDING_PAYMENT` starsze niż 30 min → automatyczne `CANCELLED`
-- [ ] Kompensacja przy anulowaniu po opłaceniu → żądanie zwrotu do payments-service
+- [ ] Termin płatności pochodzi z Checkout Session; upływ terminu oznacza uzgodnienie w I-071, nie samodzielne anulowanie przez orders
+- [ ] MVP nie ma ręcznego anulowania aktywnego zamówienia/checkoutu; protokół anulowania i kompensacji dopiero z I-068
+- [ ] Plan nie jest zwalniany po wygaśnięciu zamówienia; nowy zakup wymaga nowego planu i walidacji
 - [ ] Publikacja `order.confirmed` i `order.cancelled`
 
 **Kryteria akceptacji:**
 - [ ] To samo `payment.succeeded` dostarczone dwukrotnie → jedna zmiana stanu (test idempotencji)
-- [ ] Nieopłacone zamówienie po 30 min jest anulowane (test z przyspieszonym zegarem)
+- [ ] Nieudana próba, potem sukces w tej samej sesji → CONFIRMED, bez przejściowego CANCELLED
+- [ ] Opóźniony webhook sukcesu nie przegrywa z lokalnym zegarem; utracony webhook rozstrzyga I-071
+- [ ] Powtórka delivery.completed lub inny eventId tego samego deliveryId/dnia nie zwiększa licznika dostaw
 - [ ] Pełna ścieżka: `order.created` → płatność → `CONFIRMED` działa end-to-end
 
 ---
@@ -104,13 +126,13 @@ zamówienia i koordynacja sagi płatniczej.
 **Zadania:**
 - [ ] `GET /api/v1/orders` — lista z paginacją i filtrem po statusie
 - [ ] `GET /api/v1/orders/:id` — szczegóły z pozycjami pogrupowanymi po dniach dostawy
-- [ ] `POST /api/v1/orders/:id/cancel` — anulowanie (dozwolone do 48 h przed pierwszą dostawą)
+- [ ] Brak ręcznej trasy cancel w MVP; tylko wygaśnięcie potwierdzone przez payments. Rozszerzenie I-068 definiuje anulowanie wraz z zamykaniem sesji/zwrotem
 - [ ] `requireOwnership` na wszystkich trasach
 - [ ] `GET /internal/orders/:id` — dla payments-service i delivery-service
 
 **Kryteria akceptacji:**
 - [ ] Lista zwraca wyłącznie zamówienia zalogowanego użytkownika
-- [ ] Anulowanie 24 h przed dostawą → 409 z komunikatem o terminie
+- [ ] Sam powrót ze Stripe nie zmienia statusu zamówienia; publiczna trasa anulowania pozostaje niedostępna w MVP
 - [ ] Próba dostępu do cudzego zamówienia → 403 (test IDOR)
 
 ---
@@ -139,11 +161,11 @@ zamówienia i koordynacja sagi płatniczej.
 
 **Etykiety:** `backend` `P2` · **Estymata:** 5 h · **Zależności:** I-056
 
-**Cel:** obsługa operacyjna zamówień.
+**Cel:** rozbudowany podgląd operacyjny; podstawowe przejścia statusów i prosty formularz istnieją już w P0 I-056.
 
 **Zadania:**
 - [ ] `GET /api/v1/admin/orders` — lista z filtrami (status, data, użytkownik)
-- [ ] `PATCH /api/v1/admin/orders/:id/status` — ręczna zmiana statusu z podaniem powodu
+- [ ] Rozbudowa interfejsu bazowego endpointu statusów z I-056, bez omijania zasad potwierdzenia płatności/dostaw i bez ręcznego cancel przed I-068
 - [ ] `GET /api/v1/admin/orders/stats` — liczba i wartość zamówień per dzień/status
 - [ ] Log audytowy operacji administracyjnych
 

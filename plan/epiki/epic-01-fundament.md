@@ -1,6 +1,9 @@
 # EPIC-01 — Fundament i infrastruktura
 
-**Faza:** 0 (tydzień 1–2) · **Kamień milowy:** M0 · **Estymata:** ~46 h
+**Faza:** 0 (tydzień 1–3) · **Kamień milowy:** M0 · **Estymata:** ~54 h
+
+> Korekta planu nie jest audytem implementacji. Dotychczasowe oznaczenia `[x]` pozostają
+> historycznym zapisem; nowe wymagania mają osobne pozycje `[ ]` do sprawdzenia.
 
 **Cel epiku:** działający szkielet monorepo z konteneryzacją, wspólną biblioteką,
 gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka godzin, nie dni.
@@ -9,7 +12,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 
 ### I-001 — Inicjalizacja monorepo (npm workspaces)
 
-**Etykiety:** `infra` `P0` · **Estymata:** 4 h · **Zależności:** —
+**Etykiety:** `infra` `P0` · **Estymata:** 6 h · **Zależności:** —
 
 **Cel:** repozytorium z workspace'ami, lintem i konwencją commitów, gotowe na dodawanie serwisów.
 
@@ -17,7 +20,8 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 - [x] `npm init` + konfiguracja `workspaces`: `services/*`, `libs/*`, `frontend`
 - [x] ESLint + Prettier + `eslint-config-prettier`, wspólna konfiguracja w katalogu głównym
 - [x] `.gitignore` (`.env`, `node_modules`, `coverage`, `dist`, `*.log`)
-- [x] `.editorconfig`, `.nvmrc` (Node 20)
+- [x] `.editorconfig`, `.nvmrc` (bazowa konfiguracja wersji Node)
+- [ ] Ujednolicenie `.nvmrc`, CI i obrazów Docker do Node.js 24 LTS zgodnie z aktualnym planem
 - [x] Struktura katalogów: `services/`, `libs/`, `frontend/`, `docs/adr/`, `scripts/`, `benchmarks/`, `load-tests/`, `security/`
 - [x] Commitlint + husky (konwencja `feat(scope): ...`)
 - [x] README z opisem projektu i instrukcją uruchomienia
@@ -41,7 +45,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 - [x] Healthchecki (`pg_isready`, `redis-cli ping`) z `interval` i `retries`
 - [x] Wolumeny nazwane dla trwałości danych
 - [x] Redis z `requirepass` i `appendonly yes`
-- [x] `.env.example` z pełną listą zmiennych (bez wartości)
+- [x] `.env.example` z pełną listą zmiennych (bez rzeczywistych sekretów)
 - [x] `docker-compose.test.yml` — izolowane bazy na porcie innym niż dev
 
 **Kryteria akceptacji:**
@@ -60,7 +64,8 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 
 **Zadania:**
 - [x] Katalog `templates/service/` ze strukturą: `src/{routes,controllers,services,repositories,middleware,config,events}`, `prisma/`, `__tests__/`
-- [x] Dockerfile wieloetapowy (`node:20-alpine`, `USER node`, `HEALTHCHECK`)
+- [x] Dockerfile wieloetapowy (`USER node`, `HEALTHCHECK`)
+- [ ] Docelowy obraz bazowy `node:24-alpine` oraz kompilacja TypeScript do `dist/`
 - [x] `src/config/env.ts` — walidacja zmiennych środowiskowych z fail-fast przy starcie
 - [x] `src/app.ts` z helmet, cors, json limit, `GET /health` i `GET /health/ready`
 - [x] Skrypt `scripts/create-service.ts <nazwa> <port>` kopiujący i parametryzujący szablon
@@ -86,6 +91,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 - [x] Mapowanie błędów Prisma (`P2002` → 409, `P2025` → 404)
 - [x] Helper paginacji: `{ data, meta: { page, limit, total, totalPages } }`
 - [x] Dokument `docs/api-conventions.md`
+- [ ] Kontrakty DTO w TypeScript i OpenAPI aktualizowane wraz z każdym endpointem; routing zgodny z §2.8 planu architektury
 
 **Kryteria akceptacji:**
 - [ ] Nieobsłużony wyjątek zwraca 500 bez stack trace w trybie produkcyjnym
@@ -96,7 +102,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 
 ### I-005 — Biblioteka współdzielona `libs/common`
 
-**Etykiety:** `infra` `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-004
+**Etykiety:** `infra` `backend` `P0` · **Estymata:** 14 h · **Zależności:** I-002, I-004
 
 **Cel:** zero duplikacji kodu infrastrukturalnego między siedmioma serwisami.
 
@@ -107,12 +113,15 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 - [x] Middleware `requireOwnership(getOwnerId)` — ochrona przed IDOR
 - [x] Klient Redis (singleton, reconnect, obsługa błędów)
 - [x] `EventBus`: `publish(type, payload)` i `subscribe(type, handler)` z kopertą zdarzenia
+- [ ] Docelowy adapter Redis Streams: `XADD`, osobne grupy per serwis, ACK po transakcji, odzyskiwanie pending, retry i DLQ (§2.5)
+- [ ] Wspólne narzędzia outbox/ProcessedEvent; producent i konsument przechowują własny stan w swoich bazach
 - [x] Fabryka rate limitera opartego na Redis
 - [x] Klient HTTP do wywołań `/internal/*` z nagłówkiem `X-Service-Token` i timeoutem
 - [x] `libs/contracts` — typy DTO i schematy zdarzeń
 
 **Kryteria akceptacji:**
 - [ ] Testy jednostkowe dla `EventBus`, `authenticate`, redakcji logów
+- [ ] Test integracyjny Streams: odbiorca wyłączony w chwili publikacji odbiera zdarzenie po powrocie; duplikat nie powiela efektu
 - [ ] Log z polem `password` nie zawiera jego wartości (test)
 - [ ] `correlationId` przechodzi przez gateway do serwisu i pojawia się w logach obu
 
@@ -120,7 +129,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 
 ### I-006 — api-gateway
 
-**Etykiety:** `infra` `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-005
+**Etykiety:** `infra` `backend` `P0` · **Estymata:** 10 h · **Zależności:** I-005
 
 **Cel:** jeden punkt wejścia dla frontendu, z bezpieczeństwem brzegowym.
 
@@ -133,6 +142,9 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 - [x] **Blokada tras `/internal/*`** — gateway nigdy ich nie proxuje
 - [x] Agregujący `GET /health` odpytujący wszystkie serwisy
 - [x] Obsługa niedostępności serwisu → 503 z czytelnym komunikatem (bez ujawniania topologii)
+- [ ] Docelowe mapowania tras zasobów i `/admin/*` według tabeli §2.8; obsługa bazowej ścieżki i podścieżek
+- [ ] Jawne wyjątki JWT dla refresh/logout i webhooka, z ich własnymi zabezpieczeniami; webhook przekazywany z niezmienionym body
+- [ ] Timeouty per trasa: CRUD 5 s, generowanie 12 s, czat 20 s; blokada `/internal/*` dla każdego prefiksu
 
 **Kryteria akceptacji:**
 - [ ] Żądanie bez tokenu na chronioną trasę → 401 **z gatewaya**, bez dotarcia do serwisu
@@ -144,7 +156,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 
 ### I-007 — CI (GitHub Actions)
 
-**Etykiety:** `infra` `testing` `P1` · **Estymata:** 5 h · **Zależności:** I-003
+**Etykiety:** `infra` `testing` `P0` · **Estymata:** 5 h · **Zależności:** I-003
 
 **Cel:** każdy push weryfikowany automatycznie.
 
@@ -164,7 +176,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 
 ### I-008 — Makefile i skrypty operacyjne
 
-**Etykiety:** `infra` `P2` · **Estymata:** 3 h · **Zależności:** I-002
+**Etykiety:** `infra` `P0` · **Estymata:** 3 h · **Zależności:** I-002
 
 **Cel:** codzienne operacje jednym krótkim poleceniem.
 

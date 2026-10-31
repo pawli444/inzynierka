@@ -1,207 +1,140 @@
-# 09. Jak zacząć — konkretne pierwsze kroki
+# 09. Jak zacząć i jak wybierać następne zadanie
 
-Dokument operacyjny: co zrobić dzisiaj, jutro i w pierwszym tygodniu.
-Zero teorii, same działania.
+Ten dokument opisuje kolejność, nie obiecuje skończenia epiku w jeden dzień.
+Daty i budżet są w [harmonogramie](05-plan-wdrozenia.md), a szczegóły w [epikach](epiki/README.md).
+Jeżeli fundament już powstał, sprawdź nowe wymagania planu i przejdź do kolejnego
+nieukończonego zadania. Nie inicjalizuj ponownie istniejącego repozytorium.
 
----
+## 9.1. Narzędzia i język
 
-## Krok 0 — Zanim napiszesz linijkę kodu (2–3 h)
-
-### 0.1. Załóż konta i klucze API (rób to teraz — weryfikacja bywa wolna)
-
-| Usługa | Co potrzebujesz | Uwagi |
-|---|---|---|
-| [Stripe](https://dashboard.stripe.com/register) | `sk_test_`, `pk_test_`, `whsec_` | Tryb testowy działa bez weryfikacji firmy |
-| [Groq Cloud](https://console.groq.com) | `GROQ_API_KEY` | Darmowy tier, natychmiastowy |
-| [SendGrid](https://signup.sendgrid.com) | `SENDGRID_API_KEY` | **Weryfikacja nadawcy potrafi trwać 1–2 dni** — załóż od razu |
-| [OpenRouteService](https://openrouteservice.org/dev/#/signup) | `ORS_API_KEY` | Darmowy, limity dzienne |
-
-Zapisz klucze **od razu** w lokalnym `.env` (jeszcze przed utworzeniem repo)
-i upewnij się, że `.gitignore` zawiera `.env` **przed pierwszym commitem**.
-
-### 0.2. Sprawdź narzędzia
+- Node.js 24 LTS, npm, Git oraz Docker z Compose.
+- TypeScript w trybie strict: `.ts` dla backendu, narzędzi i logiki; `.tsx` dla komponentów React.
+- Dev backendu: `tsx watch`; produkcja: skompilowane pliki `dist/*.js` uruchamiane przez Node.
+- Frontend: Vite, szablon `react-ts`. Narzędzia i ich wersje przypnij w lockfile.
+- k6 ze wsparciem TypeScript (od v0.57) uruchamia skrypty `.ts`; typy sprawdzaj osobno przez `tsc`.
 
 ```bash
-node --version      # wymagane >= 20
+node --version   # v24.x
+npm --version
 docker --version
 docker compose version
 git --version
 ```
 
-### 0.3. Utwórz repozytorium
+## 9.2. Konta zewnętrzne zdobywaj wtedy, gdy są potrzebne
+
+| Usługa | Kiedy | Warunek zamknięcia integracji |
+|---|---|---|
+| Stripe, klucze testowe | przed fazą zamówień | rzeczywisty checkout testowy i podpisany webhook |
+| Groq | przed doradcą AI | odpowiedź na żywo i zapis wybranego modelu/limitów |
+| SendGrid | przed testem transportu e-mail | zweryfikowany nadawca i co najmniej jeden rzeczywisty e-mail |
+| OpenRouteService | przed dostawami | geokodowanie i macierz z prawdziwego API |
+
+Lokalnie używaj MailHog, a w CI i k6 mocków. Nie nazywaj integracji skończoną wyłącznie
+na podstawie mocka. SendGrid oferuje okres próbny 60 dni ze 100 wiadomościami dziennie,
+więc nie uruchamiaj go bez potrzeby wiele miesięcy wcześniej. Dostępność modeli Groq
+oraz limity ORS sprawdź w dniu integracji i zapisz z datą w dokumentacji.
+Klucze zapisuj w ignorowanym `.env`; `.env.example` ma tylko puste sekrety i bezpieczne
+przykładowe ustawienia.
+
+## 9.3. Fundament — E01 i początek E12
+
+1. I-001: monorepo, TypeScript, skrypty typecheck/build/lint, `.gitignore`.
+2. I-002/I-003: infrastruktura i szablon serwisu.
+3. I-004: kontrakty błędów, paginacji i API.
+4. I-005: wspólne middleware, Redis Streams i narzędzia idempotencji/outboxu.
+5. I-006: gateway według mapy tras z dokumentu 02, bez wystawiania `/internal/*`.
+6. I-007 i początek I-120: działające CI oraz podstawowe narzędzia testowe.
+7. I-008: polecenia operacyjne, rozwijane razem z funkcjami, które wywołują.
+
+Sprawdź health przez gateway lub z wnętrza kontenera. Port serwisu, np. 3001,
+nie musi być wystawiony na hosta:
 
 ```bash
-mkdir nutriplan && cd nutriplan
-git init
-printf '.env\nnode_modules/\ncoverage/\ndist/\n*.log\nbenchmarks/results*.csv\n' > .gitignore
-git add .gitignore && git commit -m "chore: initial commit"
-```
-
-Repo na GitHubie ustaw jako **prywatne** do czasu weryfikacji, że nie ma w nim sekretów.
-
----
-
-## Dzień 1 — Szkielet monorepo (4–6 h)
-
-```bash
-npm init -y
-npm pkg set workspaces[0]="services/*" workspaces[1]="libs/*" workspaces[2]="frontend"
-mkdir -p services libs/common libs/contracts docs/adr scripts benchmarks load-tests security
-npm i -D eslint prettier eslint-config-prettier jest supertest nodemon
-npx eslint --init
-```
-
-**Postaw infrastrukturę i sprawdź, że działa:**
-
-```bash
-# docker-compose.yml z samym postgres + redis + adminer + mailhog
 docker compose up -d
-docker compose ps                 # wszystkie kontenery: healthy
-docker compose exec postgres psql -U nutriplan -l    # widać bazy
+docker compose ps
+curl http://localhost:8080/health
+docker compose exec users-service wget -qO- http://localhost:3001/health
 ```
 
-**Rezultat dnia 1:** działający Postgres i Redis, pusty monorepo z lintem, pierwszy commit.
+## 9.4. Najbliższy działający fragment — konto i logowanie
 
----
+Po fundamencie:
 
-## Dzień 2 — Pierwszy mikroserwis end-to-end (6–8 h)
+1. I-010: User/RefreshToken, register 201 bez autologowania, login, logout i `/users/me` zgodnie z §2.8.
+2. I-011: atomowa rotacja refresh, hash w bazie i wykrycie reuse; po refresh frontend pobiera `/users/me`.
+3. I-017: podstawowa ochrona logowania przed próbami siłowymi.
+4. I-095/I-096: aplikacja React, formularze, sesja odtwarzana po odświeżeniu strony.
+5. Sprawdź cały przebieg w przeglądarce i testach, dopiero potem zamykaj zadania.
 
-Zbuduj `users-service` **do momentu, w którym rejestracja działa przez HTTP**.
-Nie dodawaj niczego więcej.
-
-```bash
-mkdir -p services/users-service/src/{routes,controllers,services,repositories,middleware,config}
-cd services/users-service
-npm init -y
-npm i express helmet cors express-validator express-rate-limit bcrypt jsonwebtoken \
-      @prisma/client ioredis pino pino-http
-npm i -D prisma
-npx prisma init
-```
-
-**Kolejność implementacji (nie zmieniaj jej):**
-
-1. `prisma/schema.prisma` — model `User` (na razie bez profilu) → `npx prisma migrate dev --name init`
-2. `src/config/env.js` — wczytanie i **walidacja** zmiennych środowiskowych (fail-fast przy braku)
-3. `src/app.js` — Express + helmet + cors + `GET /health`
-4. `src/index.js` — start serwera
-5. Sprawdź: `curl localhost:3001/health` → `{"status":"ok"}`
-6. `POST /api/v1/auth/register` — walidacja → bcrypt → zapis → 201
-7. `POST /api/v1/auth/login` — porównanie hasha → JWT + refresh cookie
-8. `GET /api/v1/users/me` — middleware `authenticate`
-9. Dockerfile + wpis w `docker-compose.yml`
-10. `docker compose up --build users-service` → rejestracja działa z kontenera
-
-**Test weryfikujący (uruchom ręcznie):**
+W I-010 przygotuj także model RefreshToken potrzebny do wydania i unieważnienia
+sesji; I-011 uzupełnia endpoint odświeżania i jego reguły. Access token jest w pamięci
+aplikacji, refresh w HttpOnly cookie. Rejestracja prowadzi do formularza logowania.
+Zasady Secure dla lokalnego HTTP i produkcji określa §2.8. Wywołanie testowe kieruj przez gateway:
 
 ```bash
-curl -X POST localhost:3001/api/v1/auth/register \
+curl -i -X POST http://localhost:8080/api/v1/auth/register \
   -H 'Content-Type: application/json' \
-  -d '{"email":"test@test.pl","password":"BardzoTajne123","firstName":"Jan","lastName":"Kowalski"}'
-
-docker compose exec postgres psql -U nutriplan -d users \
-  -c 'select email, substring("passwordHash",1,7) from "User";'
-# musi pokazać $2b$12$ — hasło zahashowane właściwą liczbą rund
+  -d '{"email":"test@example.com","password":"HasloTestowe123!","firstName":"Jan","lastName":"Kowalski"}'
 ```
 
-**Rezultat dnia 2:** pierwszy serwis żyje w Dockerze i przyjmuje rejestracje.
-To jest szablon, z którego skopiujesz sześć kolejnych serwisów.
+Następnie I-012…I-015 i I-097: profil, kalkulator, ograniczenia i adres.
+I-016 resetu hasła realizujesz po I-075, więc nie blokuje tego fragmentu.
 
----
+## 9.5. Katalog i dane, zanim zaczniesz optymalizację
 
-## Dni 3–5 — Wspólna biblioteka i gateway
+I-020 → I-021 → I-022 → I-023. Publiczne menu I-024 i ekran I-098 oraz panel I-105
+możesz rozwijać po spełnieniu ich zależności. Projekt CSV przygotuj już w fazie 0.
+Minimum to **160 pozycji**, docelowo 300:
 
-1. Wyciągnij do `libs/common`: logger, `AppError` + globalny error handler, middleware
-   `requestId`, `authenticate`, `requireRole`, klient Redis, `EventBus` (publish/subscribe).
-2. Przepnij `users-service` na `libs/common` — sprawdź, że nadal działa.
-3. Zbuduj `api-gateway` (`http-proxy-middleware`): routing `/api/v1/users/*` → users-service,
-   globalny rate limit, CORS, weryfikacja JWT, przekazywanie `X-User-Id`.
-4. Sprawdź: `curl localhost:8080/api/v1/auth/register` działa przez gateway.
-5. Napisz pierwszy test integracyjny (Supertest) i uruchom CI na GitHubie.
-
-**Rezultat tygodnia 1 = kamień milowy M0.**
-
----
-
-## Tydzień 2 — Dane, bez których nic nie zadziała
-
-To jest zadanie, które **wszyscy odkładają i wszyscy tego żałują**.
-
-### Przygotuj `data/meals.csv` — minimum 150 pozycji
+| Kategoria | Minimum | Przykładowy zakres kalorii |
+|---|---|---|
+| BREAKFAST | 25 | 250–700 |
+| SECOND_BREAKFAST | 25 | 150–450 |
+| LUNCH | 40 | 400–950 |
+| SNACK | 30 | 100–350 |
+| DINNER | 40 | 300–800 |
 
 ```csv
 name,category,calories,protein_g,carbs_g,fat_g,price_gr,allergens,diet_tags
-Owsianka z bananem i masłem orzechowym,BREAKFAST,520,18.5,62.0,20.5,1290,NUTS;GLUTEN,VEGETARIAN
-Jajecznica z 3 jaj na maśle z pieczywem,BREAKFAST,430,24.0,28.0,24.0,1150,EGGS;GLUTEN;LACTOSE,VEGETARIAN
-Kurczak curry z ryżem basmati,LUNCH,680,45.0,72.0,18.0,2290,,GLUTEN_FREE
-Sałatka grecka z fetą,DINNER,380,14.0,18.0,28.0,1690,LACTOSE,VEGETARIAN;GLUTEN_FREE
-...
+Owsianka z bananem i masłem orzechowym,BREAKFAST,520,18.5,62.0,20.5,1290,PEANUTS;GLUTEN,VEGETARIAN
+Jajecznica z pieczywem,BREAKFAST,430,24.0,28.0,24.0,1150,EGGS;GLUTEN;MILK,VEGETARIAN
+Kurczak curry z ryżem,LUNCH,680,45.0,72.0,18.0,2290,,GLUTEN_FREE
+Sałatka z fetą,DINNER,380,14.0,18.0,28.0,1690,MILK,VEGETARIAN;GLUTEN_FREE
 ```
 
-### Wymagania jakościowe zbioru (sprawdź je skryptem!)
+To przykłady formatu, nie zweryfikowane przepisy. Docelowe wartości, skład i alergeny
+muszą mieć źródła. Słownik 14 kategorii jest w §3.2 modelu danych. Ceny są w groszach;
+przy minimum 8 zł i 35 posiłkach budżet musi wynosić co najmniej 280 zł.
 
-| Kategoria | Min. liczba pozycji | Wymagany rozrzut kaloryczny |
-|---|---|---|
-| BREAKFAST | 25 | 250–700 kcal |
-| SECOND_BREAKFAST | 25 | 150–450 kcal |
-| LUNCH | 40 | 400–950 kcal |
-| SNACK | 30 | 100–350 kcal |
-| DINNER | 40 | 300–800 kcal |
+Skrypt `scripts/validate-menu.ts` sprawdza makro, kategorie, ceny, alergeny, różnorodność
+oraz wykonalność znanych przykładowych planów. Globalna liczba posiłków wegańskich
+nie wystarcza — muszą pokrywać każdą kategorię. Dla planów badawczych przygotuj
+oddzielne instancje tuning/evaluation zgodnie z dokumentem 04.
 
-**Dlaczego to krytyczne:** jeśli wszystkie obiady mają 600 ± 30 kcal, to solver nie ma
-przestrzeni decyzyjnej. MILP i GA zwrócą praktycznie identyczne wyniki, badanie
-porównawcze nie wykaże żadnych różnic, a cała praca dyplomowa straci swój rdzeń.
-**Rozrzut kaloryczny w obrębie kategorii to najważniejsza właściwość danych w tym projekcie.**
+## 9.6. Rytm pracy
 
-### Skrypt walidujący dane (napisz go — zajmie 30 min, oszczędzi tygodnie)
+- Na tydzień wybieraj zadania o łącznej estymacie mniejszej od dostępnych godzin,
+  zostawiając czas na naukę i diagnozowanie problemów. Nie zakładaj stałej liczby issues.
+- Zapisuj faktyczny czas; co dwa tygodnie aktualizuj przewidywany termin.
+- Rozwijaj odpowiadający ekran razem z API, aktualizuj kontrakty i testy.
+- Prowadź `docs/journal.md`: decyzja, powód, pomiar i źródło.
+- Surowe dane, konfiguracje i finalne raporty badania wersjonuj; tymczasowe wyniki
+  robocze mogą być ignorowane. Negatywny wynik jest pełnoprawnym wynikiem.
+- P2/P3 realizuj dopiero po potwierdzeniu czasu i sprawdzeniu zależności zakresu obowiązkowego.
 
-```js
-// scripts/validate-menu.js
-// sprawdza per kategoria: liczbę pozycji, min/max/odchylenie std. kalorii,
-// czy suma makro × kaloryczność zgadza się z deklarowanymi kcal (±10%),
-// czy alergeny należą do słownika 8 alergenów UE
-```
+Źródła: [SendGrid — okres próbny](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/upgrading-your-plan),
+[k6 — TypeScript](https://grafana.com/docs/k6/latest/using-k6/javascript-typescript-compatibility-mode/).
 
-Uruchamiaj przed każdym seedem. Niespójne dane (np. posiłek 200 kcal z 40 g białka
-i 30 g tłuszczu) zepsują wyniki optymalizacji i będą bardzo trudne do zdiagnozowania później.
+## 9.7. Jakie ustawienia integracji przygotować
 
----
+Rzeczywiste klucze: `STRIPE_SECRET_KEY` (testowy), `STRIPE_WEBHOOK_SECRET` (z lokalnego
+listenera CLI), `GROQ_API_KEY`, `ORS_API_KEY`, `SENDGRID_API_KEY` oraz zweryfikowany
+`EMAIL_FROM`. Lokalnie pozostaw `EMAIL_TRANSPORT=mailhog`; klucze integracji potrzebne
+są dopiero przy pisaniu odpowiedniego serwisu. Lokalne POSTGRES_PASSWORD, REDIS_PASSWORD,
+JWT_SECRET i SERVICE_TOKEN generujesz sam, zachowując już ustawione wartości.
 
-## Pierwsze 5 issues do zrobienia (w tej kolejności)
-
-| # | Issue | Dlaczego teraz |
-|---|---|---|
-| 1 | `I-001` Inicjalizacja monorepo | Bez tego nic nie ruszy |
-| 2 | `I-002` Docker Compose: Postgres + Redis | Fundament dla wszystkich serwisów |
-| 3 | `I-005` Biblioteka `libs/common` | Uniknięcie duplikacji w 7 serwisach |
-| 4 | `I-010` users-service: rejestracja i logowanie | Pionowy plaster nr 1 |
-| 5 | `I-022` Seed menu 150+ posiłków | Najczęściej odkładane, blokuje całą fazę 2 |
-
-Pełny backlog: [issues/README.md](issues/README.md)
-
----
-
-## Rytm pracy (rekomendacja)
-
-- **Tygodniowe iteracje.** W poniedziałek wybierz 3–5 issues, w niedzielę podsumuj.
-- **Commituj codziennie**, nawet drobiazgi. Historia gita to dowód systematycznej pracy
-  i materiał do rozdziału o metodyce.
-- **Taguj kamienie milowe:** `git tag -a m1 -m "Milestone 1: auth + profil + menu"`.
-- **Prowadź dziennik projektu** (`docs/journal.md`): data, co zrobione, co nie wyszło,
-  jaka decyzja i dlaczego. Przy pisaniu pracy to złoto — odtworzenie uzasadnień decyzji
-  po trzech miesiącach jest praktycznie niemożliwe bez notatek.
-- **Zapisuj każde niepowodzenie.** „Próbowałem `javascript-lp-solver`, ale nie radził sobie
-  z 2000 zmiennych binarnych, więc przeszedłem na `glpk.js`” — to jest treść rozdziału
-  o doborze narzędzi, a nie porażka.
-
----
-
-## Trzy najczęstsze błędy w tego typu projektach
-
-1. **Budowanie wszystkich serwisów naraz.** Efekt: w 15. tygodniu siedem serwisów w 40 %
-   i zero działających ścieżek. Lekarstwo: pionowe plastry.
-2. **Odkładanie danych menu na koniec.** Efekt: faza optymalizacji zaczyna się z 20 posiłkami,
-   wyniki badania są bezwartościowe. Lekarstwo: dane w tygodniu 2.
-3. **Traktowanie badania algorytmów jako dodatku.** Efekt: działająca aplikacja i trzy strony
-   o algorytmach — praca inżynierska bez części badawczej. Lekarstwo: faza 2 jest
-   najdłuższa i nietykalna, a benchmark uruchamiasz wielokrotnie w trakcie, nie raz na końcu.
+Aktualny przykład: `GROQ_MODEL=openai/gpt-oss-120b`,
+`ORS_BASE_URL=https://api.heigit.org/openrouteservice` i
+`ORS_GEOCODING_BASE_URL=https://api.heigit.org/pelias/v1`. Pełne ustawienia i źródła
+znajdziesz w [§8.6](08-devops-i-chmura.md). Klucze pozostają w backendzie, a nie w VITE_*.
