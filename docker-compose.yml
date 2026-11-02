@@ -79,6 +79,8 @@ services:
       dockerfile: services/users-service/Dockerfile
     environment:
       NODE_ENV: ${NODE_ENV:-development}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
       SERVICE_NAME: users-service
       PORT: 3001
       DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/users

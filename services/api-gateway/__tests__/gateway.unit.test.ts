@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { createServer } from 'node:http';
 import { jest } from '@jest/globals';
 import { createGatewayApp } from '../src/app.ts';
 
@@ -62,4 +63,33 @@ describe('API gateway', () => {
       .expect(401)
       .expect(({ body }) => expect(body.error.code).toBe('UNAUTHORIZED'));
   });
+});
+
+it('forwards cookie logout without an access JWT', async () => {
+  const upstream = createServer((req, res) => {
+    expect(req.headers.cookie).toBe('refresh_token=test');
+    expect(req.headers['x-csrf-token']).toBe('signed-token');
+    res.writeHead(204);
+    res.end();
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('Missing test port');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, users: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger,
+    });
+    await request(app)
+      .post('/api/v1/auth/logout')
+      .set('Cookie', 'refresh_token=test')
+      .set('X-CSRF-Token', 'signed-token')
+      .expect(204);
+  } finally {
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
 });

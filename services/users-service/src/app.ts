@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import type { Express } from 'express';
+import type { Express, Router } from 'express';
 import type { Logger } from 'pino';
 import {
   createErrorHandler,
@@ -14,9 +14,11 @@ import type { UsersConfig } from './config/env.ts';
 export function createUsersApp({
   config,
   readinessCheck,
+  authRouter,
   logger = createLogger(),
 }: {
   config: Pick<UsersConfig, 'allowedOrigins' | 'jsonBodyLimit'>;
+  authRouter?: Router;
   readinessCheck?: () => Promise<void>;
   logger?: Pick<Logger, 'info' | 'error'>;
 }): Express {
@@ -63,6 +65,7 @@ export function createUsersApp({
     }
   });
 
+  if (authRouter) app.use(authRouter);
   app.use(notFoundHandler);
   app.use(createErrorHandler({ logger }));
   return app;

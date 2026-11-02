@@ -1,4 +1,4 @@
-FROM node:20-alpine AS dependencies
+FROM node:24-alpine AS dependencies
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -9,7 +9,7 @@ COPY services/api-gateway/package.json ./services/api-gateway/package.json
 COPY services/users-service/package.json ./services/users-service/package.json
 RUN npm ci --omit=dev --ignore-scripts
 
-FROM node:20-alpine AS runtime
+FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 

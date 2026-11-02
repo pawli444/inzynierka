@@ -5,3 +5,5 @@ dist/
 *.log
 benchmarks/results*.csv
 .husky/_/
+
+services/users-service/src/generated/

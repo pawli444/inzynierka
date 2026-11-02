@@ -1,4 +1,4 @@
-FROM node:20-alpine AS dependencies
+FROM node:24-alpine AS dependencies
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -7,9 +7,11 @@ COPY libs/common/package.json ./libs/common/package.json
 COPY libs/contracts/package.json ./libs/contracts/package.json
 COPY services/api-gateway/package.json ./services/api-gateway/package.json
 COPY services/users-service/package.json ./services/users-service/package.json
-RUN npm ci --omit=dev --ignore-scripts
+COPY services/users-service/prisma ./services/users-service/prisma
+COPY services/users-service/prisma.config.ts ./services/users-service/prisma.config.ts
+RUN npm ci --ignore-scripts && npm run db:generate --workspace=@nutriplan/users-service && npm prune --omit=dev --ignore-scripts
 
-FROM node:20-alpine AS runtime
+FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 
@@ -18,6 +20,8 @@ COPY --chown=node:node package.json ./package.json
 COPY --chown=node:node frontend/package.json ./frontend/package.json
 COPY --chown=node:node libs ./libs
 COPY --chown=node:node services/users-service ./services/users-service
+
+COPY --from=dependencies --chown=node:node /app/services/users-service/src/generated ./services/users-service/src/generated
 
 USER node
 EXPOSE 3001

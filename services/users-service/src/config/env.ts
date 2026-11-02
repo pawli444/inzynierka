@@ -1,6 +1,8 @@
 import 'dotenv/config';
 
 export interface UsersConfig {
+  bcryptRounds: number;
+  refreshTokenDays: number;
   port: number;
   serviceName: string;
   nodeEnv: string;
@@ -31,7 +33,16 @@ export function loadUsersConfig(env: NodeJS.ProcessEnv = process.env): UsersConf
     throw new Error('PORT must be an integer between 1 and 65535');
   }
 
+  const bcryptRounds = Number(env.BCRYPT_ROUNDS ?? 12);
+  const refreshTokenDays = Number(env.REFRESH_TOKEN_DAYS ?? 7);
+  if (!Number.isInteger(bcryptRounds) || bcryptRounds < 12 || bcryptRounds > 16)
+    throw new Error('BCRYPT_ROUNDS must be between 12 and 16');
+  if (!Number.isInteger(refreshTokenDays) || refreshTokenDays < 1 || refreshTokenDays > 30)
+    throw new Error('REFRESH_TOKEN_DAYS must be between 1 and 30');
+
   return {
+    bcryptRounds,
+    refreshTokenDays,
     port,
     serviceName: env.SERVICE_NAME ?? 'users-service',
     nodeEnv: env.NODE_ENV ?? 'development',

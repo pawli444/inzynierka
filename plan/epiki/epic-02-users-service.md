@@ -14,26 +14,26 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** użytkownik zakłada konto, a następnie loguje się i otrzymuje sesję według kontraktu §2.8.
 
 **Zadania:**
-- [ ] Model Prisma `User` + migracja
-- [ ] Model `RefreshToken` do wydania i unieważnienia sesji; I-011 dodaje rotację i endpoint refresh
-- [ ] `POST /api/v1/auth/register` — walidacja (express-validator), bcrypt (rounds z ENV, min. 12), 201
-- [ ] `POST /api/v1/auth/login` — porównanie hasha, wydanie access JWT (15 min) i refresh tokenu
-- [ ] Refresh token: losowe 256 bit, do bazy wyłącznie hash SHA-256, cookie HttpOnly + SameSite=Strict + Secure w produkcji według §2.8
-- [ ] `POST /api/v1/auth/logout` — unieważnienie tokenu i wyczyszczenie cookie
-- [ ] `GET /api/v1/users/me`
-- [ ] `GET /internal/users/:id/contact` chronione Service-Token, wyłącznie id/email/firstName do powiadomień
-- [ ] Utworzenie User i `user.registered` w lokalnym outboxie w jednej transakcji; wysyłka poza requestem
-- [ ] Jawny kontrakt §2.8: register 201 bez autologowania, login 200 z accessToken/expiresIn/user, logout 204, me 200; DTO bez hashy/refresh tokenu
-- [ ] Hasło min. 10 znaków i maks. 72 bajty UTF-8 dla bcrypt; przekroczenie odrzucane, bez obcinania
-- [ ] Cookie refresh Path=/api/v1/auth, host-only; Secure w produkcji, lokalny HTTP tylko dev/test; usuwanie z identycznymi atrybutami
+- [x] Model Prisma `User` + migracja
+- [x] Model `RefreshToken` do wydania i unieważnienia sesji; I-011 dodaje rotację i endpoint refresh
+- [x] `POST /api/v1/auth/register` — walidacja (express-validator), bcrypt (rounds z ENV, min. 12), 201
+- [x] `POST /api/v1/auth/login` — porównanie hasha, wydanie access JWT (15 min) i refresh tokenu
+- [x] Refresh token: losowe 256 bit, do bazy wyłącznie hash SHA-256, cookie HttpOnly + SameSite=Strict + Secure w produkcji według §2.8
+- [x] `POST /api/v1/auth/logout` — unieważnienie tokenu i wyczyszczenie cookie
+- [x] `GET /api/v1/users/me`
+- [x] `GET /internal/users/:id/contact` chronione Service-Token, wyłącznie id/email/firstName do powiadomień
+- [x] Utworzenie User i `user.registered` w lokalnym outboxie w jednej transakcji; wysyłka poza requestem
+- [x] Jawny kontrakt §2.8: register 201 bez autologowania, login 200 z accessToken/expiresIn/user, logout 204, me 200; DTO bez hashy/refresh tokenu
+- [x] Hasło min. 10 znaków i maks. 72 bajty UTF-8 dla bcrypt; przekroczenie odrzucane, bez obcinania
+- [x] Cookie refresh Path=/api/v1/auth, host-only; Secure w produkcji, lokalny HTTP tylko dev/test; usuwanie z identycznymi atrybutami
 
 **Kryteria akceptacji:**
-- [ ] Hash bcrypt ma koszt zgodny z `BCRYPT_ROUNDS` i co najmniej 12 (nie wymagamy zawsze dokładnie 12)
-- [ ] Rejestracja na istniejący e-mail → 409 z ogólnym komunikatem; świadomie dokumentujemy możliwość rozpoznania zajętego adresu po statusie, ograniczaną rate limitingiem
-- [ ] Błędny e-mail i błędne hasło zwracają **identyczny** komunikat i zbliżony czas odpowiedzi
-- [ ] Refresh token nie jest dostępny z JavaScriptu (`document.cookie` go nie widzi)
-- [ ] Testy integracyjne: rejestracja, duplikat, logowanie poprawne/błędne, `/me` bez tokenu
-- [ ] Awaria Redis przy rejestracji nie gubi zdarzenia; rollback nie zostawia ani konta, ani outboxu
+- [x] Hash bcrypt ma koszt zgodny z `BCRYPT_ROUNDS` i co najmniej 12 (nie wymagamy zawsze dokładnie 12)
+- [x] Rejestracja na istniejący e-mail → 409 z ogólnym komunikatem; świadomie dokumentujemy możliwość rozpoznania zajętego adresu po statusie, ograniczaną rate limitingiem
+- [x] Błędny e-mail i błędne hasło zwracają **identyczny** komunikat i zbliżony czas odpowiedzi
+- [x] Refresh token nie jest dostępny z JavaScriptu (`document.cookie` go nie widzi)
+- [x] Testy integracyjne: rejestracja, duplikat, logowanie poprawne/błędne, `/me` bez tokenu
+- [x] Awaria Redis przy rejestracji nie gubi zdarzenia; rollback nie zostawia ani konta, ani outboxu
 
 ---
 

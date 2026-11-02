@@ -14,6 +14,7 @@
   "include": ["libs/**/*.ts", "services/**/*.ts", "scripts/**/*.ts", "templates/service/**/*.ts"],
   "exclude": [
     "node_modules",
+    "**/generated/**",
     "coverage",
     "dist",
     "**/__tests__/**",

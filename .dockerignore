@@ -8,3 +8,5 @@ coverage
 dist
 **/dist
 benchmarks/results*.csv
+
+**/src/generated

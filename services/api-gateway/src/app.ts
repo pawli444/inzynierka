@@ -44,7 +44,9 @@ function isPublicRoute(req: Pick<Request, 'path' | 'method'>): boolean {
   if (req.method === 'GET' && path === '/api/v1/users/health') return true;
   if (
     req.method === 'POST' &&
-    /^\/api\/v1\/auth\/(?:register|login|password-reset(?:\/request|\/confirm))$/.test(path)
+    /^\/api\/v1\/auth\/(?:register|login|logout|refresh|password-reset(?:\/request|\/confirm))$/.test(
+      path,
+    )
   ) {
     return true;
   }

@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "ts"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  CLIENT
+  ADMIN
+  COURIER
+}
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  passwordHash String
+  firstName String
+  lastName String
+  role Role @default(CLIENT)
+  emailVerified Boolean @default(false)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  refreshTokens RefreshToken[]
+}
+model RefreshToken {
+  id String @id @default(uuid())
+  userId String
+  tokenHash String @unique
+  familyId String
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, familyId])
+  @@index([expiresAt])
+}
+model OutboxEvent {
+  id String @id @default(uuid())
+  type String
+  payload Json
+  aggregateId String
+  sequence Int
+  publishedAt DateTime?
+  attempts Int @default(0)
+  nextAttemptAt DateTime?
+  lastError String?
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  @@index([publishedAt])
+  @@index([status, nextAttemptAt])
+  @@unique([aggregateId, sequence])
+}
