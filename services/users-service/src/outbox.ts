@@ -3,13 +3,15 @@ import type { PrismaClient } from './generated/prisma/client.ts';
 
 // A failed acknowledgement may produce a duplicate. Consumers must deduplicate eventId.
 export async function publishPendingEvents(db: PrismaClient, redis: Redis): Promise<void> {
+  const candidates = await db.$queryRaw<
+    { id: string }[]
+  >`SELECT candidate.id FROM "OutboxEvent" candidate
+    WHERE candidate.status = 'PENDING' AND (candidate."nextAttemptAt" IS NULL OR candidate."nextAttemptAt" <= CURRENT_TIMESTAMP)
+    AND NOT EXISTS (SELECT 1 FROM "OutboxEvent" previous WHERE previous."aggregateId" = candidate."aggregateId" AND previous.sequence < candidate.sequence AND previous.status <> 'PUBLISHED')
+    ORDER BY candidate."createdAt", candidate.sequence LIMIT 50`;
   const pending = await db.outboxEvent.findMany({
-    where: {
-      status: 'PENDING',
-      OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: new Date() } }],
-    },
-    orderBy: { createdAt: 'asc' },
-    take: 50,
+    where: { id: { in: candidates.map((event) => event.id) } },
+    orderBy: [{ createdAt: 'asc' }, { sequence: 'asc' }],
   });
   for (const event of pending) {
     try {

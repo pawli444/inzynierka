@@ -21,19 +21,23 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      mailhog:
+        image: mailhog/mailhog:v1.0.1
+        ports:
+          - 1026:1025
+          - 8026:8025
       redis:
         image: redis:7-alpine
-        command: redis-server --requirepass test-only-password
         ports:
           - 6379:6379
         options: >-
-          --health-cmd "redis-cli -a test-only-password ping"
+          --health-cmd "redis-cli ping"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql://nutriplan:test-only-password@localhost:5432/nutriplan_test
-      TEST_REDIS_URL: redis://:test-only-password@localhost:6379
+      TEST_REDIS_URL: redis://localhost:6379
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -53,20 +57,26 @@ jobs:
         run: npm run lint
       - name: Typecheck
         run: npm run typecheck
-      - name: Start users service and wait for health
-        run: |
-          PORT=3001 SERVICE_NAME=users-service \
-            DATABASE_URL="$TEST_DATABASE_URL" REDIS_URL="$TEST_REDIS_URL" \
-            JWT_SECRET=test-only-jwt-secret-0123456789abcdef \
-            SERVICE_TOKEN=test-only-service-token-0123456789 \
-            npm run start --workspace=@nutriplan/users-service > /tmp/nutriplan-users-service.log 2>&1 &
-          ./scripts/wait-for-healthy.sh http://localhost:3001/health/ready
       - name: Unit tests
         run: npm test
       - name: Integration tests
         run: npm run test:integration
       - name: Coverage
         run: npm run test:coverage
+      # Jest creates its own app. A live outbox worker would race with its fixtures.
+      - name: Verify users service health after tests
+        run: |
+          NODE_ENV=test PORT=3001 SERVICE_NAME=users-service \
+            DATABASE_URL="$TEST_DATABASE_URL" REDIS_URL="$TEST_REDIS_URL" \
+            JWT_SECRET=test-only-jwt-secret-0123456789abcdef \
+            SERVICE_TOKEN=test-only-service-token-0123456789 \
+            node --import tsx services/users-service/src/index.ts > /tmp/nutriplan-users-service.log 2>&1 &
+          users_service_pid=$!
+          trap 'kill "$users_service_pid" 2>/dev/null || true; wait "$users_service_pid" 2>/dev/null || true' EXIT
+          ./scripts/wait-for-healthy.sh http://localhost:3001/health/ready || {
+            cat /tmp/nutriplan-users-service.log
+            exit 1
+          }
       - name: Audit dependencies
         run: npm audit --audit-level=high
       - name: Upload coverage report

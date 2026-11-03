@@ -79,6 +79,7 @@ services:
       dockerfile: services/users-service/Dockerfile
     environment:
       NODE_ENV: ${NODE_ENV:-development}
+      BMR_FORMULA: ${BMR_FORMULA:-MIFFLIN_ST_JEOR}
       BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
       REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
       SERVICE_NAME: users-service
@@ -149,6 +150,43 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    restart: unless-stopped
+
+  notifications-service:
+    build:
+      context: .
+      dockerfile: services/notifications-service/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/notifications
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN in .env}
+      EMAIL_TRANSPORT: ${EMAIL_TRANSPORT:-mailhog}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@nutriplan.local}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+    expose:
+      - '3006'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3006/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:

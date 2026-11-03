@@ -4,6 +4,9 @@ export type EventEnvelope = z.infer<typeof eventEnvelopeSchema>;
 
 export const eventTypes = [
   'user.registered',
+  'user.password.reset.requested',
+  'user.password.changed',
+  'user.account.locked',
   'user.profile.updated',
   'order.created',
   'payment.succeeded',

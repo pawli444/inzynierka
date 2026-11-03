@@ -78,6 +78,11 @@ function getErrorCode(error: unknown): string | undefined {
 
 export function normalizeError(error: unknown): AppError {
   if (error instanceof AppError) return error;
+  if (typeof error === 'object' && error !== null && 'type' in error) {
+    if (error.type === 'entity.parse.failed') return new ValidationError('Invalid JSON body');
+    if (error.type === 'entity.too.large')
+      return new AppError('Request body too large', { statusCode: 413, code: 'PAYLOAD_TOO_LARGE' });
+  }
 
   const code = getErrorCode(error);
   if (code === 'P2002' || code === '23505') {

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 
 export interface UsersConfig {
+  bmrFormula?: 'MIFFLIN_ST_JEOR' | 'HARRIS_BENEDICT';
   bcryptRounds: number;
   refreshTokenDays: number;
   port: number;
@@ -40,7 +41,11 @@ export function loadUsersConfig(env: NodeJS.ProcessEnv = process.env): UsersConf
   if (!Number.isInteger(refreshTokenDays) || refreshTokenDays < 1 || refreshTokenDays > 30)
     throw new Error('REFRESH_TOKEN_DAYS must be between 1 and 30');
 
+  const bmrFormula = env.BMR_FORMULA ?? 'MIFFLIN_ST_JEOR';
+  if (bmrFormula !== 'MIFFLIN_ST_JEOR' && bmrFormula !== 'HARRIS_BENEDICT')
+    throw new Error('Invalid BMR_FORMULA');
   return {
+    bmrFormula,
     bcryptRounds,
     refreshTokenDays,
     port,

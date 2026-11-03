@@ -24,6 +24,13 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   refreshTokens RefreshToken[]
+  profile NutritionProfile?
+  restrictions UserRestriction[]
+  addresses Address[]
+  passwordResetTokens PasswordResetToken[]
+  failedLoginAttempts Int @default(0)
+  lockedUntil DateTime?
+  eventSequence Int @default(1)
 }
 model RefreshToken {
   id String @id @default(uuid())
@@ -54,4 +61,79 @@ model OutboxEvent {
   @@index([publishedAt])
   @@index([status, nextAttemptAt])
   @@unique([aggregateId, sequence])
+}
+
+enum Sex {
+ MALE
+ FEMALE
+}
+enum Goal {
+ WEIGHT_LOSS
+ MAINTENANCE
+ MUSCLE_GAIN
+}
+enum ActivityLevel {
+ SEDENTARY
+ LIGHT
+ MODERATE
+ ACTIVE
+ VERY_ACTIVE
+}
+enum RestrictionType {
+ ALLERGEN
+ DIET_TYPE
+ DISLIKED_INGREDIENT
+}
+model NutritionProfile {
+ id String @id @default(uuid())
+ userId String @unique
+ version Int @default(1)
+ sex Sex
+ birthDate DateTime @db.Date
+ heightCm Int
+ weightKg Decimal @db.Decimal(5,2)
+ activityLevel ActivityLevel
+ goal Goal
+ bmr Int
+ tdee Int
+ targetCalories Int
+ targetProteinG Int
+ targetCarbsG Int
+ targetFatG Int
+ mealsPerDay Int @default(5)
+ weeklyBudgetPln Int @default(70000)
+ updatedAt DateTime @updatedAt
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+model UserRestriction {
+ id String @id @default(uuid())
+ userId String
+ type RestrictionType
+ value String
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ @@unique([userId, type, value])
+}
+model Address {
+ id String @id @default(uuid())
+ userId String
+ label String @default("Domyślny")
+ street String
+ city String
+ postalCode String
+ latitude Decimal? @db.Decimal(9,6)
+ longitude Decimal? @db.Decimal(9,6)
+ verificationStatus String @default("PENDING")
+ isDefault Boolean @default(false)
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ @@index([userId])
+}
+model PasswordResetToken {
+ id String @id @default(uuid())
+ userId String
+ tokenHash String @unique
+ expiresAt DateTime
+ usedAt DateTime?
+ createdAt DateTime @default(now())
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ @@index([expiresAt])
 }

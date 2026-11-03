@@ -17,6 +17,7 @@ import {
 import type { GatewayConfig } from './config/env.ts';
 
 const routes = [
+  { prefix: '/api/v1/admin/users', service: 'users' },
   { prefix: '/api/v1/auth', service: 'users' },
   { prefix: '/api/v1/users', service: 'users' },
   { prefix: '/api/v1/menu', service: 'menu' },
@@ -168,6 +169,7 @@ export function createGatewayApp({
           correlationId?: string;
           user?: Express.User;
         };
+        proxyReq.setHeader('X-Forwarded-For', gatewayReq.socket.remoteAddress ?? 'unknown');
         proxyReq.setHeader('X-Correlation-Id', gatewayReq.correlationId ?? '');
         if (gatewayReq.user) {
           proxyReq.setHeader('X-User-Id', gatewayReq.user.id);

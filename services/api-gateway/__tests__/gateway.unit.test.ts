@@ -68,6 +68,7 @@ describe('API gateway', () => {
 it('forwards cookie logout without an access JWT', async () => {
   const upstream = createServer((req, res) => {
     expect(req.headers.cookie).toBe('refresh_token=test');
+    expect(req.headers['x-forwarded-for']).not.toBe('203.0.113.7');
     expect(req.headers['x-csrf-token']).toBe('signed-token');
     res.writeHead(204);
     res.end();
@@ -87,6 +88,7 @@ it('forwards cookie logout without an access JWT', async () => {
     await request(app)
       .post('/api/v1/auth/logout')
       .set('Cookie', 'refresh_token=test')
+      .set('X-Forwarded-For', '203.0.113.7')
       .set('X-CSRF-Token', 'signed-token')
       .expect(204);
   } finally {

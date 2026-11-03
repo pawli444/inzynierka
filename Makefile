@@ -22,7 +22,7 @@ seed: ## Seed data (implemented with the menu-service epic)
 
 test: ## Start isolated dependencies and run unit and integration tests
 	docker compose -f docker-compose.test.yml up -d --wait
-	trap 'docker compose -f docker-compose.test.yml down' EXIT; npm test && npm run test:integration
+	trap 'docker compose -f docker-compose.test.yml down' EXIT; npm run db:generate --workspace=@nutriplan/users-service && npm run db:migrate:users:test && npm test && npm run test:integration
 
 bench: ## Run optimizer benchmarks (implemented with EPIC-04)
 	@echo "Optimizer benchmarks are added in EPIC-04."

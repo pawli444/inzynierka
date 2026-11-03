@@ -40,3 +40,9 @@ services:
       retries: 10
     tmpfs:
       - /data
+
+  mailhog-test:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - '${TEST_SMTP_PORT:-1026}:1025'
+      - '${TEST_MAILHOG_PORT:-8026}:8025'

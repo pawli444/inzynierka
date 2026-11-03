@@ -24,3 +24,5 @@ export { EventBus } from './event-bus.ts';
 export { createRedisRateLimiter } from './rate-limiter.ts';
 export { createInternalClient } from './internal-client.ts';
 export { paginationMeta, paginatedResponse } from './pagination.ts';
+
+export { encryptResetToken, decryptResetToken } from './security/email-secrets.ts';

@@ -1,16 +1,21 @@
-import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { Router, type CookieOptions, type Request, type RequestHandler } from 'express';
 import { body, validationResult } from 'express-validator';
 import {
   authenticate,
+  createLogger,
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
   ValidationError,
 } from '@nutriplan/common';
 import type { PrismaClient } from '../generated/prisma/client.ts';
+import type { Logger } from 'pino';
+import { createSession, rotateSession, revokeSession, hashRefreshToken } from './sessions.ts';
+import { appendUserEvent, lockUser } from '../events.ts';
+import { isAcceptablePassword, noLimit, type LoginProtection } from './protection.ts';
 import type { UsersConfig } from '../config/env.ts';
 
 const publicSelect = {
@@ -21,7 +26,6 @@ const publicSelect = {
   role: true,
   emailVerified: true,
 } as const;
-const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 const cookie = (req: Request, name: string): string | undefined => {
   const value = req.headers.cookie
     ?.split(';')
@@ -57,7 +61,12 @@ const asyncRoute =
     Promise.resolve(handler(req, res, next)).catch(next);
   };
 
-export async function createAuthRouter(db: PrismaClient, config: UsersConfig): Promise<Router> {
+export async function createAuthRouter(
+  db: PrismaClient,
+  config: UsersConfig,
+  logger: Pick<Logger, 'warn'> = createLogger(),
+  protection?: LoginProtection,
+): Promise<Router> {
   const router = Router();
   // Missing accounts still pay the same bcrypt comparison cost.
   const dummyHash = await bcrypt.hash(randomBytes(32).toString('hex'), config.bcryptRounds);
@@ -79,15 +88,65 @@ export async function createAuthRouter(db: PrismaClient, config: UsersConfig): P
       return next(new ForbiddenError());
     next();
   };
+  const checkCsrf = (req: Request, familyId: string): void => {
+    const csrfCookie = cookie(req, 'csrf_token');
+    const header = req.get('X-CSRF-Token');
+    const [nonce, signature, extra] = (header ?? '').split('.');
+    if (
+      !header ||
+      !csrfCookie ||
+      !equal(header, csrfCookie) ||
+      !nonce ||
+      !signature ||
+      extra !== undefined ||
+      !equal(signature, signCsrf(familyId, nonce))
+    )
+      throw new ForbiddenError('Invalid CSRF token');
+  };
+  router.post(
+    '/api/v1/auth/refresh',
+    originGuard,
+    asyncRoute(async (req, res) => {
+      const rawToken = cookie(req, 'refresh_token');
+      const result = rawToken
+        ? await rotateSession(
+            db,
+            hashRefreshToken(rawToken),
+            config.refreshTokenDays,
+            { userAgent: req.get('User-Agent')?.slice(0, 512), ipAddress: req.ip },
+            (familyId) => checkCsrf(req, familyId),
+          )
+        : { status: 'invalid' as const };
+      if (result.status !== 'ok') {
+        if (result.status === 'reuse')
+          logger.warn(
+            { userId: result.userId, familyId: result.familyId, correlationId: req.correlationId },
+            'Refresh token reuse detected',
+          );
+        res.clearCookie('refresh_token', cookieOptions);
+        res.clearCookie('csrf_token', csrfOptions);
+        throw new UnauthorizedError('Invalid or expired refresh token');
+      }
+      const maxAge = config.refreshTokenDays * 86400000;
+      const nonce = randomBytes(32).toString('hex');
+      res.cookie('refresh_token', result.token, { ...cookieOptions, maxAge });
+      res.cookie('csrf_token', `${nonce}.${signCsrf(result.familyId, nonce)}`, {
+        ...csrfOptions,
+        maxAge,
+      });
+      const accessToken = jwt.sign({ role: result.role }, config.jwtSecret, {
+        subject: result.userId,
+        algorithm: 'HS256',
+        expiresIn: 900,
+      });
+      res.json({ data: { accessToken, expiresIn: 900 } });
+    }),
+  );
   router.post(
     '/api/v1/auth/register',
     originGuard,
     body('email').isString().bail().trim().isLength({ max: 254 }).isEmail().toLowerCase(),
-    body('password')
-      .isString()
-      .bail()
-      .isLength({ min: 10 })
-      .custom((value) => Buffer.byteLength(value, 'utf8') <= 72),
+    body('password').isString().bail().isLength({ min: 10 }).custom(isAcceptablePassword),
     body('firstName').isString().bail().trim().isLength({ min: 1, max: 100 }),
     body('lastName').isString().bail().trim().isLength({ min: 1, max: 100 }),
     validate,
@@ -136,24 +195,58 @@ export async function createAuthRouter(db: PrismaClient, config: UsersConfig): P
       .isLength({ min: 1 })
       .custom((value) => Buffer.byteLength(value, 'utf8') <= 72),
     validate,
+    protection?.middleware ?? noLimit,
     asyncRoute(async (req, res) => {
       const user = await db.user.findUnique({ where: { email: req.body.email } });
       const matches = await bcrypt.compare(req.body.password, user?.passwordHash ?? dummyHash);
-      if (!user || !matches || !user.isActive)
+      let allowed = false;
+      if (user)
+        allowed = await db.$transaction(async (tx) => {
+          await lockUser(tx, user.id);
+          const current = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
+          const now = new Date();
+          if (!current.isActive || (current.lockedUntil && current.lockedUntil > now)) return false;
+          if (!matches || current.passwordHash !== user.passwordHash) {
+            const attempts = (current.lockedUntil ? 0 : current.failedLoginAttempts) + 1;
+            await tx.user.update({
+              where: { id: user.id },
+              data: {
+                failedLoginAttempts: attempts,
+                lockedUntil: attempts >= 10 ? new Date(now.getTime() + 1800000) : null,
+              },
+            });
+            if (attempts >= 10)
+              await appendUserEvent(
+                tx,
+                user.id,
+                'user.account.locked',
+                { userId: user.id, email: user.email, firstName: user.firstName },
+                req.correlationId!,
+              );
+            return false;
+          }
+          await tx.user.update({
+            where: { id: user.id },
+            data: { failedLoginAttempts: 0, lockedUntil: null },
+          });
+          return true;
+        });
+      if (!user || !allowed) {
+        logger.warn(
+          { userId: user?.id, ipAddress: req.ip, correlationId: req.correlationId },
+          'Login failed',
+        );
         throw new UnauthorizedError('Invalid email or password');
-      const rawToken = randomBytes(32).toString('hex');
-      const familyId = randomUUID();
+      }
+      await protection?.reset(req);
+      const { token: rawToken, familyId } = await createSession(
+        db,
+        user.id,
+        config.refreshTokenDays,
+        { userAgent: req.get('User-Agent')?.slice(0, 512), ipAddress: req.ip },
+        user.passwordHash,
+      );
       const maxAge = config.refreshTokenDays * 86400000;
-      await db.refreshToken.create({
-        data: {
-          userId: user.id,
-          familyId,
-          tokenHash: hash(rawToken),
-          expiresAt: new Date(Date.now() + maxAge),
-          userAgent: req.get('User-Agent')?.slice(0, 512),
-          ipAddress: req.ip,
-        },
-      });
       const nonce = randomBytes(32).toString('hex');
       res.cookie('refresh_token', rawToken, { ...cookieOptions, maxAge });
       res.cookie('csrf_token', `${nonce}.${signCsrf(familyId, nonce)}`, { ...csrfOptions, maxAge });
@@ -173,28 +266,8 @@ export async function createAuthRouter(db: PrismaClient, config: UsersConfig): P
     originGuard,
     asyncRoute(async (req, res) => {
       const rawToken = cookie(req, 'refresh_token');
-      if (rawToken) {
-        const session = await db.refreshToken.findUnique({ where: { tokenHash: hash(rawToken) } });
-        if (session) {
-          const csrfCookie = cookie(req, 'csrf_token');
-          const header = req.get('X-CSRF-Token');
-          const [nonce, signature, extra] = (header ?? '').split('.');
-          if (
-            !header ||
-            !csrfCookie ||
-            !equal(header, csrfCookie) ||
-            !nonce ||
-            !signature ||
-            extra !== undefined ||
-            !equal(signature, signCsrf(session.familyId, nonce))
-          )
-            throw new ForbiddenError('Invalid CSRF token');
-          await db.refreshToken.updateMany({
-            where: { familyId: session.familyId, revokedAt: null },
-            data: { revokedAt: new Date() },
-          });
-        }
-      }
+      if (rawToken)
+        await revokeSession(db, hashRefreshToken(rawToken), (familyId) => checkCsrf(req, familyId));
       res.clearCookie('refresh_token', cookieOptions);
       res.clearCookie('csrf_token', csrfOptions);
       res.status(204).end();

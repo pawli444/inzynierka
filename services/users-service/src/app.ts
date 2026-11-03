@@ -24,6 +24,8 @@ export function createUsersApp({
 }): Express {
   const app = express();
   app.disable('x-powered-by');
+  // Only the gateway is exposed; it overwrites X-Forwarded-For.
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(
     cors({

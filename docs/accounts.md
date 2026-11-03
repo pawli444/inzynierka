@@ -67,9 +67,38 @@ npm run lint
 Testy używają oddzielnej bazy. Sprawdzają również rollback konta po błędzie
 outboxu, brak utraty zdarzenia podczas awarii Redis, CSRF i publikację do Streams.
 
-## Następne zadania
+## Odświeżanie sesji — I-011
 
-I-011 doda endpoint refresh, atomową rotację, wykrywanie reuse, limit sesji
-i czyszczenie tokenów. I-017 doda ochronę przed brute force. I-095/I-096 dodadzą
-formularze React i obsługę sesji. Obecny etap nie zamyka całego epika E02.
-Nie udostępniaj logowania publicznie przed wdrożeniem I-017.
+`POST /api/v1/auth/refresh` wymaga obu cookies z logowania oraz nagłówka
+`X-CSRF-Token` z odkodowaną wartością cookie `csrf_token`. Access JWT nie jest
+potrzebny. Odpowiedź 200 zawiera wyłącznie `data.accessToken` i `data.expiresIn`
+(900 sekund), a nowe cookies zastępują poprzednie. Dane konta należy następnie
+pobrać przez `/api/v1/users/me`.
+
+Każdy refresh jest jednorazowy. Ponowne użycie starego tokenu zwraca 401,
+unieważnia całą jego rodzinę i zapisuje ostrzeżenie bezpieczeństwa bez tokenów.
+Unieważnienie zostaje zatwierdzone w bazie przed odpowiedzią błędu. Pozostałe
+sesje użytkownika nadal działają. Niepoprawny CSRF zwraca 403 i nie zużywa sesji.
+Niepoprawny lub wygasły refresh zwraca 401 i usuwa cookies.
+
+Blokada wiersza użytkownika serializuje logowanie, refresh i logout również
+między replikami serwisu. Dwa równoległe żądania z tym samym tokenem kończą się
+200 i 401; wykrycie reuse unieważnia także właśnie wydanego następcę. Frontend
+powinien wykonywać jedno odświeżenie naraz (single flight). Wielokrotne próby
+z użyciem zużytego tokenu nie są bezpiecznym mechanizmem ponawiania.
+
+Maksymalnie pięć rodzin sesji jest aktywnych jednocześnie. Kolejne logowanie
+unieważnia najstarszą rodzinę według daty jej utworzenia; rotacja nie odmładza
+sesji w tej kolejności. Każdy następca ma nowy termin ważności według
+REFRESH_TOKEN_DAYS. Zadanie uruchamiane co godzinę usuwa wygasłe tokeny,
+zachowując przodków, dopóki rodzina ma choć jeden niewygasły token. Pozwala to
+nadal wykrywać reuse przodków. Już wydany JWT nadal ma granicę 15 minut.
+
+Testy `refresh.integration.test.ts` obejmują m.in. równoległe odświeżenia,
+zatwierdzenie unieważnienia rodziny, CSRF, limit sesji i czyszczenie tokenów.
+Zmiana nie wymaga nowej migracji — używa modelu RefreshToken z I-010.
+
+## Dalsza dokumentacja
+
+Pozostałe endpointy epika E02, ochrona logowania i reset hasła są opisane
+w [users-service.md](users-service.md). Formularze React należą do I-095/I-096.

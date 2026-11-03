@@ -44,20 +44,20 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** ponowne użycie zużytego refresh tokenu blokuje odświeżanie całej rodziny; access JWT wygasa najpóźniej po 15 min.
 
 **Zadania:**
-- [ ] Model `RefreshToken` z `familyId`, `revokedAt`, `expiresAt`, `userAgent`, `ipAddress`
-- [ ] `POST /api/v1/auth/refresh` — jednorazowość tokenu, wydanie następcy w tej samej rodzinie
-- [ ] Wykrycie użycia unieważnionego tokenu → **unieważnienie całej rodziny** + log bezpieczeństwa
-- [ ] Atomowe zużycie starego tokenu i zapis następcy; blokada wiersza lub warunkowy UPDATE zapobiega dwóm następcom
-- [ ] Przy reuse zapis unieważnienia rodziny musi zostać zatwierdzony przed odpowiedzią 401; wyjątek nie może wycofać tej zmiany
-- [ ] Refresh zwraca accessToken/expiresIn i cookie; dane użytkownika pobiera się osobno przez `/users/me`
-- [ ] Zadanie czyszczące wygasłe tokeny (cron w serwisie lub `node-cron`)
-- [ ] Limit aktywnych sesji na użytkownika (np. 5) — najstarsze unieważniane
+- [x] Model `RefreshToken` z `familyId`, `revokedAt`, `expiresAt`, `userAgent`, `ipAddress`
+- [x] `POST /api/v1/auth/refresh` — jednorazowość tokenu, wydanie następcy w tej samej rodzinie
+- [x] Wykrycie użycia unieważnionego tokenu → **unieważnienie całej rodziny** + log bezpieczeństwa
+- [x] Atomowe zużycie starego tokenu i zapis następcy; blokada wiersza lub warunkowy UPDATE zapobiega dwóm następcom
+- [x] Przy reuse zapis unieważnienia rodziny musi zostać zatwierdzony przed odpowiedzią 401; wyjątek nie może wycofać tej zmiany
+- [x] Refresh zwraca accessToken/expiresIn i cookie; dane użytkownika pobiera się osobno przez `/users/me`
+- [x] Zadanie czyszczące wygasłe tokeny (cron w serwisie lub `node-cron`)
+- [x] Limit aktywnych sesji na użytkownika (np. 5) — najstarsze unieważniane
 
 **Kryteria akceptacji:**
-- [ ] Test: dwukrotne użycie tego samego refresh tokenu → 401 + wszystkie tokeny rodziny unieważnione
-- [ ] Wygasły token → 401
-- [ ] Dwa równoległe odświeżenia nie tworzą dwóch ważnych następców; przy ścisłej polityce reuse kończą się unieważnieniem rodziny
-- [ ] Zdarzenie reuse pojawia się w logach z poziomem `warn` i identyfikatorem użytkownika
+- [x] Test: dwukrotne użycie tego samego refresh tokenu → 401 + wszystkie tokeny rodziny unieważnione
+- [x] Wygasły token → 401
+- [x] Dwa równoległe odświeżenia nie tworzą dwóch ważnych następców; przy ścisłej polityce reuse kończą się unieważnieniem rodziny
+- [x] Zdarzenie reuse pojawia się w logach z poziomem `warn` i identyfikatorem użytkownika
 
 ---
 
@@ -68,19 +68,19 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** deterministyczne wyliczenie celów żywieniowych — wejście dla optymalizatora.
 
 **Zadania:**
-- [ ] Implementacja Mifflin-St Jeor dla obu płci
-- [ ] Mnożniki aktywności (5 poziomów) → TDEE
-- [ ] Modyfikacja wg celu: −20 % / 0 / +15 %
-- [ ] Rozkład makro wg celu, przeliczenie na gramy (4/4/9 kcal)
-- [ ] Reguła prototypu: max(wynik wg celu, BMR, 1500 kcal M / 1200 kcal K); ograniczenie projektowe dla 18+, nie gwarancja medyczna
-- [ ] Alternatywny wzór Harris-Benedict za flagą — do porównania w pracy
-- [ ] Dokumentacja wzorów w `docs/nutrition-formulas.md` ze źródłami bibliograficznymi
+- [x] Implementacja Mifflin-St Jeor dla obu płci
+- [x] Mnożniki aktywności (5 poziomów) → TDEE
+- [x] Modyfikacja wg celu: −20 % / 0 / +15 %
+- [x] Rozkład makro wg celu, przeliczenie na gramy (4/4/9 kcal)
+- [x] Reguła prototypu: max(wynik wg celu, BMR, 1500 kcal M / 1200 kcal K); ograniczenie projektowe dla 18+, nie gwarancja medyczna
+- [x] Alternatywny wzór Harris-Benedict za flagą — do porównania w pracy
+- [x] Dokumentacja wzorów w `docs/nutrition-formulas.md` ze źródłami bibliograficznymi
 
 **Kryteria akceptacji:**
-- [ ] Testy jednostkowe na min. 10 przypadkach z ręcznie policzonymi wartościami (oba płcie, wszystkie poziomy aktywności, wszystkie cele)
-- [ ] Przypadki brzegowe: bardzo niska waga + redukcja → zadziałała podłoga
-- [ ] Suma kalorii z makro = cel kaloryczny ±5 kcal (błąd zaokrągleń)
-- [ ] Pokrycie modułu ≥ 95 %
+- [x] Testy jednostkowe na min. 10 przypadkach z ręcznie policzonymi wartościami (oba płcie, wszystkie poziomy aktywności, wszystkie cele)
+- [x] Przypadki brzegowe: bardzo niska waga + redukcja → zadziałała podłoga
+- [x] Suma kalorii z makro = cel kaloryczny ±5 kcal (błąd zaokrągleń)
+- [x] Pokrycie modułu ≥ 95 %
 
 ---
 
@@ -91,18 +91,18 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** użytkownik zapisuje dane antropometryczne i cel, system wylicza i zamraża cele.
 
 **Zadania:**
-- [ ] Model `NutritionProfile` + migracja
-- [ ] `POST /api/v1/users/me/profile` i `PATCH` — walidacja zakresów (waga 30–300 kg, wzrost 100–250 cm, wiek ≥18); MVP: 5 posiłków, budżet w groszach z jawnym domyślnym limitem 700 zł
-- [ ] Automatyczne przeliczenie BMR/TDEE/makro przy każdym zapisie
-- [ ] `GET /api/v1/users/me/profile`
-- [ ] Publikacja `user.profile.updated` (konsument: recommendations-service — unieważnienie cache)
-- [ ] `GET /internal/users/:id/nutrition-profile` — dla recommendations-service
+- [x] Model `NutritionProfile` + migracja
+- [x] `POST /api/v1/users/me/profile` i `PATCH` — walidacja zakresów (waga 30–300 kg, wzrost 100–250 cm, wiek ≥18); MVP: 5 posiłków, budżet w groszach z jawnym domyślnym limitem 700 zł
+- [x] Automatyczne przeliczenie BMR/TDEE/makro przy każdym zapisie
+- [x] `GET /api/v1/users/me/profile`
+- [x] Publikacja `user.profile.updated` (konsument: recommendations-service — unieważnienie cache)
+- [x] `GET /internal/users/:id/nutrition-profile` — dla recommendations-service
 
 **Kryteria akceptacji:**
-- [ ] Zapis profilu zwraca wyliczone `targetCalories` i makro
-- [ ] Zmiana wagi → zaktualizowane cele (test integracyjny)
-- [ ] Wartości poza zakresem → 400 z listą pól
-- [ ] Trasa `/internal/*` bez `X-Service-Token` → 403
+- [x] Zapis profilu zwraca wyliczone `targetCalories` i makro
+- [x] Zmiana wagi → zaktualizowane cele (test integracyjny)
+- [x] Wartości poza zakresem → 400 z listą pól
+- [x] Trasa `/internal/*` bez `X-Service-Token` → 403
 
 ---
 
@@ -113,18 +113,18 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** twarde ograniczenia dla optymalizatora — bezpieczeństwo zdrowotne użytkownika.
 
 **Zadania:**
-- [ ] Model `UserRestriction` (`ALLERGEN` / `DIET_TYPE` / `DISLIKED_INGREDIENT`)
-- [ ] `PUT /api/v1/users/me/restrictions` — pełne zastąpienie listy
-- [ ] Zmiana restrykcji zwiększa profileVersion i zapisuje `user.profile.updated` w outboxie tej samej transakcji
-- [ ] Walidacja kodów alergenów wobec słownika 14 kategorii alergenów UE
-- [ ] Słownik wspólny z menu i ewaluatorem (§3.2); `MILK` nie jest zastępowany tagiem `LACTOSE_FREE`
-- [ ] Typy diet: `VEGETARIAN`, `VEGAN`, `GLUTEN_FREE`, `LACTOSE_FREE`, `KETO`
-- [ ] Zwracanie restrykcji razem z profilem na trasie `/internal/*`
+- [x] Model `UserRestriction` (`ALLERGEN` / `DIET_TYPE` / `DISLIKED_INGREDIENT`)
+- [x] `PUT /api/v1/users/me/restrictions` — pełne zastąpienie listy
+- [x] Zmiana restrykcji zwiększa profileVersion i zapisuje `user.profile.updated` w outboxie tej samej transakcji
+- [x] Walidacja kodów alergenów wobec słownika 14 kategorii alergenów UE
+- [x] Słownik wspólny z menu i ewaluatorem (§3.2); `MILK` nie jest zastępowany tagiem `LACTOSE_FREE`
+- [x] Typy diet: `VEGETARIAN`, `VEGAN`, `GLUTEN_FREE`, `LACTOSE_FREE`, `KETO`
+- [x] Zwracanie restrykcji razem z profilem na trasie `/internal/*`
 
 **Kryteria akceptacji:**
-- [ ] Nieznany kod alergenu → 400
-- [ ] Restrykcje widoczne w odpowiedzi `/internal/users/:id/nutrition-profile`
-- [ ] Test: usunięcie restrykcji faktycznie ją kasuje (nie zostaje sierota w bazie)
+- [x] Nieznany kod alergenu → 400
+- [x] Restrykcje widoczne w odpowiedzi `/internal/users/:id/nutrition-profile`
+- [x] Test: usunięcie restrykcji faktycznie ją kasuje (nie zostaje sierota w bazie)
 
 ---
 
@@ -135,17 +135,17 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** poprawny adres możliwy do użycia przy zamówieniu, bez zależności od dostępności ORS.
 
 **Zadania:**
-- [ ] Model `Address` + CRUD (`GET`, `POST`, `PATCH`, `DELETE /api/v1/users/me/addresses`)
-- [ ] Walidacja kodu pocztowego (format PL `NN-NNN`)
-- [ ] Pola lat/lng opcjonalne; geokodowanie i weryfikacja współrzędnych należą do I-086 w fazie dostaw
-- [ ] Status weryfikacji adresu; brak współrzędnych nie blokuje zapisu ani płatności, ale blokuje wyznaczenie trasy do tego adresu
-- [ ] Logika `isDefault` (dokładnie jeden domyślny)
-- [ ] `GET /internal/users/:id/address`
+- [x] Model `Address` + CRUD (`GET`, `POST`, `PATCH`, `DELETE /api/v1/users/me/addresses`)
+- [x] Walidacja kodu pocztowego (format PL `NN-NNN`)
+- [x] Pola lat/lng opcjonalne; geokodowanie i weryfikacja współrzędnych należą do I-086 w fazie dostaw
+- [x] Status weryfikacji adresu; brak współrzędnych nie blokuje zapisu ani płatności, ale blokuje wyznaczenie trasy do tego adresu
+- [x] Logika `isDefault` (dokładnie jeden domyślny)
+- [x] `GET /internal/users/:id/address`
 
 **Kryteria akceptacji:**
-- [ ] Adres można zapisać i użyć w zamówieniu bez dostępu do ORS
-- [ ] Zmiana adresu użytkownika nie zmienia jego migawki w istniejącym zamówieniu
-- [ ] Ustawienie nowego domyślnego adresu odznacza poprzedni
+- [x] Adres można zapisać i użyć w zamówieniu bez dostępu do ORS
+- [ ] Zmiana adresu użytkownika nie zmienia jego migawki w istniejącym zamówieniu — test przekrojowy po wdrożeniu E06 (orders-service jeszcze nie istnieje)
+- [x] Ustawienie nowego domyślnego adresu odznacza poprzedni
 
 ---
 
@@ -156,17 +156,17 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** bezpieczne odzyskiwanie dostępu do konta.
 
 **Zadania:**
-- [ ] `POST /api/v1/auth/password-reset/request` — token jednorazowy, ważny 30 min, **hash w bazie**
-- [ ] `POST /api/v1/auth/password-reset/confirm` — walidacja tokenu, ustawienie hasła, unieważnienie tokenu
-- [ ] `PATCH /api/v1/users/me/password` — wymaga podania starego hasła
-- [ ] **Po zmianie hasła:** unieważnienie wszystkich refresh tokenów użytkownika
-- [ ] Publikacja zdarzenia do notifications-service
-- [ ] Rate limit: 3 żądania/godz. na e-mail
+- [x] `POST /api/v1/auth/password-reset/request` — token jednorazowy, ważny 30 min, **hash w bazie**
+- [x] `POST /api/v1/auth/password-reset/confirm` — walidacja tokenu, ustawienie hasła, unieważnienie tokenu
+- [x] `PATCH /api/v1/users/me/password` — wymaga podania starego hasła
+- [x] **Po zmianie hasła:** unieważnienie wszystkich refresh tokenów użytkownika
+- [x] Publikacja zdarzenia do notifications-service
+- [x] Rate limit: 3 żądania/godz. na e-mail
 
 **Kryteria akceptacji:**
-- [ ] Odpowiedź na żądanie resetu jest identyczna dla istniejącego i nieistniejącego e-maila
-- [ ] Token użyty dwa razy → 400
-- [ ] Po zmianie hasła stare refresh tokeny nie działają; już wydany access JWT zachowuje maksymalnie pozostałe 15 min ważności (jawna granica MVP)
+- [x] Odpowiedź na żądanie resetu jest identyczna dla istniejącego i nieistniejącego e-maila
+- [x] Token użyty dwa razy → 400
+- [x] Po zmianie hasła stare refresh tokeny nie działają; już wydany access JWT zachowuje maksymalnie pozostałe 15 min ważności (jawna granica MVP)
 
 ---
 
@@ -177,16 +177,16 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** logowanie odporne na atak słownikowy.
 
 **Zadania:**
-- [ ] Rate limit 5 prób / 15 min na klucz (IP + e-mail), licznik w Redis
-- [ ] Blokada konta na 30 min po 10 nieudanych próbach; zdarzenie powiadomienia w outboxie, e-mail jest dostarczany po wdrożeniu E08
-- [ ] Reset licznika po udanym logowaniu
-- [ ] Log audytowy nieudanych prób (bez hasła!)
-- [ ] Sprawdzanie hasła wobec listy najczęstszych (`zxcvbn` lub lista top-10k)
+- [x] Rate limit 5 prób / 15 min na klucz (IP + e-mail), licznik w Redis
+- [x] Blokada konta na 30 min po 10 nieudanych próbach; zdarzenie powiadomienia w outboxie, e-mail jest dostarczany po wdrożeniu E08
+- [x] Reset licznika po udanym logowaniu
+- [x] Log audytowy nieudanych prób (bez hasła!)
+- [x] Sprawdzanie hasła wobec listy najczęstszych (`zxcvbn` lub lista top-10k)
 
 **Kryteria akceptacji:**
-- [ ] 6. próba w oknie → 429 z `Retry-After`
-- [ ] Hasło `Password123` odrzucone jako zbyt popularne
-- [ ] Test integracyjny odtwarzający scenariusz blokady
+- [x] 6. próba w oknie → 429 z `Retry-After`
+- [x] Hasło `Password123` odrzucone jako zbyt popularne
+- [x] Test integracyjny odtwarzający scenariusz blokady
 
 ---
 
@@ -197,12 +197,20 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Cel:** admin widzi i moderuje konta.
 
 **Zadania:**
-- [ ] `GET /api/v1/admin/users` — lista z paginacją, filtrem po roli i statusie
-- [ ] `PATCH /api/v1/admin/users/:id` — dezaktywacja/aktywacja konta
-- [ ] Middleware `requireRole('ADMIN')` na całym routerze
-- [ ] Log audytowy operacji administracyjnych
+- [x] `GET /api/v1/admin/users` — lista z paginacją, filtrem po roli i statusie
+- [x] `PATCH /api/v1/admin/users/:id` — dezaktywacja/aktywacja konta
+- [x] Middleware `requireRole('ADMIN')` na całym routerze
+- [x] Log audytowy operacji administracyjnych
 
 **Kryteria akceptacji:**
-- [ ] CLIENT wywołujący trasę admina → 403
-- [ ] Dezaktywowany użytkownik nie może się zalogować
-- [ ] Lista nie zwraca hashy haseł ani tokenów
+- [x] CLIENT wywołujący trasę admina → 403
+- [x] Dezaktywowany użytkownik nie może się zalogować
+- [x] Lista nie zwraca hashy haseł ani tokenów
+
+## Stan weryfikacji — 2026-11-02
+
+API I-010…I-018 zaimplementowane i sprawdzone lokalnie. I-016 ma działającą
+ścieżkę e-mail przez MailHog i minimalnego konsumenta notifications-service;
+nie oznacza to ukończenia całego I-075/E08 ani testu rzeczywistego SendGrid.
+Jedno kryterium I-015 dotyczące istniejących zamówień pozostaje do testu w E06.
+Instrukcja API i uruchomienia: [users-service.md](../../docs/users-service.md).
