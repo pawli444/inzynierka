@@ -1,0 +1,17 @@
+{
+  "name": "@nutriplan/recommendations-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@nutriplan/common": "1.0.0",
+    "@nutriplan/contracts": "1.0.0",
+    "dotenv": "^17.4.2",
+    "glpk.js": "5.0.0",
+    "tsx": "^4.19.3"
+  }
+}

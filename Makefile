@@ -17,12 +17,15 @@ reset: ## Remove development volumes and recreate the stack
 logs: ## Follow the last 100 lines from all containers
 	docker compose logs -f --tail=100
 
-seed: ## Seed data (implemented with the menu-service epic)
-	@echo "Menu seed is added in EPIC-03."
+seed: ## Import the idempotent menu dataset
+	npm run db:generate --workspace=@nutriplan/menu-service
+	npm run db:migrate:menu
+	npm run seed:menu
+	npm run validate:menu
 
 test: ## Start isolated dependencies and run unit and integration tests
 	docker compose -f docker-compose.test.yml up -d --wait
-	trap 'docker compose -f docker-compose.test.yml down' EXIT; npm run db:generate --workspace=@nutriplan/users-service && npm run db:migrate:users:test && npm test && npm run test:integration
+	trap 'docker compose -f docker-compose.test.yml down' EXIT; npm run db:generate --workspace=@nutriplan/users-service && npm run db:generate --workspace=@nutriplan/menu-service && npm run db:migrate:users:test && npm run db:migrate:menu:test && npm test && npm run test:integration
 
 bench: ## Run optimizer benchmarks (implemented with EPIC-04)
 	@echo "Optimizer benchmarks are added in EPIC-04."

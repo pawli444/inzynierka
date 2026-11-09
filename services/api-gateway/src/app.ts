@@ -18,9 +18,10 @@ import type { GatewayConfig } from './config/env.ts';
 
 const routes = [
   { prefix: '/api/v1/admin/users', service: 'users' },
+  { prefix: '/api/v1/admin/meals', service: 'menu' },
   { prefix: '/api/v1/auth', service: 'users' },
   { prefix: '/api/v1/users', service: 'users' },
-  { prefix: '/api/v1/menu', service: 'menu' },
+  { prefix: '/api/v1/meals', service: 'menu' },
   { prefix: '/api/v1/orders', service: 'orders' },
   { prefix: '/api/v1/recommendations', service: 'recommendations' },
   { prefix: '/api/v1/payments', service: 'payments' },
@@ -51,7 +52,7 @@ function isPublicRoute(req: Pick<Request, 'path' | 'method'>): boolean {
   ) {
     return true;
   }
-  return req.method === 'GET' && path.startsWith('/api/v1/menu');
+  return req.method === 'GET' && path.startsWith('/api/v1/meals');
 }
 
 async function checkServiceHealth(

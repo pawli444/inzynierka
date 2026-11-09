@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MealCategory {
+  BREAKFAST
+  SECOND_BREAKFAST
+  LUNCH
+  SNACK
+  DINNER
+}
+
+model Meal {
+  id          String       @id @default(uuid())
+  slug        String       @unique
+  name        String
+  description String       @db.Text
+  category    MealCategory
+  pricePln    Int
+  weightG     Int
+  calories    Int
+  proteinG    Decimal      @db.Decimal(6, 2)
+  carbsG      Decimal      @db.Decimal(6, 2)
+  fatG        Decimal      @db.Decimal(6, 2)
+  fiberG      Decimal?     @db.Decimal(6, 2)
+  imageUrl    String?
+  isAvailable Boolean      @default(true)
+  version     Int          @default(1)
+  prepTimeMin Int?
+  dietTags    String[]
+  source      String?
+  sourceUrl   String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  ingredients  MealIngredient[]
+  allergens    MealAllergen[]
+  priceHistory MealPriceHistory[]
+
+  @@index([category, isAvailable])
+  @@index([calories])
+  @@index([pricePln])
+}
+
+model MenuState {
+  id        Int      @id @default(1)
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+model Ingredient {
+  id               String   @id @default(uuid())
+  code             String   @unique
+  name             String   @unique
+  caloriesPer100g  Int
+  proteinPer100g   Decimal  @db.Decimal(6, 2)
+  carbsPer100g     Decimal  @db.Decimal(6, 2)
+  fatPer100g       Decimal  @db.Decimal(6, 2)
+  fiberPer100g     Decimal? @db.Decimal(6, 2)
+  source           String
+  sourceRef        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  meals            MealIngredient[]
+}
+
+model MealIngredient {
+  mealId       String
+  ingredientId String
+  amountG      Decimal    @db.Decimal(7, 2)
+  meal         Meal       @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@id([mealId, ingredientId])
+  @@index([ingredientId])
+}
+
+model Allergen {
+  id    String @id @default(uuid())
+  code  String @unique
+  name  String
+  meals MealAllergen[]
+}
+
+model MealAllergen {
+  mealId     String
+  allergenId String
+  meal       Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  allergen   Allergen @relation(fields: [allergenId], references: [id])
+
+  @@id([mealId, allergenId])
+  @@index([allergenId])
+}
+
+model MealPriceHistory {
+  id         String   @id @default(uuid())
+  mealId     String
+  oldPricePln Int
+  newPricePln Int
+  changedAt  DateTime @default(now())
+  meal       Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@index([mealId, changedAt])
+}
+
+model OutboxEvent {
+  id            String   @id @default(uuid())
+  type          String
+  payload       Json
+  aggregateId   String
+  sequence      Int
+  publishedAt   DateTime?
+  attempts      Int      @default(0)
+  nextAttemptAt DateTime?
+  lastError     String?
+  status        String   @default("PENDING")
+  createdAt     DateTime @default(now())
+
+  @@unique([aggregateId, sequence])
+  @@index([status, nextAttemptAt])
+}

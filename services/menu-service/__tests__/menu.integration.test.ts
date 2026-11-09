@@ -1,0 +1,286 @@
+import { jest } from '@jest/globals';
+import jwt from 'jsonwebtoken';
+import Redis from 'ioredis';
+import request from 'supertest';
+import { createMenuApp } from '../src/app.ts';
+import { createMenuDatabase } from '../src/database.ts';
+import { loadMenuSnapshot } from '../src/menu/snapshot.ts';
+import { createMenuRouter } from '../src/menu/routes.ts';
+
+const databaseUrl =
+  process.env.TEST_MENU_DATABASE_URL ??
+  'postgresql://nutriplan:test-only-password@localhost:5433/nutriplan_test?schema=menu';
+const redisUrl = process.env.TEST_REDIS_URL ?? 'redis://:test-only-password@localhost:6380';
+const jwtSecret = 'menu-integration-jwt-secret-at-least-32-characters';
+const serviceToken = 'menu-integration-service-token-at-least-32-characters';
+const logger = { error() {}, info() {}, warn() {} };
+const db = createMenuDatabase(databaseUrl);
+const redis = new Redis(redisUrl, { maxRetriesPerRequest: 1 });
+const config = {
+  allowedOrigins: ['http://localhost:5173'],
+  jsonBodyLimit: '1mb',
+  jwtSecret,
+  serviceToken,
+  snapshotTtlSeconds: 300,
+};
+const app = createMenuApp({
+  config,
+  logger,
+  menuRouter: createMenuRouter({ db, redis, config, logger }),
+  readinessCheck: async () => {
+    await db.$queryRaw`SELECT 1`;
+    await redis.ping();
+  },
+});
+const adminToken = jwt.sign(
+  { sub: '00000000-0000-4000-8000-000000000001', role: 'ADMIN' },
+  jwtSecret,
+  {
+    algorithm: 'HS256',
+    expiresIn: '15m',
+  },
+);
+const clientToken = jwt.sign(
+  { sub: '00000000-0000-4000-8000-000000000002', role: 'CLIENT' },
+  jwtSecret,
+  {
+    algorithm: 'HS256',
+    expiresIn: '15m',
+  },
+);
+
+const mealBody = {
+  slug: 'integration-rice-bowl',
+  name: 'Integration rice bowl',
+  description: 'A complete integration test meal with one measured ingredient',
+  category: 'LUNCH',
+  pricePln: 1500,
+  weightG: 250,
+  calories: 200,
+  proteinG: 25,
+  carbsG: 25,
+  fatG: 0,
+  fiberG: 5,
+  dietTags: ['VEGAN', 'GLUTEN_FREE', 'LACTOSE_FREE'],
+  allergenCodes: ['GLUTEN'],
+  ingredients: [{ code: 'integration-base', amountG: 250 }],
+  source: 'Integration fixture',
+};
+
+async function clearDatabase() {
+  await db.meal.deleteMany();
+  await db.outboxEvent.deleteMany();
+  await db.ingredient.deleteMany();
+  await db.mealPriceHistory.deleteMany();
+  await db.menuState.update({ where: { id: 1 }, data: { version: 1 } });
+  await redis.flushdb();
+  await db.ingredient.create({
+    data: {
+      code: 'integration-base',
+      name: 'Integration base ingredient',
+      caloriesPer100g: 80,
+      proteinPer100g: 10,
+      carbsPer100g: 10,
+      fatPer100g: 0,
+      fiberPer100g: 2,
+      source: 'Integration fixture',
+    },
+  });
+}
+
+async function createFixture() {
+  return request(app)
+    .post('/api/v1/admin/meals')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send(mealBody)
+    .expect(201);
+}
+
+beforeEach(clearDatabase);
+
+afterAll(async () => {
+  await Promise.allSettled([db.$disconnect(), redis.quit()]);
+});
+
+describe('menu database and admin API', () => {
+  it('contains the complete 14-entry EU allergen dictionary', async () => {
+    expect(await db.allergen.count()).toBe(14);
+  });
+
+  it('requires ADMIN and rejects inconsistent nutrition', async () => {
+    await request(app)
+      .post('/api/v1/admin/meals')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send(mealBody)
+      .expect(403);
+    await request(app)
+      .post('/api/v1/admin/meals')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ...mealBody, proteinG: 40, carbsG: 0, fatG: 30 })
+      .expect(400)
+      .expect(({ body }) => expect(body.error.code).toBe('VALIDATION_ERROR'));
+  });
+
+  it('creates a meal and recalculates denormalized nutrition when grams change', async () => {
+    const created = await createFixture();
+    const id = created.body.data.id as string;
+    const beforeMeal = await db.meal.findUniqueOrThrow({ where: { id } });
+    const beforeMenu = await db.menuState.findUniqueOrThrow({ where: { id: 1 } });
+
+    await db.mealIngredient.update({
+      where: {
+        mealId_ingredientId: { mealId: id, ingredientId: created.body.data.ingredients[0].id },
+      },
+      data: { amountG: 300 },
+    });
+    const afterMeal = await db.meal.findUniqueOrThrow({ where: { id } });
+    const afterMenu = await db.menuState.findUniqueOrThrow({ where: { id: 1 } });
+    expect(afterMeal.weightG).toBe(300);
+    expect(afterMeal.calories).toBe(240);
+    expect(Number(afterMeal.proteinG)).toBe(30);
+    expect(afterMeal.version).toBeGreaterThan(beforeMeal.version);
+    expect(afterMenu.version).toBeGreaterThan(beforeMenu.version);
+  });
+
+  it('soft-deletes meals and records price history', async () => {
+    const created = await createFixture();
+    const id = created.body.data.id as string;
+    await request(app)
+      .patch(`/api/v1/admin/meals/${id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ pricePln: 1750 })
+      .expect(200);
+    const history = await db.mealPriceHistory.findFirstOrThrow({ where: { mealId: id } });
+    expect({ old: history.oldPricePln, next: history.newPricePln }).toEqual({
+      old: 1500,
+      next: 1750,
+    });
+
+    await request(app)
+      .delete(`/api/v1/admin/meals/${id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(204);
+    expect((await db.meal.findUniqueOrThrow({ where: { id } })).isAvailable).toBe(false);
+    await request(app).get(`/api/v1/meals/${id}`).expect(404);
+  });
+
+  it('imports 150 valid CSV rows and returns a row-level report', async () => {
+    const header =
+      'slug,name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,fiberG,prepTimeMin,dietTags,allergens,ingredients,source,sourceUrl,isAvailable';
+    const rows = Array.from({ length: 150 }, (_, index) =>
+      [
+        `imported-meal-${index + 1}`,
+        `Imported meal ${index + 1}`,
+        'A complete and valid meal imported in the integration test',
+        'LUNCH',
+        '1500',
+        '250',
+        '200',
+        '25',
+        '25',
+        '0',
+        '5',
+        '15',
+        'VEGAN;GLUTEN_FREE;LACTOSE_FREE',
+        '',
+        'integration-base:250',
+        'Integration fixture',
+        '',
+        'true',
+      ].join(','),
+    );
+    await request(app)
+      .post('/api/v1/admin/meals/import')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Content-Type', 'text/csv')
+      .send(`${header}\n${rows.join('\n')}\n`)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ total: 150, imported: 150, failed: 0, errors: [] });
+      });
+    expect(await db.meal.count()).toBe(150);
+  });
+});
+
+describe('public and internal menu API', () => {
+  it('filters excluded allergens and rejects malformed filters with 400', async () => {
+    await createFixture();
+    await request(app)
+      .get('/api/v1/meals?excludeAllergens=GLUTEN')
+      .expect(200)
+      .expect(({ body }) => expect(body.data).toEqual([]));
+    await request(app)
+      .get('/api/v1/meals?maxCalories=not-a-number')
+      .expect(400)
+      .expect(({ body }) => expect(body.error.code).toBe('VALIDATION_ERROR'));
+  });
+
+  it('searches ingredients with PostgreSQL full-text search and handles symbols safely', async () => {
+    await createFixture();
+    await request(app)
+      .get('/api/v1/meals/search?q=ingredient')
+      .expect(200)
+      .expect(({ body }) => expect(body.data[0].slug).toBe(mealBody.slug));
+    await request(app)
+      .get(`/api/v1/meals/search?q=${encodeURIComponent("'&|:*!()")}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.data).toEqual([]));
+  });
+
+  it('loads the complete snapshot in one SQL query and caches the versioned response', async () => {
+    await createFixture();
+    const query = jest.spyOn(db, '$queryRaw');
+    const snapshot = await loadMenuSnapshot(db, true);
+    expect(snapshot.meals).toHaveLength(1);
+    expect(query).toHaveBeenCalledTimes(1);
+    query.mockRestore();
+
+    await request(app).get('/internal/meals').expect(401);
+    const first = await request(app)
+      .get('/internal/meals')
+      .set('X-Service-Token', serviceToken)
+      .expect(200);
+    expect(first.body.meals).toHaveLength(1);
+    expect(first.body.meals[0].ingredients).toHaveLength(1);
+    expect(await redis.keys('menu:snapshot:*')).toHaveLength(1);
+    const second = await request(app)
+      .get('/internal/meals')
+      .set('X-Service-Token', serviceToken)
+      .expect(200);
+    expect(second.body).toEqual(first.body);
+  });
+
+  it('always reads the current catalog version from PostgreSQL', async () => {
+    const initial = await request(app)
+      .get('/internal/meals/version')
+      .set('X-Service-Token', serviceToken)
+      .expect(200);
+    await createFixture();
+    const changed = await request(app)
+      .get('/internal/meals/version')
+      .set('X-Service-Token', serviceToken)
+      .expect(200);
+    expect(changed.body.menuVersion).toBeGreaterThan(initial.body.menuVersion);
+  });
+
+  it('invalidates the snapshot immediately after availability changes', async () => {
+    const created = await createFixture();
+    const before = await request(app)
+      .get('/internal/meals')
+      .set('X-Service-Token', serviceToken)
+      .expect(200);
+    expect(before.body.meals).toHaveLength(1);
+
+    await request(app)
+      .patch(`/api/v1/admin/meals/${created.body.data.id}/availability`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isAvailable: false })
+      .expect(200);
+    const after = await request(app)
+      .get('/internal/meals')
+      .set('X-Service-Token', serviceToken)
+      .expect(200);
+    expect(after.body.menuVersion).toBeGreaterThan(before.body.menuVersion);
+    expect(after.body.meals).toEqual([]);
+  });
+});

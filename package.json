@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev:users": "npm run dev --workspace=@nutriplan/users-service",
+    "dev:menu": "npm run dev --workspace=@nutriplan/menu-service",
     "dev:gateway": "npm run dev --workspace=@nutriplan/api-gateway",
     "create-service": "tsx scripts/create-service.ts",
     "lint": "eslint .",
@@ -20,7 +21,12 @@
     "test:coverage": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --selectProjects unit --coverage --runInBand",
     "prepare": "husky",
     "db:migrate:users": "tsx scripts/migrate-users.ts",
-    "db:migrate:users:test": "tsx scripts/migrate-users.ts --test"
+    "db:migrate:users:test": "tsx scripts/migrate-users.ts --test",
+    "db:migrate:menu": "tsx scripts/migrate-menu.ts",
+    "db:migrate:menu:test": "tsx scripts/migrate-menu.ts --test",
+    "seed:menu": "npm run seed --workspace=@nutriplan/menu-service",
+    "validate:menu": "tsx scripts/validate-menu.ts",
+    "poc:glpk": "tsx scripts/glpk-poc.ts"
   },
   "workspaces": [
     "services/*",

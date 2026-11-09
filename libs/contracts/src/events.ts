@@ -16,6 +16,7 @@ export const eventTypes = [
   'delivery.scheduled',
   'delivery.completed',
   'mealplan.generated',
+  'menu.updated',
 ] as const;
 
 export const eventEnvelopeSchema = z.object({

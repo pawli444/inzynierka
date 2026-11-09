@@ -14,18 +14,18 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** schemat bazy zdolny obsłużyć optymalizację bez zapytań N+1.
 
 **Zadania:**
-- [ ] Modele Prisma: `Meal`, `Ingredient`, `MealIngredient`, `Allergen`, `MealAllergen`
-- [ ] **Denormalizacja makro na `Meal`** (calories, protein, carbs, fat) — solver pobiera pulę jednym zapytaniem
-- [ ] Indeksy: `(category, isAvailable)`, `(calories)`, GIN na `dietTags`
-- [ ] Ceny jako `Int` w groszach, makro jako `Decimal(6,2)`
-- [ ] Migracja + słownik 14 kategorii alergenów UE jako dane startowe
-- [ ] Hook przeliczający makro `Meal` przy zmianie składu
-- [ ] Monotoniczna wersja katalogu i wersja posiłku; każdy zapis wpływający na ofertę (skład, makro, alergeny, cena, dostępność) zwiększa je w tej samej transakcji, także import
+- [x] Modele Prisma: `Meal`, `Ingredient`, `MealIngredient`, `Allergen`, `MealAllergen`
+- [x] **Denormalizacja makro na `Meal`** (calories, protein, carbs, fat) — solver pobiera pulę jednym zapytaniem
+- [x] Indeksy: `(category, isAvailable)`, `(calories)`, GIN na `dietTags`
+- [x] Ceny jako `Int` w groszach, makro jako `Decimal(6,2)`
+- [x] Migracja + słownik 14 kategorii alergenów UE jako dane startowe
+- [x] Hook przeliczający makro `Meal` przy zmianie składu
+- [x] Monotoniczna wersja katalogu i wersja posiłku; każdy zapis wpływający na ofertę (skład, makro, alergeny, cena, dostępność) zwiększa je w tej samej transakcji, także import
 
 **Kryteria akceptacji:**
-- [ ] `npx prisma migrate deploy` przechodzi na czystej bazie
-- [ ] Pobranie 300 posiłków z alergenami = **1 zapytanie** (weryfikacja logiem Prisma)
-- [ ] Zmiana gramatury składnika aktualizuje makro posiłku
+- [x] `npx prisma migrate deploy` przechodzi na czystej bazie
+- [x] Pobranie 300 posiłków z alergenami = **1 zapytanie** (weryfikacja logiem Prisma)
+- [x] Zmiana gramatury składnika aktualizuje makro posiłku
 
 ---
 
@@ -36,17 +36,17 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** administrator zarządza katalogiem przez API.
 
 **Zadania:**
-- [ ] `POST`, `PATCH`, `DELETE /api/v1/admin/meals` z `requireRole('ADMIN')`
-- [ ] Walidacja: kalorie 50–1500, makro ≥ 0, cena > 0, kategoria ze słownika
-- [ ] **Walidacja spójności odżywczej:** `|4·B + 4·W + 9·T − kcal| ≤ 10 % kcal` → inaczej 400
-- [ ] Soft delete (`isAvailable = false`) zamiast fizycznego usunięcia — zamówienia historyczne muszą pozostać czytelne
-- [ ] Przypisywanie alergenów i składników
-- [ ] `POST /api/v1/admin/meals/import` — import CSV
+- [x] `POST`, `PATCH`, `DELETE /api/v1/admin/meals` z `requireRole('ADMIN')`
+- [x] Walidacja: kalorie 50–1500, makro ≥ 0, cena > 0, kategoria ze słownika
+- [x] **Walidacja spójności odżywczej:** `|4·B + 4·W + 9·T − kcal| ≤ 10 % kcal` → inaczej 400
+- [x] Soft delete (`isAvailable = false`) zamiast fizycznego usunięcia — zamówienia historyczne muszą pozostać czytelne
+- [x] Przypisywanie alergenów i składników
+- [x] `POST /api/v1/admin/meals/import` — import CSV
 
 **Kryteria akceptacji:**
-- [ ] Posiłek o 200 kcal z 40 g białka i 30 g tłuszczu → 400 (niespójne makro)
-- [ ] Usunięty posiłek nie pojawia się w publicznym menu, ale nadal jest w istniejących zamówieniach
-- [ ] Import 150 wierszy CSV kończy się sukcesem i raportem błędnych wierszy
+- [x] Posiłek o 200 kcal z 40 g białka i 30 g tłuszczu → 400 (niespójne makro)
+- [x] Usunięty posiłek nie pojawia się w publicznym menu, ale nadal jest w istniejących zamówieniach
+- [x] Import 150 wierszy CSV kończy się sukcesem i raportem błędnych wierszy
 
 ---
 
@@ -62,23 +62,23 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** realistyczny zbiór danych umożliwiający sensowną optymalizację.
 
 **Zadania:**
-- [ ] `data/meals.csv` — min. 160 pozycji (docelowo 300), realne przepisy i wartości odżywcze
-- [ ] Rozkład: BREAKFAST 25+, SECOND_BREAKFAST 25+, LUNCH 40+, SNACK 30+, DINNER 40+
-- [ ] **Rozrzut kaloryczny w każdej kategorii** (np. LUNCH 400–950 kcal, nie 600±30)
-- [ ] Zróżnicowane profile makro: posiłki wysokobiałkowe, wysokowęglowodanowe, wysokotłuszczowe
-- [ ] Przypisane alergeny (min. 40 % posiłków ma ≥ 1 alergen — inaczej ograniczenie jest trywialne)
-- [ ] Tagi diet: min. 30 pozycji wegetariańskich, 15 wegańskich, 40 bezglutenowych
-- [ ] Pokrycie wszystkich 5 kategorii dla obsługiwanych diet; globalna liczba tagów nie dowodzi wykonalności tygodnia
-- [ ] Zróżnicowane ceny (8–35 zł) — inaczej ograniczenie budżetowe nic nie zmienia
-- [ ] `data/ingredients.csv` — ~200 składników z wartościami na 100 g
-- [ ] Skrypt `prisma/seed.ts` importujący oba pliki, idempotentny (`upsert`)
-- [ ] Źródło danych udokumentowane (USDA FoodData Central / tabele IŻŻ)
+- [x] `data/meals.csv` — min. 160 pozycji (docelowo 300), realne przepisy i wartości odżywcze
+- [x] Rozkład: BREAKFAST 25+, SECOND_BREAKFAST 25+, LUNCH 40+, SNACK 30+, DINNER 40+
+- [x] **Rozrzut kaloryczny w każdej kategorii** (np. LUNCH 400–950 kcal, nie 600±30)
+- [x] Zróżnicowane profile makro: posiłki wysokobiałkowe, wysokowęglowodanowe, wysokotłuszczowe
+- [x] Przypisane alergeny (min. 40 % posiłków ma ≥ 1 alergen — inaczej ograniczenie jest trywialne)
+- [x] Tagi diet: min. 30 pozycji wegetariańskich, 15 wegańskich, 40 bezglutenowych
+- [x] Pokrycie wszystkich 5 kategorii dla obsługiwanych diet; globalna liczba tagów nie dowodzi wykonalności tygodnia
+- [x] Zróżnicowane ceny (8–35 zł) — inaczej ograniczenie budżetowe nic nie zmienia
+- [x] `data/ingredients.csv` — ~200 składników z wartościami na 100 g
+- [x] Skrypt `prisma/seed.ts` importujący oba pliki, idempotentny (`upsert`)
+- [x] Źródło danych udokumentowane (USDA FoodData Central / tabele IŻŻ)
 
 **Kryteria akceptacji:**
-- [ ] `make seed` ładuje dane w < 30 s, ponowne uruchomienie nie duplikuje rekordów
-- [ ] Odchylenie standardowe kalorii w każdej kategorii **≥ 100 kcal**
-- [ ] Istnieje ≥ 20 posiłków dla diety wegetariańskiej w kategorii LUNCH (test wykonalności planu wegetariańskiego)
-- [ ] Kategorie i wartości odżywcze mają jawne źródła; pełna walidacja wykonalności jest następnym zadaniem I-023 (bez zależności kołowej)
+- [x] `make seed` ładuje dane w < 30 s, ponowne uruchomienie nie duplikuje rekordów
+- [x] Odchylenie standardowe kalorii w każdej kategorii **≥ 100 kcal**
+- [x] Istnieje ≥ 20 posiłków dla diety wegetariańskiej w kategorii LUNCH (test wykonalności planu wegetariańskiego)
+- [x] Kategorie i wartości odżywcze mają jawne źródła; pełna walidacja wykonalności jest następnym zadaniem I-023 (bez zależności kołowej)
 
 ---
 
@@ -89,18 +89,21 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** automatyczne wykrycie danych, które zepsują optymalizację.
 
 **Zadania:**
-- [ ] `scripts/validate-menu.ts` — raport per kategoria: liczba, min/max/średnia/odchylenie kalorii
-- [ ] Kontrola spójności makro vs. kalorie (tolerancja 10 %)
-- [ ] Kontrola słownika alergenów i tagów diet
-- [ ] **Test wykonalności:** dla 5 reprezentatywnych profili sprawdź dostarczony poprawny plan (świadka), bez zależności od przyszłego solvera z E04
-- [ ] Walidacja znanych poprawnych jadłospisów testowych zgodnie z C1–C9; dowód dolnej granicy kosztu 35 × najniższa cena dla przypadku niewykonalnego
-- [ ] Ostrzeżenie przy odchyleniu std. kalorii < 100 w kategorii
+- [x] `scripts/validate-menu.ts` — raport per kategoria: liczba, min/max/średnia/odchylenie kalorii
+- [x] Kontrola spójności makro vs. kalorie (tolerancja 10 %)
+- [x] Kontrola słownika alergenów i tagów diet
+- [x] **Test wykonalności:** dla 5 reprezentatywnych profili sprawdź dostarczony poprawny plan (świadka), bez zależności od przyszłego solvera z E04
+- [x] Walidacja znanych poprawnych jadłospisów testowych zgodnie z C1–C9; dowód dolnej granicy kosztu 35 × najniższa cena dla przypadku niewykonalnego
+- [x] Ostrzeżenie przy odchyleniu std. kalorii < 100 w kategorii
 - [ ] Uruchamianie w CI po każdej zmianie `data/*.csv`
 
+> CI pozostaje świadomie wyłączone na prośbę właściciela projektu; walidator uruchamiają
+> lokalnie `make seed`, `npm run validate:menu` oraz `make test`.
+
 **Kryteria akceptacji:**
-- [ ] Skrypt kończy się kodem ≠ 0 przy wykryciu problemu
-- [ ] Raport w formie tabeli markdown (do wklejenia do pracy)
-- [ ] Sztucznie zepsuty rekord (200 kcal / 40 g białka / 30 g tłuszczu) jest wykrywany
+- [x] Skrypt kończy się kodem ≠ 0 przy wykryciu problemu
+- [x] Raport w formie tabeli markdown (do wklejenia do pracy)
+- [x] Sztucznie zepsuty rekord (200 kcal / 40 g białka / 30 g tłuszczu) jest wykrywany
 
 ---
 
@@ -111,19 +114,19 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** frontend przegląda menu, optymalizator pobiera pulę posiłków.
 
 **Zadania:**
-- [ ] `GET /api/v1/meals` — paginacja, filtry: `category`, `maxCalories`, `minProtein`, `dietTags`, `excludeAllergens`, `maxPrice`
-- [ ] `GET /api/v1/meals/:id` — szczegóły ze składnikami i alergenami
-- [ ] `GET /api/v1/meals/categories` i `/allergens` — słowniki
-- [ ] `GET /internal/meals?available=true` — **pełna pula dla optymalizatora**, bez paginacji, zoptymalizowana
-- [ ] Spójna migawka `{menuVersion, meals}` z wersjami posiłków; `GET /internal/meals/version` odczytuje bieżącą wersję z PostgreSQL bez starego cache
-- [ ] Endpointy wewnętrzne udostępniają aktualne ceny, skład, alergeny i dostępność do walidacji zamówienia, nie tylko historyczne makro
-- [ ] Cache Redis dla `/internal/meals` (TTL 5 min, unieważniany przy zmianie posiłku)
-- [ ] Sortowanie: cena, kalorie, nazwa
+- [x] `GET /api/v1/meals` — paginacja, filtry: `category`, `maxCalories`, `minProtein`, `dietTags`, `excludeAllergens`, `maxPrice`
+- [x] `GET /api/v1/meals/:id` — szczegóły ze składnikami i alergenami
+- [x] `GET /api/v1/meals/categories` i `/allergens` — słowniki
+- [x] `GET /internal/meals?available=true` — **pełna pula dla optymalizatora**, bez paginacji, zoptymalizowana
+- [x] Spójna migawka `{menuVersion, meals}` z wersjami posiłków; `GET /internal/meals/version` odczytuje bieżącą wersję z PostgreSQL bez starego cache
+- [x] Endpointy wewnętrzne udostępniają aktualne ceny, skład, alergeny i dostępność do walidacji zamówienia, nie tylko historyczne makro
+- [x] Cache Redis dla `/internal/meals` (TTL 5 min, unieważniany przy zmianie posiłku)
+- [x] Sortowanie: cena, kalorie, nazwa
 
 **Kryteria akceptacji:**
-- [ ] `?excludeAllergens=GLUTEN,MILK` nie zwraca żadnego posiłku z tymi kategoriami alergenów (test)
-- [ ] `/internal/meals` dla 300 posiłków odpowiada w < 100 ms (z cache < 10 ms)
-- [ ] Nieprawidłowa wartość filtra → 400, nie 500
+- [x] `?excludeAllergens=GLUTEN,MILK` nie zwraca żadnego posiłku z tymi kategoriami alergenów (test)
+- [x] `/internal/meals` dla 300 posiłków odpowiada w < 100 ms (z cache < 10 ms)
+- [x] Nieprawidłowa wartość filtra → 400, nie 500
 
 ---
 
@@ -134,15 +137,17 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** użytkownik znajduje posiłek po nazwie lub składniku.
 
 **Zadania:**
-- [ ] PostgreSQL `tsvector` + indeks GIN na nazwie i opisie (konfiguracja `simple` — polski stemming opcjonalnie)
-- [ ] `GET /api/v1/meals/search?q=...` z rankingiem trafności
-- [ ] Wyszukiwanie po nazwie składnika
+- [x] PostgreSQL `tsvector` + indeks GIN na nazwie i opisie (konfiguracja `simple` — polski stemming opcjonalnie)
+- [x] `GET /api/v1/meals/search?q=...` z rankingiem trafności
+- [x] Wyszukiwanie po nazwie składnika
 - [ ] Debounce po stronie frontendu, limit długości zapytania
 
+> Limit 2–100 znaków działa w API; debounce zostanie dodany wraz z ekranem menu w E10.
+
 **Kryteria akceptacji:**
-- [ ] Zapytanie „kurczak” zwraca posiłki z kurczakiem w nazwie, opisie lub składnikach
-- [ ] Zapytanie zwracające 0 wyników → pusta lista, nie błąd
-- [ ] Wstrzyknięcie znaków specjalnych nie powoduje błędu SQL
+- [x] Zapytanie „kurczak” zwraca posiłki z kurczakiem w nazwie, opisie lub składnikach
+- [x] Zapytanie zwracające 0 wyników → pusta lista, nie błąd
+- [x] Wstrzyknięcie znaków specjalnych nie powoduje błędu SQL
 
 ---
 
@@ -153,13 +158,16 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** admin steruje ofertą bez usuwania danych historycznych.
 
 **Zadania:**
-- [ ] `PATCH /api/v1/admin/meals/:id/availability`
-- [ ] Masowa zmiana dostępności (lista ID)
-- [ ] Historia zmian cen (tabela `MealPriceHistory`)
-- [ ] Unieważnienie cache `/internal/meals` po każdej zmianie
-- [ ] Publikacja zdarzenia `menu.updated`
+- [x] `PATCH /api/v1/admin/meals/:id/availability`
+- [x] Masowa zmiana dostępności (lista ID)
+- [x] Historia zmian cen (tabela `MealPriceHistory`)
+- [x] Unieważnienie cache `/internal/meals` po każdej zmianie
+- [x] Publikacja zdarzenia `menu.updated`
 
 **Kryteria akceptacji:**
-- [ ] Wyłączenie posiłku natychmiast usuwa go z puli optymalizatora (cache unieważniony)
+- [x] Wyłączenie posiłku natychmiast usuwa go z puli optymalizatora (cache unieważniony)
 - [ ] Zmiana ceny nie wpływa na ceny w już złożonych zamówieniach (snapshot)
-- [ ] Historia cen zawiera poprzednią i nową wartość z datą
+- [x] Historia cen zawiera poprzednią i nową wartość z datą
+
+> Kryterium snapshotu ceny zostanie domknięte w E06, ponieważ to `orders-service`
+> przechowuje cenę istniejącego zamówienia.

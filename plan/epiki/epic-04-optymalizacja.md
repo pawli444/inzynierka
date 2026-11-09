@@ -24,23 +24,23 @@ Podstawa teoretyczna: [../04-optymalizacja-badanie.md](../04-optymalizacja-badan
 tego, który algorytm go wygenerował.
 
 **Zadania:**
-- [ ] Struktura danych planu (`MealPlanCandidate`) niezależna od solvera
-- [ ] `calorieMape` — średni bezwzględny błąd procentowy kalorii per dzień
-- [ ] `macroMape` — MAPE dla białka, węglowodanów i tłuszczu
-- [ ] `totalCost` — suma cen tygodniowych
-- [ ] `diversityScore` — unikalne posiłki / liczba slotów **oraz** entropia Shannona
-- [ ] `constraintViolations` — lista naruszeń z typem i wielkością
-- [ ] `feasible` — czy wszystkie ograniczenia twarde spełnione
-- [ ] `objectiveValue` — **znormalizowana** wartość funkcji celu z wagami z konfiguracji
-- [ ] Konfigurowalne wagi $w_1, w_2, w_3$ i tolerancje przez ENV
+- [x] Struktura danych planu (`MealPlanCandidate`) niezależna od solvera
+- [x] `calorieMape` — średni bezwzględny błąd procentowy kalorii per dzień
+- [x] `macroMape` — MAPE dla białka, węglowodanów i tłuszczu
+- [x] `totalCost` — suma cen tygodniowych
+- [x] `diversityScore` — unikalne posiłki / liczba slotów **oraz** entropia Shannona
+- [x] `constraintViolations` — lista naruszeń z typem i wielkością
+- [x] `feasible` — czy wszystkie ograniczenia twarde spełnione
+- [x] `objectiveValue` — **znormalizowana** wartość funkcji celu z wagami z konfiguracji
+- [x] Konfigurowalne wagi $w_1, w_2, w_3$ i tolerancje przez ENV
 
 **Kryteria akceptacji:**
-- [ ] Testy jednostkowe na ręcznie policzonych przykładach (min. 8 przypadków)
-- [ ] Plan idealny pod względem kcal i makro → `objectiveValue = w2 × koszt / budżet`
-- [ ] Przy identycznych kcal i makro tańszy poprawny plan ma niższe `objectiveValue`
-- [ ] Plan z alergenem → `feasible = false` i wpis w `constraintViolations`
-- [ ] Funkcja jest **czysta** — brak dostępu do bazy, brak efektów ubocznych
-- [ ] Pokrycie ≥ 95 %
+- [x] Testy jednostkowe na ręcznie policzonych przykładach (min. 8 przypadków)
+- [x] Plan idealny pod względem kcal i makro → `objectiveValue = w2 × koszt / budżet`
+- [x] Przy identycznych kcal i makro tańszy poprawny plan ma niższe `objectiveValue`
+- [x] Plan z alergenem → `feasible = false` i wpis w `constraintViolations`
+- [x] Funkcja jest **czysta** — brak dostępu do bazy, brak efektów ubocznych
+- [x] Pokrycie ≥ 95 %
 
 ---
 
@@ -54,18 +54,18 @@ tego, który algorytm go wygenerował.
 **Cel:** najprostszy działający generator planu — punkt odniesienia dla obu metod.
 
 **Zadania:**
-- [ ] Dla każdego slotu: wybierz posiłek o kaloryczności najbliższej pozostałemu budżetowi / liczbę pozostałych slotów
-- [ ] Uwzględnienie podziału kalorii między sloty (śniadanie 25 %, II śniadanie 15 %, obiad 30 %, przekąska 10 %, kolacja 20 %)
-- [ ] Filtrowanie alergenów przed wyborem (ograniczenie twarde)
-- [ ] Unikanie powtórzeń w obrębie dnia
-- [ ] Interfejs `Optimizer` wspólny dla wszystkich trzech implementacji: `solve(profile, mealPool, options) → { plan, solveTimeMs, feasible }`
-- [ ] Pomiar czasu wykonania
+- [x] Dla każdego slotu: wybierz posiłek o kaloryczności najbliższej pozostałemu budżetowi / liczbę pozostałych slotów
+- [x] Uwzględnienie podziału kalorii między sloty (śniadanie 25 %, II śniadanie 15 %, obiad 30 %, przekąska 10 %, kolacja 20 %)
+- [x] Filtrowanie alergenów przed wyborem (ograniczenie twarde)
+- [x] Unikanie powtórzeń w obrębie dnia
+- [x] Interfejs `Optimizer` wspólny dla wszystkich trzech implementacji: `solve(profile, mealPool, options) → { plan, solveTimeMs, feasible }`
+- [x] Pomiar czasu wykonania
 
 **Kryteria akceptacji:**
-- [ ] Na wykonalnym przykładzie bazowym zwraca plan 7 × 5 w < 50 ms; dla pozostałych przypadków jawnie raportuje brak poprawnego planu
-- [ ] Plan nie zawiera alergenów użytkownika (test właściwościowy, 200 losowych profili)
-- [ ] Implementuje wspólny interfejs `Optimizer`
-- [ ] Każdy kandydat przechodzi `evaluatePlan`; do fallbacku dopuszczony wyłącznie wynik z `feasible = true`
+- [x] Na wykonalnym przykładzie bazowym zwraca plan 7 × 5 w < 50 ms; dla pozostałych przypadków jawnie raportuje brak poprawnego planu
+- [x] Plan nie zawiera alergenów użytkownika (test właściwościowy, 200 losowych profili)
+- [x] Implementuje wspólny interfejs `Optimizer`
+- [x] Każdy kandydat przechodzi `evaluatePlan`; do fallbacku dopuszczony wyłącznie wynik z `feasible = true`
 
 ---
 
@@ -76,24 +76,30 @@ tego, który algorytm go wygenerował.
 **Cel:** przefiltrowana i spersonalizowana pula posiłków wejściowych dla solvera.
 
 **Zadania:**
-- [ ] **Filtrowanie twarde:** alergeny, typ diety, nielubiane składniki, `isAvailable = false`
-- [ ] Budowa wektora cech posiłku: `[kcal_norm, %białka, %węgli, %tłuszczu, cena_norm, tagi one-hot]`
-- [ ] Budowa wektora preferencji z profilu; historia zamówień wzbogaca go dopiero, gdy istnieje
-- [ ] Podobieństwo kosinusowe, ranking
-- [ ] Zróżnicowana pula do 40/kategorię: 20 CBF + 5 tanich + 5 białko/kcal + 5 z różnych przedziałów kcal + 5 losowych (§4.8)
-- [ ] Najpierw filtry twarde, potem deduplikacja, uzupełnienie puli, stabilne remisy po ID; zapis seeda i wersji doboru
-- [ ] Identyczna pula dla każdej metody; wyłączanie przycięcia w podstawowym benchmarku
-- [ ] **Zabezpieczenie:** liczba posiłków po filtrach twardych ≥ `ceil(7/Rmax)` w każdej kategorii, czyli 4 przy `Rmax=2`; mniejsza pula → `INSUFFICIENT_MEALS`
+- [x] **Filtrowanie twarde:** alergeny, typ diety, nielubiane składniki, `isAvailable = false`
+- [x] Budowa wektora cech posiłku: `[kcal_norm, %białka, %węgli, %tłuszczu, cena_norm, tagi one-hot]`
+- [x] Budowa wektora preferencji z profilu; historia zamówień wzbogaca go dopiero, gdy istnieje
+- [x] Podobieństwo kosinusowe, ranking
+- [x] Zróżnicowana pula do 40/kategorię: 20 CBF + 5 tanich + 5 białko/kcal + 5 z różnych przedziałów kcal + 5 losowych (§4.8)
+- [x] Najpierw filtry twarde, potem deduplikacja, uzupełnienie puli, stabilne remisy po ID; zapis seeda i wersji doboru
+- [x] Identyczna pula dla każdej metody; wyłączanie przycięcia w podstawowym benchmarku
+- [x] **Zabezpieczenie:** liczba posiłków po filtrach twardych ≥ `ceil(7/Rmax)` w każdej kategorii, czyli 4 przy `Rmax=2`; mniejsza pula → `INSUFFICIENT_MEALS`
 - [ ] Liczebność to tylko warunek konieczny; przy braku rozwiązania po top-N rozszerzenie do pełnej puli w pozostałym limicie czasu
-- [ ] Cache wektora preferencji w Redis
+- [x] Cache wektora preferencji w Redis
+
+> Pełna pula jest już zwracana obok puli Top-N; retry w pozostałym limicie zostanie
+> podłączony w kaskadzie I-035, ponieważ to warstwa strategii zarządza czasem solverów.
 
 **Kryteria akceptacji:**
-- [ ] **Zero fałszywych negatywów przy alergenach** — test właściwościowy na 500 losowych kombinacji
-- [ ] Użytkownik wegański dostaje wyłącznie posiłki z tagiem `VEGAN`
+- [x] **Zero fałszywych negatywów przy alergenach** — test właściwościowy na 500 losowych kombinacji
+- [x] Użytkownik wegański dostaje wyłącznie posiłki z tagiem `VEGAN`
 - [ ] Pomiar wpływu top-N na czas, jakość i wykonalność; przy równych kategoriach 300 → 5×40 = 200 kandydatów
-- [ ] Pula 4 posiłków na kategorię nie jest automatycznie odrzucana za rzekomy zakaz powtórzeń
-- [ ] Powtórzenie tych samych danych/konfiguracji/seeda zwraca te same unikalne ID; pule obejmują też wysokokaloryczne posiłki
-- [ ] Za mała pula → 422 z komunikatem, nie 500
+- [x] Pula 4 posiłków na kategorię nie jest automatycznie odrzucana za rzekomy zakaz powtórzeń
+- [x] Powtórzenie tych samych danych/konfiguracji/seeda zwraca te same unikalne ID; pule obejmują też wysokokaloryczne posiłki
+- [x] Za mała pula → 422 z komunikatem, nie 500
+
+> Mechanizm 300 → 200 ma test jednostkowy. Pomiar wpływu na czas i jakość należy do
+> harnessu badawczego I-036, więc nie jest jeszcze oznaczony jako wykonany.
 
 ---
 
@@ -104,25 +110,29 @@ tego, który algorytm go wygenerował.
 **Cel:** dokładne rozwiązanie zadania optymalizacji metodą programowania całkowitoliczbowego.
 
 **Zadania:**
-- [ ] Integracja `glpk.js`; **przed implementacją** proof-of-concept na instancji 3 posiłki × 2 dni
-- [ ] Budowa zmiennych binarnych $x_{i,d,s}$ tylko dla dozwolonych par (kategoria posiłku = slot)
-- [ ] Funkcja celu Z identyczna z ewaluatorem: średnie względne odchylenia kcal/makro i koszt jako część budżetu
-- [ ] **Linearyzacja wartości bezwzględnej** przez zmienne $p^+, p^-$ i równanie bilansowe
-- [ ] Ograniczenia C1–C9 wg [04-optymalizacja-badanie.md §4.2](../04-optymalizacja-badanie.md)
-- [ ] `tmlim`: 10 s w badaniu podstawowym, 4 s w wariancie aplikacyjnym; odebranie GLP_FEAS/GLP_OPT i niezależna ewaluacja kandydata
-- [ ] Bez obietnicy przerywania MIP flagą JS; natywny limit, margines na wynik, awaryjny watchdog całej operacji 8 s
-- [ ] Rozróżnienie statusów: `OPTIMAL`, `FEASIBLE` (przerwane limitem), `INFEASIBLE`, `TIMEOUT`
-- [ ] Mapowanie rozwiązania solvera → struktura `MealPlanCandidate`
-- [ ] Uruchamianie w `worker_threads` — solver nie może blokować event loopa
-- [ ] Logowanie rozmiaru modelu (liczba zmiennych, ograniczeń) i czasu
+- [x] Integracja `glpk.js`; **przed implementacją** proof-of-concept na instancji 3 posiłki × 2 dni
+- [x] Budowa zmiennych binarnych $x_{i,d,s}$ tylko dla dozwolonych par (kategoria posiłku = slot)
+- [x] Funkcja celu Z identyczna z ewaluatorem: średnie względne odchylenia kcal/makro i koszt jako część budżetu
+- [x] **Linearyzacja wartości bezwzględnej** przez zmienne $p^+, p^-$ i równanie bilansowe
+- [x] Ograniczenia C1–C9 wg [04-optymalizacja-badanie.md §4.2](../04-optymalizacja-badanie.md)
+- [x] `tmlim`: 10 s w badaniu podstawowym, 4 s w wariancie aplikacyjnym; odebranie GLP_FEAS/GLP_OPT i niezależna ewaluacja kandydata
+- [x] Bez obietnicy przerywania MIP flagą JS; natywny limit, margines na wynik, awaryjny watchdog całej operacji 8 s
+- [x] Rozróżnienie statusów: `OPTIMAL`, `FEASIBLE` (przerwane limitem), `INFEASIBLE`, `TIMEOUT`
+- [x] Mapowanie rozwiązania solvera → struktura `MealPlanCandidate`
+- [x] Uruchamianie w `worker_threads` — solver nie może blokować event loopa
+- [x] Logowanie rozmiaru modelu (liczba zmiennych, ograniczeń) i czasu
 
 **Kryteria akceptacji:**
-- [ ] Na instancji o znanym optimum solver zwraca dokładnie to optimum (test jednostkowy)
-- [ ] Scenariusz S8 (celowo niedopuszczalny) → status `INFEASIBLE` + komunikat wskazujący, które ograniczenie nie może być spełnione
+- [x] Na instancji o znanym optimum solver zwraca dokładnie to optimum (test jednostkowy)
+- [x] Scenariusz S8 (celowo niedopuszczalny) → status `INFEASIBLE` + komunikat wskazujący, które ograniczenie nie może być spełnione
 - [ ] Przekroczenie limitu czasu nie zawiesza requestu — zwraca najlepsze rozwiązanie lub fallback
 - [ ] Solver działający 10 s **nie blokuje** innych żądań do serwisu (test równoległy)
-- [ ] Przerwanie limitem z poprawnym incumbentem zwraca FEASIBLE; brak kandydata nie jest zamieniany w fikcyjny plan
+- [x] Przerwanie limitem z poprawnym incumbentem zwraca FEASIBLE; brak kandydata nie jest zamieniany w fikcyjny plan
 - [ ] Na bazowych wykonalnych instancjach S1–S7 znajduje poprawny plan; każdy zwrócony plan przechodzi `evaluatePlan`, timeout jest odrębnym wynikiem pomiaru
+
+> Implementacja I-033 jest gotowa i przetestowana jednostkowo. Dwa niezaznaczone testy
+> przekrojowe (pełny timeout/fallback oraz S1–S7) zostaną wykonane na instancjach harnessu
+> I-036 po podłączeniu kaskady I-035; nie są zastępowane krótkim testem syntetycznym.
 
 ---
 

@@ -1,0 +1,577 @@
+{
+  "rules": {
+    "days": 7,
+    "slotsPerDay": 5,
+    "calorieCorridorPct": 8,
+    "minimumProteinFactor": 0.85,
+    "maximumFatFactor": 1.15,
+    "maximumMealRepeats": 2
+  },
+  "plans": [
+    {
+      "name": "redukcja_1800",
+      "targetCalories": 1800,
+      "targetProteinG": 105,
+      "targetFatG": 70,
+      "weeklyBudgetPln": 65000,
+      "requiredDietTags": [],
+      "excludedAllergens": [],
+      "days": [
+        {
+          "day": 1,
+          "mealSlugs": [
+            "placek-z-ciecierzycy-z-hummusem-lekka",
+            "jab-ko-z-mas-em-orzechowym-klasyczna",
+            "makaron-z-soczewicy-ze-szpinakiem-lekka",
+            "twarozek-z-rzodkiewka-i-pestkami-sycaca",
+            "zupa-soczewicowa-z-ryzem-lekka"
+          ],
+          "calories": 1800,
+          "proteinG": 110.86,
+          "fatG": 72.41,
+          "costPln": 5914
+        },
+        {
+          "day": 2,
+          "mealSlugs": [
+            "kanapki-zytnie-z-twarozkiem-klasyczna",
+            "pudding-chia-kokosowy-z-malinami-klasyczna",
+            "chili-sin-carne-z-kukurydza-lekka",
+            "skyr-z-pistacjami-lekka",
+            "fasola-z-batatem-i-jarmuzem-lekka"
+          ],
+          "calories": 1800,
+          "proteinG": 89.6,
+          "fatG": 57.93,
+          "costPln": 6130
+        },
+        {
+          "day": 3,
+          "mealSlugs": [
+            "gryczanka-z-jab-kiem-i-orzechami-lekka",
+            "kanapka-z-indykiem-i-warzywami-lekka",
+            "kurczak-z-ryzem-i-broku-em-lekka",
+            "jogurt-z-truskawkami-i-nasionami-sycaca",
+            "omlet-ze-szpinakiem-i-feta-klasyczna"
+          ],
+          "calories": 1800,
+          "proteinG": 125.97,
+          "fatG": 79.04,
+          "costPln": 6358
+        },
+        {
+          "day": 4,
+          "mealSlugs": [
+            "jogurt-grecki-z-borowkami-i-migda-ami-lekka",
+            "skyr-z-owocami-lesnymi-lekka",
+            "indyk-z-ziemniakami-i-fasolka-klasyczna",
+            "twarozek-z-rzodkiewka-i-pestkami-lekka",
+            "sa-atka-z-ciecierzyca-i-awokado-klasyczna"
+          ],
+          "calories": 1798,
+          "proteinG": 135.73,
+          "fatG": 63.81,
+          "costPln": 6340
+        },
+        {
+          "day": 5,
+          "mealSlugs": [
+            "owsianka-bananowa-z-mas-em-orzechowym-klasyczna",
+            "jab-ko-z-mas-em-orzechowym-lekka",
+            "makaron-z-soczewicy-ze-szpinakiem-klasyczna",
+            "koktajl-jagodowy-z-bia-kiem-grochu-lekka",
+            "kurczak-z-warzywami-i-kasza-lekka"
+          ],
+          "calories": 1800,
+          "proteinG": 112.72,
+          "fatG": 63.05,
+          "costPln": 6300
+        },
+        {
+          "day": 6,
+          "mealSlugs": [
+            "kanapki-zytnie-z-twarozkiem-sycaca",
+            "hummus-z-marchewka-i-waflami-klasyczna",
+            "dorsz-z-ziemniakami-i-kapusta-lekka",
+            "jogurt-z-truskawkami-i-nasionami-lekka",
+            "omlet-ze-szpinakiem-i-feta-lekka"
+          ],
+          "calories": 1800,
+          "proteinG": 113.94,
+          "fatG": 60.02,
+          "costPln": 6582
+        },
+        {
+          "day": 7,
+          "mealSlugs": [
+            "owsianka-bananowa-z-mas-em-orzechowym-lekka",
+            "koktajl-sojowy-z-bananem-i-owsem-sycaca",
+            "bak-azan-z-mozzarella-i-ryzem-lekka",
+            "pieczona-ciecierzyca-z-warzywami-lekka",
+            "komosa-z-warzywami-i-tahini-lekka"
+          ],
+          "calories": 1800,
+          "proteinG": 91.74,
+          "fatG": 58.43,
+          "costPln": 6152
+        }
+      ],
+      "totalCostPln": 43776
+    },
+    {
+      "name": "utrzymanie_2200",
+      "targetCalories": 2200,
+      "targetProteinG": 120,
+      "targetFatG": 85,
+      "weeklyBudgetPln": 75000,
+      "requiredDietTags": [],
+      "excludedAllergens": [],
+      "days": [
+        {
+          "day": 1,
+          "mealSlugs": [
+            "kanapki-zytnie-z-twarozkiem-lekka",
+            "skyr-z-owocami-lesnymi-lekka",
+            "ciecierzyca-pomidorowa-z-komosa-klasyczna",
+            "pudding-tofu-czekoladowy-klasyczna",
+            "sa-atka-z-ciecierzyca-i-awokado-sycaca"
+          ],
+          "calories": 2200,
+          "proteinG": 114.3,
+          "fatG": 75.24,
+          "costPln": 6794
+        },
+        {
+          "day": 2,
+          "mealSlugs": [
+            "kanapki-zytnie-z-twarozkiem-sycaca",
+            "koktajl-sojowy-z-bananem-i-owsem-lekka",
+            "chili-sin-carne-z-kukurydza-klasyczna",
+            "jogurt-z-truskawkami-i-nasionami-klasyczna",
+            "zupa-soczewicowa-z-ryzem-klasyczna"
+          ],
+          "calories": 2200,
+          "proteinG": 121.6,
+          "fatG": 42.41,
+          "costPln": 6562
+        },
+        {
+          "day": 3,
+          "mealSlugs": [
+            "gryczanka-z-jab-kiem-i-orzechami-klasyczna",
+            "jab-ko-z-mas-em-orzechowym-klasyczna",
+            "kurczak-z-ryzem-i-broku-em-lekka",
+            "kulki-daktylowo-orzechowe-sycaca",
+            "tofu-z-broku-em-i-ryzem-lekka"
+          ],
+          "calories": 2200,
+          "proteinG": 105.54,
+          "fatG": 93.22,
+          "costPln": 6376
+        },
+        {
+          "day": 4,
+          "mealSlugs": [
+            "tofucznica-z-warzywami-klasyczna",
+            "kanapka-z-indykiem-i-warzywami-klasyczna",
+            "curry-z-soczewicy-i-ryzu-klasyczna",
+            "pieczona-ciecierzyca-z-warzywami-klasyczna",
+            "fasola-z-batatem-i-jarmuzem-klasyczna"
+          ],
+          "calories": 2200,
+          "proteinG": 134.78,
+          "fatG": 59.94,
+          "costPln": 7100
+        },
+        {
+          "day": 5,
+          "mealSlugs": [
+            "owsianka-bananowa-z-mas-em-orzechowym-klasyczna",
+            "kanapka-z-indykiem-i-warzywami-lekka",
+            "ciecierzyca-pomidorowa-z-komosa-sycaca",
+            "pieczona-ciecierzyca-z-warzywami-lekka",
+            "omlet-ze-szpinakiem-i-feta-lekka"
+          ],
+          "calories": 2201,
+          "proteinG": 112.94,
+          "fatG": 71.41,
+          "costPln": 6610
+        },
+        {
+          "day": 6,
+          "mealSlugs": [
+            "komosa-kakaowa-z-bananem-lekka",
+            "jajko-z-awokado-i-ogorkiem-lekka",
+            "chili-sin-carne-z-kukurydza-sycaca",
+            "kulki-daktylowo-orzechowe-lekka",
+            "indyk-z-batatem-i-sa-ata-klasyczna"
+          ],
+          "calories": 2200,
+          "proteinG": 121.32,
+          "fatG": 59.06,
+          "costPln": 6922
+        },
+        {
+          "day": 7,
+          "mealSlugs": [
+            "ryzanka-mleczna-z-mango-klasyczna",
+            "skyr-z-owocami-lesnymi-klasyczna",
+            "makaron-z-soczewicy-ze-szpinakiem-klasyczna",
+            "kulki-daktylowo-orzechowe-klasyczna",
+            "tofu-z-broku-em-i-ryzem-klasyczna"
+          ],
+          "calories": 2201,
+          "proteinG": 114.98,
+          "fatG": 78.44,
+          "costPln": 6850
+        }
+      ],
+      "totalCostPln": 47214
+    },
+    {
+      "name": "masa_2900",
+      "targetCalories": 2900,
+      "targetProteinG": 145,
+      "targetFatG": 115,
+      "weeklyBudgetPln": 90000,
+      "requiredDietTags": [],
+      "excludedAllergens": [],
+      "days": [
+        {
+          "day": 1,
+          "mealSlugs": [
+            "owsianka-bananowa-z-mas-em-orzechowym-sycaca",
+            "koktajl-sojowy-z-bananem-i-owsem-klasyczna",
+            "curry-z-soczewicy-i-ryzu-sycaca",
+            "kulki-daktylowo-orzechowe-klasyczna",
+            "zupa-soczewicowa-z-ryzem-klasyczna"
+          ],
+          "calories": 2898,
+          "proteinG": 129.89,
+          "fatG": 75.29,
+          "costPln": 7290
+        },
+        {
+          "day": 2,
+          "mealSlugs": [
+            "jogurt-grecki-z-borowkami-i-migda-ami-sycaca",
+            "pudding-chia-kokosowy-z-malinami-sycaca",
+            "curry-z-soczewicy-i-ryzu-klasyczna",
+            "skyr-z-pistacjami-klasyczna",
+            "zupa-soczewicowa-z-ryzem-sycaca"
+          ],
+          "calories": 2900,
+          "proteinG": 148.93,
+          "fatG": 110.78,
+          "costPln": 8084
+        },
+        {
+          "day": 3,
+          "mealSlugs": [
+            "placek-z-ciecierzycy-z-hummusem-klasyczna",
+            "hummus-z-marchewka-i-waflami-klasyczna",
+            "kurczak-z-ryzem-i-broku-em-klasyczna",
+            "awokado-z-tofu-i-sezamem-sycaca",
+            "tofu-z-broku-em-i-ryzem-sycaca"
+          ],
+          "calories": 2900,
+          "proteinG": 184.72,
+          "fatG": 118.09,
+          "costPln": 8190
+        },
+        {
+          "day": 4,
+          "mealSlugs": [
+            "komosa-kakaowa-z-bananem-klasyczna",
+            "hummus-z-marchewka-i-waflami-sycaca",
+            "chili-sin-carne-z-kukurydza-sycaca",
+            "pieczona-ciecierzyca-z-warzywami-klasyczna",
+            "halloumi-z-pieczonymi-warzywami-sycaca"
+          ],
+          "calories": 2900,
+          "proteinG": 126,
+          "fatG": 97.1,
+          "costPln": 8096
+        },
+        {
+          "day": 5,
+          "mealSlugs": [
+            "jogurt-grecki-z-borowkami-i-migda-ami-klasyczna",
+            "jab-ko-z-mas-em-orzechowym-klasyczna",
+            "tempeh-z-kasza-gryczana-sycaca",
+            "twarozek-z-rzodkiewka-i-pestkami-sycaca",
+            "komosa-z-warzywami-i-tahini-sycaca"
+          ],
+          "calories": 2900,
+          "proteinG": 176.29,
+          "fatG": 129.85,
+          "costPln": 8380
+        },
+        {
+          "day": 6,
+          "mealSlugs": [
+            "kanapki-zytnie-z-twarozkiem-lekka",
+            "jab-ko-z-mas-em-orzechowym-sycaca",
+            "ciecierzyca-pomidorowa-z-komosa-klasyczna",
+            "pudding-tofu-czekoladowy-sycaca",
+            "wo-owina-z-warzywami-i-komosa-sycaca"
+          ],
+          "calories": 2899,
+          "proteinG": 185.31,
+          "fatG": 108.91,
+          "costPln": 8246
+        },
+        {
+          "day": 7,
+          "mealSlugs": [
+            "ryzanka-mleczna-z-mango-lekka",
+            "koktajl-sojowy-z-bananem-i-owsem-sycaca",
+            "ciecierzyca-pomidorowa-z-komosa-sycaca",
+            "awokado-z-tofu-i-sezamem-klasyczna",
+            "fasola-z-batatem-i-jarmuzem-sycaca"
+          ],
+          "calories": 2900,
+          "proteinG": 140.38,
+          "fatG": 82.34,
+          "costPln": 7946
+        }
+      ],
+      "totalCostPln": 56232
+    },
+    {
+      "name": "wegetarianski_2100",
+      "targetCalories": 2100,
+      "targetProteinG": 90,
+      "targetFatG": 90,
+      "weeklyBudgetPln": 75000,
+      "requiredDietTags": [
+        "VEGETARIAN"
+      ],
+      "excludedAllergens": [],
+      "days": [
+        {
+          "day": 1,
+          "mealSlugs": [
+            "gryczanka-z-jab-kiem-i-orzechami-lekka",
+            "jab-ko-z-mas-em-orzechowym-klasyczna",
+            "bak-azan-z-mozzarella-i-ryzem-lekka",
+            "warzywa-z-hummusem-sycaca",
+            "zupa-soczewicowa-z-ryzem-sycaca"
+          ],
+          "calories": 2100,
+          "proteinG": 88.72,
+          "fatG": 72.27,
+          "costPln": 6370
+        },
+        {
+          "day": 2,
+          "mealSlugs": [
+            "owsianka-bananowa-z-mas-em-orzechowym-sycaca",
+            "hummus-z-marchewka-i-waflami-lekka",
+            "ciecierzyca-pomidorowa-z-komosa-lekka",
+            "twarozek-z-rzodkiewka-i-pestkami-lekka",
+            "zupa-soczewicowa-z-ryzem-klasyczna"
+          ],
+          "calories": 2101,
+          "proteinG": 101,
+          "fatG": 56.79,
+          "costPln": 5990
+        },
+        {
+          "day": 3,
+          "mealSlugs": [
+            "owsianka-bananowa-z-mas-em-orzechowym-klasyczna",
+            "hummus-z-marchewka-i-waflami-klasyczna",
+            "ciecierzyca-pomidorowa-z-komosa-klasyczna",
+            "kulki-daktylowo-orzechowe-lekka",
+            "zupa-soczewicowa-z-ryzem-lekka"
+          ],
+          "calories": 2100,
+          "proteinG": 79.57,
+          "fatG": 59.97,
+          "costPln": 5830
+        },
+        {
+          "day": 4,
+          "mealSlugs": [
+            "ryzanka-mleczna-z-mango-lekka",
+            "jab-ko-z-mas-em-orzechowym-lekka",
+            "chili-sin-carne-z-kukurydza-sycaca",
+            "kulki-daktylowo-orzechowe-klasyczna",
+            "omlet-ze-szpinakiem-i-feta-lekka"
+          ],
+          "calories": 2099,
+          "proteinG": 82.76,
+          "fatG": 67.49,
+          "costPln": 6102
+        },
+        {
+          "day": 5,
+          "mealSlugs": [
+            "owsianka-bananowa-z-mas-em-orzechowym-lekka",
+            "pudding-chia-kokosowy-z-malinami-klasyczna",
+            "chili-sin-carne-z-kukurydza-klasyczna",
+            "awokado-z-tofu-i-sezamem-klasyczna",
+            "komosa-z-warzywami-i-tahini-lekka"
+          ],
+          "calories": 2100,
+          "proteinG": 83.19,
+          "fatG": 89.44,
+          "costPln": 6470
+        },
+        {
+          "day": 6,
+          "mealSlugs": [
+            "komosa-kakaowa-z-bananem-klasyczna",
+            "serek-wiejski-z-orzechami-lekka",
+            "curry-z-soczewicy-i-ryzu-lekka",
+            "kulki-daktylowo-orzechowe-sycaca",
+            "tofu-z-broku-em-i-ryzem-lekka"
+          ],
+          "calories": 2100,
+          "proteinG": 93.63,
+          "fatG": 82.02,
+          "costPln": 6466
+        },
+        {
+          "day": 7,
+          "mealSlugs": [
+            "tofucznica-z-warzywami-lekka",
+            "pudding-chia-kokosowy-z-malinami-lekka",
+            "ciecierzyca-pomidorowa-z-komosa-sycaca",
+            "warzywa-z-hummusem-lekka",
+            "omlet-ze-szpinakiem-i-feta-klasyczna"
+          ],
+          "calories": 2100,
+          "proteinG": 104.62,
+          "fatG": 100.99,
+          "costPln": 6790
+        }
+      ],
+      "totalCostPln": 44018
+    },
+    {
+      "name": "weganski_bezglutenowy_2000",
+      "targetCalories": 2000,
+      "targetProteinG": 70,
+      "targetFatG": 90,
+      "weeklyBudgetPln": 75000,
+      "requiredDietTags": [
+        "VEGAN",
+        "GLUTEN_FREE"
+      ],
+      "excludedAllergens": [
+        "GLUTEN",
+        "MILK",
+        "EGGS"
+      ],
+      "days": [
+        {
+          "day": 1,
+          "mealSlugs": [
+            "placek-z-ciecierzycy-z-hummusem-klasyczna",
+            "jab-ko-z-mas-em-orzechowym-klasyczna",
+            "ciecierzyca-pomidorowa-z-komosa-lekka",
+            "pudding-tofu-czekoladowy-lekka",
+            "sa-atka-z-ciecierzyca-i-awokado-klasyczna"
+          ],
+          "calories": 2000,
+          "proteinG": 86.31,
+          "fatG": 81.35,
+          "costPln": 6130
+        },
+        {
+          "day": 2,
+          "mealSlugs": [
+            "gryczanka-z-jab-kiem-i-orzechami-klasyczna",
+            "hummus-z-marchewka-i-waflami-sycaca",
+            "curry-z-soczewicy-i-ryzu-klasyczna",
+            "warzywa-z-hummusem-lekka",
+            "fasola-z-batatem-i-jarmuzem-lekka"
+          ],
+          "calories": 2000,
+          "proteinG": 77.64,
+          "fatG": 54.73,
+          "costPln": 6356
+        },
+        {
+          "day": 3,
+          "mealSlugs": [
+            "gryczanka-z-jab-kiem-i-orzechami-lekka",
+            "hummus-z-marchewka-i-waflami-klasyczna",
+            "chili-sin-carne-z-kukurydza-klasyczna",
+            "pieczona-ciecierzyca-z-warzywami-klasyczna",
+            "komosa-z-warzywami-i-tahini-klasyczna"
+          ],
+          "calories": 2000,
+          "proteinG": 74.64,
+          "fatG": 54.34,
+          "costPln": 6280
+        },
+        {
+          "day": 4,
+          "mealSlugs": [
+            "komosa-kakaowa-z-bananem-lekka",
+            "hummus-z-marchewka-i-waflami-lekka",
+            "chili-sin-carne-z-kukurydza-sycaca",
+            "awokado-z-tofu-i-sezamem-lekka",
+            "sa-atka-z-ciecierzyca-i-awokado-lekka"
+          ],
+          "calories": 1999,
+          "proteinG": 82.84,
+          "fatG": 56.86,
+          "costPln": 6312
+        },
+        {
+          "day": 5,
+          "mealSlugs": [
+            "tofucznica-z-warzywami-klasyczna",
+            "sa-atka-tofu-z-edamame-lekka",
+            "ciecierzyca-pomidorowa-z-komosa-klasyczna",
+            "kulki-daktylowo-orzechowe-klasyczna",
+            "zupa-soczewicowa-z-ryzem-lekka"
+          ],
+          "calories": 2000,
+          "proteinG": 102.9,
+          "fatG": 77.8,
+          "costPln": 6440
+        },
+        {
+          "day": 6,
+          "mealSlugs": [
+            "tofucznica-z-warzywami-lekka",
+            "pudding-chia-kokosowy-z-malinami-lekka",
+            "chili-sin-carne-z-kukurydza-lekka",
+            "warzywa-z-hummusem-sycaca",
+            "zupa-soczewicowa-z-ryzem-sycaca"
+          ],
+          "calories": 2001,
+          "proteinG": 94.46,
+          "fatG": 62.95,
+          "costPln": 6400
+        },
+        {
+          "day": 7,
+          "mealSlugs": [
+            "placek-z-ciecierzycy-z-hummusem-lekka",
+            "jab-ko-z-mas-em-orzechowym-lekka",
+            "tempeh-z-kasza-gryczana-klasyczna",
+            "koktajl-jagodowy-z-bia-kiem-grochu-sycaca",
+            "tofu-z-broku-em-i-ryzem-lekka"
+          ],
+          "calories": 1999,
+          "proteinG": 127.98,
+          "fatG": 73.57,
+          "costPln": 6882
+        }
+      ],
+      "totalCostPln": 44800
+    }
+  ],
+  "infeasibleBudgetProof": {
+    "mealsRequired": 35,
+    "minimumMealPrice": 800,
+    "lowerBoundPln": 28000,
+    "exampleBudgetPln": 27999
+  }
+}
