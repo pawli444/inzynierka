@@ -36,6 +36,16 @@ export interface OptimizerDiagnostics {
   wallTimeMs?: number;
   rawObjective?: number;
   objectiveDifference?: number;
+  generations?: number;
+  stopReason?: string;
+  seed?: string;
+  convergenceHistory?: Array<{
+    generation: number;
+    bestObjective: number;
+    bestFeasibleObjective: number | null;
+    averageFitness: number;
+    feasibleCount: number;
+  }>;
 }
 
 export interface OptimizerResult {

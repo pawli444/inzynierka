@@ -84,7 +84,7 @@ tego, który algorytm go wygenerował.
 - [x] Najpierw filtry twarde, potem deduplikacja, uzupełnienie puli, stabilne remisy po ID; zapis seeda i wersji doboru
 - [x] Identyczna pula dla każdej metody; wyłączanie przycięcia w podstawowym benchmarku
 - [x] **Zabezpieczenie:** liczba posiłków po filtrach twardych ≥ `ceil(7/Rmax)` w każdej kategorii, czyli 4 przy `Rmax=2`; mniejsza pula → `INSUFFICIENT_MEALS`
-- [ ] Liczebność to tylko warunek konieczny; przy braku rozwiązania po top-N rozszerzenie do pełnej puli w pozostałym limicie czasu
+- [x] Liczebność to tylko warunek konieczny; przy braku rozwiązania po top-N rozszerzenie do pełnej puli w pozostałym limicie czasu
 - [x] Cache wektora preferencji w Redis
 
 > Pełna pula jest już zwracana obok puli Top-N; retry w pozostałym limicie zostanie
@@ -125,7 +125,7 @@ tego, który algorytm go wygenerował.
 **Kryteria akceptacji:**
 - [x] Na instancji o znanym optimum solver zwraca dokładnie to optimum (test jednostkowy)
 - [x] Scenariusz S8 (celowo niedopuszczalny) → status `INFEASIBLE` + komunikat wskazujący, które ograniczenie nie może być spełnione
-- [ ] Przekroczenie limitu czasu nie zawiesza requestu — zwraca najlepsze rozwiązanie lub fallback
+- [x] Przekroczenie limitu czasu nie zawiesza requestu — zwraca najlepsze rozwiązanie lub fallback
 - [ ] Solver działający 10 s **nie blokuje** innych żądań do serwisu (test równoległy)
 - [x] Przerwanie limitem z poprawnym incumbentem zwraca FEASIBLE; brak kandydata nie jest zamieniany w fikcyjny plan
 - [ ] Na bazowych wykonalnych instancjach S1–S7 znajduje poprawny plan; każdy zwrócony plan przechodzi `evaluatePlan`, timeout jest odrębnym wynikiem pomiaru
@@ -143,26 +143,30 @@ tego, który algorytm go wygenerował.
 **Cel:** metaheurystyczne rozwiązanie tego samego zadania — druga metoda do porównania.
 
 **Zadania:**
-- [ ] Reprezentacja chromosomu: wektor 35 genów, gen losowany z puli **właściwej kategorii** (poprawność strukturalna z konstrukcji)
-- [ ] Ta sama funkcja Z i C1–C9 co MILP; kary za naruszenia oraz selekcja z pierwszeństwem osobników dopuszczalnych (§4.3)
-- [ ] Inicjalizacja: losowa + 10 % osobników z heurystyki zachłannej (seeding)
-- [ ] Selekcja turniejowa ($k = 3$)
-- [ ] Krzyżowanie jednorodne ($p_c$ z konfiguracji)
-- [ ] Mutacja przez podmianę posiłku w obrębie kategorii ($p_m$ z konfiguracji)
-- [ ] **Mutacja ukierunkowana:** 20 % mutacji celuje w dzień o największym odchyleniu kalorycznym
-- [ ] Elityzm (3 najlepsze osobniki przechodzą bez zmian)
-- [ ] Trzy warunki stopu: max generacji, stagnacja (60 generacji bez poprawy), deadline sprawdzany między generacjami; 10 s badawczo, 4 s jako metoda główna aplikacji
-- [ ] **Deterministyczny generator losowy z ziarnem** (`seedrandom`) — powtarzalność testów i badania
-- [ ] Rejestrowanie historii zbieżności (best/avg fitness per generacja) do wykresu
-- [ ] Uruchamianie w `worker_threads`
+- [x] Reprezentacja chromosomu: wektor 35 genów, gen losowany z puli **właściwej kategorii** (poprawność strukturalna z konstrukcji)
+- [x] Ta sama funkcja Z i C1–C9 co MILP; kary za naruszenia oraz selekcja z pierwszeństwem osobników dopuszczalnych (§4.3)
+- [x] Inicjalizacja: losowa + 10 % osobników z heurystyki zachłannej (seeding)
+- [x] Selekcja turniejowa ($k = 3$)
+- [x] Krzyżowanie jednorodne ($p_c$ z konfiguracji)
+- [x] Mutacja przez podmianę posiłku w obrębie kategorii ($p_m$ z konfiguracji)
+- [x] **Mutacja ukierunkowana:** 20 % mutacji celuje w dzień o największym odchyleniu kalorycznym
+- [x] Elityzm (3 najlepsze osobniki przechodzą bez zmian)
+- [x] Trzy warunki stopu: max generacji, stagnacja (60 generacji bez poprawy), deadline sprawdzany między generacjami; 10 s badawczo, 4 s jako metoda główna aplikacji
+- [x] **Deterministyczny generator losowy z ziarnem** (`seedrandom`) — powtarzalność testów i badania
+- [x] Rejestrowanie historii zbieżności (best/avg fitness per generacja) do wykresu
+- [x] Uruchamianie w `worker_threads`
 
 **Kryteria akceptacji:**
-- [ ] Elityzm nie pogarsza najlepszego osobnika według porządku dopuszczalność → naruszenia → Z
-- [ ] Ten sam seed i stały budżet generacji, bez stopu zegarowego → identyczny wynik
-- [ ] Każdy gen zawsze wskazuje posiłek właściwej kategorii (test właściwościowy, 1000 mutacji)
-- [ ] Test operatorów osobno: selekcja, krzyżowanie, mutacja
-- [ ] Historia zbieżności eksportowalna do CSV
+- [x] Elityzm nie pogarsza najlepszego osobnika według porządku dopuszczalność → naruszenia → Z
+- [x] Ten sam seed i stały budżet generacji, bez stopu zegarowego → identyczny wynik
+- [x] Każdy gen zawsze wskazuje posiłek właściwej kategorii (test właściwościowy, 1000 mutacji)
+- [x] Test operatorów osobno: selekcja, krzyżowanie, mutacja
+- [x] Historia zbieżności eksportowalna do CSV
 - [ ] Dla bazowej instancji S2 znajduje poprawny plan w budżecie aplikacyjnym 4 s na opisanym sprzęcie; raportuje także nieudane próby
+
+> Implementacja I-034 i testy jednostkowe są gotowe. Test S2 pozostaje częścią
+> kontrolowanego pilota I-036, aby wynik czasu pochodził z opisanej instancji i sprzętu,
+> a nie z uproszczonego fixture testowego.
 
 ---
 
@@ -173,21 +177,25 @@ tego, który algorytm go wygenerował.
 **Cel:** przełączanie solvera bez zmiany kodu — kluczowe dla demonstracji na obronie.
 
 **Zadania:**
-- [ ] `OptimizerFactory` wybierająca implementację wg `OPTIMIZER_STRATEGY` (`milp` / `genetic` / `greedy`)
-- [ ] Możliwość wymuszenia algorytmu parametrem żądania (tylko dla roli ADMIN)
-- [ ] Kaskada po timeout/awarii: najlepszy poprawny kandydat → inna metoda → greedy, tylko w pozostałym limicie całej generacji 8 s
-- [ ] FEASIBLE z metody głównej jest poprawnym wynikiem; fallback nie jest konieczny dla samego braku dowodu optimum
-- [ ] Potwierdzone `INFEASIBLE` pełnej puli po filtrach twardych → 422 bez próby rozwiązania identycznego modelu przez GA
-- [ ] Brak wyniku po top-N → rozszerzenie puli; brak wyniku przed terminem → 504 `OPTIMIZER_TIMEOUT`, nie fałszywy dowód niewykonalności
-- [ ] Niezależny `evaluatePlan` przed każdym zwrotem; brak akceptowania wyniku z naruszeniami twardymi
-- [ ] Flaga wyłączająca fallback w benchmarkach
+- [x] `OptimizerFactory` wybierająca implementację wg `OPTIMIZER_STRATEGY` (`milp` / `genetic` / `greedy`)
+- [x] Możliwość wymuszenia algorytmu parametrem żądania (tylko dla roli ADMIN)
+- [x] Kaskada po timeout/awarii: najlepszy poprawny kandydat → inna metoda → greedy, tylko w pozostałym limicie całej generacji 8 s
+- [x] FEASIBLE z metody głównej jest poprawnym wynikiem; fallback nie jest konieczny dla samego braku dowodu optimum
+- [x] Potwierdzone `INFEASIBLE` pełnej puli po filtrach twardych → 422 bez próby rozwiązania identycznego modelu przez GA
+- [x] Brak wyniku po top-N → rozszerzenie puli; brak wyniku przed terminem → 504 `OPTIMIZER_TIMEOUT`, nie fałszywy dowód niewykonalności
+- [x] Niezależny `evaluatePlan` przed każdym zwrotem; brak akceptowania wyniku z naruszeniami twardymi
+- [x] Flaga wyłączająca fallback w benchmarkach
 - [ ] Zapis użytego algorytmu w polu `MealPlan.algorithm`
-- [ ] Log z informacją o zadziałaniu fallbacku
+- [x] Log z informacją o zadziałaniu fallbacku
 
 **Kryteria akceptacji:**
-- [ ] Zmiana `OPTIMIZER_STRATEGY` + restart → inny algorytm w odpowiedzi (pole `algorithm`)
-- [ ] Timeout bez kandydata uruchamia fallback tylko przy dostępnym czasie; poprawny wynik wraca do użytkownika, brak poprawnego wyniku daje 504
-- [ ] CLIENT nie może wymusić algorytmu parametrem (ignorowany lub 403)
+- [x] Zmiana `OPTIMIZER_STRATEGY` + restart → inny algorytm w odpowiedzi (pole `algorithm`)
+- [x] Timeout bez kandydata uruchamia fallback tylko przy dostępnym czasie; poprawny wynik wraca do użytkownika, brak poprawnego wyniku daje 504
+- [x] CLIENT nie może wymusić algorytmu parametrem (ignorowany lub 403)
+
+> Rdzeń strategii I-035 jest gotowy. Pole `MealPlan.algorithm` zostanie zapisane po
+> dodaniu modelu trwałego planu w recommendations-service; nie tworzymy wcześniej
+> osieroconej tabeli tylko po to, by sztucznie zamknąć checkbox.
 
 ---
 

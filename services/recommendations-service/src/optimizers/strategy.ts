@@ -1,0 +1,195 @@
+import { performance } from 'node:perf_hooks';
+import { AppError, ForbiddenError } from '@nutriplan/common';
+import type { CandidateMeal, OptimizationProfile, OptimizerRules } from '../domain/types.ts';
+import type { PoolSelectionResult } from '../filtering/content-based.ts';
+import { GeneticOptimizer } from './genetic.ts';
+import { GreedyOptimizer } from './greedy.ts';
+import { MilpOptimizer } from './milp.ts';
+import type { Optimizer, OptimizerName, OptimizerOptions, OptimizerResult } from './types.ts';
+
+export type OptimizerStrategy = 'milp' | 'genetic' | 'greedy';
+export type RequestRole = 'CLIENT' | 'ADMIN' | 'COURIER';
+
+export interface OptimizationAttempt {
+  algorithm: OptimizerName;
+  pool: 'TOP_N' | 'FULL';
+  status: OptimizerResult['status'];
+  solveTimeMs: number;
+}
+
+export interface OptimizationOutcome {
+  result: OptimizerResult;
+  attempts: OptimizationAttempt[];
+  fallbackUsed: boolean;
+  pool: 'TOP_N' | 'FULL';
+}
+
+export class OptimizerTimeoutError extends AppError {
+  constructor(attempts: readonly OptimizationAttempt[]) {
+    super('No feasible plan was found before the generation deadline', {
+      statusCode: 504,
+      code: 'OPTIMIZER_TIMEOUT',
+      details: { attempts },
+    });
+  }
+}
+
+export class OptimizerInfeasibleError extends AppError {
+  constructor(message: string, attempts: readonly OptimizationAttempt[]) {
+    super(message, {
+      statusCode: 422,
+      code: 'OPTIMIZER_INFEASIBLE',
+      details: { attempts },
+    });
+  }
+}
+
+export function parseOptimizerStrategy(value: string | undefined): OptimizerStrategy {
+  const strategy = (value ?? 'milp').toLowerCase();
+  if (strategy === 'milp' || strategy === 'genetic' || strategy === 'greedy') return strategy;
+  throw new Error(`OPTIMIZER_STRATEGY must be milp, genetic, or greedy; received ${value}`);
+}
+
+export function createOptimizer(strategy: OptimizerStrategy): Optimizer {
+  if (strategy === 'milp') return new MilpOptimizer();
+  if (strategy === 'genetic') return new GeneticOptimizer();
+  return new GreedyOptimizer();
+}
+
+export function resolveOptimizerStrategy({
+  configured,
+  requested,
+  role,
+}: {
+  configured: OptimizerStrategy;
+  requested?: OptimizerStrategy;
+  role?: RequestRole;
+}) {
+  if (!requested) return configured;
+  if (role !== 'ADMIN') {
+    throw new ForbiddenError('Only ADMIN can override the optimizer strategy');
+  }
+  return requested;
+}
+
+export interface OptimizationCascadeOptions {
+  configuredStrategy?: OptimizerStrategy;
+  requestedStrategy?: OptimizerStrategy;
+  role?: RequestRole;
+  fallbackEnabled?: boolean;
+  totalTimeLimitMs?: number;
+  seed?: string;
+  rules?: OptimizerRules;
+}
+
+export interface OptimizationCascadeDependencies {
+  factory?: (strategy: OptimizerStrategy) => Optimizer;
+  now?: () => number;
+  log?: (entry: {
+    event: 'optimizer_attempt' | 'optimizer_fallback';
+    attempt?: OptimizationAttempt;
+    from?: OptimizerName;
+    to?: OptimizerName;
+  }) => void;
+}
+
+const strategyName = (strategy: OptimizerStrategy): OptimizerName =>
+  strategy === 'milp' ? 'MILP' : strategy === 'genetic' ? 'GENETIC' : 'GREEDY';
+
+function fallbackOrder(primary: OptimizerStrategy): OptimizerStrategy[] {
+  if (primary === 'milp') return ['milp', 'genetic', 'greedy'];
+  if (primary === 'genetic') return ['genetic', 'milp', 'greedy'];
+  return ['greedy'];
+}
+
+function samePool(left: readonly CandidateMeal[], right: readonly CandidateMeal[]) {
+  if (left.length !== right.length) return false;
+  const ids = new Set(left.map(({ id }) => id));
+  return right.every(({ id }) => ids.has(id));
+}
+
+export async function optimizeWithCascade(
+  profile: OptimizationProfile,
+  selection: PoolSelectionResult,
+  options: OptimizationCascadeOptions = {},
+  dependencies: OptimizationCascadeDependencies = {},
+): Promise<OptimizationOutcome> {
+  if (selection.status !== 'READY') {
+    throw new OptimizerInfeasibleError(
+      `Insufficient meals in: ${selection.insufficientCategories.join(', ')}`,
+      [],
+    );
+  }
+  const now = dependencies.now ?? performance.now.bind(performance);
+  const factory = dependencies.factory ?? createOptimizer;
+  const totalTimeLimitMs = options.totalTimeLimitMs ?? 8_000;
+  const fallbackEnabled = options.fallbackEnabled ?? true;
+  const configured =
+    options.configuredStrategy ?? parseOptimizerStrategy(process.env.OPTIMIZER_STRATEGY);
+  const primary = resolveOptimizerStrategy({
+    configured,
+    requested: options.requestedStrategy,
+    role: options.role,
+  });
+  const startedAt = now();
+  const deadline = startedAt + totalTimeLimitMs;
+  const attempts: OptimizationAttempt[] = [];
+  const pools: Array<{ name: 'TOP_N' | 'FULL'; meals: CandidateMeal[] }> = [
+    { name: 'TOP_N', meals: selection.meals },
+  ];
+  if (!samePool(selection.meals, selection.fullPool)) {
+    pools.push({ name: 'FULL', meals: selection.fullPool });
+  }
+
+  const strategies = fallbackEnabled ? fallbackOrder(primary) : [primary];
+  let previousAlgorithm: OptimizerName | undefined;
+  for (const [strategyIndex, strategy] of strategies.entries()) {
+    const optimizer = factory(strategy);
+    if (strategyIndex > 0 && previousAlgorithm) {
+      dependencies.log?.({
+        event: 'optimizer_fallback',
+        from: previousAlgorithm,
+        to: optimizer.name,
+      });
+    }
+    const strategyPools = strategyIndex === 0 ? pools : [pools.at(-1)!];
+    for (const pool of strategyPools) {
+      const remainingMs = deadline - now();
+      if (remainingMs <= 0) throw new OptimizerTimeoutError(attempts);
+      const solverBudgetMs =
+        optimizer.name === 'GREEDY' ? remainingMs : Math.min(4_000, remainingMs);
+      const solverOptions: OptimizerOptions = {
+        rules: options.rules,
+        seed: options.seed,
+        timeLimitMs: solverBudgetMs,
+        hardTimeoutMs: remainingMs,
+      };
+      const result = await optimizer.solve(profile, pool.meals, solverOptions);
+      const attempt: OptimizationAttempt = {
+        algorithm: result.algorithm,
+        pool: pool.name,
+        status: result.status,
+        solveTimeMs: result.solveTimeMs,
+      };
+      attempts.push(attempt);
+      dependencies.log?.({ event: 'optimizer_attempt', attempt });
+      if (result.feasible && result.plan && result.evaluation?.feasible) {
+        return {
+          result,
+          attempts,
+          fallbackUsed: attempts.length > 1,
+          pool: pool.name,
+        };
+      }
+      if (result.status === 'INFEASIBLE' && pool.name === 'FULL') {
+        throw new OptimizerInfeasibleError(
+          result.message ?? 'The full filtered meal pool is infeasible',
+          attempts,
+        );
+      }
+      if (!fallbackEnabled) break;
+    }
+    previousAlgorithm = strategyName(strategy);
+  }
+  throw new OptimizerTimeoutError(attempts);
+}

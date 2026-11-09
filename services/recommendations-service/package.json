@@ -12,6 +12,10 @@
     "@nutriplan/contracts": "1.0.0",
     "dotenv": "^17.4.2",
     "glpk.js": "5.0.0",
+    "seedrandom": "3.0.5",
     "tsx": "^4.19.3"
+  },
+  "devDependencies": {
+    "@types/seedrandom": "3.0.8"
   }
 }
