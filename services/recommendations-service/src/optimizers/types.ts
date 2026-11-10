@@ -41,6 +41,8 @@ export interface OptimizerDiagnostics {
   seed?: string;
   convergenceHistory?: Array<{
     generation: number;
+    /** Missing in CSV files produced before I-037. Never infer penalized fitness from Z. */
+    bestFitness?: number;
     bestObjective: number;
     bestFeasibleObjective: number | null;
     averageFitness: number;

@@ -19,7 +19,15 @@ const nodeGlobals = {
 
 export default [
   {
-    ignores: ['**/generated/**', 'node_modules/**', '**/node_modules/**', 'coverage/**', 'dist/**'],
+    ignores: [
+      '**/generated/**',
+      'node_modules/**',
+      '**/node_modules/**',
+      '.venv-benchmark/**',
+      'benchmarks/report/**',
+      'coverage/**',
+      'dist/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

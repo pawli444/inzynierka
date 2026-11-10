@@ -7,6 +7,9 @@ benchmarks/results*.csv
 benchmarks/instances/
 benchmarks/results*.csv.manifest.json
 benchmarks/pilot/
+benchmarks/report/
+.venv-benchmark/
+__pycache__/
 services/recommendations-service/src/generated/
 .husky/_/
 

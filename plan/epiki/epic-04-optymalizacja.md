@@ -251,20 +251,27 @@ tego, który algorytm go wygenerował.
 **Cel:** gotowe tabele i wykresy do wklejenia do pracy dyplomowej.
 
 **Zadania:**
-- [ ] `npm run benchmark:report` — wczytanie CSV, agregacja
-- [ ] Statystyki opisowe per (scenariusz, algorytm): mediana, średnia, odchylenie std., min, max, p95
-- [ ] Wykres 1: boxplot czasu działania per algorytm i scenariusz
-- [ ] Wykres 2: boxplot `objectiveValue`
-- [ ] Wykres 3: krzywa zbieżności GA (best/avg fitness vs. generacja)
-- [ ] Wykres 4: skalowalność — czas vs. rozmiar menu (100/300/500)
-- [ ] Wykres 5: różnorodność diety per algorytm
-- [ ] Eksport tabel w formacie markdown i LaTeX
-- [ ] Wykresy PNG w rozdzielczości ≥ 300 dpi (jakość druku)
+- [x] `npm run benchmark:report` — wczytanie CSV, agregacja
+- [x] Statystyki opisowe per (scenariusz, algorytm): mediana, średnia, odchylenie std., min, max, p95
+- [x] Wykres 1: boxplot czasu działania per algorytm i scenariusz
+- [x] Wykres 2: boxplot `objectiveValue`
+- [x] Wykres 3: krzywa zbieżności GA (best/avg fitness vs. generacja)
+- [x] Wykres 4: skalowalność — czas vs. rozmiar menu (100/300/500)
+- [x] Wykres 5: różnorodność diety per algorytm
+- [x] Eksport tabel w formacie markdown i LaTeX
+- [x] Wykresy PNG w rozdzielczości ≥ 300 dpi (jakość druku)
 
 **Kryteria akceptacji:**
-- [ ] `npm run benchmark:report` generuje 5 wykresów i 3 tabele w `benchmarks/report/`
-- [ ] Wykresy mają podpisy osi, legendy i jednostki
-- [ ] Tabele markdown wklejają się do pracy bez ręcznych poprawek
+- [x] `npm run benchmark:report` generuje 5 wykresów i 3 tabele w `benchmarks/report/`
+- [x] Wykresy mają podpisy osi, legendy i jednostki
+- [x] Tabele markdown wklejają się do pracy bez ręcznych poprawek
+
+> I-037 wykonane i sprawdzone 2026-11-10: `benchmark:report`, pięć PNG o nominalnym
+> DPI 320 oraz trzy tabele Markdown/LaTeX. Pilot S1–S10: 60 pomiarów; sprawdzono
+> metadane DPI, zgodność źródeł, obsługę starszych CSV i odmowę nadpisania raportu.
+> Przeszło 140 testów jednostkowych, lint i typecheck. Instrukcja i definicje
+> statystyk: [benchmarks/reporting.md](../../benchmarks/reporting.md).
+> To generator raportów; strojenie I-038 i końcowe badanie I-039 pozostają kolejnymi zadaniami.
 
 ---
 

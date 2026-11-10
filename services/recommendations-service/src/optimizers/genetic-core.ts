@@ -56,6 +56,7 @@ export interface GeneticIndividual {
 
 export interface ConvergencePoint {
   generation: number;
+  bestFitness: number;
   bestObjective: number;
   bestFeasibleObjective: number | null;
   averageFitness: number;
@@ -296,6 +297,7 @@ function convergencePoint(generation: number, population: readonly GeneticIndivi
   const feasible = sorted.filter((individual) => individual.evaluation.feasible);
   return {
     generation,
+    bestFitness: Math.max(...population.map((individual) => individual.fitness)),
     bestObjective: sorted[0].evaluation.objectiveValue,
     bestFeasibleObjective: feasible[0]?.evaluation.objectiveValue ?? null,
     averageFitness:
@@ -374,7 +376,7 @@ export function runGeneticAlgorithm(context: GeneticContext): GeneticRunResult {
 
 export function convergenceHistoryToCsv(history: readonly ConvergencePoint[]) {
   return [
-    'generation,bestObjective,bestFeasibleObjective,averageFitness,feasibleCount',
+    'generation,bestObjective,bestFeasibleObjective,averageFitness,feasibleCount,bestFitness',
     ...history.map((point) =>
       [
         point.generation,
@@ -382,6 +384,7 @@ export function convergenceHistoryToCsv(history: readonly ConvergencePoint[]) {
         point.bestFeasibleObjective ?? '',
         point.averageFitness,
         point.feasibleCount,
+        point.bestFitness,
       ].join(','),
     ),
   ].join('\n');

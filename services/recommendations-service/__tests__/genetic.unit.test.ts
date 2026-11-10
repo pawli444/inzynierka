@@ -176,6 +176,11 @@ describe('genetic run', () => {
     );
     const csv = convergenceHistoryToCsv(result.history);
     expect(csv).toContain('generation,bestObjective');
+    expect(csv).toContain('feasibleCount,bestFitness');
+    for (const point of result.history) {
+      expect(point.bestFitness).toBeGreaterThanOrEqual(point.averageFitness - 1e-12);
+      expect(point.bestFitness).toBeLessThanOrEqual(1);
+    }
     expect(csv.split('\n')).toHaveLength(result.history.length + 1);
   });
 

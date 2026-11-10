@@ -2,8 +2,8 @@
 
 Harness badania zgodny z [metodyką §4.5](../plan/04-optymalizacja-badanie.md):
 generator S1–S10, runner MILP/GA/greedy, rozgrzewka, wspólny pomiar i ewaluacja,
-zapis CSV/PostgreSQL oraz ponowny import po przerwaniu. Raporty i wykresy należą
-do I-037, strojenie do I-038, końcowe badanie evaluation do I-039.
+zapis CSV/PostgreSQL oraz ponowny import po przerwaniu. Raporty i wykresy opisuje
+[instrukcja I-037](reporting.md); strojenie należy do I-038, końcowe badanie do I-039.
 
 Po zastosowaniu patcha w repozytorium na Linuxie (2026-11-10) potwierdzono
 rzeczywisty zapis CSV/PostgreSQL, idempotentny import i wykrywanie konfliktów

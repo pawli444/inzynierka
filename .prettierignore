@@ -3,5 +3,7 @@ coverage/
 dist/
 package-lock.json
 plan/
+.venv-benchmark/
+benchmarks/report/
 
 **/generated/**

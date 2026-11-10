@@ -8,5 +8,9 @@ coverage
 dist
 **/dist
 benchmarks/results*.csv
+.venv-benchmark
+benchmarks/report
+benchmarks/pilot
+benchmarks/instances
 
 **/src/generated
