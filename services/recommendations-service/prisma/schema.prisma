@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Research storage. Detailed metrics, seeds, configuration and environment live in record.
+model BenchmarkRun {
+  id             String   @id
+  sessionId      String
+  scenarioId     String
+  split          String
+  instanceId     String
+  algorithm      String
+  runIndex       Int
+  status         String
+  feasible       Boolean
+  timeLimitMs    Int
+  solveTimeMs    Float
+  objectiveValue Float?
+  record         Json
+  createdAt      DateTime @default(now())
+
+  @@unique([sessionId, instanceId, algorithm, runIndex])
+  @@index([scenarioId, algorithm, timeLimitMs])
+  @@index([sessionId])
+}

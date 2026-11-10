@@ -206,23 +206,41 @@ tego, który algorytm go wygenerował.
 **Cel:** powtarzalne, zautomatyzowane badanie porównawcze generujące dane do pracy.
 
 **Zadania:**
-- [ ] Definicja S1–S10; min. 5 instancji/scenariusz, osobne tuning/evaluation, kontrola wykonalności wg §4.5
-- [ ] Generator syntetycznych menu o zadanym rozmiarze (100 / 300 / 500) z kontrolowanym rozrzutem
-- [ ] Runner: scenariusz × instancja × algorytm × N powtórzeń (domyślnie 30); narzędzie i pilot teraz, finalne użycie w I-039 po I-038
-- [ ] **Ocena każdego wyniku wspólnym `evaluatePlan`** — niezależnie od algorytmu
-- [ ] Zapis do tabeli `BenchmarkRun` **oraz** do `benchmarks/results.csv`
-- [ ] Rozgrzewka JIT przed pomiarem (odrzucenie pierwszych 3 uruchomień)
-- [ ] Pomiar czasu wyłącznie solvera (bez I/O bazy i sieci)
-- [ ] Ten sam limit 10 s i dane dla trzech metod; fallback wyłączony, top-N wyłączony w podstawowym porównaniu
-- [ ] Zapis seedów, parametrów, statusów, wersji kodu/danych i sprzętu; brak kandydata → metryki jakości null
-- [ ] `npm run benchmark -- --scenarios all --runs 30 --out results.csv`
-- [ ] Wyświetlanie postępu i szacowanego czasu; pełne badanie może trwać wiele godzin, najpierw wykonaj krótki pilot
+- [x] Definicja S1–S10; min. 5 instancji/scenariusz, osobne tuning/evaluation, kontrola wykonalności wg §4.5
+- [x] Generator syntetycznych menu o zadanym rozmiarze (100 / 300 / 500) z kontrolowanym rozrzutem
+- [x] Runner: scenariusz × instancja × algorytm × N powtórzeń (domyślnie 30); narzędzie i pilot teraz, finalne użycie w I-039 po I-038
+- [x] **Ocena każdego wyniku wspólnym `evaluatePlan`** — niezależnie od algorytmu
+- [x] Zapis do tabeli `BenchmarkRun` **oraz** do `benchmarks/results.csv`
+- [x] Rozgrzewka JIT przed pomiarem (odrzucenie pierwszych 3 uruchomień)
+- [x] Pomiar czasu wyłącznie solvera (bez I/O bazy i sieci)
+- [x] Ten sam limit 10 s i dane dla trzech metod; fallback wyłączony, top-N wyłączony w podstawowym porównaniu
+- [x] Zapis seedów, parametrów, statusów, wersji kodu/danych i sprzętu; brak kandydata → metryki jakości null
+- [x] `npm run benchmark -- --scenarios all --runs 30 --out results.csv`
+- [x] Wyświetlanie postępu i szacowanego czasu; pełne badanie może trwać wiele godzin, najpierw wykonaj krótki pilot
 
 **Kryteria akceptacji:**
-- [ ] Pilot obejmuje poprawne wyniki, timeout i brak rozwiązania; konfiguracja pełnego przebiegu 10 × min. 5 × 3 × 30 jest gotowa do użycia po strojeniu
-- [ ] `results.csv` zawiera wszystkie metryki z [§4.5](../04-optymalizacja-badanie.md)
-- [ ] Bez przerwania limitem MILP i greedy powtarzają wartość celu; czas wykonania nie musi być identyczny
-- [ ] Wyniki zapisane również w bazie; panel benchmarków jest osobnym rozszerzeniem I-052
+- [x] Pilot obejmuje poprawne wyniki, timeout i brak rozwiązania; konfiguracja pełnego przebiegu 10 × min. 5 × 3 × 30 jest gotowa do użycia po strojeniu
+- [x] `results.csv` zawiera wszystkie metryki z [§4.5](../04-optymalizacja-badanie.md)
+- [x] Bez przerwania limitem MILP i greedy powtarzają wartość celu; czas wykonania nie musi być identyczny
+- [x] Wyniki zapisane również w bazie; panel benchmarków jest osobnym rozszerzeniem I-052
+
+> Implementacja harnessu I-036 jest gotowa: generator, stałe workery z rozgrzewką,
+> pomiary bez I/O, niezależna kontrola wyników, CSV, adapter PostgreSQL, migracja
+> Prisma, manifest sesji i idempotentny import po awarii. Domyślnie zapis CSV+DB;
+> tryb offline wymaga jawnego `--storage csv`. Instrukcja: [benchmarks/README.md](../../benchmarks/README.md).
+>
+> Pilot tuning: 60 pomiarów S1–S10, limit 1 s, 1 instancja/scenariusz, 2 próby/metodę;
+> 44 FEASIBLE, 10 TIMEOUT, 4 INFEASIBLE, 2 NO_FEASIBLE_PLAN, 0 ERROR.
+> Osobny `watchdog-check` potwierdza awaryjne przerwanie wszystkich trzech metod.
+> To weryfikacja narzędzia, nie końcowe badanie ani wybór algorytmu.
+> Dane i sprzęt opisuje [pilot-i036.md](../../benchmarks/pilot-i036.md).
+>
+> **Zapis w rzeczywistym PostgreSQL potwierdzono na Linuxie 2026-11-10.**
+> Po zastosowaniu patcha test integracyjny przeszedł na lokalnym PostgreSQL 16:
+> zgodne rekordy CSV↔DB, dwukrotny import bez duplikatów i wykrywanie konfliktów.
+> Przeszło 125 testów jednostkowych, sprawdzanie typów i lint; dodatkowy pilot
+> S2/S8 zapisał sześć pomiarów bez błędów. Test bazy wymagał uruchomienia poza
+> sandboxem. Nie uruchomiono końcowego evaluation przed strojeniem I-038.
 
 ---
 

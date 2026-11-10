@@ -26,7 +26,12 @@
     "db:migrate:menu:test": "tsx scripts/migrate-menu.ts --test",
     "seed:menu": "npm run seed --workspace=@nutriplan/menu-service",
     "validate:menu": "tsx scripts/validate-menu.ts",
-    "poc:glpk": "tsx scripts/glpk-poc.ts"
+    "poc:glpk": "tsx scripts/glpk-poc.ts",
+    "benchmark:instances": "node --import tsx scripts/generate-benchmark-instances.ts",
+    "benchmark": "node --import tsx scripts/benchmark.ts",
+    "benchmark:import": "node --import tsx scripts/import-benchmark.ts",
+    "db:migrate:recommendations": "node --import tsx scripts/migrate-recommendations.ts",
+    "db:migrate:recommendations:test": "node --import tsx scripts/migrate-recommendations.ts --test"
   },
   "workspaces": [
     "services/*",

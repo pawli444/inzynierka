@@ -4,6 +4,10 @@ coverage/
 dist/
 *.log
 benchmarks/results*.csv
+benchmarks/instances/
+benchmarks/results*.csv.manifest.json
+benchmarks/pilot/
+services/recommendations-service/src/generated/
 .husky/_/
 
 services/users-service/src/generated/
