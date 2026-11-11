@@ -249,6 +249,8 @@ services:
       MINIMUM_PROTEIN_FACTOR: ${MINIMUM_PROTEIN_FACTOR:-0.85}
       MAXIMUM_FAT_FACTOR: ${MAXIMUM_FAT_FACTOR:-1.15}
       MAX_MEAL_REPEATS: ${MAX_MEAL_REPEATS:-2}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
     expose:
       - '3004'
     depends_on:

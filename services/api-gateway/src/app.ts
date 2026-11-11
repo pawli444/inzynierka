@@ -25,6 +25,7 @@ const routes = [
   { prefix: '/api/v1/orders', service: 'orders' },
   { prefix: '/api/v1/recommendations', service: 'recommendations' },
   { prefix: '/api/v1/meal-plans', service: 'recommendations' },
+  { prefix: '/api/v1/ai', service: 'recommendations' },
   { prefix: '/api/v1/payments', service: 'payments' },
   { prefix: '/api/v1/notifications', service: 'notifications' },
   { prefix: '/api/v1/delivery', service: 'delivery' },
@@ -168,6 +169,8 @@ export function createGatewayApp({
     timeout: 12000,
     on: {
       proxyReq(proxyReq, req) {
+        if (req.url?.startsWith('/api/v1/ai/')) proxyReq.setTimeout(20000);
+        if (req.url?.startsWith('/api/v1/ai/')) req.setTimeout(20000);
         const gatewayReq = req as typeof req & {
           correlationId?: string;
           user?: Express.User;

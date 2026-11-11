@@ -1,0 +1,150 @@
+import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import request from 'supertest';
+import jwt from 'jsonwebtoken';
+import { createRedisClient, ServiceUnavailableError } from '@nutriplan/common';
+import { benchmarkDatabaseUrl } from '../../../scripts/benchmark-database.ts';
+import { benchmarkPgPool } from '../src/benchmark/storage.ts';
+import { createRecommendationsDatabase } from '../src/database.ts';
+import { createRecommendationsApp } from '../src/app.ts';
+import type { AiProvider, ChatMessage } from '../src/ai/groq.ts';
+
+const schema = `ai_test_${randomUUID().replaceAll('-', '')}`;
+const url = new URL(benchmarkDatabaseUrl(process.env, true));
+url.searchParams.delete('schema');
+const admin = benchmarkPgPool(url.toString());
+url.searchParams.set('schema', schema);
+const db = createRecommendationsDatabase(url.toString());
+const redis = createRedisClient(
+  `redis://:${process.env.TEST_REDIS_PASSWORD ?? 'test-only-password'}@127.0.0.1:${process.env.TEST_REDIS_PORT ?? 6380}`,
+);
+const config = {
+  port: 3004,
+  databaseUrl: url.toString(),
+  redisUrl: 'unused',
+  jwtSecret: 'test-jwt-'.repeat(5),
+  serviceToken: 'service-'.repeat(6),
+  usersUrl: 'http://users.test',
+  menuUrl: 'http://menu.test',
+  allowedOrigins: [],
+};
+
+beforeAll(async () => {
+  await admin.query(`CREATE SCHEMA "${schema}"`);
+  const connection = await admin.connect();
+  try {
+    await connection.query(`SET search_path TO "${schema}"`);
+    await connection.query(
+      await readFile(
+        new URL('../prisma/migrations/202611110001_meal_plans/migration.sql', import.meta.url),
+        'utf8',
+      ),
+    );
+    await connection.query(
+      await readFile(
+        new URL(
+          '../prisma/migrations/202611110002_ai_conversations/migration.sql',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
+  } finally {
+    connection.release();
+  }
+});
+afterAll(async () => {
+  await db.$disconnect();
+  await redis.quit();
+  await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
+  await admin.end();
+});
+
+function fixture(aiProvider: AiProvider) {
+  const userId = randomUUID();
+  const token = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: userId });
+  const app = createRecommendationsApp({
+    db,
+    redis,
+    config,
+    aiProvider,
+    fetchImpl: (async () =>
+      Response.json({
+        data: {
+          userId,
+          email: 'private@example.com',
+          goal: 'MUSCLE_GAIN',
+          tdee: 2800,
+          targetProteinG: 150,
+        },
+      })) as typeof fetch,
+  });
+  return { app, token, userId };
+}
+
+it('requires external-processing acceptance, sends only safe context and stores redacted conversation with usage', async () => {
+  let sent: ChatMessage[] = [];
+  const { app, token, userId } = fixture({
+    async complete(messages) {
+      sent = messages;
+      return {
+        text: 'Białko wspiera Twoją masę mięśniową.',
+        tokensUsed: 40,
+        latencyMs: 12,
+        model: 'test-model',
+      };
+    },
+  });
+  await request(app)
+    .post('/api/v1/ai/conversations')
+    .auth(token, { type: 'bearer' })
+    .send({})
+    .expect(400);
+  const created = await request(app)
+    .post('/api/v1/ai/conversations')
+    .auth(token, { type: 'bearer' })
+    .send({ externalProcessingAccepted: true })
+    .expect(201);
+  const id = created.body.data.id;
+  const response = await request(app)
+    .post(`/api/v1/ai/conversations/${id}/messages`)
+    .auth(token, { type: 'bearer' })
+    .send({ content: 'Dlaczego tyle białka? Mój mail: private@example.com' })
+    .expect(201);
+  expect(response.body.data.tokensUsed).toBe(40);
+  expect(response.body.data.latencyMs).toBe(12);
+  expect(response.body.data.content).toContain('nie zastępuje porady lekarskiej');
+  expect(JSON.stringify(sent)).toContain('MUSCLE_GAIN');
+  expect(JSON.stringify(sent)).not.toContain(userId);
+  expect(JSON.stringify(sent)).not.toContain('private@example.com');
+  const messages = await db.aiMessage.findMany({ where: { conversationId: id } });
+  expect(messages).toHaveLength(2);
+  expect(JSON.stringify(messages)).not.toContain('private@example.com');
+  await request(app).get('/api/v1/ai/conversations').auth(token, { type: 'bearer' }).expect(200);
+  const other = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: randomUUID() });
+  await request(app)
+    .get(`/api/v1/ai/conversations/${id}`)
+    .auth(other, { type: 'bearer' })
+    .expect(403);
+});
+
+it('returns 503 on a provider outage and keeps the plan API operational', async () => {
+  const { app, token } = fixture({
+    async complete() {
+      throw new ServiceUnavailableError('Groq unavailable');
+    },
+  });
+  const created = await request(app)
+    .post('/api/v1/ai/conversations')
+    .auth(token, { type: 'bearer' })
+    .send({ externalProcessingAccepted: true })
+    .expect(201);
+  await request(app)
+    .post(`/api/v1/ai/conversations/${created.body.data.id}/messages`)
+    .auth(token, { type: 'bearer' })
+    .send({ content: 'Dlaczego tyle białka?' })
+    .expect(503);
+  expect(await db.aiMessage.count({ where: { conversationId: created.body.data.id } })).toBe(0);
+  await request(app).get('/api/v1/meal-plans').auth(token, { type: 'bearer' }).expect(200);
+});

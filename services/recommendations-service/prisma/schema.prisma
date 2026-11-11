@@ -9,6 +9,40 @@ datasource db {
   provider = "postgresql"
 }
 
+enum AiRole {
+  USER
+  ASSISTANT
+}
+
+model AiConversation {
+  id                  String      @id @default(uuid())
+  userId              String
+  mealPlanId          String?
+  disclosureVersion   String
+  externalAcceptedAt  DateTime
+  revision            Int         @default(0)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  messages            AiMessage[]
+
+  @@index([userId, createdAt])
+}
+
+model AiMessage {
+  id              String         @id @default(uuid())
+  conversationId  String
+  role            AiRole
+  content         String         @db.Text
+  tokensUsed      Int            @default(0)
+  latencyMs       Int            @default(0)
+  model           String?
+  ordinal         Int
+  createdAt       DateTime       @default(now())
+  conversation    AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, ordinal])
+}
+
 enum PlanStatus {
   DRAFT
   ACCEPTED

@@ -19,6 +19,8 @@ import {
 import type { RecommendationsConfig } from './config/http.ts';
 import { generatePlan, type GenerateDependencies } from './plans/generate.ts';
 import { getOwnedPlan, listOwnedPlans, deleteDraftPlan } from './plans/repository.ts';
+import { createAiRouter } from './ai/routes.ts';
+import type { AiProvider } from './ai/groq.ts';
 
 const route =
   (handler: RequestHandler): RequestHandler =>
@@ -33,9 +35,11 @@ export function createRecommendationsApp({
   fetchImpl,
   optimize,
   cacheMetric,
+  aiProvider,
 }: GenerateDependencies & {
   config: RecommendationsConfig;
   redis: Redis;
+  aiProvider?: AiProvider;
 }) {
   const app = express();
   app.disable('x-powered-by');
@@ -43,6 +47,7 @@ export function createRecommendationsApp({
   app.use(cors({ origin: config.allowedOrigins, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use(requestIdMiddleware);
+  app.use(createAiRouter({ db, config, redis, provider: aiProvider, fetchImpl }));
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });

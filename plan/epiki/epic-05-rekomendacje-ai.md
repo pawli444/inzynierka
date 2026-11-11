@@ -118,22 +118,27 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 **Cel:** czat dietetyczny z kontekstem profilu i aktualnego planu.
 
 **Zadania:**
-- [ ] Klient Groq z modelem z `GROQ_MODEL`; maksymalnie 1 ponowienie w łącznym limicie 15 s, gateway 20 s
-- [ ] Modele `AiConversation`, `AiMessage` + migracja
-- [ ] Prompt systemowy z kontekstem: cel, TDEE, cele makro, alergie, skrót planu
-- [ ] **Minimalizacja danych:** bez imienia, e-maila, adresu i identyfikatorów konta; ograniczenie kontekstu i redakcja tekstu, który może zawierać dane osobowe
-- [ ] Informacja o zewnętrznym przetwarzaniu; dane żywieniowe i swobodny tekst nie są automatycznie anonimowe
-- [ ] `POST /api/v1/ai/conversations` i `POST /api/v1/ai/conversations/:id/messages`
-- [ ] `GET /api/v1/ai/conversations` — historia rozmów użytkownika
+- [x] Klient Groq z modelem z `GROQ_MODEL`; maksymalnie 1 ponowienie w łącznym limicie 15 s, gateway 20 s
+- [x] Modele `AiConversation`, `AiMessage` + migracja
+- [x] Prompt systemowy z kontekstem: cel, TDEE, cele makro, alergie, skrót planu
+- [x] **Minimalizacja danych:** bez imienia, e-maila, adresu i identyfikatorów konta; ograniczenie kontekstu i redakcja tekstu, który może zawierać dane osobowe
+- [x] Informacja o zewnętrznym przetwarzaniu; dane żywieniowe i swobodny tekst nie są automatycznie anonimowe
+- [x] `POST /api/v1/ai/conversations` i `POST /api/v1/ai/conversations/:id/messages`
+- [x] `GET /api/v1/ai/conversations` — historia rozmów użytkownika
 - [ ] Streaming odpowiedzi (SSE) — opcjonalnie
-- [ ] Zapis `tokensUsed` i `latencyMs` (dane do rozdziału o kosztach AI)
-- [ ] **Graceful degradation:** niedostępność Groq → 503 z komunikatem, reszta systemu działa
+- [x] Zapis `tokensUsed` i `latencyMs` (dane do rozdziału o kosztach AI)
+- [x] **Graceful degradation:** niedostępność Groq → 503 z komunikatem, reszta systemu działa
 
 **Kryteria akceptacji:**
-- [ ] Pytanie „dlaczego mam jeść tyle białka?” otrzymuje odpowiedź uwzględniającą cel użytkownika
-- [ ] Kontrolowany kontekst aplikacji nie wysyła identyfikatorów; testy redakcji przykładowych danych w swobodnym tekście i opis ograniczeń
-- [ ] Timeout Groq → 503, request nie wisi dłużej niż 15 s
-- [ ] Metryki tokenów i opóźnień zapisane w bazie
+- [x] Pytanie „dlaczego mam jeść tyle białka?” otrzymuje odpowiedź uwzględniającą cel użytkownika
+- [x] Kontrolowany kontekst aplikacji nie wysyła identyfikatorów; testy redakcji przykładowych danych w swobodnym tekście i opis ograniczeń
+- [x] Timeout Groq → 503, request nie wisi dłużej niż 15 s
+- [x] Metryki tokenów i opóźnień zapisane w bazie
+
+> I-048: backend rozmów, Groq, metryki, JWT/własność i minimalizacja kontekstu
+> są gotowe. SSE pozostaje opcjonalne, UI informacji/akceptacji należy do epiku
+> frontendowego; API wymaga jawnej akceptacji przed utworzeniem rozmowy.
+> [Opis i ograniczenia redakcji](../../docs/ai-advisor.md).
 
 ---
 
