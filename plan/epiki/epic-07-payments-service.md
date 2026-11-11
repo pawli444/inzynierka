@@ -81,7 +81,8 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 > I-066 częściowe: podpis, surowe body przez gateway, transakcja z outboxem,
 > duplikaty, awarie zapisu i stany płatności są zaimplementowane i przetestowane.
 > Lokalne Stripe CLI jest skonfigurowane. Trzy kryteria obejmujące status
-> zamówienia pozostają otwarte do integracji z sagą I-058 i uzgadnianiem I-071.
+> zamówienia pozostają otwarte do integracji z sagą I-058. Uzgadnianie I-071
+> jest gotowe; samo to nie potwierdza zamówienia.
 > Nie oznaczamy całego I-066 jako ukończonego. Zob. docs/stripe-webhooks.md.
 
 ---
@@ -93,16 +94,21 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** klient i inne serwisy sprawdzają stan płatności.
 
 **Zadania:**
-- [ ] `GET /api/v1/payments/:orderId` — status płatności zamówienia
-- [ ] `GET /api/v1/payments` — historia płatności użytkownika
-- [ ] `requireOwnership`
-- [ ] `GET /internal/payments/:orderId` — dla orders-service
-- [ ] **Brak zwracania pełnych danych karty** — wyłącznie 4 ostatnie cyfry i marka z metadanych Stripe
+- [x] `GET /api/v1/payments/:orderId` — status płatności zamówienia
+- [x] `GET /api/v1/payments` — historia płatności użytkownika
+- [x] `requireOwnership`
+- [x] `GET /internal/payments/:orderId` — dla orders-service
+- [x] **Brak zwracania pełnych danych karty** — wyłącznie 4 ostatnie cyfry i marka z metadanych Stripe
 
 **Kryteria akceptacji:**
-- [ ] Odpowiedź nie zawiera żadnych wrażliwych danych karty
-- [ ] Cudza płatność → 403
-- [ ] Nieistniejąca płatność → 404
+- [x] Odpowiedź nie zawiera żadnych wrażliwych danych karty
+- [x] Cudza płatność → 403
+- [x] Nieistniejąca płatność → 404
+
+> I-067 ukończone: odczyt statusu i historii z paginacją/filtrem, ścisła
+> własność także dla ADMIN oraz token serwisowy dla internal. Jawne DTO,
+> lokalna marka/last4 i testy braku danych wrażliwych. Odczyt działa bez Stripe.
+> Zob. docs/payment-status-api.md.
 
 ---
 
@@ -177,13 +183,19 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** wykrycie płatności, których webhook Stripe nie dotarł lub nie został poprawnie obsłużony; mechanizm uzupełnia Streams i outbox.
 
 **Zadania:**
-- [ ] Co 15 min: nierozstrzygnięte CREATED/PROCESSING po sessionExpiresAt lub z podejrzanie długim oczekiwaniem → odczyt sesji Stripe
-- [ ] Wspólna funkcja z I-066 potwierdza paid albo expired i atomowo zapisuje outbox; przejściowy błąd API pozostawia stan nierozstrzygnięty
-- [ ] Dla brakującego stripeSessionId odzyskanie create z utrwalonego zamiaru w dozwolonym oknie; poza nim requiresReview zamiast tworzenia nowej sesji
-- [ ] Podpisany webhook odnajduje Payment po client_reference_id/orderId i może uzupełnić brakujące ID sesji po awarii zapisu
-- [ ] Raport rozbieżności w logach
-- [ ] Bez panelu administracyjnego w MVP; potrzebne są rozstrzygnięcie zaległej sesji, logi i ponowienia, nie rozbudowany dashboard
+- [x] Co 15 min: nierozstrzygnięte CREATED/PROCESSING po sessionExpiresAt lub z podejrzanie długim oczekiwaniem → odczyt sesji Stripe
+- [x] Wspólna funkcja z I-066 potwierdza paid albo expired i atomowo zapisuje outbox; przejściowy błąd API pozostawia stan nierozstrzygnięty
+- [x] Dla brakującego stripeSessionId odzyskanie create z utrwalonego zamiaru w dozwolonym oknie; poza nim requiresReview zamiast tworzenia nowej sesji
+- [x] Podpisany webhook odnajduje Payment po client_reference_id/orderId i może uzupełnić brakujące ID sesji po awarii zapisu
+- [x] Raport rozbieżności w logach
+- [x] Bez panelu administracyjnego w MVP; potrzebne są rozstrzygnięcie zaległej sesji, logi i ponowienia, nie rozbudowany dashboard
 
 **Kryteria akceptacji:**
-- [ ] Przy dostępnym Stripe symulacja utraconego webhooka → rekoncyliacja rozstrzyga stan w ciągu 15 min
-- [ ] Zadanie nie generuje duplikatów zdarzeń (idempotencja)
+- [x] Przy dostępnym Stripe symulacja utraconego webhooka → rekoncyliacja rozstrzyga stan w ciągu 15 min
+- [x] Zadanie nie generuje duplikatów zdarzeń (idempotencja)
+
+> I-071 ukończone: przebieg przy starcie i co 15 min, wspólna transakcja
+> z webhookiem, ponowienia, odzyskanie ID w stałym oknie i requiresReview
+> poza nim. Testy zegarowe, awarii i wyścigu potwierdzają pojedynczy efekt;
+> webhook odtwarza ID również przez client_reference_id/orderId.
+> Zob. docs/payment-reconciliation.md. Nie zamyka to integracji sagi I-058.

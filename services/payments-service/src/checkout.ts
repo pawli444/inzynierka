@@ -183,7 +183,7 @@ async function review(
   });
 }
 
-async function validateSession(
+export async function validateSession(
   db: PrismaClient,
   payment: Payment,
   session: Stripe.Checkout.Session,
@@ -196,7 +196,7 @@ async function validateSession(
     session.mode !== 'payment' ||
     session.client_reference_id !== payment.orderId ||
     session.metadata?.userId !== payment.userId ||
-    session.metadata?.paymentId !== payment.id ||
+    (session.metadata?.paymentId !== undefined && session.metadata.paymentId !== payment.id) ||
     session.metadata?.orderId !== payment.orderId ||
     session.amount_total !== payment.amountPln ||
     session.currency !== 'pln' ||

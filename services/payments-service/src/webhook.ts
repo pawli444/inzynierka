@@ -6,6 +6,7 @@ import type { PrismaClient } from './generated/prisma/client.ts';
 import type { CheckoutClient } from './stripe.ts';
 
 const verifier = new Stripe('sk_test_signature_verification_only');
+export type StripeObservation = Pick<Stripe.Event, 'id' | 'type' | 'created' | 'livemode' | 'data'>;
 export function verifyWebhook(
   body: Buffer,
   signature: string | undefined,
@@ -26,7 +27,7 @@ export function verifyWebhook(
 export async function applyStripeEvent(
   db: PrismaClient,
   stripe: CheckoutClient,
-  event: Stripe.Event,
+  event: StripeObservation,
   correlationId: string,
 ) {
   const object = event.data.object;
@@ -38,19 +39,26 @@ export async function applyStripeEvent(
   ];
   if (!supported.includes(event.type)) return;
   const metadata = 'metadata' in object ? object.metadata : null;
-  const paymentId = metadata?.paymentId;
+  const reference = event.type.startsWith('checkout.session.')
+    ? (object as Stripe.Checkout.Session).client_reference_id
+    : null;
+  const uuid = (value: string | null | undefined): value is string =>
+    Boolean(value && /^[0-9a-f-]{36}$/i.test(value));
   // A shared sandbox may contain payments from other applications.
-  if (!paymentId || !/^[0-9a-f-]{36}$/i.test(paymentId)) return;
+  if (!uuid(reference) && !uuid(metadata?.paymentId)) return;
   if (await db.processedWebhook.findUnique({ where: { stripeEventId: event.id } })) return;
-  const initial = await db.payment.findUnique({ where: { id: paymentId } });
+  const initial = uuid(reference)
+    ? await db.payment.findUnique({ where: { orderId: reference } })
+    : await db.payment.findUnique({ where: { id: metadata!.paymentId } });
   if (!initial) throw new ServiceUnavailableError('Nie odnaleziono lokalnej płatności');
+  const paymentId = initial.id;
   let session: Stripe.Checkout.Session | undefined;
   if (event.type.startsWith('checkout.session.')) {
     const incoming = object as Stripe.Checkout.Session;
     try {
       session = await stripe.retrieve(
         incoming.id,
-        {},
+        { expand: ['payment_intent.latest_charge'] },
         { apiVersion: initial.stripeApiVersion, timeout: 4000, maxNetworkRetries: 0 },
       );
     } catch {
@@ -70,13 +78,14 @@ export async function applyStripeEvent(
     let status = payment.status;
     let intentId = payment.stripePaymentIntentId;
     let failureReason = payment.failureReason;
+    let card: { cardLast4: string; cardBrand: string } | undefined;
     if (session) {
       if (
         session.livemode ||
         !session.id.startsWith('cs_test_') ||
         session.mode !== 'payment' ||
         session.client_reference_id !== payment.orderId ||
-        session.metadata?.paymentId !== payment.id ||
+        (session.metadata?.paymentId !== undefined && session.metadata.paymentId !== payment.id) ||
         session.metadata?.userId !== payment.userId ||
         session.metadata?.orderId !== payment.orderId ||
         session.amount_total !== payment.amountPln ||
@@ -89,6 +98,19 @@ export async function applyStripeEvent(
         typeof session.payment_intent === 'string'
           ? session.payment_intent
           : (session.payment_intent?.id ?? intentId);
+      const intent = session.payment_intent;
+      const charge = intent && typeof intent !== 'string' ? intent.latest_charge : null;
+      const details =
+        charge && typeof charge !== 'string' ? charge.payment_method_details?.card : null;
+      if (
+        session.payment_status === 'paid' &&
+        details &&
+        typeof details.last4 === 'string' &&
+        typeof details.brand === 'string' &&
+        /^\d{4}$/.test(details.last4 ?? '') &&
+        /^[a-z_]{1,32}$/.test(details.brand ?? '')
+      )
+        card = { cardLast4: details.last4, cardBrand: details.brand };
       if (
         session.payment_status === 'paid' &&
         session.status === 'complete' &&
@@ -147,6 +169,7 @@ export async function applyStripeEvent(
         status,
         failureReason,
         stripePaymentIntentId: intentId,
+        ...card,
         ...(session ? { stripeSessionId: session.id, requiresReview: false } : {}),
         ...(type ? { eventSequence: { increment: 1 } } : {}),
       },

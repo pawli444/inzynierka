@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import { z } from 'zod';
 import { timingSafeEqual } from 'node:crypto';
 import type Redis from 'ioredis';
 import {
@@ -20,6 +21,8 @@ import type { PaymentsConfig } from './config.ts';
 import type { CheckoutClient } from './stripe.ts';
 import { checkout, checkoutBody, type CheckoutLogger } from './checkout.ts';
 import { applyStripeEvent, verifyWebhook } from './webhook.ts';
+import { paymentByOrder, listPayments } from './repository.ts';
+import { PaymentStatus } from './generated/prisma/enums.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -89,6 +92,49 @@ export function createPaymentsApp({
     requireService,
     route(async (_req, res) => {
       res.json({ data: await outboxMetrics(db) });
+    }),
+  );
+  const orderId = (value: unknown) => {
+    const parsed = z.string().uuid().safeParse(value);
+    if (!parsed.success) throw new ValidationError('Nieprawidłowy identyfikator zamówienia');
+    return parsed.data.toLowerCase();
+  };
+  app.get(
+    '/internal/payments/:orderId',
+    requireService,
+    route(async (req, res) => {
+      const payment = await paymentByOrder(db, orderId(req.params.orderId));
+      res.set('Cache-Control', 'no-store');
+      res.json({
+        data: { ...payment.data, userId: payment.userId, stripeSessionId: payment.stripeSessionId },
+      });
+    }),
+  );
+  app.get(
+    '/api/v1/payments',
+    authenticate({ secret: config.jwtSecret }),
+    route(async (req, res) => {
+      const query = z
+        .object({
+          page: z.coerce.number().int().min(1).max(10000).default(1),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+          status: z.enum(PaymentStatus).optional(),
+        })
+        .strict()
+        .safeParse(req.query);
+      if (!query.success) throw new ValidationError('Nieprawidłowa paginacja lub status płatności');
+      res.set('Cache-Control', 'no-store');
+      res.json(await listPayments(db, req.user!.id, query.data));
+    }),
+  );
+  app.get(
+    '/api/v1/payments/:orderId',
+    authenticate({ secret: config.jwtSecret }),
+    route(async (req, res) => {
+      const payment = await paymentByOrder(db, orderId(req.params.orderId));
+      if (payment.userId !== req.user!.id) throw new ForbiddenError();
+      res.set('Cache-Control', 'no-store');
+      res.json({ data: payment.data });
     }),
   );
   app.post(

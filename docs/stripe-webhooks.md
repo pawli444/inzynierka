@@ -57,7 +57,8 @@ zastępuje scenariusza karty 4242 i potwierdzenia zamówienia.
 
 I-066 pozostaje częściowe: przejście zamówienia do CONFIRMED i anulowanie po
 payment.expired wymagają konsumenta sagi z I-058. Pełna ścieżka z kartą testową
-oraz automatyczne uzgadnianie z I-071 pozostają do integracji. Sam powrót
+pozostaje do integracji. Automatyczne uzgadnianie z I-071 jest opisane w
+[payment-reconciliation.md](payment-reconciliation.md). Sam powrót
 przeglądarki nadal nie potwierdza zamówienia.
 
 Dokumentacja Stripe: [listener CLI](https://docs.stripe.com/cli/listen),

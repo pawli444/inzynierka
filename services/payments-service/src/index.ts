@@ -5,6 +5,7 @@ import { loadPaymentsConfig } from './config.ts';
 import { createPaymentsApp } from './app.ts';
 import { createStripeClient } from './stripe.ts';
 import { publishPaymentEvents } from './outbox.ts';
+import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from './reconciliation.ts';
 
 const config = loadPaymentsConfig();
 const logger = createLogger({ service: 'payments-service' });
@@ -31,8 +32,25 @@ const timer = setInterval(async () => {
   }
 }, 2000);
 timer.unref();
+let reconciling = false;
+const reconcile = async () => {
+  if (reconciling) return;
+  reconciling = true;
+  try {
+    const result = await reconcilePayments({ db, stripe, config, logger });
+    logger.info(result, 'Payment reconciliation sweep completed');
+  } catch {
+    logger.error({}, 'Payment reconciliation sweep failed');
+  } finally {
+    reconciling = false;
+  }
+};
+const reconciliationTimer = setInterval(reconcile, RECONCILIATION_INTERVAL_MS);
+reconciliationTimer.unref();
+void reconcile();
 const shutdown = () => {
   clearInterval(timer);
+  clearInterval(reconciliationTimer);
   server.close(async () => {
     await Promise.allSettled([db.$disconnect(), closeRedisClient()]);
     process.exit(0);

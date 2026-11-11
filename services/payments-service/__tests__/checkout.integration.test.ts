@@ -14,6 +14,7 @@ import { createOrdersApp } from '../../orders-service/src/app.ts';
 import { createPaymentsDatabase } from '../src/database.ts';
 import { createPaymentsApp } from '../src/app.ts';
 import { STRIPE_API_VERSION } from '../src/stripe.ts';
+import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from '../src/reconciliation.ts';
 
 const prefix = `payments_test_${randomUUID().replaceAll('-', '')}`;
 const schemas = { payments: `${prefix}_payments`, orders: `${prefix}_orders` };
@@ -89,7 +90,11 @@ beforeAll(async () => {
       await connection.query(`SET search_path TO "${schema}"`);
       const migrations =
         name === 'payments'
-          ? ['202611110001_payments', '202611110002_webhook_sequence']
+          ? [
+              '202611110001_payments',
+              '202611110002_webhook_sequence',
+              '202611110003_payment_card_summary',
+            ]
           : ['202611110001_orders', '202611110002_order_states'];
       for (const migration of migrations)
         await connection.query(
@@ -139,7 +144,9 @@ beforeAll(async () => {
       return;
     }
     if (req.method === 'GET') {
-      const session = sessions.get(req.url!.split('/').at(-1)!);
+      const session = sessions.get(
+        new URL(req.url!, 'http://localhost').pathname.split('/').at(-1)!,
+      );
       res.writeHead(session ? 200 : 404);
       res.end(JSON.stringify(session ?? { error: { message: 'missing' } }));
       return;
@@ -708,4 +715,279 @@ it('rejects amount mismatches and records a full refund once after a confirmed p
   expect(
     await db.outboxEvent.count({ where: { aggregateId: payment.id, type: 'payment.refunded' } }),
   ).toBe(1);
+});
+
+it('scopes payment history to the JWT owner with stable pagination and status filtering', async () => {
+  const first = await fixture();
+  const second = await fixture();
+  const foreign = await fixture();
+  await orders.order.update({ where: { id: second.id }, data: { userId: first.userId } });
+  second.userId = first.userId;
+  await pay(makeApp(), first).expect(201);
+  await pay(makeApp(), second).expect(201);
+  await pay(makeApp(), foreign).expect(201);
+  const sameTime = new Date('2026-01-01T00:00:00Z');
+  await db.payment.updateMany({ where: { userId: first.userId }, data: { createdAt: sameTime } });
+  await db.payment.update({ where: { orderId: second.id }, data: { status: 'EXPIRED' } });
+  const app = makeApp();
+  const auth = token(first.userId);
+  const get = (query: string) =>
+    request(app).get(`/api/v1/payments${query}`).auth(auth, { type: 'bearer' });
+  const page1 = await get('?limit=1').expect(200);
+  const page2 = await get('?limit=1&page=2').expect(200);
+  expect(page1.body.meta).toEqual({ page: 1, limit: 1, total: 2, totalPages: 2 });
+  expect(new Set([page1.body.data[0].orderId, page2.body.data[0].orderId])).toEqual(
+    new Set([first.id, second.id]),
+  );
+  const filtered = await get('?status=EXPIRED').expect(200);
+  expect(filtered.body.data.map((p: { orderId: string }) => p.orderId)).toEqual([second.id]);
+  for (const query of [
+    '?page=0',
+    '?limit=101',
+    '?page=1.5',
+    '?status=WRONG',
+    `?userId=${foreign.userId}`,
+    '?page=1&page=2',
+  ])
+    await get(query).expect(400);
+  const empty = await request(app)
+    .get('/api/v1/payments')
+    .auth(token(randomUUID(), 'ADMIN'), { type: 'bearer' })
+    .expect(200);
+  expect(empty.body.data).toEqual([]);
+  expect(empty.body.meta.total).toBe(0);
+});
+
+it('protects payment details and internal lookups, including canonical UUIDs and missing records', async () => {
+  const order = await fixture();
+  await pay(makeApp(), order).expect(201);
+  const app = makeApp();
+  await request(app).get('/api/v1/payments').expect(401);
+  await request(app).get(`/api/v1/payments/${order.id}`).expect(401);
+  for (const role of ['CLIENT', 'ADMIN'])
+    await request(app)
+      .get(`/api/v1/payments/${order.id}`)
+      .auth(token(randomUUID(), role), { type: 'bearer' })
+      .expect(403);
+  const auth = token(order.userId);
+  await request(app)
+    .get(`/api/v1/payments/${randomUUID()}`)
+    .auth(auth, { type: 'bearer' })
+    .expect(404);
+  await request(app).get('/api/v1/payments/invalid').auth(auth, { type: 'bearer' }).expect(400);
+  const details = await request(app)
+    .get(`/api/v1/payments/${order.id.toUpperCase()}`)
+    .auth(auth, { type: 'bearer' })
+    .expect(200);
+  expect(details.headers['cache-control']).toBe('no-store');
+  expect(details.body.data.card).toBeNull();
+  await request(app)
+    .get(`/internal/payments/${order.id}`)
+    .auth(auth, { type: 'bearer' })
+    .expect(403);
+  const internal = await request(app)
+    .get(`/internal/payments/${order.id}`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  expect(internal.body.data).toMatchObject({
+    orderId: order.id,
+    userId: order.userId,
+    stripeSessionId: expect.stringMatching(/^cs_test_/),
+  });
+  await request(app)
+    .get(`/internal/payments/${randomUUID()}`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(404);
+});
+
+it('stores and exposes only card brand and last4 while status reads work during a Stripe outage', async () => {
+  const order = await fixture();
+  const result = await pay(makeApp(), order).expect(201);
+  const session = sessions.get(result.body.data.sessionId)!;
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  session.payment_intent = {
+    id: 'pi_test_card',
+    latest_charge: {
+      payment_method_details: {
+        card: {
+          brand: 'visa',
+          last4: '4242',
+          number: '4242424242424242',
+          cvc: '123',
+          fingerprint: 'private-fingerprint',
+          exp_year: 2035,
+        },
+      },
+      billing_details: { name: 'Private test name' },
+    },
+  };
+  await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+  const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+  expect(payment).toMatchObject({ cardLast4: '4242', cardBrand: 'visa', status: 'SUCCEEDED' });
+  const callCount = calls.length;
+  providerFailure = true;
+  const app = makeApp();
+  const details = await request(app)
+    .get(`/api/v1/payments/${order.id}`)
+    .auth(token(order.userId), { type: 'bearer' })
+    .expect(200);
+  const list = await request(app)
+    .get('/api/v1/payments')
+    .auth(token(order.userId), { type: 'bearer' })
+    .expect(200);
+  const internal = await request(app)
+    .get(`/internal/payments/${order.id}`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  expect(details.body.data.card).toEqual({ last4: '4242', brand: 'visa' });
+  const serialized = JSON.stringify([details.body, list.body, internal.body, payment]);
+  expect(serialized).not.toMatch(
+    /4242424242424242|private-fingerprint|Private test name|exp_year|"cvc"/,
+  );
+  expect(JSON.stringify([details.body, list.body, internal.body])).not.toMatch(
+    /sessionCreateRequest|sessionCreateHash|stripeCreateKey|creationRetryUntil|sk_test_|success_url|failureReason/,
+  );
+  expect(calls.length).toBe(callCount);
+});
+
+describe('payment reconciliation after lost webhooks', () => {
+  beforeEach(async () => {
+    await db.outboxEvent.deleteMany();
+    await db.processedWebhook.deleteMany();
+    await db.payment.deleteMany();
+  });
+  const run = () =>
+    reconcilePayments({ db, stripe, config, now: () => new Date(time), logger: logs });
+  const advance = (minutes: number) => {
+    time = new Date(time.getTime() + minutes * 60000);
+  };
+
+  it('resolves a lost success at the next 15 minute sweep and deduplicates a racing webhook', async () => {
+    expect(RECONCILIATION_INTERVAL_MS).toBe(15 * 60000);
+    const order = await fixture();
+    const result = await pay(makeApp(), order).expect(201);
+    const session = sessions.get(result.body.data.sessionId)!;
+    session.status = 'complete';
+    session.payment_status = 'paid';
+    session.payment_intent = 'pi_test_reconciled';
+    advance(15);
+    await Promise.all([
+      run(),
+      sendWebhook(webhook('checkout.session.completed', session)).expect(200),
+    ]);
+    const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+    expect(payment.status).toBe('SUCCEEDED');
+    expect(
+      await db.outboxEvent.count({ where: { aggregateId: payment.id, type: 'payment.succeeded' } }),
+    ).toBe(1);
+    expect((await run()).checked).toBe(0);
+  });
+
+  it('only expires a session when Stripe confirms expiration', async () => {
+    const order = await fixture();
+    const result = await pay(makeApp(), order).expect(201);
+    expect((await run()).checked).toBe(0);
+    advance(61);
+    expect((await run()).resolved).toBe(0);
+    expect((await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).status).toBe(
+      'CREATED',
+    );
+    sessions.get(result.body.data.sessionId)!.status = 'expired';
+    expect((await run()).resolved).toBe(1);
+    expect((await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).status).toBe(
+      'EXPIRED',
+    );
+    expect(await db.outboxEvent.count({ where: { type: 'payment.expired' } })).toBe(1);
+  });
+
+  it('recovers a missing ID using the stored key and parameters inside the recovery window', async () => {
+    const order = await fixture();
+    const result = await pay(makeApp(), order).expect(201);
+    const original = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+    await db.payment.update({ where: { id: original.id }, data: { stripeSessionId: null } });
+    advance(10);
+    expect((await run()).recovered).toBe(1);
+    const recovered = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+    expect(recovered).toMatchObject({
+      stripeSessionId: result.body.data.sessionId,
+      stripeCreateKey: original.stripeCreateKey,
+      sessionCreateHash: original.sessionCreateHash,
+    });
+    expect(recovered.sessionExpiresAt).toEqual(original.sessionExpiresAt);
+    const requests = calls.filter((call) => call.method === 'POST');
+    expect(requests).toHaveLength(2);
+    expect(Object.fromEntries(new URLSearchParams(requests[1].body))).toEqual(
+      Object.fromEntries(new URLSearchParams(requests[0].body)),
+    );
+  });
+
+  it('marks a missing ID for review outside the window without calling either dependency', async () => {
+    const order = await fixture();
+    providerFailure = true;
+    await pay(makeApp(), order).expect(503);
+    advance(26);
+    const count = calls.length;
+    const offlineOrders = jest.fn<typeof fetch>(async () => {
+      throw new Error('offline');
+    });
+    const result = await reconcilePayments({
+      db,
+      stripe,
+      config,
+      now: () => new Date(time),
+      logger: logs,
+      fetchImpl: offlineOrders,
+    });
+    expect(result.review).toBe(1);
+    expect(offlineOrders).not.toHaveBeenCalled();
+    expect(calls.length).toBe(count);
+    expect(
+      (await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).requiresReview,
+    ).toBe(true);
+    expect((await run()).checked).toBe(0);
+  });
+
+  it('leaves dependency failures retryable and quarantines a mismatched session', async () => {
+    const order = await fixture();
+    const result = await pay(makeApp(), order).expect(201);
+    advance(16);
+    providerFailure = true;
+    expect((await run()).failed).toBe(1);
+    expect((await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).status).toBe(
+      'CREATED',
+    );
+    providerFailure = false;
+    const session = sessions.get(result.body.data.sessionId)!;
+    session.status = 'complete';
+    session.payment_status = 'paid';
+    session.amount_total = 1;
+    expect((await run()).failed).toBe(1);
+    const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+    expect(payment).toMatchObject({
+      status: 'CREATED',
+      requiresReview: true,
+      failureReason: 'STRIPE_SESSION_MISMATCH',
+    });
+    expect(await db.outboxEvent.count()).toBe(0);
+  });
+
+  it('restores a missing session ID by client_reference_id/orderId even without paymentId metadata', async () => {
+    const order = await fixture();
+    const result = await pay(makeApp(), order).expect(201);
+    const session = sessions.get(result.body.data.sessionId)!;
+    session.metadata = { orderId: order.id, userId: order.userId };
+    session.status = 'complete';
+    session.payment_status = 'paid';
+    await db.payment.update({
+      where: { orderId: order.id },
+      data: { stripeSessionId: null, requiresReview: true },
+    });
+    await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+    expect(await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).toMatchObject({
+      stripeSessionId: session.id,
+      status: 'SUCCEEDED',
+      requiresReview: false,
+    });
+  });
 });

@@ -78,13 +78,15 @@ Zamknięta sesja daje 409 PAYMENT_SESSION_NOT_OPEN, bez tworzenia następnej.
 **I-065 tworzy sesję; status zamówienia aktualizuje przyszła saga I-058.** Podpisany
 webhook i transakcja Payment + ProcessedWebhook + OutboxEvent są opisane w
 [stripe-webhooks.md](stripe-webhooks.md), w ramach częściowego I-066;
-uzgadnianie zaległości do I-071, a aktualizacja zamówienia do I-058.
+uzgadnianie zaległości działa w [I-071](payment-reconciliation.md), a aktualizacja
+zamówienia pozostaje w I-058. Status i historia płatności są dostępne przez
+[API I-067](payment-status-api.md).
 STRIPE_WEBHOOK_SECRET jest potrzebny dopiero przy podłączeniu webhooka;
 lokalnie uzyskuje się go z `stripe listen`, osobno od klucza API.
 Nie należy obecnie oczekiwać CONFIRMED po opłaceniu sesji.
 
-Modele Refund i ProcessedWebhook są przygotowane migracją; samo ich istnienie
-nie oznacza wdrożenia zwrotów ani webhooka. Lokalny outbox ma wspólny publisher
+ProcessedWebhook jest używane przy atomowym przyjęciu zdarzeń. Model Refund
+pozostaje do podłączenia w I-068. Lokalny outbox ma wspólny publisher
 co 2 s, chronione metryki i rejestrację w narzędziu replay. Tworzenie sesji nie
 jest zdarzeniem payment.succeeded i samo nie zapisuje takiego zdarzenia.
 
