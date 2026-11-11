@@ -15,6 +15,10 @@ import { createPaymentsDatabase } from '../src/database.ts';
 import { createPaymentsApp } from '../src/app.ts';
 import { STRIPE_API_VERSION } from '../src/stripe.ts';
 import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from '../src/reconciliation.ts';
+import { createSagaConsumer, SAGA_GROUP } from '../../orders-service/src/saga-consumer.ts';
+import { publishPaymentEvents } from '../src/outbox.ts';
+import { publishOrderEvents } from '../../orders-service/src/outbox.ts';
+import { EventBus } from '@nutriplan/common';
 
 const prefix = `payments_test_${randomUUID().replaceAll('-', '')}`;
 const schemas = { payments: `${prefix}_payments`, orders: `${prefix}_orders` };
@@ -95,7 +99,7 @@ beforeAll(async () => {
               '202611110002_webhook_sequence',
               '202611110003_payment_card_summary',
             ]
-          : ['202611110001_orders', '202611110002_order_states'];
+          : ['202611110001_orders', '202611110002_order_states', '202611110003_saga'];
       for (const migration of migrations)
         await connection.query(
           await readFile(
@@ -990,4 +994,194 @@ describe('payment reconciliation after lost webhooks', () => {
       requiresReview: false,
     });
   });
+});
+
+it('runs order creation, signed card attempt/success, durable Streams and saga through real service HTTP APIs', async () => {
+  await db.outboxEvent.deleteMany();
+  await db.processedWebhook.deleteMany();
+  await db.payment.deleteMany();
+  await orders.outboxEvent.deleteMany();
+  await orders.processedEvent.deleteMany();
+  await orders.consumerFailure.deleteMany();
+  for (const type of [
+    'payment.failed',
+    'payment.succeeded',
+    'payment.expired',
+    'delivery.completed',
+    'order.created',
+  ])
+    await redis.del(`events:${type}`);
+  const userId = randomUUID(),
+    mealPlanId = randomUUID();
+  const start = new Date(new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10));
+  const orderApp = createOrdersApp({
+    db: orders,
+    config: {
+      ...config,
+      port: 3003,
+      usersUrl: 'http://users.test',
+      recommendationsUrl: 'http://recommendations.test',
+    },
+    fetchImpl: async (input) =>
+      new URL(String(input)).pathname.endsWith('/validate-order')
+        ? Response.json({
+            data: {
+              verifiedAt: new Date().toISOString(),
+              profileVersion: 1,
+              menuVersion: 1,
+              evaluation: { feasible: true, totalCost: 35000 },
+              plan: {
+                id: mealPlanId,
+                userId,
+                status: 'ACCEPTED',
+                weekStart: start.toISOString(),
+                totalCostPln: 35000,
+                days: Array.from({ length: 7 }, (_, day) => ({
+                  dayOfWeek: day + 1,
+                  date: new Date(start.getTime() + day * 86400000).toISOString(),
+                  items: ['BREAKFAST', 'SECOND_BREAKFAST', 'LUNCH', 'SNACK', 'DINNER'].map(
+                    (slot) => ({
+                      slot,
+                      mealId: randomUUID(),
+                      mealName: 'Test end-to-end',
+                      pricePln: 1000,
+                      mealVersion: 1,
+                    }),
+                  ),
+                })),
+              },
+            },
+          })
+        : Response.json({
+            data: {
+              id: randomUUID(),
+              userId,
+              street: 'Testowa 1',
+              city: 'Warszawa',
+              postalCode: '00-001',
+              verificationStatus: 'VERIFIED',
+            },
+          }),
+  });
+  const created = await request(orderApp)
+    .post('/api/v1/orders')
+    .auth(token(userId), { type: 'bearer' })
+    .set('Idempotency-Key', randomUUID())
+    .send({ mealPlanId })
+    .expect(201);
+  const order = { id: created.body.data.id, userId };
+  await publishOrderEvents(orders, redis);
+  expect(await redis.xlen('events:order.created')).toBe(1);
+  const paymentsServer = createServer(makeApp());
+  const paymentsUrl = `http://127.0.0.1:${await listen(paymentsServer)}`;
+  const pump = createSagaConsumer(
+    orders,
+    redis,
+    { ...config, usersUrl: '', recommendationsUrl: '', paymentsUrl },
+    'saga-integration',
+    () => {},
+  );
+  try {
+    const result = await pay(makeApp(), order).expect(201);
+    const session = sessions.get(result.body.data.sessionId)!;
+    await sendWebhook(
+      webhook('payment_intent.payment_failed', {
+        id: 'pi_test_saga',
+        amount: 35000,
+        currency: 'pln',
+        metadata: session.metadata,
+      }),
+    ).expect(200);
+    await publishPaymentEvents(db, redis);
+    await pump();
+    expect((await orders.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'PENDING_PAYMENT',
+    );
+    session.status = 'complete';
+    session.payment_status = 'paid';
+    session.payment_intent = 'pi_test_saga';
+    await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+    await publishPaymentEvents(db, redis);
+    await pump();
+    expect((await orders.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'CONFIRMED',
+    );
+    const saved = await db.outboxEvent.findFirstOrThrow({ where: { type: 'payment.succeeded' } });
+    const bus = new EventBus({ publisher: redis });
+    await bus.publishStored(saved.payload);
+    await pump();
+    const envelope = saved.payload as Record<string, unknown>;
+    await bus.publishStored({ ...envelope, eventId: randomUUID() });
+    await pump();
+    expect(
+      await orders.outboxEvent.count({ where: { aggregateId: order.id, type: 'order.confirmed' } }),
+    ).toBe(1);
+    expect(
+      await orders.orderStatusHistory.count({ where: { orderId: order.id, to: 'CANCELLED' } }),
+    ).toBe(0);
+    expect(((await redis.xpending('events:payment.succeeded', SAGA_GROUP)) as unknown[])[0]).toBe(
+      0,
+    );
+    // A poison message survives retries in PostgreSQL, is ACKed only after DEAD,
+    // and cannot change the already confirmed order.
+    const poisoned = { ...envelope, eventId: randomUUID(), producer: 'users-service' };
+    await bus.publishStored(poisoned);
+    for (let i = 0; i < 5; i++) {
+      await orders.consumerFailure.updateMany({ data: { nextAttemptAt: null } });
+      await pump();
+    }
+    expect(
+      await orders.consumerFailure.findFirstOrThrow({ where: { eventId: poisoned.eventId } }),
+    ).toMatchObject({ status: 'DEAD', attempts: 5 });
+    expect(((await redis.xpending('events:payment.succeeded', SAGA_GROUP)) as unknown[])[0]).toBe(
+      0,
+    );
+  } finally {
+    await close(paymentsServer);
+  }
+});
+
+it('confirms an order through reconciliation and Streams when its success webhook is lost', async () => {
+  await db.outboxEvent.deleteMany();
+  await db.processedWebhook.deleteMany();
+  await db.payment.deleteMany();
+  for (const type of [
+    'payment.failed',
+    'payment.succeeded',
+    'payment.expired',
+    'delivery.completed',
+  ])
+    await redis.del(`events:${type}`);
+  const order = await fixture();
+  const result = await pay(makeApp(), order).expect(201);
+  const session = sessions.get(result.body.data.sessionId)!;
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  time = new Date(time.getTime() + 15 * 60000);
+  expect(
+    (await reconcilePayments({ db, stripe, config, now: () => new Date(time), logger: logs }))
+      .resolved,
+  ).toBe(1);
+  await publishPaymentEvents(db, redis);
+  const server = createServer(makeApp());
+  const paymentsUrl = `http://127.0.0.1:${await listen(server)}`;
+  try {
+    const pump = createSagaConsumer(
+      orders,
+      redis,
+      { ...config, usersUrl: '', recommendationsUrl: '', paymentsUrl },
+      'saga-reconciled',
+      () => {},
+    );
+    await pump();
+    await pump();
+    expect((await orders.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'CONFIRMED',
+    );
+    expect(
+      await orders.outboxEvent.count({ where: { aggregateId: order.id, type: 'order.confirmed' } }),
+    ).toBe(1);
+  } finally {
+    await close(server);
+  }
 });

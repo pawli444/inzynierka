@@ -1,6 +1,6 @@
 # ADR-002 — Redis Streams i lokalne outboxy
 
-Status: przyjęty kierunek architektury; wdrożenie I-057 jest częściowe.
+Status: przyjęty kierunek architektury; wdrożenie I-057 jest ukończone dla obecnych producentów.
 
 ## Decyzja
 
@@ -57,6 +57,6 @@ Limit operacyjny CLI to 50 000 zdarzeń na źródło, jedna instancja każdego
 workera i 24 h na wznowienie danej operacji. Większy wolumen lub dłuższa
 przerwa wymagają osobnego uzgodnienia stanu/procedury.
 
-Payments i nowe grupy sagi zostaną podłączone po ich implementacji. I-057
-nie jest uznane za ukończone przed tą integracją. Szczegóły aktualnego kodu:
-[outbox.md](../outbox.md).
+Payments i grupy Sagi są podłączone. Rejestr replay uwzględnia orders-saga-v1,
+a narzędzia sprawdzają pauzę orders oraz wspierają jego redrive. Nie zmienia
+to ograniczeń retencji i wymagań dotyczących backupów opisanych powyżej.

@@ -1,4 +1,4 @@
-# Lokalne webhooki Stripe — I-066 (częściowo)
+# Lokalne webhooki Stripe — I-066
 
 Stripe CLI 1.55.10 jest zainstalowane lokalnie w ~/.local/bin/stripe.
 `npm run stripe:setup` pobiera sekret lokalnego listenera i zapisuje go w
@@ -55,11 +55,10 @@ podpisem i dostało 200 (celowo bez efektu biznesowego). Żądanie bez podpisu
 przez gateway dostało 400. Nie pobrano płatności. Ten test transportu nie
 zastępuje scenariusza karty 4242 i potwierdzenia zamówienia.
 
-I-066 pozostaje częściowe: przejście zamówienia do CONFIRMED i anulowanie po
-payment.expired wymagają konsumenta sagi z I-058. Pełna ścieżka z kartą testową
-pozostaje do integracji. Automatyczne uzgadnianie z I-071 jest opisane w
-[payment-reconciliation.md](payment-reconciliation.md). Sam powrót
-przeglądarki nadal nie potwierdza zamówienia.
+I-066 domknięto integracją Sagi i rzeczywistymi testami Stripe: poprawna Visa
+4242, odrzucona próba i sukces w tej samej sesji oraz wygaśnięcie zamówienia.
+Szczegóły i zakres testów: [order-saga.md](order-saga.md). Automatyczne
+uzgadnianie jest opisane w [payment-reconciliation.md](payment-reconciliation.md).
 
 Dokumentacja Stripe: [listener CLI](https://docs.stripe.com/cli/listen),
 [zmienne API CLI](https://docs.stripe.com/cli/api_keys),

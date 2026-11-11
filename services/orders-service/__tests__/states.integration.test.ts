@@ -10,6 +10,7 @@ import { ordersDatabaseUrl } from '../../../scripts/orders-database.ts';
 import { createOrdersDatabase } from '../src/database.ts';
 import { createOrdersApp } from '../src/app.ts';
 import { transition } from '../src/states.ts';
+import { applySagaEvent } from '../src/saga.ts';
 
 const schema = `states_test_${randomUUID().replaceAll('-', '')}`;
 const url = new URL(ordersDatabaseUrl(process.env, true));
@@ -43,7 +44,11 @@ beforeAll(async () => {
   const connection = await admin.connect();
   try {
     await connection.query(`SET search_path TO "${schema}"`);
-    for (const migration of ['202611110001_orders', '202611110002_order_states'])
+    for (const migration of [
+      '202611110001_orders',
+      '202611110002_order_states',
+      '202611110003_saga',
+    ])
       await connection.query(
         await readFile(
           new URL(`../prisma/migrations/${migration}/migration.sql`, import.meta.url),
@@ -643,4 +648,191 @@ it('rolls back both status and history when event persistence fails', async () =
   expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('CONFIRMED');
   expect(await db.orderStatusHistory.count({ where: { orderId: order.id } })).toBe(1);
   expect(await db.outboxEvent.count({ where: { aggregateId: order.id } })).toBe(1);
+});
+
+function sagaProof(order: { id: string; userId: string }, type = 'payment.succeeded') {
+  const event = payment(order.id, type);
+  return { ...event, payload: { ...event.payload, userId: order.userId } };
+}
+function statusFetch(event: ReturnType<typeof sagaProof>, status = 'SUCCEEDED'): typeof fetch {
+  return async (_url, init) => {
+    expect(new Headers(init?.headers).get('X-Service-Token')).toBe(config.serviceToken);
+    return Response.json({
+      data: {
+        id: event.payload.paymentId,
+        orderId: event.payload.orderId,
+        userId: event.payload.userId,
+        stripeSessionId: event.payload.sessionId,
+        amountPln: event.payload.amount,
+        currency: event.payload.currency,
+        status,
+      },
+    });
+  };
+}
+
+it('saga commits PAID, CONFIRMED, two histories and events once under concurrent duplicate delivery', async () => {
+  const order = await fixture();
+  const event = sagaProof(order);
+  await Promise.all(
+    [1, 2, 3].map(() => applySagaEvent(db, config, event, { fetchImpl: statusFetch(event) })),
+  );
+  await applySagaEvent(
+    db,
+    config,
+    { ...event, eventId: randomUUID() },
+    { fetchImpl: statusFetch(event) },
+  );
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('CONFIRMED');
+  const history = await db.orderStatusHistory.findMany({
+    where: { orderId: order.id },
+    orderBy: { sequence: 'asc' },
+  });
+  expect(history.map((h) => h.to)).toEqual(['PENDING_PAYMENT', 'PAID', 'CONFIRMED']);
+  expect(history[1].sourceEventId).toBe(event.eventId);
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: order.id, type: 'order.confirmed' } }),
+  ).toBe(1);
+});
+
+it('saga does not cancel failed attempts or stale expiration delivered before/after success', async () => {
+  const order = await fixture();
+  const proof = sagaProof(order);
+  const failed = { ...proof, eventId: randomUUID(), type: 'payment.failed' };
+  await applySagaEvent(db, config, failed, { fetchImpl: statusFetch(proof, 'CREATED') });
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+    'PENDING_PAYMENT',
+  );
+  const expired = { ...proof, eventId: randomUUID(), type: 'payment.expired' };
+  await applySagaEvent(db, config, expired, { fetchImpl: statusFetch(proof) });
+  await applySagaEvent(db, config, proof, { fetchImpl: statusFetch(proof) });
+  await applySagaEvent(
+    db,
+    config,
+    { ...expired, eventId: randomUUID() },
+    { fetchImpl: statusFetch(proof) },
+  );
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('CONFIRMED');
+  expect(await db.orderStatusHistory.count({ where: { orderId: order.id, to: 'CANCELLED' } })).toBe(
+    0,
+  );
+});
+
+it('saga cancels only an authoritative expired payment and preserves the consumed plan', async () => {
+  const order = await fixture();
+  const event = sagaProof(order, 'payment.expired');
+  await applySagaEvent(db, config, event, { fetchImpl: statusFetch(event, 'EXPIRED') });
+  await applySagaEvent(db, config, event, { fetchImpl: statusFetch(event, 'EXPIRED') });
+  expect(await db.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({
+    status: 'CANCELLED',
+    mealPlanId: order.mealPlanId,
+  });
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: order.id, type: 'order.cancelled' } }),
+  ).toBe(1);
+});
+
+it('saga accepts late actual success and leaves a past fulfilment date PAID for manual review', async () => {
+  const order = await fixture('PENDING_PAYMENT', -1);
+  const event = sagaProof(order);
+  event.occurredAt = new Date(Date.now() - 2 * 3600000).toISOString();
+  await applySagaEvent(db, config, event, { fetchImpl: statusFetch(event) });
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('PAID');
+  const history = await db.orderStatusHistory.findMany({
+    where: { orderId: order.id },
+    orderBy: { sequence: 'asc' },
+  });
+  expect(history.map((h) => h.to)).toEqual(['PENDING_PAYMENT', 'PAID']);
+  expect(history[1].reason).toContain('ręczna weryfikacja');
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: order.id, type: 'order.confirmed' } }),
+  ).toBe(0);
+});
+
+it('saga leaves a receipt uncommitted on dependency, identity or transactional outbox failure', async () => {
+  const order = await fixture();
+  const event = sagaProof(order);
+  await expect(
+    applySagaEvent(db, config, event, {
+      fetchImpl: async () => {
+        throw new Error('offline');
+      },
+    }),
+  ).rejects.toThrow();
+  await expect(
+    applySagaEvent(
+      db,
+      config,
+      { ...event, producer: 'users-service' },
+      { fetchImpl: statusFetch(event) },
+    ),
+  ).rejects.toThrow();
+  await expect(
+    applySagaEvent(
+      db,
+      config,
+      { ...event, payload: { ...event.payload, amount: 1 } },
+      { fetchImpl: statusFetch(event) },
+    ),
+  ).rejects.toThrow();
+  await admin.query(
+    `ALTER TABLE "${schema}"."OutboxEvent" ADD CONSTRAINT fail_saga CHECK (type <> 'order.confirmed') NOT VALID`,
+  );
+  try {
+    await expect(
+      applySagaEvent(db, config, event, { fetchImpl: statusFetch(event) }),
+    ).rejects.toThrow();
+  } finally {
+    await admin.query(`ALTER TABLE "${schema}"."OutboxEvent" DROP CONSTRAINT fail_saga`);
+  }
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+    'PENDING_PAYMENT',
+  );
+  expect(await db.processedEvent.findUnique({ where: { eventId: event.eventId } })).toBeNull();
+  expect(await db.orderStatusHistory.count({ where: { orderId: order.id } })).toBe(1);
+  await applySagaEvent(db, config, event, { fetchImpl: statusFetch(event) });
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('CONFIRMED');
+});
+
+it('saga deduplicates delivery IDs and days and completes only all seven actual days', async () => {
+  const order = await fixture('OUT_FOR_DELIVERY', -6);
+  const deliveryEvent = (day: number) => ({
+    eventId: randomUUID(),
+    type: 'delivery.completed',
+    version: 1,
+    occurredAt: new Date().toISOString(),
+    correlationId,
+    producer: 'delivery-service',
+    payload: {
+      orderId: order.id,
+      deliveryId: randomUUID(),
+      deliveryDate: new Date(order.startDate.getTime() + day * 86400000).toISOString().slice(0, 10),
+      deliveredAt: new Date().toISOString(),
+    },
+  });
+  const first = deliveryEvent(0);
+  await applySagaEvent(db, config, first);
+  await applySagaEvent(db, config, first);
+  await applySagaEvent(db, config, { ...first, eventId: randomUUID() });
+  await applySagaEvent(db, config, deliveryEvent(0));
+  expect(await db.completedDelivery.count({ where: { orderId: order.id } })).toBe(1);
+  await expect(
+    applySagaEvent(db, config, {
+      ...deliveryEvent(1),
+      payload: { ...first.payload, deliveryDate: deliveryEvent(1).payload.deliveryDate },
+    }),
+  ).rejects.toThrow();
+  for (let day = 1; day < 6; day++) await applySagaEvent(db, config, deliveryEvent(day));
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+    'OUT_FOR_DELIVERY',
+  );
+  const last = deliveryEvent(6);
+  await applySagaEvent(db, config, last);
+  await applySagaEvent(db, config, { ...last, eventId: randomUUID() });
+  expect(await db.completedDelivery.count({ where: { orderId: order.id } })).toBe(7);
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('DELIVERED');
+  const history = await db.orderStatusHistory.findFirstOrThrow({
+    where: { orderId: order.id, to: 'DELIVERED' },
+  });
+  expect(history.sourceEventId).toBe(last.eventId);
 });

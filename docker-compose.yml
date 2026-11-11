@@ -164,6 +164,8 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: 3003
+      EVENT_CONSUMERS_PAUSED: ${EVENT_CONSUMERS_PAUSED:-false}
+      PAYMENTS_SERVICE_URL: http://payments-service:3005
       OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
       DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/orders
       REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379

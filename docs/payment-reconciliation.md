@@ -40,5 +40,6 @@ brak anulowania przez sam zegar, odzyskanie ID po awarii zapisu, okno 25 minut,
 awarie zależności oraz kwarantannę niezgodnej kwoty. Zegar testowy wywołuje
 przebieg na granicy 15 minut bez oczekiwania 15 minut czasu rzeczywistego.
 
-To mechanizm płatności. Zmiana statusu zamówienia po zdarzeniu oraz kryteria
-CONFIRMED z I-066 pozostają w integracji sagi I-058.
+Zmiana statusu zamówienia jest podłączona w [Sadze I-058](order-saga.md).
+Test integracyjny sprawdza także utracony webhook → I-071 → outbox → Streams
+→ CONFIRMED, z rzeczywistymi bazami i HTTP serwisów.

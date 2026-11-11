@@ -72,9 +72,8 @@ zamówienia i koordynacja sagi płatniczej.
 > a aktualizacja warunkowa chroni przed wyścigami. Formularz TSX na
 > /admin/orders/status pokazuje wyłącznie dozwolony następny etap.
 > Sprawdzono HTTP, uprawnienia, konflikty, rollback i Chromium desktop/mobile.
-> Nie zamyka to I-058: konsument płatności i zapisywanie potwierdzeń dostaw
-> zostają do podłączenia w sadze. REFUNDED oraz anulowanie opłaconego zamówienia
-> to rozszerzenie I-068, wyłączone z przejść podstawowego MVP.
+> Konsument Sagi i atomowe potwierdzenia dostaw zostały podłączone w I-058.
+> REFUNDED i anulowanie opłaconego zamówienia pozostają rozszerzeniem I-068.
 
 ---
 
@@ -91,7 +90,7 @@ zamówienia i koordynacja sagi płatniczej.
 - [x] Po 5 nieudanych próbach → oznaczenie jako `DEAD` + log `error`
 - [x] Retencja opublikowanych zdarzeń 30 dni, ProcessedEvent co najmniej 31 dni; PENDING/DEAD bez automatycznego usuwania
 - [x] Metryka: liczba zdarzeń oczekujących
-- [ ] Ten sam mechanizm outbox w każdym producencie, w szczególności payments; wspólne narzędzia w I-005, osobne tabele w bazach
+- [x] Ten sam mechanizm outbox w każdym producencie, w szczególności payments; wspólne narzędzia w I-005, osobne tabele w bazach
 - [x] Grupy per serwis, `XACK` po transakcji efekt + `ProcessedEvent`, odzyskiwanie pending i trwała DLQ zgodnie z dokumentem 02
 - [x] Skrypt replay po utracie wolumenu Redis: pauza, odbudowa strumieni/grup od 0-0, publikacja zachowanego okna z oryginalnymi eventId i kolejnością, wznowienie
 - [x] PUBLISHED nie potwierdza obsługi odbiorców; powtarzamy zachowane okno, a nie zgadujemy brakujące doręczenia. Ograniczenia retencji/backupów w ADR-002
@@ -104,20 +103,11 @@ zamówienia i koordynacja sagi płatniczej.
 - [x] Awaria po zapisie efektu, przed `XACK` → ponowne dostarczenie nie duplikuje efektu
 - [x] Pełna utrata danych Redis przy zachowanym PostgreSQL → replay odtwarza brakujące efekty, nie powiela istniejących; brak nowego eventId
 
-> I-057 częściowe: wspólny publisher users/menu/recommendations/orders,
-> 2 s, FIFO agregatu, backoff, DEAD i log, retencja PUBLISHED 30 dni, pauza
-> oraz chronione metryki orders są zaimplementowane. Menu zapisuje odtąd
-> pełne koperty, migracja opakowuje stare payloady z istniejącym eventId.
-> Odbiorcy notifications/recommendations mają DLQ w PostgreSQL, bezpieczne
-> czyszczenie ProcessedEvent po 31 dniach i kwarantannę starych wiadomości.
-> Replay oraz testy crash/utraty danych/wznowienia są gotowe dla obecnych usług.
-> CLI wymaga pauzy workerów; domyślnie jest tylko dry-run. Ograniczenia:
-> 50 000 zdarzeń/źródło, jedna instancja/workera, wznowienie do 24 h.
-> Payments ma adapter, lokalny outbox, metryki i rejestrację replay z I-065;
-> atomowy zapis zdarzeń płatności i grupy sagi pozostają do integracji w I-066/I-058;
-> dlatego cały I-057 pozostaje częściowy. Nie zamykamy całego I-005.
-> Szczegóły: docs/outbox.md i docs/adr/ADR-002-redis-streams-outbox.md.
-
+> I-057 ukończone: wspólny publisher wszystkich pięciu producentów,
+> atomowe zdarzenia payments oraz konsument Sagi są podłączone. Replay
+> odtwarza grupy Sagi i weryfikuje pauzę orders; redrive obsługuje orders.
+> Sprawdzono cały przepływ przez PostgreSQL/Redis/HTTP, duplikaty i trwałą DLQ.
+> Nie zamykamy całego I-005. Szczegóły: docs/outbox.md i docs/order-saga.md.
 ---
 
 ### I-058 — Saga zamówienie–płatność
@@ -127,23 +117,29 @@ zamówienia i koordynacja sagi płatniczej.
 **Cel:** spójność między serwisami bez transakcji rozproszonych.
 
 **Zadania:**
-- [ ] Konsument `payment.succeeded` → `PENDING_PAYMENT` → `PAID` → `CONFIRMED`
-- [ ] `payment.failed` opisuje próbę; nie anuluje zamówienia. Konsument `payment.expired` anuluje wyłącznie nadal nieopłacone zamówienie
-- [ ] Późno dostarczony sukces potwierdza faktycznie opłaconą sesję; brak anulowania po lokalnych 30 min i brak cofania sukcesu późniejszym błędem
-- [ ] Jeśli opóźnienie przekroczyło termin realizacji, płatność pozostaje PAID do ręcznej weryfikacji z powodem w historii; nie tworzymy dostaw w przeszłości ani fałszywego CANCELLED
-- [ ] `delivery.completed` z deliveryId i datą zapisuje CompletedDelivery + ProcessedEvent atomowo; DELIVERED po wszystkich różnych dniach zamówienia
-- [ ] **Idempotencja konsumentów** — tabela `ProcessedEvent` z `eventId`
-- [ ] Termin płatności pochodzi z Checkout Session; upływ terminu oznacza uzgodnienie w I-071, nie samodzielne anulowanie przez orders
-- [ ] MVP nie ma ręcznego anulowania aktywnego zamówienia/checkoutu; protokół anulowania i kompensacji dopiero z I-068
-- [ ] Plan nie jest zwalniany po wygaśnięciu zamówienia; nowy zakup wymaga nowego planu i walidacji
-- [ ] Publikacja `order.confirmed` i `order.cancelled`
+- [x] Konsument `payment.succeeded` → `PENDING_PAYMENT` → `PAID` → `CONFIRMED`
+- [x] `payment.failed` opisuje próbę; nie anuluje zamówienia. Konsument `payment.expired` anuluje wyłącznie nadal nieopłacone zamówienie
+- [x] Późno dostarczony sukces potwierdza faktycznie opłaconą sesję; brak anulowania po lokalnych 30 min i brak cofania sukcesu późniejszym błędem
+- [x] Jeśli opóźnienie przekroczyło termin realizacji, płatność pozostaje PAID do ręcznej weryfikacji z powodem w historii; nie tworzymy dostaw w przeszłości ani fałszywego CANCELLED
+- [x] `delivery.completed` z deliveryId i datą zapisuje CompletedDelivery + ProcessedEvent atomowo; DELIVERED po wszystkich różnych dniach zamówienia
+- [x] **Idempotencja konsumentów** — tabela `ProcessedEvent` z `eventId`
+- [x] Termin płatności pochodzi z Checkout Session; upływ terminu oznacza uzgodnienie w I-071, nie samodzielne anulowanie przez orders
+- [x] MVP nie ma ręcznego anulowania aktywnego zamówienia/checkoutu; protokół anulowania i kompensacji dopiero z I-068
+- [x] Plan nie jest zwalniany po wygaśnięciu zamówienia; nowy zakup wymaga nowego planu i walidacji
+- [x] Publikacja `order.confirmed` i `order.cancelled`
 
 **Kryteria akceptacji:**
-- [ ] To samo `payment.succeeded` dostarczone dwukrotnie → jedna zmiana stanu (test idempotencji)
-- [ ] Nieudana próba, potem sukces w tej samej sesji → CONFIRMED, bez przejściowego CANCELLED
-- [ ] Opóźniony webhook sukcesu nie przegrywa z lokalnym zegarem; utracony webhook rozstrzyga I-071
-- [ ] Powtórka delivery.completed lub inny eventId tego samego deliveryId/dnia nie zwiększa licznika dostaw
-- [ ] Pełna ścieżka: `order.created` → płatność → `CONFIRMED` działa end-to-end
+- [x] To samo `payment.succeeded` dostarczone dwukrotnie → jedna zmiana stanu (test idempotencji)
+- [x] Nieudana próba, potem sukces w tej samej sesji → CONFIRMED, bez przejściowego CANCELLED
+- [x] Opóźniony webhook sukcesu nie przegrywa z lokalnym zegarem; utracony webhook rozstrzyga I-071
+- [x] Powtórka delivery.completed lub inny eventId tego samego deliveryId/dnia nie zwiększa licznika dostaw
+- [x] Pełna ścieżka: `order.created` → płatność → `CONFIRMED` działa end-to-end
+
+> I-058 ukończone: atomowe statusy/historia/outbox/ProcessedEvent, walidacja
+> aktualnego stanu payments, retry/DLQ i deduplikacja dostaw. Testy pokrywają
+> utracony webhook z I-071, wyścigi, rollback i zaległy termin PAID.
+> Rzeczywisty sandbox Stripe: Visa 4242 i odrzucona próba → ponowny sukces
+> dały CONFIRMED; wygaszenie sesji dało CANCELLED. Zob. docs/order-saga.md.
 
 ---
 

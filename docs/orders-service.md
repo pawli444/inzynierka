@@ -40,7 +40,7 @@ Ponowna kontrola 48 h przed sesją Stripe jest podłączona w I-065, w osobnym
 payments-service. Testy HTTP sprawdzają granicę 48 h oraz ponowienie po
 nieudanym utworzeniu sesji. Domyka to ostatni punkt I-055.
 W I-057 dodano wspólny publisher, DEAD, retencję, DLQ odbiorców i replay;
-integracja przyszłych zdarzeń płatności oraz grup sagi pozostaje częściowa.
+integracja zdarzeń płatności i grup Sagi jest gotowa. Zob. [order-saga.md](order-saga.md).
 Zob. [payments-service.md](payments-service.md) i [outbox.md](outbox.md).
 Lista, szczegóły, statusy i historia są opisane poniżej.
 
@@ -87,8 +87,8 @@ Zmiana statusu, historia i outbox są jedną transakcją. CONFIRMED emituje
 order.confirmed z siedmioma deliveryDates, CANCELLED emituje order.cancelled,
 pozostałe zmiany order.status.changed. Publisher czeka z kolejnym sequence,
 gdy wcześniejsze zdarzenie agregatu nadal oczekuje lub wymaga interwencji.
-Konsument i atomowy zapis ProcessedEvent należą nadal do I-058; same strażniki
-nie uruchamiają płatności/dostaw. Zwroty i anulowanie po zapłacie są poza MVP.
+Konsument i atomowy zapis ProcessedEvent są podłączone w I-058; pełny przepływ
+opisuje [order-saga.md](order-saga.md).
 
 Formularz: **http://localhost:5173/admin/orders/status** po `npm run dev:frontend`.
 Wymaga konta ADMIN; zwykła rejestracja pozostaje CLIENT. Nowe logowanie wydaje

@@ -54,7 +54,7 @@ try {
   } else {
     if (args.has('--pause-workers')) compose(true);
     for (const name of producerNames) verifyPause(`${name}-service`, 'OUTBOX_PAUSED');
-    for (const name of ['recommendations-service', 'notifications-service'])
+    for (const name of ['recommendations-service', 'notifications-service', 'orders-service'])
       verifyPause(name, 'EVENT_CONSUMERS_PAUSED');
     redis = createRedisClient(recoveryRedisUrl(), {
       enableOfflineQueue: false,

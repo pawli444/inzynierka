@@ -1,4 +1,4 @@
-# Publikacja zdarzeń — I-057 (częściowo)
+# Publikacja zdarzeń — I-057
 
 Users, menu, recommendations, orders i payments korzystają z `publishOutbox` w libs/common.
 Każdy nadal zapisuje zdarzenia w swojej lokalnej bazie PostgreSQL razem z efektem
@@ -42,7 +42,7 @@ OUTBOX_PAUSED=true w konfiguracji Compose wstrzymuje publikację i retencję
 wszystkich pięciu producentów. Wymaga odtworzenia ich kontenerów z nową
 konfiguracją. API nadal może zapisywać nowe zmiany w PostgreSQL. Flaga dotyczy
 publikacji. EVENT_CONSUMERS_PAUSED=true zatrzymuje odbiorców notifications
-i recommendations (włącznie z invalidacją cache). Skrypt replay sprawdza
+i recommendations (włącznie z invalidacją cache) oraz Sagę orders. Skrypt replay sprawdza
 rzeczywiste zmienne działających kontenerów przed zmianami brokera.
 
 Menu ma migrację 202611110001_event_envelopes: trigger zapisuje pełną kopertę,
@@ -81,7 +81,7 @@ npm run events:redrive -- recommendations '<klucz-ConsumerFailure>'
 npm run events:redrive -- recommendations '<klucz-ConsumerFailure>' --apply
 ```
 
-Analogicznie dla notifications. Domyślne wywołanie pokazuje tylko metadane,
+Analogicznie dla notifications i orders. Domyślne wywołanie pokazuje tylko metadane,
 bez treści wiadomości. --apply zachowuje eventId i oryginalne pola. Stan
 RETRYING chroni okno między publikacją a zapisem lokalnym; przerwane ponowienie
 można ponowić z tym samym kluczem. Stare wiadomości i niepoprawne koperty są
@@ -140,8 +140,8 @@ efekt już zapisany. Osobno sprawdzają przerwany replay, crash przed XACK,
 trwałość DLQ, redrive i stare duplikaty po retencji. Na środowisku developerskim
 wykonano wyłącznie dry-run; dane rzeczywistego Redis nie były kasowane.
 
-Mechanizm dla obecnych serwisów jest gotowy. I-057 pozostaje częściowe do
-atomowego zapisu zdarzeń płatności w I-066 oraz grup sagi w I-058. Payments
-ma już tabelę, publisher, metryki i wpis w replay z I-065; samo istnienie
-adaptera nie zamyka obsługi zdarzeń. Decyzję i ograniczenia opisuje
-[ADR-002](adr/ADR-002-redis-streams-outbox.md).
+I-057 jest ukończone dla obecnych producentów. Payments zapisuje zdarzenia
+atomowo, a grupa orders-saga-v1 obsługuje cztery strumienie Sagi, również
+w replay i kontroli pauzy. Redrive obsługuje orders. Potwierdzono przepływ
+płatności przez publisher i Sagę oraz trwały DEAD przed XACK.
+Zob. [order-saga.md](order-saga.md) i [ADR-002](adr/ADR-002-redis-streams-outbox.md).

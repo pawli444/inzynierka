@@ -74,17 +74,14 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 - [x] Żądanie bez nagłówka `stripe-signature` → 400, **brak zmiany stanu zamówienia**
 - [x] Żądanie ze sfałszowanym podpisem → 400
 - [x] Ten sam `event.id` dwa razy → jedna zmiana stanu (test idempotencji)
-- [ ] Pełna ścieżka z kartą testową `4242 4242 4242 4242` kończy się statusem `CONFIRMED`
-- [ ] Karta odrzucana, następnie poprawna karta w tej samej sesji → zamówienie CONFIRMED bez wcześniejszego anulowania
-- [ ] Wygaśnięcie potwierdzone przez Stripe anuluje nieopłacone zamówienie; opóźnione/nieuporządkowane zdarzenia nie cofają SUCCEEDED
+- [x] Pełna ścieżka z kartą testową `4242 4242 4242 4242` kończy się statusem `CONFIRMED`
+- [x] Karta odrzucana, następnie poprawna karta w tej samej sesji → zamówienie CONFIRMED bez wcześniejszego anulowania
+- [x] Wygaśnięcie potwierdzone przez Stripe anuluje nieopłacone zamówienie; opóźnione/nieuporządkowane zdarzenia nie cofają SUCCEEDED
 
-> I-066 częściowe: podpis, surowe body przez gateway, transakcja z outboxem,
-> duplikaty, awarie zapisu i stany płatności są zaimplementowane i przetestowane.
-> Lokalne Stripe CLI jest skonfigurowane. Trzy kryteria obejmujące status
-> zamówienia pozostają otwarte do integracji z sagą I-058. Uzgadnianie I-071
-> jest gotowe; samo to nie potwierdza zamówienia.
-> Nie oznaczamy całego I-066 jako ukończonego. Zob. docs/stripe-webhooks.md.
-
+> I-066 ukończone po integracji Sagi I-058. Rzeczywiste fixtures Stripe CLI:
+> tok_visa (4242) → CONFIRMED; tok_chargeDeclined, następnie tok_visa w tej
+> samej sesji → CONFIRMED bez CANCELLED; expired → CANCELLED. Podpisane
+> webhooki przeszły przez gateway, Outbox i Redis Streams. Zob. docs/order-saga.md.
 ---
 
 ### I-067 — API statusu płatności

@@ -9,6 +9,27 @@ datasource db {
   provider = "postgresql"
 }
 
+model ProcessedEvent {
+  eventId String @id
+  processedAt DateTime @default(now())
+  @@index([processedAt])
+}
+
+model ConsumerFailure {
+  key String @id
+  eventId String?
+  stream String
+  consumerGroup String
+  streamId String
+  fields String @db.Text
+  attempts Int @default(0)
+  status String @default("PENDING")
+  nextAttemptAt DateTime?
+  lastError String
+  firstSeenAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
 enum OrderStatus {
   PENDING_PAYMENT
   PAID

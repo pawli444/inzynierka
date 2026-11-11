@@ -25,7 +25,7 @@ export const adminNextStates = (status: OrderStatus): readonly OrderStatus[] =>
 export type TransitionCause =
   | { kind: 'admin'; actorId: string; expectedStatus: OrderStatus }
   | { kind: 'payment'; event: unknown }
-  | { kind: 'deliveries' };
+  | { kind: 'deliveries'; eventId?: string };
 const invalid = (message: string) =>
   new AppError(message, { statusCode: 409, code: 'INVALID_STATE_TRANSITION' });
 const succeededPayload = z.object({
@@ -90,6 +90,9 @@ export async function transitionInTransaction(
         throw invalid('Opłacone zamówienie wymaga ręcznej weryfikacji terminu');
     } else throw invalid('Zdarzenie płatności nie steruje przygotowaniem ani dostawą');
   } else {
+    if (cause.eventId && !z.string().uuid().safeParse(cause.eventId).success)
+      throw new ValidationError('Nieprawidłowe zdarzenie dostawy');
+    sourceEventId = cause.eventId;
     if (to !== 'DELIVERED') throw invalid('Potwierdzenia dostaw nie zmieniają tego statusu');
     const dates = await tx.orderItem.findMany({
       where: { orderId: id },

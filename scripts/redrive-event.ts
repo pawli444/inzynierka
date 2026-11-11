@@ -3,9 +3,13 @@ import { createRedisClient, redriveDeadLetter, AppError } from '@nutriplan/commo
 import { recoveryDatabase, recoveryRedisUrl } from './recovery-config.ts';
 
 const [service, key, flag] = process.argv.slice(2);
-if (!['recommendations', 'notifications'].includes(service) || !key || (flag && flag !== '--apply'))
+if (
+  !['recommendations', 'notifications', 'orders'].includes(service) ||
+  !key ||
+  (flag && flag !== '--apply')
+)
   throw new Error(
-    'Usage: npm run events:redrive -- <recommendations|notifications> <failure-key> [--apply]',
+    'Usage: npm run events:redrive -- <recommendations|notifications|orders> <failure-key> [--apply]',
   );
 const { pool, db } = recoveryDatabase(service);
 let redis: ReturnType<typeof createRedisClient> | undefined;

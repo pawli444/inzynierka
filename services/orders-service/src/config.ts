@@ -6,6 +6,7 @@ export interface OrdersConfig {
   serviceToken: string;
   usersUrl: string;
   recommendationsUrl: string;
+  paymentsUrl?: string;
   allowedOrigins: string[];
 }
 
@@ -26,6 +27,7 @@ export function loadOrdersConfig(env: NodeJS.ProcessEnv = process.env): OrdersCo
     serviceToken: required('SERVICE_TOKEN', 32),
     usersUrl: env.USERS_SERVICE_URL ?? 'http://localhost:3001',
     recommendationsUrl: env.RECOMMENDATIONS_SERVICE_URL ?? 'http://localhost:3004',
+    paymentsUrl: env.PAYMENTS_SERVICE_URL ?? 'http://localhost:3005',
     allowedOrigins: (env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
       .split(',')
       .map((v) => v.trim()),
