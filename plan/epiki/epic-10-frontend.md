@@ -13,18 +13,18 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 6 h · **Zależności:** I-006
 
 **Zadania:**
-- [ ] Vite z szablonem `react-ts`, React 18 + React Router 6; komponenty `.tsx`, logika i klient API `.ts`, `strict` w TypeScript
-- [ ] Tailwind CSS z paletą i typografią projektu
-- [ ] React Query (`@tanstack/react-query`) z domyślną konfiguracją (retry, staleTime)
-- [ ] Klient HTTP (axios) z bazowym URL i interceptorami
-- [ ] Layout: nagłówek, nawigacja, stopka, kontener treści
-- [ ] Struktura: `pages/`, `components/`, `hooks/`, `api/`, `lib/`, `contexts/`
-- [ ] Zmienne środowiskowe Vite (`VITE_API_URL`)
+- [x] Vite z szablonem `react-ts`, React 18 + React Router 6; komponenty `.tsx`, logika i klient API `.ts`, `strict` w TypeScript
+- [x] Tailwind CSS z paletą i typografią projektu
+- [x] React Query (`@tanstack/react-query`) z domyślną konfiguracją (retry, staleTime)
+- [x] Klient HTTP (axios) z bazowym URL i interceptorami
+- [x] Layout: nagłówek, nawigacja, stopka, kontener treści
+- [x] Struktura: `pages/`, `components/`, `hooks/`, `api/`, `lib/`, `contexts/`
+- [x] Zmienne środowiskowe Vite (`VITE_API_URL`)
 
 **Kryteria akceptacji:**
-- [ ] `npm run dev` → aplikacja na `:5173`
-- [ ] Routing działa, layout responsywny
-- [ ] Build produkcyjny bez ostrzeżeń
+- [x] `npm run dev` → aplikacja na `:5173`
+- [x] Routing działa, layout responsywny
+- [x] Build produkcyjny bez ostrzeżeń
 
 ---
 
@@ -33,22 +33,27 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `security` `P0` · **Estymata:** 8 h · **Zależności:** I-010, I-011, I-095
 
 **Zadania:**
-- [ ] `AuthContext` — access token **wyłącznie w pamięci** (nigdy localStorage)
-- [ ] Formularze rejestracji i logowania z walidacją (react-hook-form + zod)
-- [ ] Interceptor axios: `Authorization: Bearer`, `withCredentials: true` dla cookie refresh
-- [ ] **Automatyczne odświeżanie tokenu przy 401** + kolejkowanie żądań w trakcie odświeżania
-- [ ] `ProtectedRoute` i `AdminRoute`
-- [ ] Odtworzenie sesji po odświeżeniu strony (wywołanie `/auth/refresh` przy starcie)
-- [ ] Po refresh pobranie `/users/me`, bo odpowiedź refresh nie zawiera usera; błędne odświeżenie kończy kolejkę bez pętli retry
-- [ ] Formularze i cookies zgodne z kontraktem §2.8: rejestracja prowadzi do logowania, logout 204, nagłówek CSRF dla sesji cookie
-- [ ] Kolejkowanie dotyczy jednej karty; ścisła polityka reuse przy równoległych kartach może wymagać ponownego logowania (ograniczenie MVP)
-- [ ] Wylogowanie z czyszczeniem stanu
+- [x] `AuthContext` — access token **wyłącznie w pamięci** (nigdy localStorage)
+- [x] Formularze rejestracji i logowania z walidacją (react-hook-form + zod)
+- [x] Interceptor axios: `Authorization: Bearer`, `withCredentials: true` dla cookie refresh
+- [x] **Automatyczne odświeżanie tokenu przy 401** + kolejkowanie żądań w trakcie odświeżania
+- [x] `ProtectedRoute` i `AdminRoute`
+- [x] Odtworzenie sesji po odświeżeniu strony (wywołanie `/auth/refresh` przy starcie)
+- [x] Po refresh pobranie `/users/me`, bo odpowiedź refresh nie zawiera usera; błędne odświeżenie kończy kolejkę bez pętli retry
+- [x] Formularze i cookies zgodne z kontraktem §2.8: rejestracja prowadzi do logowania, logout 204, nagłówek CSRF dla sesji cookie
+- [x] Kolejkowanie dotyczy jednej karty; ścisła polityka reuse przy równoległych kartach może wymagać ponownego logowania (ograniczenie MVP)
+- [x] Wylogowanie z czyszczeniem stanu
 
 **Kryteria akceptacji:**
-- [ ] Odświeżenie strony nie wylogowuje użytkownika
-- [ ] Access token **nie występuje** w localStorage ani sessionStorage (weryfikacja w DevTools)
-- [ ] Wygaśnięcie tokenu podczas pracy → transparentne odświeżenie, użytkownik nic nie zauważa
-- [ ] Dwa równoległe żądania z wygasłym tokenem → **jedno** wywołanie `/auth/refresh`
+- [x] Odświeżenie strony nie wylogowuje użytkownika
+- [x] Access token **nie występuje** w localStorage ani sessionStorage (weryfikacja w DevTools)
+- [x] Wygaśnięcie tokenu podczas pracy → transparentne odświeżenie, użytkownik nic nie zauważa
+- [x] Dwa równoległe żądania z wygasłym tokenem → **jedno** wywołanie `/auth/refresh`
+
+> I-095/I-096: build, strict typecheck i lint przechodzą. 11 testów sesji/tras;
+> sprawdzono Chromium desktop/mobile oraz rejestrację, login, reload, kolejkę
+> 401 i logout z prawdziwym users-service przez gateway. Zob. docs/frontend.md.
+> Profile, menu, jadłospis i administracyjne akcje zamówień nie należą do tego zamknięcia.
 
 ---
 

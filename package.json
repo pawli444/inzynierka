@@ -13,7 +13,7 @@
     "dev:gateway": "npm run dev --workspace=@nutriplan/api-gateway",
     "create-service": "tsx scripts/create-service.ts",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspace=@nutriplan/frontend",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --selectProjects unit --runInBand",
@@ -40,6 +40,9 @@
     "db:migrate:recommendations": "node --import tsx scripts/migrate-recommendations.ts",
     "db:migrate:recommendations:test": "node --import tsx scripts/migrate-recommendations.ts --test",
     "dev:orders": "npm run dev --workspace=@nutriplan/orders-service",
+    "dev:frontend": "npm run dev --workspace=@nutriplan/frontend",
+    "build:frontend": "npm run build --workspace=@nutriplan/frontend",
+    "test:frontend": "npm run test --workspace=@nutriplan/frontend",
     "db:migrate:orders": "node --import tsx scripts/migrate-orders.ts",
     "db:migrate:orders:test": "node --import tsx scripts/migrate-orders.ts --test"
   },

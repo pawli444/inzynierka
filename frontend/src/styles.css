@@ -1,0 +1,297 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply m-0 bg-cream font-sans text-ink antialiased;
+  }
+  a {
+    @apply transition-colors;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid #779857;
+    outline-offset: 4px;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    @apply m-0;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  button:disabled {
+    @apply cursor-wait opacity-60;
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply mx-auto flex min-h-screen max-w-[1440px] flex-col px-5 md:px-12 lg:px-20;
+  }
+  .site-header {
+    @apply flex min-h-24 flex-wrap items-center justify-between gap-5 border-b border-forest/10 py-5;
+  }
+  .brand {
+    @apply flex items-center gap-2 text-2xl font-bold tracking-tight text-forest;
+  }
+  .brand-icon {
+    @apply mr-1 flex h-10 w-10 items-center justify-center rounded-full bg-forest text-cream;
+  }
+  .brand-dot {
+    @apply -ml-2 text-[#819c57];
+  }
+  .site-header nav {
+    @apply flex flex-wrap items-center gap-5 text-sm font-medium sm:gap-8;
+  }
+  .site-header nav a {
+    @apply inline-flex items-center gap-2 text-muted hover:text-forest;
+  }
+  .site-header nav a.active {
+    @apply text-forest;
+  }
+  .main-container {
+    @apply flex-1;
+  }
+  .site-footer {
+    @apply mt-16 flex flex-wrap justify-between gap-3 border-t border-forest/10 py-7 text-xs text-muted;
+  }
+  .skip-link {
+    @apply absolute left-4 top-0 z-50 -translate-y-full rounded-b-lg bg-forest px-5 py-3 text-white focus:translate-y-0;
+  }
+  .hero {
+    @apply grid items-center gap-12 py-12 md:grid-cols-[1.12fr_1fr] md:gap-10 md:py-20 lg:gap-20;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-muted;
+  }
+  .status-dot {
+    @apply h-2 w-2 rounded-full bg-[#809956];
+  }
+  .hero h1 {
+    @apply mb-6 mt-6 text-[clamp(2.7rem,5vw,4.7rem)] font-semibold leading-[1.08] tracking-[-0.055em] text-forest;
+  }
+  .hero h1 span {
+    @apply text-[#7b9155];
+  }
+  .hero-copy > p {
+    @apply mb-8 max-w-lg text-base leading-7 text-muted md:text-lg md:leading-8;
+  }
+  .button {
+    @apply inline-flex min-h-12 items-center justify-center gap-4 rounded-full px-6 py-3 text-sm font-semibold;
+  }
+  .primary {
+    @apply bg-forest text-white hover:bg-[#285240];
+  }
+  .secondary {
+    @apply border border-forest/20 bg-transparent text-forest hover:bg-leaf/40;
+  }
+  .hero-note {
+    @apply mt-5 flex items-center gap-2 text-xs text-muted;
+  }
+  .week-illustration {
+    @apply relative rounded-[2rem] bg-[#e9eede] p-7 text-forest sm:p-9;
+    box-shadow: 0 18px 60px -42px #183d3255;
+  }
+  .illustration-top {
+    @apply mb-6 flex items-center justify-between gap-2;
+  }
+  .week-illustration h2 {
+    @apply text-3xl font-medium tracking-tight;
+  }
+  .week-strip {
+    @apply mb-7 mt-7 grid grid-cols-7 gap-1;
+  }
+  .week-strip > div {
+    @apply flex flex-col items-center gap-3 rounded-full py-3 text-[11px] text-muted;
+  }
+  .week-strip > .selected {
+    @apply bg-forest text-white;
+  }
+  .day-seed {
+    @apply h-1.5 w-1.5 rounded-full bg-[#97ac77];
+  }
+  .selected .day-seed {
+    @apply bg-leaf;
+  }
+  .meal-pattern {
+    @apply rounded-2xl bg-white/65 px-5 py-2;
+  }
+  .meal-pattern > div {
+    @apply flex items-center gap-3 border-b border-forest/5 py-3 text-xs last:border-0;
+  }
+  .meal-circle {
+    @apply h-7 w-7 shrink-0 rounded-full bg-[#dce5b9];
+  }
+  .meal-circle-1 {
+    @apply bg-[#e9d8a7];
+  }
+  .meal-circle-2 {
+    @apply bg-[#d1ddc0];
+  }
+  .meal-circle-3 {
+    @apply bg-[#e3c9af];
+  }
+  .meal-circle-4 {
+    @apply bg-[#ced9c7];
+  }
+  .pattern-line {
+    @apply ml-auto h-1 w-8 rounded bg-forest/10;
+  }
+  .illustration-bottom {
+    @apply mt-6 flex items-center justify-between text-xs text-muted;
+  }
+  .intro-section {
+    @apply pb-4;
+  }
+  .section-heading {
+    @apply mb-7 flex flex-wrap items-end justify-between gap-4;
+  }
+  .section-heading h2 {
+    @apply mt-3 text-2xl font-medium tracking-tight text-forest;
+  }
+  .section-heading > p {
+    @apply max-w-xs text-sm leading-6 text-muted;
+  }
+  .feature-grid {
+    @apply grid gap-4 md:grid-cols-3;
+  }
+  .feature-card {
+    @apply rounded-2xl border border-forest/10 bg-white/50 p-7;
+  }
+  .feature-card > svg {
+    @apply mb-8 text-[#789152];
+  }
+  .feature-number {
+    @apply text-[10px] tracking-[0.13em] text-muted;
+  }
+  .feature-card h3 {
+    @apply mb-3 mt-3 text-lg font-medium tracking-tight text-forest;
+  }
+  .feature-card p {
+    @apply text-sm leading-6 text-muted;
+  }
+  .reading-page {
+    @apply mx-auto max-w-3xl py-14 md:py-20;
+  }
+  .reading-page h1 {
+    @apply mb-6 mt-4 text-4xl font-semibold leading-tight tracking-tight text-forest md:text-5xl;
+  }
+  .lead {
+    @apply mb-8 text-lg leading-8 text-muted;
+  }
+  .steps {
+    @apply mb-10 space-y-8 pl-5;
+    list-style: decimal;
+  }
+  .steps li {
+    @apply pl-3;
+  }
+  .steps h2 {
+    @apply mb-2 text-xl font-medium;
+  }
+  .steps p {
+    @apply leading-7 text-muted;
+  }
+  .notice {
+    @apply my-6 rounded-xl border border-forest/10 bg-leaf/30 p-5 text-sm leading-6;
+  }
+  .text-link {
+    @apply font-medium text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest;
+  }
+}
+
+@layer components {
+  .nav-button {
+    @apply rounded-full border border-forest/20 px-4 py-2 text-sm font-medium text-forest hover:bg-leaf/50;
+  }
+  .auth-page {
+    @apply mx-auto grid max-w-5xl gap-10 py-12 md:grid-cols-2 md:gap-16 md:py-20;
+  }
+  .auth-intro {
+    @apply relative overflow-hidden rounded-3xl bg-[#e9eede] p-8 md:p-10;
+  }
+  .auth-intro h1 {
+    @apply mb-5 mt-7 text-4xl font-semibold leading-tight tracking-tight text-forest lg:text-5xl;
+  }
+  .auth-intro > p {
+    @apply max-w-xs text-base leading-7 text-muted;
+  }
+  .auth-decoration {
+    @apply mt-10 flex justify-end text-[#809956];
+  }
+  .auth-panel {
+    @apply py-3;
+  }
+  .auth-panel h2 {
+    @apply mb-3 text-3xl font-semibold tracking-tight text-forest;
+  }
+  .auth-description {
+    @apply mb-8 text-sm leading-6 text-muted;
+  }
+  .form-field {
+    @apply mb-5 min-w-0;
+  }
+  .form-field label {
+    @apply mb-2 block text-sm font-medium;
+  }
+  .form-field input {
+    @apply w-full rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink outline-none transition-colors focus:border-forest focus:ring-2 focus:ring-forest/10;
+  }
+  .form-field input[aria-invalid='true'] {
+    @apply border-red-700;
+  }
+  .field-error {
+    @apply mt-2 text-sm text-red-800;
+  }
+  .input-hint {
+    @apply mt-2 text-xs leading-5 text-muted;
+  }
+  .error-message {
+    @apply my-4 rounded-xl border border-red-800/20 bg-red-50 p-4 text-sm leading-6 text-red-900;
+  }
+  .success-message {
+    @apply my-4 rounded-xl border border-forest/20 bg-leaf/40 p-4 text-sm leading-6 text-forest;
+  }
+  .auth-footnote {
+    @apply mt-6 text-xs leading-6 text-muted;
+  }
+  .registration-page {
+    @apply mx-auto max-w-xl py-12 md:py-16;
+  }
+  .registration-page h1 {
+    @apply mb-5 mt-4 text-4xl font-semibold leading-tight tracking-tight text-forest md:text-5xl;
+  }
+  .form-row {
+    @apply grid gap-x-4 sm:grid-cols-2;
+  }
+  .account-details {
+    @apply divide-y divide-forest/10 rounded-2xl border border-forest/10 bg-white px-6;
+  }
+  .account-details > div {
+    @apply grid gap-1 py-5 sm:grid-cols-2 sm:gap-5;
+  }
+  .account-details dt {
+    @apply text-sm text-muted;
+  }
+  .account-details dd {
+    @apply m-0 break-words text-base font-medium;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

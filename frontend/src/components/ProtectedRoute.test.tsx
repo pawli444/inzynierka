@@ -1,0 +1,76 @@
+import { afterEach, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import axios from 'axios';
+import { AuthProvider } from '../contexts/AuthContext';
+import { AuthSession } from '../api/auth-session';
+import { AdminRoute, ProtectedRoute } from './ProtectedRoute';
+
+const sessions: AuthSession[] = [];
+afterEach(() => {
+  cleanup();
+  for (const session of sessions.splice(0)) session.dispose();
+});
+
+async function renderRoute(role?: 'CLIENT' | 'ADMIN') {
+  const client = axios.create({
+    adapter: async (config) => ({
+      config,
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      data: {
+        data: {
+          accessToken: 'memory-token',
+          user: {
+            id: 'b9c8b471-869b-4b8f-9a63-6ac9a27c5327',
+            email: 'test@example.test',
+            firstName: 'Test',
+            lastName: 'Testowy',
+            role: role ?? 'CLIENT',
+            emailVerified: false,
+          },
+        },
+      },
+    }),
+  });
+  const session = new AuthSession(
+    client,
+    axios.create({ adapter: client.defaults.adapter }),
+    () => undefined,
+  );
+  sessions.push(session);
+  await session.restore();
+  if (role) await session.login({ email: 'test@example.test', password: 'test-password' });
+  render(
+    <MemoryRouter
+      initialEntries={['/admin']}
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
+      <AuthProvider controller={session}>
+        <Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AdminRoute />}>
+              <Route path="admin" element={<h1>Widok administratora</h1>} />
+            </Route>
+          </Route>
+          <Route path="login" element={<h1>Logowanie</h1>} />
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+it('redirects an unauthenticated visitor to login', async () => {
+  await renderRoute();
+  expect(await screen.findByRole('heading', { name: 'Logowanie' })).toBeInTheDocument();
+});
+it('rejects a CLIENT from an admin route', async () => {
+  await renderRoute('CLIENT');
+  expect(await screen.findByRole('heading', { name: 'Brak dostępu' })).toBeInTheDocument();
+  expect(screen.queryByText('Widok administratora')).not.toBeInTheDocument();
+});
+it('permits an ADMIN', async () => {
+  await renderRoute('ADMIN');
+  expect(await screen.findByRole('heading', { name: 'Widok administratora' })).toBeInTheDocument();
+});
