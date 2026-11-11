@@ -9,6 +9,103 @@ datasource db {
   provider = "postgresql"
 }
 
+enum PlanStatus {
+  DRAFT
+  ACCEPTED
+  ORDERED
+  ARCHIVED
+}
+
+enum PlanAlgorithm {
+  MILP
+  GENETIC
+  GREEDY
+}
+
+enum MealSlot {
+  BREAKFAST
+  SECOND_BREAKFAST
+  LUNCH
+  SNACK
+  DINNER
+}
+
+model MealPlan {
+  id                  String        @id @default(uuid())
+  userId              String
+  weekStart           DateTime      @db.Date
+  status              PlanStatus    @default(DRAFT)
+  algorithm           PlanAlgorithm
+  targetCalories      Int
+  actualCalories      Int
+  totalCostPln        Int
+  inputSnapshot       Json
+  acceptedAt          DateTime?
+  calorieDeviationPct Decimal       @db.Decimal(8, 4)
+  macroDeviationPct   Decimal       @db.Decimal(8, 4)
+  diversityScore      Decimal       @db.Decimal(8, 6)
+  objectiveValue      Float
+  solveTimeMs         Int
+  feasible            Boolean
+  createdAt           DateTime      @default(now())
+  days                MealPlanDay[]
+
+  @@index([userId, weekStart])
+}
+
+model MealPlanDay {
+  id        String         @id @default(uuid())
+  planId    String
+  dayOfWeek Int
+  date      DateTime       @db.Date
+  calories  Int
+  proteinG  Decimal        @db.Decimal(8, 2)
+  carbsG    Decimal        @db.Decimal(8, 2)
+  fatG      Decimal        @db.Decimal(8, 2)
+  plan      MealPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
+  items     MealPlanItem[]
+
+  @@unique([planId, dayOfWeek])
+  @@unique([planId, date])
+}
+
+model MealPlanItem {
+  id            String      @id @default(uuid())
+  dayId         String
+  slot          MealSlot
+  mealId        String
+  mealName      String
+  calories      Int
+  proteinG      Decimal     @db.Decimal(8, 2)
+  carbsG        Decimal     @db.Decimal(8, 2)
+  fatG          Decimal     @db.Decimal(8, 2)
+  pricePln      Int
+  allergenCodes String[]
+  dietTags      String[]
+  ingredientCodes String[]
+  mealVersion   Int
+  day           MealPlanDay @relation(fields: [dayId], references: [id], onDelete: Cascade)
+
+  @@unique([dayId, slot])
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid())
+  type          String
+  payload       Json
+  aggregateId   String
+  sequence      Int
+  publishedAt   DateTime?
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime?
+  lastError     String?
+  status        String    @default("PENDING")
+  createdAt     DateTime  @default(now())
+
+  @@unique([aggregateId, sequence])
+  @@index([status, nextAttemptAt])
+}
+
 // Research storage. Detailed metrics, seeds, configuration and environment live in record.
 model BenchmarkRun {
   id             String   @id

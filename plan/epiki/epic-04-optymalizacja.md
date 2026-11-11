@@ -185,7 +185,7 @@ tego, który algorytm go wygenerował.
 - [x] Brak wyniku po top-N → rozszerzenie puli; brak wyniku przed terminem → 504 `OPTIMIZER_TIMEOUT`, nie fałszywy dowód niewykonalności
 - [x] Niezależny `evaluatePlan` przed każdym zwrotem; brak akceptowania wyniku z naruszeniami twardymi
 - [x] Flaga wyłączająca fallback w benchmarkach
-- [ ] Zapis użytego algorytmu w polu `MealPlan.algorithm`
+- [x] Zapis użytego algorytmu w polu `MealPlan.algorithm`
 - [x] Log z informacją o zadziałaniu fallbacku
 
 **Kryteria akceptacji:**
@@ -193,9 +193,9 @@ tego, który algorytm go wygenerował.
 - [x] Timeout bez kandydata uruchamia fallback tylko przy dostępnym czasie; poprawny wynik wraca do użytkownika, brak poprawnego wyniku daje 504
 - [x] CLIENT nie może wymusić algorytmu parametrem (ignorowany lub 403)
 
-> Rdzeń strategii I-035 jest gotowy. Pole `MealPlan.algorithm` zostanie zapisane po
-> dodaniu modelu trwałego planu w recommendations-service; nie tworzymy wcześniej
-> osieroconej tabeli tylko po to, by sztucznie zamknąć checkbox.
+> Rdzeń strategii I-035 jest gotowy. Od 2026-11-11 warstwa trwałego zapisu
+> z I-045 zapisuje także `MealPlan.algorithm`. Warstwa HTTP nadal wymaga
+> podłączenia; same testy rdzenia nie potwierdzają odpowiedzi endpointów.
 
 ---
 

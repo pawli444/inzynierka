@@ -14,12 +14,12 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 **Cel:** użytkownik generuje tygodniowy jadłospis jednym żądaniem.
 
 **Zadania:**
-- [ ] Modele `MealPlan`, `MealPlanDay`, `MealPlanItem` + migracja
+- [x] Modele `MealPlan`, `MealPlanDay`, `MealPlanItem` + migracja
 - [ ] Wejście generacji zawiera pierwszy dzień planu; zamówienie obejmuje dokładnie te 7 dni × 5 slotów, bez zmiany zakresu w checkout
-- [ ] Snapshot profilu, C1–C9, wag, wersji menu i budżetu użytych do generacji
+- [x] Snapshot profilu, C1–C9, wag, wersji menu i budżetu użytych do generacji
 - [ ] `POST /api/v1/meal-plans/generate` — pobranie profilu (users-service) i puli (menu-service) → CBF → solver → zapis
-- [ ] **Snapshot danych posiłku** w `MealPlanItem` (nazwa, makro, cena) — plan czytelny bez menu-service
-- [ ] Zapis metryk jakości: `calorieDeviationPct`, `macroDeviationPct`, `diversityScore`, `solveTimeMs`, `algorithm`
+- [x] **Snapshot danych posiłku** w `MealPlanItem` (nazwa, makro, cena) — plan czytelny bez menu-service
+- [x] Zapis metryk jakości: `calorieDeviationPct`, `macroDeviationPct`, `diversityScore`, `solveTimeMs`, `algorithm`
 - [ ] `GET /api/v1/meal-plans` — lista planów użytkownika z paginacją
 - [ ] `GET /api/v1/meal-plans/:id` — pełny plan pogrupowany po dniach
 - [ ] `DELETE /api/v1/meal-plans/:id` (tylko `DRAFT`)
@@ -27,7 +27,7 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 - [ ] Middleware `requireOwnership` na wszystkich trasach planu
 - [ ] Publikacja `mealplan.generated`
 - [ ] Rate limit 10 generowań/godz. na użytkownika
-- [ ] `evaluatePlan` jako obowiązkowa bramka przed zapisem planu zamawialnego; w MVP 7 dni × 5 slotów
+- [x] `evaluatePlan` jako obowiązkowa bramka przed zapisem planu zamawialnego; w MVP 7 dni × 5 slotów
 - [ ] Limit całej generacji 8 s, gateway 12 s; po upływie terminu przerwanie workera i 504 bez zapisu wadliwego planu
 - [ ] Nawet przy cache sprawdzenie aktualnej wersji oferty w menu-service; awaria menu w MVP daje 503, bez tworzenia zamawialnego planu ze starej oferty
 
@@ -37,6 +37,13 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 - [ ] Próba pobrania cudzego planu → 403
 - [ ] Brak profilu żywieniowego → 422 z komunikatem „uzupełnij profil"
 - [ ] Wyłączenie menu-service → 503 z czytelnym komunikatem, nie 500
+
+> 2026-11-11: po decyzji użytkownika badania I-039 odłożono, trwają prace nad
+> aplikacją. Gotowa jest warstwa trwałego zapisu I-045: modele, migracja,
+> snapshoty, ewaluacja i atomowy wpis PENDING w Outbox. Repozytorium ma odczyt,
+> paginację i usuwanie DRAFT z kontrolą właściciela; endpointy HTTP pozostają
+> do podłączenia. Zdarzenie jest na razie zapisane w Outbox, nie opublikowane.
+> I-045 jest częściowe. Nie zamknięto całego zadania.
 
 ---
 

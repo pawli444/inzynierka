@@ -12,6 +12,8 @@
   "dependencies": {
     "@nutriplan/common": "1.0.0",
     "@nutriplan/contracts": "1.0.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "dotenv": "^17.4.2",
     "glpk.js": "5.0.0",
     "pg": "^8.13.3",
