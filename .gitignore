@@ -16,3 +16,4 @@ services/recommendations-service/src/generated/
 .husky/_/
 
 services/users-service/src/generated/
+services/orders-service/src/generated/

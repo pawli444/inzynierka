@@ -10,6 +10,7 @@ COPY services/users-service/package.json ./services/users-service/package.json
 COPY services/notifications-service/package.json ./services/notifications-service/package.json
 COPY services/menu-service/package.json ./services/menu-service/package.json
 COPY services/recommendations-service/package.json ./services/recommendations-service/package.json
+COPY services/orders-service/package.json ./services/orders-service/package.json
 RUN npm ci --omit=dev --ignore-scripts
 
 FROM node:24-alpine AS runtime

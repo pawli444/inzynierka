@@ -8,6 +8,9 @@ COPY libs/contracts/package.json ./libs/contracts/package.json
 COPY services/api-gateway/package.json ./services/api-gateway/package.json
 COPY services/users-service/package.json ./services/users-service/package.json
 COPY services/notifications-service/package.json ./services/notifications-service/package.json
+COPY services/menu-service/package.json ./services/menu-service/package.json
+COPY services/recommendations-service/package.json ./services/recommendations-service/package.json
+COPY services/orders-service/package.json ./services/orders-service/package.json
 COPY services/{{SERVICE_DIRECTORY}}/package.json ./services/{{SERVICE_DIRECTORY}}/package.json
 RUN npm ci --omit=dev --ignore-scripts
 

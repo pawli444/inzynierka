@@ -4,6 +4,7 @@ import {
   ForbiddenError,
   NotFoundError,
   ServiceUnavailableError,
+  ValidationError,
 } from '@nutriplan/common';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import type { RecommendationsConfig } from '../config/http.ts';
@@ -163,6 +164,9 @@ export async function validateOrderPlan(
 ) {
   const plan = await getOwnedPlan(db, id, userId);
   if (plan.status !== 'ACCEPTED') throw new ConflictError('Order requires an ACCEPTED plan');
+  const now = new Date();
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  if (plan.weekStart.getTime() < today) throw new ValidationError('Plan starts in the past');
   const verified = await validateLivePlan(db, config, plan, fetchImpl);
   // Recheck state after network I/O, in case the order projection/archiver raced validation.
   const latest = await db.mealPlan.findUnique({ where: { id }, select: { status: true } });

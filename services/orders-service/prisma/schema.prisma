@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CONFIRMED
+  IN_PREPARATION
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique
+  userId          String
+  mealPlanId      String      @unique
+  idempotencyKey  String
+  requestHash     String
+  status          OrderStatus @default(PENDING_PAYMENT)
+  subtotalPln     Int
+  deliveryFeePln  Int         @default(0)
+  discountPln     Int         @default(0)
+  totalPln        Int
+  currency        String      @default("PLN")
+  startDate       DateTime    @db.Date
+  endDate         DateTime    @db.Date
+  addressSnapshot Json
+  offerSnapshot   Json
+  checkoutStartedAt DateTime
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  items           OrderItem[]
+  history         OrderStatusHistory[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, status])
+}
+
+model OrderItem {
+  id              String   @id @default(uuid())
+  orderId         String
+  deliveryDate    DateTime @db.Date
+  slot            String
+  mealId          String
+  mealName        String
+  quantity        Int      @default(1)
+  unitPricePln    Int
+  order           Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, deliveryDate, slot])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(uuid())
+  orderId   String
+  from      OrderStatus?
+  to        OrderStatus
+  reason    String?
+  createdAt DateTime    @default(now())
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid())
+  type          String
+  payload       Json
+  aggregateId   String
+  sequence      Int
+  publishedAt   DateTime?
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime?
+  lastError     String?
+  status        String    @default("PENDING")
+  createdAt     DateTime  @default(now())
+
+  @@unique([aggregateId, sequence])
+  @@index([status, nextAttemptAt])
+  @@index([publishedAt])
+}
