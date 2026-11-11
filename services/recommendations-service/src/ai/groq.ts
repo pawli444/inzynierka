@@ -24,7 +24,7 @@ const responseSchema = z.object({
 
 export function createGroqProvider({
   apiKey = process.env.GROQ_API_KEY,
-  model = process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile',
+  model = process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b',
   fetchImpl = fetch,
   timeoutMs = Number(process.env.GROQ_TIMEOUT_MS ?? 15000),
 }: {
@@ -48,7 +48,13 @@ export function createGroqProvider({
           const response = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model, messages, max_completion_tokens: 700, temperature: 0.3 }),
+            body: JSON.stringify({
+              model,
+              messages,
+              max_completion_tokens: 700,
+              temperature: 0.3,
+              ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+            }),
             signal: AbortSignal.timeout(remaining),
           });
           if (!response.ok) {

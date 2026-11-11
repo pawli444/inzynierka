@@ -22,6 +22,7 @@ import {
   safeNutritionContext,
 } from './context.ts';
 import { createGroqProvider, type AiProvider } from './groq.ts';
+import { advisorRefusal, checkedAdvisorOutput } from './policy.ts';
 
 const route =
   (handler: RequestHandler): RequestHandler =>
@@ -120,33 +121,43 @@ export function createAiRouter({
         .strict()
         .safeParse(req.body);
       if (!text.success) throw new ValidationError('Message must contain 1–2000 characters');
+      const refusal = advisorRefusal(text.data.content);
+      if (refusal?.reason === 'PROMPT_INJECTION')
+        console.warn(
+          JSON.stringify({
+            event: 'ai_policy_rejection',
+            reason: refusal.reason,
+            correlationId: req.correlationId,
+          }),
+        );
       const conversation = await owned(req.params.id, req.user!.id);
       const history = await db.aiMessage.findMany({
         where: { conversationId: conversation.id },
         orderBy: { ordinal: 'desc' },
         take: 10,
       });
-      let profile: Record<string, unknown>;
-      try {
-        const response = await fetchImpl(
-          new URL(`/internal/users/${req.user!.id}/nutrition-profile`, config.usersUrl),
-          {
-            headers: { 'X-Service-Token': config.serviceToken },
-            signal: AbortSignal.timeout(1500),
-          },
-        );
-        if (response.status === 404)
-          throw new AppError('Uzupełnij profil żywieniowy', {
-            statusCode: 422,
-            code: 'NUTRITION_PROFILE_REQUIRED',
-          });
-        if (!response.ok) throw new Error('Upstream unavailable');
-        profile = (await response.json()).data;
-        if (!profile || typeof profile !== 'object') throw new Error('Invalid profile');
-      } catch (error) {
-        if (error instanceof AppError) throw error;
-        throw new ServiceUnavailableError('Profil żywieniowy jest niedostępny');
-      }
+      let profile: Record<string, unknown> = {};
+      if (!refusal)
+        try {
+          const response = await fetchImpl(
+            new URL(`/internal/users/${req.user!.id}/nutrition-profile`, config.usersUrl),
+            {
+              headers: { 'X-Service-Token': config.serviceToken },
+              signal: AbortSignal.timeout(1500),
+            },
+          );
+          if (response.status === 404)
+            throw new AppError('Uzupełnij profil żywieniowy', {
+              statusCode: 422,
+              code: 'NUTRITION_PROFILE_REQUIRED',
+            });
+          if (!response.ok) throw new Error('Upstream unavailable');
+          profile = (await response.json()).data;
+          if (!profile || typeof profile !== 'object') throw new Error('Invalid profile');
+        } catch (error) {
+          if (error instanceof AppError) throw error;
+          throw new ServiceUnavailableError('Profil żywieniowy jest niedostępny');
+        }
       const plan = conversation.mealPlanId
         ? await db.mealPlan.findUnique({
             where: { id: conversation.mealPlanId },
@@ -156,19 +167,21 @@ export function createAiRouter({
       if (plan && plan.userId !== req.user!.id) throw new ForbiddenError();
       const messages = advisorMessages(
         safeNutritionContext(profile, plan ?? undefined),
-        history.reverse().map((message) => ({
-          role: message.role === 'USER' ? ('user' as const) : ('assistant' as const),
-          content: message.content,
-        })),
+        history
+          .reverse()
+          .filter((message) => advisorRefusal(message.content)?.reason !== 'PROMPT_INJECTION')
+          .map((message) => ({
+            role: message.role === 'USER' ? ('user' as const) : ('assistant' as const),
+            content: message.content,
+          })),
         text.data.content,
       );
-      const reply = await provider.complete(
-        messages,
-        Math.max(1, 15000 - (Date.now() - started) - 250),
-      );
+      const reply = refusal
+        ? { text: refusal.text, tokensUsed: 0, latencyMs: 0, model: 'local-policy' }
+        : await provider.complete(messages, Math.max(1, 15000 - (Date.now() - started) - 250));
       if (Date.now() - started >= 15000)
         throw new ServiceUnavailableError('Doradca AI przekroczył limit czasu');
-      const content = `${redactPersonalData(reply.text)}\n\n${AI_DISCLAIMER}`;
+      const content = `${redactPersonalData(checkedAdvisorOutput(reply.text))}\n\n${AI_DISCLAIMER}`;
       const saved = await db.$transaction(
         async (tx) => {
           const updated = await tx.aiConversation.updateMany({

@@ -250,7 +250,7 @@ services:
       MAXIMUM_FAT_FACTOR: ${MAXIMUM_FAT_FACTOR:-1.15}
       MAX_MEAL_REPEATS: ${MAX_MEAL_REPEATS:-2}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
-      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
     expose:
       - '3004'
     depends_on:

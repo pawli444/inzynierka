@@ -30,6 +30,22 @@ otrzymują klauzulę o niezastępowaniu porady lekarskiej. Szczegółowe filtry 
 adversarialne to I-049; interfejs użytkownika powstanie w epiku frontendowym.
 Streaming SSE jest opcjonalny i nie został włączony.
 
+I-049: backend ma heurystyczny filtr wejścia (temat, porady medyczne i typowe
+próby zmiany instrukcji), a także sprawdzenie odpowiedzi dostawcy pod kątem
+tych ostatnich dwóch kategorii. Lokalna odmowa nie wywołuje Groq i ma
+tokensUsed=0 oraz model=local-policy. Próby injection logują powód i correlationId,
+bez treści wiadomości. Limit 20 prób/h jest współdzielony między rozmowami.
+Filtry mogą dać fałszywą odmowę lub pominąć obfuskację; nie są pełnym systemem
+moderacji medycznej. Klauzula UI będzie dodana razem z frontendem.
+
+Kontrola rzeczywistego API 2026-11-11: stary domyślny model zwracał 404
+model_not_found. Lista `/models` dla dostępnego klucza zawierała
+`openai/gpt-oss-20b`; ustawiono go jako nowy domyślny, z reasoning_effort=low
+i max_completion_tokens=700. Jedno pytanie o rolę białka, z syntetycznym
+profilem MUSCLE_GAIN, zwróciło odpowiedź: 993 tokeny łącznie z wejściem,
+6009 ms. Nie wysłano danych rzeczywistego użytkownika. Model można zmienić
+przez GROQ_MODEL. [Dokumentacja modelu u dostawcy](https://console.groq.com/docs/model/openai/gpt-oss-20b).
+
 Zapisujemy model, total_tokens i latencyMs przy odpowiedzi. Testy sprawdzają
 konfigurację modelu, najwyżej jedno ponowienie po 429/5xx, brak ponowienia po 401,
 timeout, własność rozmów, redakcję kontekstu i atomowy zapis wiadomości/metryk.
