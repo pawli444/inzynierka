@@ -1,0 +1,191 @@
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import {
+  AppError,
+  ConflictError,
+  ForbiddenError,
+  ServiceUnavailableError,
+} from '@nutriplan/common';
+import { ALLERGENS, DIET_TYPES } from '@nutriplan/contracts';
+import { MEAL_SLOTS, type OptimizationProfile } from '../domain/types.ts';
+import type { RecommendationsConfig } from '../config/http.ts';
+import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
+import { loadOptimizerRules } from '../evaluation/config.ts';
+import { selectMealPool, assertMealPoolReady } from '../filtering/content-based.ts';
+import { optimizeWithCascade, type OptimizerStrategy } from '../optimizers/strategy.ts';
+import { planStartDate, saveGeneratedPlan } from './repository.ts';
+import type { PrismaClient } from '../generated/prisma/client.ts';
+
+const nutrition = z.object({
+  targetCalories: z.number().int().positive(),
+  targetProteinG: z.number().int().positive(),
+  targetCarbsG: z.number().int().positive(),
+  targetFatG: z.number().int().positive(),
+  weeklyBudgetPln: z.number().int().positive(),
+  profileVersion: z.number().int().positive(),
+  mealsPerDay: z.literal(5),
+  restrictions: z.array(
+    z.object({
+      type: z.enum(['ALLERGEN', 'DIET_TYPE', 'DISLIKED_INGREDIENT']),
+      value: z.string(),
+    }),
+  ),
+});
+const menu = z.object({
+  menuVersion: z.number().int().positive(),
+  meals: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string().min(1),
+      category: z.enum(MEAL_SLOTS),
+      pricePln: z.number().int().positive(),
+      calories: z.number().int().positive(),
+      proteinG: z.number().finite().nonnegative(),
+      carbsG: z.number().finite().nonnegative(),
+      fatG: z.number().finite().nonnegative(),
+      allergens: z.array(z.enum(ALLERGENS)),
+      dietTags: z.array(z.enum(DIET_TYPES)),
+      ingredients: z.array(z.object({ code: z.string() })),
+      version: z.number().int().positive(),
+      isAvailable: z.boolean(),
+    }),
+  ),
+});
+
+export interface GenerateDependencies {
+  db: PrismaClient;
+  config: Pick<RecommendationsConfig, 'serviceToken' | 'usersUrl' | 'menuUrl'>;
+  fetchImpl?: typeof fetch;
+  optimize?: typeof optimizeWithCascade;
+}
+
+export async function generatePlan(
+  { db, config, fetchImpl = fetch, optimize = optimizeWithCascade }: GenerateDependencies,
+  input: {
+    userId: string;
+    role: 'ADMIN' | 'CLIENT' | 'COURIER';
+    weekStart: string;
+    strategy?: OptimizerStrategy;
+    correlationId?: string;
+  },
+) {
+  planStartDate(input.weekStart);
+  if (input.strategy && input.role !== 'ADMIN')
+    throw new ForbiddenError('Only ADMIN can override the optimizer strategy');
+  const deadline = Date.now() + 8000;
+  const checkDeadline = () => {
+    if (Date.now() >= deadline)
+      throw new AppError('Generation deadline exceeded', {
+        statusCode: 504,
+        code: 'OPTIMIZER_TIMEOUT',
+      });
+  };
+  const request = async (base: string, route: string, label: string) => {
+    checkDeadline();
+    try {
+      const response = await fetchImpl(new URL(route, base), {
+        headers: {
+          'X-Service-Token': config.serviceToken,
+          'X-Correlation-Id': input.correlationId ?? '',
+        },
+        signal: AbortSignal.timeout(Math.max(1, Math.min(1500, deadline - Date.now()))),
+      });
+      if (label === 'users-service' && response.status === 404)
+        throw new AppError('Uzupełnij profil żywieniowy', {
+          statusCode: 422,
+          code: 'NUTRITION_PROFILE_REQUIRED',
+        });
+      if (!response.ok) throw new ServiceUnavailableError(`${label} jest niedostępny`);
+      return await response.json();
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new ServiceUnavailableError(`${label} jest niedostępny`);
+    }
+  };
+  const [rawProfile, rawMenu, rawVersion] = await Promise.all([
+    request(config.usersUrl, `/internal/users/${input.userId}/nutrition-profile`, 'users-service'),
+    request(config.menuUrl, '/internal/meals?available=true', 'menu-service'),
+    request(config.menuUrl, '/internal/meals/version', 'menu-service'),
+  ]);
+  const profileResponse = z.object({ data: nutrition }).safeParse(rawProfile);
+  if (!profileResponse.success)
+    throw new ServiceUnavailableError('users-service zwrócił nieprawidłowy profil');
+  const catalog = menu.safeParse(rawMenu);
+  if (!catalog.success)
+    throw new ServiceUnavailableError('menu-service zwrócił nieprawidłowe menu');
+  if (rawVersion.menuVersion !== catalog.data.menuVersion)
+    throw new ConflictError('Menu zmieniło się podczas generowania; spróbuj ponownie');
+  const source = profileResponse.data.data;
+  const restrictions = (type: string) =>
+    source.restrictions.filter((r) => r.type === type).map((r) => r.value);
+  const profile: OptimizationProfile = {
+    targetCalories: source.targetCalories,
+    targetProteinG: source.targetProteinG,
+    targetCarbsG: source.targetCarbsG,
+    targetFatG: source.targetFatG,
+    weeklyBudgetPln: source.weeklyBudgetPln,
+    excludedAllergens: restrictions('ALLERGEN'),
+    requiredDietTags: restrictions('DIET_TYPE'),
+    dislikedIngredientCodes: restrictions('DISLIKED_INGREDIENT'),
+  };
+  const rules = loadOptimizerRules();
+  const poolSeed = randomUUID();
+  const pool = assertMealPoolReady(
+    selectMealPool(
+      catalog.data.meals.map((meal) => ({
+        ...meal,
+        allergenCodes: meal.allergens,
+        ingredientCodes: meal.ingredients.map((ingredient) => ingredient.code),
+      })),
+      profile,
+      { seed: poolSeed, poolVersion: catalog.data.menuVersion, rules },
+    ),
+  );
+  checkDeadline();
+  const remaining = deadline - Date.now() - 750;
+  if (remaining <= 0) {
+    checkDeadline();
+    throw new AppError('Generation deadline exceeded', {
+      statusCode: 504,
+      code: 'OPTIMIZER_TIMEOUT',
+    });
+  }
+  const outcome = await optimize(profile, pool, {
+    rules,
+    requestedStrategy: input.strategy,
+    role: input.role,
+    seed: poolSeed,
+    totalTimeLimitMs: remaining,
+  });
+  checkDeadline();
+  const [latestMenu, latestProfile] = await Promise.all([
+    request(config.menuUrl, '/internal/meals/version', 'menu-service'),
+    request(config.usersUrl, `/internal/users/${input.userId}/nutrition-profile`, 'users-service'),
+  ]);
+  if (
+    latestMenu.menuVersion !== catalog.data.menuVersion ||
+    latestProfile.data?.profileVersion !== source.profileVersion
+  )
+    throw new AppError('Profil lub menu zmieniły się; wygeneruj nowy plan', {
+      statusCode: 409,
+      code: 'PLAN_STALE',
+    });
+  checkDeadline();
+  if (!outcome.result.plan || !outcome.result.feasible)
+    throw new AppError('No feasible plan', { statusCode: 504, code: 'OPTIMIZER_TIMEOUT' });
+  return saveGeneratedPlan(db, {
+    userId: input.userId,
+    weekStart: input.weekStart,
+    candidate: outcome.result.plan,
+    profile,
+    rules,
+    profileVersion: source.profileVersion,
+    menuVersion: catalog.data.menuVersion,
+    configurationId: OPTIMIZER_DEFAULTS.configurationId,
+    poolSeed,
+    algorithm: outcome.result.algorithm,
+    solveTimeMs: outcome.result.solveTimeMs,
+    deadlineAtMs: deadline,
+    correlationId: input.correlationId,
+  });
+}

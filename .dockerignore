@@ -12,6 +12,7 @@ benchmarks/results*.csv
 benchmarks/report
 benchmarks/pilot
 benchmarks/instances
+benchmarks/analysis
 benchmarks/tuning/runs
 
 **/src/generated

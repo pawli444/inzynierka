@@ -1,0 +1,158 @@
+import express, { type RequestHandler, type ErrorRequestHandler } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { timingSafeEqual } from 'node:crypto';
+import { z } from 'zod';
+import type Redis from 'ioredis';
+import {
+  authenticate,
+  requireOwnership,
+  createRedisRateLimiter,
+  requestIdMiddleware,
+  createErrorHandler,
+  notFoundHandler,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+  AppError,
+} from '@nutriplan/common';
+import type { RecommendationsConfig } from './config/http.ts';
+import { generatePlan, type GenerateDependencies } from './plans/generate.ts';
+import { getOwnedPlan, listOwnedPlans, deleteDraftPlan } from './plans/repository.ts';
+
+const route =
+  (handler: RequestHandler): RequestHandler =>
+  (req, res, next) => {
+    Promise.resolve(handler(req, res, next)).catch(next);
+  };
+
+export function createRecommendationsApp({
+  db,
+  config,
+  redis,
+  fetchImpl,
+  optimize,
+}: GenerateDependencies & {
+  config: RecommendationsConfig;
+  redis: Redis;
+}) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(cors({ origin: config.allowedOrigins, credentials: true }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(requestIdMiddleware);
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+  app.get(
+    '/health/ready',
+    route(async (_req, res) => {
+      await db.$queryRaw`SELECT 1`;
+      res.json({ status: 'ready' });
+    }),
+  );
+  app.get(
+    '/internal/meal-plans/:id',
+    route(async (req, res) => {
+      const token = req.get('X-Service-Token') ?? '';
+      if (
+        Buffer.byteLength(token) !== Buffer.byteLength(config.serviceToken) ||
+        !timingSafeEqual(Buffer.from(token), Buffer.from(config.serviceToken))
+      )
+        throw new ForbiddenError();
+      const plan = await db.mealPlan.findUnique({
+        where: { id: req.params.id },
+        include: { days: { orderBy: { dayOfWeek: 'asc' }, include: { items: true } } },
+      });
+      if (!plan) throw new NotFoundError('Meal plan not found');
+      res.json({ data: plan });
+    }),
+  );
+  app.use('/api/v1/meal-plans', authenticate({ secret: config.jwtSecret }));
+  app.post(
+    '/api/v1/meal-plans/generate',
+    createRedisRateLimiter({ redis, max: 10, windowMs: 3600000, keyPrefix: 'plan-generation' }),
+    route(async (req, res) => {
+      const parsed = z
+        .object({
+          weekStart: z.string(),
+          algorithm: z.enum(['milp', 'genetic', 'greedy']).optional(),
+        })
+        .strict()
+        .safeParse(req.body);
+      if (!parsed.success)
+        throw new ValidationError('Expected weekStart (YYYY-MM-DD) and optional algorithm');
+      const plan = await generatePlan(
+        { db, config, fetchImpl, optimize },
+        {
+          userId: req.user!.id,
+          role: req.user!.role as 'CLIENT' | 'ADMIN' | 'COURIER',
+          weekStart: parsed.data.weekStart,
+          strategy: parsed.data.algorithm,
+          correlationId: req.correlationId,
+        },
+      );
+      res.status(201).json({ data: plan });
+    }),
+  );
+  app.get(
+    '/api/v1/meal-plans',
+    route(async (req, res) => {
+      res.json({
+        data: await listOwnedPlans(
+          db,
+          req.user!.id,
+          Number(req.query.page ?? 1),
+          Number(req.query.limit ?? 20),
+        ),
+      });
+    }),
+  );
+  app.use(
+    '/api/v1/meal-plans/:id',
+    requireOwnership(async (req) => {
+      const plan = await db.mealPlan.findUnique({
+        where: { id: req.params.id },
+        select: { userId: true },
+      });
+      if (!plan) throw new NotFoundError('Meal plan not found');
+      return plan.userId;
+    }),
+  );
+  app.get(
+    '/api/v1/meal-plans/:id',
+    route(async (req, res) => {
+      res.json({ data: await getOwnedPlan(db, req.params.id, req.user!.id) });
+    }),
+  );
+  app.delete(
+    '/api/v1/meal-plans/:id',
+    route(async (req, res) => {
+      await deleteDraftPlan(db, req.params.id, req.user!.id);
+      res.sendStatus(204);
+    }),
+  );
+  app.use(notFoundHandler);
+  const availabilityErrors: ErrorRequestHandler = (error, req, res, next) => {
+    if (
+      error instanceof AppError &&
+      ['SERVICE_UNAVAILABLE', 'OPTIMIZER_TIMEOUT'].includes(error.code)
+    ) {
+      res
+        .status(error.statusCode)
+        .json({
+          error: {
+            code: error.code,
+            message: error.message,
+            correlationId: req.correlationId ?? null,
+          },
+        });
+      return;
+    }
+    next(error);
+  };
+  app.use(availabilityErrors);
+  app.use(createErrorHandler());
+  return app;
+}

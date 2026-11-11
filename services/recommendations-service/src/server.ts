@@ -1,0 +1,37 @@
+import 'dotenv/config';
+import { createLogger, getRedisClient, closeRedisClient } from '@nutriplan/common';
+import { loadRecommendationsConfig } from './config/http.ts';
+import { createRecommendationsDatabase } from './database.ts';
+import { createRecommendationsApp } from './app.ts';
+import { publishPlanEvents } from './outbox.ts';
+
+const config = loadRecommendationsConfig();
+const logger = createLogger({ service: 'recommendations-service' });
+const db = createRecommendationsDatabase(config.databaseUrl);
+const redis = getRedisClient(config.redisUrl, { logger, enableOfflineQueue: false });
+const app = createRecommendationsApp({ db, config, redis });
+const server = app.listen(config.port, () =>
+  logger.info({ port: config.port }, 'recommendations-service listening'),
+);
+let publishing = false;
+const timer = setInterval(async () => {
+  if (publishing) return;
+  publishing = true;
+  try {
+    await publishPlanEvents(db, redis);
+  } catch (error) {
+    logger.error({ err: error }, 'Plan outbox publication failed');
+  } finally {
+    publishing = false;
+  }
+}, 1000);
+timer.unref();
+const shutdown = () => {
+  clearInterval(timer);
+  server.close(async () => {
+    await Promise.allSettled([db.$disconnect(), closeRedisClient()]);
+    process.exit(0);
+  });
+};
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);

@@ -17,33 +17,35 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 - [x] Modele `MealPlan`, `MealPlanDay`, `MealPlanItem` + migracja
 - [ ] Wejście generacji zawiera pierwszy dzień planu; zamówienie obejmuje dokładnie te 7 dni × 5 slotów, bez zmiany zakresu w checkout
 - [x] Snapshot profilu, C1–C9, wag, wersji menu i budżetu użytych do generacji
-- [ ] `POST /api/v1/meal-plans/generate` — pobranie profilu (users-service) i puli (menu-service) → CBF → solver → zapis
+- [x] `POST /api/v1/meal-plans/generate` — pobranie profilu (users-service) i puli (menu-service) → CBF → solver → zapis
 - [x] **Snapshot danych posiłku** w `MealPlanItem` (nazwa, makro, cena) — plan czytelny bez menu-service
 - [x] Zapis metryk jakości: `calorieDeviationPct`, `macroDeviationPct`, `diversityScore`, `solveTimeMs`, `algorithm`
-- [ ] `GET /api/v1/meal-plans` — lista planów użytkownika z paginacją
-- [ ] `GET /api/v1/meal-plans/:id` — pełny plan pogrupowany po dniach
-- [ ] `DELETE /api/v1/meal-plans/:id` (tylko `DRAFT`)
-- [ ] `GET /internal/meal-plans/:id` — dla orders-service
-- [ ] Middleware `requireOwnership` na wszystkich trasach planu
-- [ ] Publikacja `mealplan.generated`
-- [ ] Rate limit 10 generowań/godz. na użytkownika
+- [x] `GET /api/v1/meal-plans` — lista planów użytkownika z paginacją
+- [x] `GET /api/v1/meal-plans/:id` — pełny plan pogrupowany po dniach
+- [x] `DELETE /api/v1/meal-plans/:id` (tylko `DRAFT`)
+- [x] `GET /internal/meal-plans/:id` — dla orders-service
+- [x] Middleware `requireOwnership` na wszystkich trasach planu
+- [x] Publikacja `mealplan.generated`
+- [x] Rate limit 10 generowań/godz. na użytkownika
 - [x] `evaluatePlan` jako obowiązkowa bramka przed zapisem planu zamawialnego; w MVP 7 dni × 5 slotów
-- [ ] Limit całej generacji 8 s, gateway 12 s; po upływie terminu przerwanie workera i 504 bez zapisu wadliwego planu
-- [ ] Nawet przy cache sprawdzenie aktualnej wersji oferty w menu-service; awaria menu w MVP daje 503, bez tworzenia zamawialnego planu ze starej oferty
+- [x] Limit całej generacji 8 s, gateway 12 s; po upływie terminu przerwanie workera i 504 bez zapisu wadliwego planu
+- [x] Nawet przy cache sprawdzenie aktualnej wersji oferty w menu-service; awaria menu w MVP daje 503, bez tworzenia zamawialnego planu ze starej oferty
 
 **Kryteria akceptacji:**
 - [ ] Pomiar dla menu 300 i 1 równoległej generacji, cel p95 < 3 s; wynik i sprzęt zapisane w raporcie
-- [ ] Odpowiedź zawiera metryki jakości i nazwę użytego algorytmu
-- [ ] Próba pobrania cudzego planu → 403
-- [ ] Brak profilu żywieniowego → 422 z komunikatem „uzupełnij profil"
-- [ ] Wyłączenie menu-service → 503 z czytelnym komunikatem, nie 500
+- [x] Odpowiedź zawiera metryki jakości i nazwę użytego algorytmu
+- [x] Próba pobrania cudzego planu → 403
+- [x] Brak profilu żywieniowego → 422 z komunikatem „uzupełnij profil"
+- [x] Wyłączenie menu-service → 503 z czytelnym komunikatem, nie 500
 
 > 2026-11-11: po decyzji użytkownika badania I-039 odłożono, trwają prace nad
 > aplikacją. Gotowa jest warstwa trwałego zapisu I-045: modele, migracja,
-> snapshoty, ewaluacja i atomowy wpis PENDING w Outbox. Repozytorium ma odczyt,
-> paginację i usuwanie DRAFT z kontrolą właściciela; endpointy HTTP pozostają
-> do podłączenia. Zdarzenie jest na razie zapisane w Outbox, nie opublikowane.
-> I-045 jest częściowe. Nie zamknięto całego zadania.
+> snapshoty, ewaluacja i atomowy wpis PENDING w Outbox. Podłączono endpointy,
+> generator, publisher Streams, JWT, kontrolę właściciela, limit generowań i
+> wersjonowanie oferty/profilu. Testy HTTP używają rzeczywistej bazy i Redis,
+> kontrolowanych odpowiedzi usług i algorytmu greedy. Do pełnego zamknięcia I-045
+> pozostaje pomiar p95 dla 300 posiłków oraz sprawdzenie zakresu dat w checkout,
+> gdy powstanie orders-service. Daty 7 dni i 35 slotów są już egzekwowane przy zapisie.
 
 ---
 

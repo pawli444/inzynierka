@@ -24,6 +24,7 @@ const routes = [
   { prefix: '/api/v1/meals', service: 'menu' },
   { prefix: '/api/v1/orders', service: 'orders' },
   { prefix: '/api/v1/recommendations', service: 'recommendations' },
+  { prefix: '/api/v1/meal-plans', service: 'recommendations' },
   { prefix: '/api/v1/payments', service: 'payments' },
   { prefix: '/api/v1/notifications', service: 'notifications' },
   { prefix: '/api/v1/delivery', service: 'delivery' },
@@ -162,8 +163,8 @@ export function createGatewayApp({
     pathFilter: (path) => Boolean(matchRoute(path)) && !isInternalPath(path),
     router: (req) => (req as typeof req & { proxyTarget?: string }).proxyTarget ?? '',
     changeOrigin: true,
-    proxyTimeout: 5000,
-    timeout: 5000,
+    proxyTimeout: 12000,
+    timeout: 12000,
     on: {
       proxyReq(proxyReq, req) {
         const gatewayReq = req as typeof req & {

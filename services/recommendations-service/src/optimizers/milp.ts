@@ -85,7 +85,7 @@ export class MilpOptimizer implements Optimizer {
         {
           msglev: 0,
           presol: true,
-          tmlim: Math.max(1, Math.floor(timeLimitMs / 1_000)),
+          tmlim: timeLimitMs / 1_000,
         },
         { hardTimeoutMs },
       );

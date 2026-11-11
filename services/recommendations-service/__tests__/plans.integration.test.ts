@@ -6,6 +6,13 @@ import { benchmarkPgPool } from '../src/benchmark/storage.ts';
 import { createRecommendationsDatabase } from '../src/database.ts';
 import { DEFAULT_OPTIMIZER_RULES } from '../src/evaluation/config.ts';
 import { MEAL_SLOTS } from '../src/domain/types.ts';
+import request from 'supertest';
+import jwt from 'jsonwebtoken';
+import { createRedisClient } from '@nutriplan/common';
+import { eventEnvelopeSchema } from '@nutriplan/contracts';
+import { createRecommendationsApp } from '../src/app.ts';
+import { optimizeWithCascade } from '../src/optimizers/strategy.ts';
+import { publishPlanEvents } from '../src/outbox.ts';
 import {
   saveGeneratedPlan,
   getOwnedPlan,
@@ -21,6 +28,19 @@ url.searchParams.delete('schema');
 const admin = benchmarkPgPool(url.toString());
 url.searchParams.set('schema', schema);
 const db = createRecommendationsDatabase(url.toString());
+const redis = createRedisClient(
+  `redis://:${process.env.TEST_REDIS_PASSWORD ?? 'test-only-password'}@127.0.0.1:${process.env.TEST_REDIS_PORT ?? '6380'}`,
+);
+const config = {
+  port: 3004,
+  databaseUrl: url.toString(),
+  redisUrl: 'unused',
+  jwtSecret: 'test-secret-'.repeat(4),
+  serviceToken: 'test-service-'.repeat(4),
+  usersUrl: 'http://users.test',
+  menuUrl: 'http://menu.test',
+  allowedOrigins: ['http://localhost:5173'],
+};
 
 function input(): SavePlanInput {
   return {
@@ -80,9 +100,144 @@ beforeAll(async () => {
   }
 });
 afterAll(async () => {
+  await redis.quit();
   await db.$disconnect();
   await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
   await admin.end();
+});
+
+function httpFixture({
+  missingProfile = false,
+  menuOffline = false,
+  stale = false,
+  optimize,
+}: {
+  missingProfile?: boolean;
+  menuOffline?: boolean;
+  stale?: boolean;
+  optimize?: typeof optimizeWithCascade;
+} = {}) {
+  const data = input();
+  let versionReads = 0;
+  const fetchImpl = (async (resource: string | URL | Request) => {
+    const url = new URL(String(resource));
+    if (url.host === 'menu.test' && menuOffline) throw new Error('Menu offline');
+    if (url.host === 'users.test')
+      return missingProfile
+        ? new Response('{}', { status: 404 })
+        : Response.json({
+            data: {
+              ...data.profile,
+              mealsPerDay: 5,
+              profileVersion: data.profileVersion,
+              restrictions: [],
+            },
+          });
+    if (url.pathname.endsWith('/version'))
+      return Response.json({ menuVersion: stale && ++versionReads > 1 ? 8 : 7 });
+    return Response.json({
+      menuVersion: 7,
+      meals: data.candidate.days.flatMap((day) =>
+        day.items.map(({ meal }) => ({
+          ...meal,
+          allergens: meal.allergenCodes,
+          dietTags: [],
+          ingredients: [],
+          isAvailable: true,
+        })),
+      ),
+    });
+  }) as typeof fetch;
+  const app = createRecommendationsApp({
+    db,
+    config,
+    redis,
+    fetchImpl,
+    optimize:
+      optimize ??
+      ((profile, selection, options) =>
+        optimizeWithCascade(profile, selection, { ...options, configuredStrategy: 'greedy' })),
+  });
+  const token = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: data.userId });
+  return { app, data, token };
+}
+
+it('generates and retrieves a plan through HTTP and publishes a valid event to Redis Streams', async () => {
+  const { app, data, token } = httpFixture();
+  const response = await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  const id = response.body.data.id;
+  expect(response.body.data.algorithm).toBe('GREEDY');
+  expect(response.body.data.days).toHaveLength(7);
+  await request(app).get(`/api/v1/meal-plans/${id}`).auth(token, { type: 'bearer' }).expect(200);
+  const other = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: randomUUID() });
+  await request(app).get(`/api/v1/meal-plans/${id}`).auth(other, { type: 'bearer' }).expect(403);
+  await request(app).get(`/internal/meal-plans/${id}`).expect(403);
+  await request(app)
+    .get(`/internal/meal-plans/${id}`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  const listing = await request(app)
+    .get('/api/v1/meal-plans')
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(listing.body.data.total).toBe(1);
+  await publishPlanEvents(db, redis);
+  const event = await db.outboxEvent.findFirstOrThrow({ where: { aggregateId: id } });
+  expect(event.status).toBe('PUBLISHED');
+  expect(eventEnvelopeSchema.safeParse(event.payload).success).toBe(true);
+  await request(app).delete(`/api/v1/meal-plans/${id}`).auth(token, { type: 'bearer' }).expect(204);
+});
+
+it('returns 422 for missing profile, 503 for menu outage and 409 for a changed menu without saving', async () => {
+  for (const [options, status] of [
+    [{ missingProfile: true }, 422],
+    [{ menuOffline: true }, 503],
+    [{ stale: true }, 409],
+  ] as const) {
+    const { app, data, token } = httpFixture(options);
+    await request(app)
+      .post('/api/v1/meal-plans/generate')
+      .auth(token, { type: 'bearer' })
+      .send({ weekStart: data.weekStart })
+      .expect(status);
+    expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
+  }
+});
+
+it('requires authentication, restricts method override and limits generation to ten attempts per user', async () => {
+  const { app, data, token } = httpFixture({ missingProfile: true });
+  await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .send({ weekStart: data.weekStart })
+    .expect(401);
+  await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart, algorithm: 'milp' })
+    .expect(403);
+  for (let index = 0; index < 9; index++)
+    await request(app)
+      .post('/api/v1/meal-plans/generate')
+      .auth(token, { type: 'bearer' })
+      .send({ weekStart: data.weekStart })
+      .expect(422);
+  await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(429);
+});
+
+it('rolls back an expired generation instead of saving a late plan', async () => {
+  const data = input();
+  await expect(
+    saveGeneratedPlan(db, { ...data, deadlineAtMs: Date.now() - 1 }),
+  ).rejects.toMatchObject({ statusCode: 504 });
+  expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
 });
 
 it('stores 35 local meal snapshots, seven consecutive dates, provenance and an outbox event', async () => {

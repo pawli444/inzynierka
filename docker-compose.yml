@@ -227,6 +227,53 @@ services:
       retries: 10
     restart: unless-stopped
 
+  recommendations-service:
+    build:
+      context: .
+      dockerfile: services/recommendations-service/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3004
+      DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/recommendations
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN in .env}
+      USERS_SERVICE_URL: http://users-service:3001
+      MENU_SERVICE_URL: http://menu-service:3002
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+      OPTIMIZER_STRATEGY: ${OPTIMIZER_STRATEGY:-milp}
+      OBJECTIVE_WEIGHT_CALORIES: ${OBJECTIVE_WEIGHT_CALORIES:-0.45}
+      OBJECTIVE_WEIGHT_COST: ${OBJECTIVE_WEIGHT_COST:-0.10}
+      OBJECTIVE_WEIGHT_MACROS: ${OBJECTIVE_WEIGHT_MACROS:-0.45}
+      CALORIE_TOLERANCE_PCT: ${CALORIE_TOLERANCE_PCT:-8}
+      MINIMUM_PROTEIN_FACTOR: ${MINIMUM_PROTEIN_FACTOR:-0.85}
+      MAXIMUM_FAT_FACTOR: ${MAXIMUM_FAT_FACTOR:-1.15}
+      MAX_MEAL_REPEATS: ${MAX_MEAL_REPEATS:-2}
+    expose:
+      - '3004'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      users-service:
+        condition: service_healthy
+      menu-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3004/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
 volumes:
   pgdata:
   redisdata:

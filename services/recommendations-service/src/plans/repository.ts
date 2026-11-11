@@ -14,11 +14,14 @@ import {
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import type { OptimizerName } from '../optimizers/types.ts';
 import type { Prisma, PrismaClient } from '../generated/prisma/client.ts';
+import { randomUUID } from 'node:crypto';
 
 const DAY_MS = 86_400_000;
 const detail = { days: { orderBy: { dayOfWeek: 'asc' as const }, include: { items: true } } };
 
 export interface SavePlanInput {
+  deadlineAtMs?: number;
+  correlationId?: string;
   userId: string;
   weekStart: string;
   candidate: MealPlanCandidate;
@@ -44,6 +47,14 @@ export function planStartDate(value: string): Date {
 export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) {
   // Take ownership of the input before the first await so callers cannot change the snapshot mid-save.
   const data = structuredClone(input);
+  const checkDeadline = () => {
+    if (data.deadlineAtMs !== undefined && Date.now() >= data.deadlineAtMs)
+      throw new AppError('Generation deadline exceeded', {
+        statusCode: 504,
+        code: 'OPTIMIZER_TIMEOUT',
+      });
+  };
+  checkDeadline();
   const date = planStartDate(data.weekStart);
   if (data.rules.days !== 7 || JSON.stringify(data.rules.slots) !== JSON.stringify(MEAL_SLOTS))
     throw new ValidationError('Orderable plans require seven days and five canonical slots');
@@ -91,79 +102,94 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
       code: 'INVALID_MEAL_PLAN',
       details: evaluation.constraintViolations,
     });
-  return db.$transaction(async (tx) => {
-    const plan = await tx.mealPlan.create({
-      data: {
-        userId: data.userId,
-        weekStart: date,
-        algorithm: data.algorithm,
-        targetCalories: data.profile.targetCalories,
-        actualCalories: Math.round(
-          evaluation.dailyTotals.reduce((sum, day) => sum + day.calories, 0) / 7,
-        ),
-        totalCostPln: evaluation.totalCost,
-        feasible: true,
-        inputSnapshot: {
-          profile: data.profile,
-          rules: data.rules,
-          profileVersion: data.profileVersion,
-          menuVersion: data.menuVersion,
-          configurationId: data.configurationId,
-          poolSeed: data.poolSeed,
-        } as unknown as Prisma.InputJsonValue,
-        calorieDeviationPct: evaluation.calorieMape,
-        macroDeviationPct: evaluation.macroMape,
-        diversityScore: evaluation.diversityScore,
-        objectiveValue: evaluation.objectiveValue,
-        solveTimeMs: Math.ceil(data.solveTimeMs),
-        days: {
-          create: data.candidate.days.map((day) => {
-            const totals = evaluation.dailyTotals.find((totals) => totals.day === day.day)!;
-            return {
-              dayOfWeek: day.day,
-              date: new Date(date.getTime() + (day.day - 1) * DAY_MS),
-              calories: totals.calories,
-              proteinG: totals.proteinG,
-              carbsG: totals.carbsG,
-              fatG: totals.fatG,
-              items: {
-                create: day.items.map(({ slot, meal }) => ({
-                  slot,
-                  mealId: meal.id,
-                  mealName: meal.name,
-                  calories: meal.calories,
-                  proteinG: meal.proteinG,
-                  carbsG: meal.carbsG,
-                  fatG: meal.fatG,
-                  pricePln: meal.pricePln,
-                  allergenCodes: meal.allergenCodes,
-                  dietTags: meal.dietTags ?? [],
-                  ingredientCodes: meal.ingredientCodes ?? [],
-                  mealVersion: meal.version!,
-                })),
-              },
-            };
-          }),
+  return db.$transaction(
+    async (tx) => {
+      checkDeadline();
+      const plan = await tx.mealPlan.create({
+        data: {
+          userId: data.userId,
+          weekStart: date,
+          algorithm: data.algorithm,
+          targetCalories: data.profile.targetCalories,
+          actualCalories: Math.round(
+            evaluation.dailyTotals.reduce((sum, day) => sum + day.calories, 0) / 7,
+          ),
+          totalCostPln: evaluation.totalCost,
+          feasible: true,
+          inputSnapshot: {
+            profile: data.profile,
+            rules: data.rules,
+            profileVersion: data.profileVersion,
+            menuVersion: data.menuVersion,
+            configurationId: data.configurationId,
+            poolSeed: data.poolSeed,
+          } as unknown as Prisma.InputJsonValue,
+          calorieDeviationPct: evaluation.calorieMape,
+          macroDeviationPct: evaluation.macroMape,
+          diversityScore: evaluation.diversityScore,
+          objectiveValue: evaluation.objectiveValue,
+          solveTimeMs: Math.ceil(data.solveTimeMs),
+          days: {
+            create: data.candidate.days.map((day) => {
+              const totals = evaluation.dailyTotals.find((totals) => totals.day === day.day)!;
+              return {
+                dayOfWeek: day.day,
+                date: new Date(date.getTime() + (day.day - 1) * DAY_MS),
+                calories: totals.calories,
+                proteinG: totals.proteinG,
+                carbsG: totals.carbsG,
+                fatG: totals.fatG,
+                items: {
+                  create: day.items.map(({ slot, meal }) => ({
+                    slot,
+                    mealId: meal.id,
+                    mealName: meal.name,
+                    calories: meal.calories,
+                    proteinG: meal.proteinG,
+                    carbsG: meal.carbsG,
+                    fatG: meal.fatG,
+                    pricePln: meal.pricePln,
+                    allergenCodes: meal.allergenCodes,
+                    dietTags: meal.dietTags ?? [],
+                    ingredientCodes: meal.ingredientCodes ?? [],
+                    mealVersion: meal.version!,
+                  })),
+                },
+              };
+            }),
+          },
         },
-      },
-      include: detail,
-    });
-    await tx.outboxEvent.create({
-      data: {
-        type: 'mealplan.generated',
-        aggregateId: plan.id,
-        sequence: 1,
-        payload: {
-          mealPlanId: plan.id,
-          userId: plan.userId,
-          algorithm: plan.algorithm,
-          weekStart: data.weekStart,
-          totalCostPln: plan.totalCostPln,
+        include: detail,
+      });
+      const eventId = randomUUID();
+      await tx.outboxEvent.create({
+        data: {
+          id: eventId,
+          type: 'mealplan.generated',
+          aggregateId: plan.id,
+          sequence: 1,
+          payload: {
+            eventId,
+            type: 'mealplan.generated',
+            version: 1,
+            occurredAt: new Date().toISOString(),
+            correlationId: data.correlationId ?? randomUUID(),
+            producer: 'recommendations-service',
+            payload: {
+              mealPlanId: plan.id,
+              userId: plan.userId,
+              algorithm: plan.algorithm,
+              weekStart: data.weekStart,
+              totalCostPln: plan.totalCostPln,
+            },
+          },
         },
-      },
-    });
-    return plan;
-  });
+      });
+      checkDeadline();
+      return plan;
+    },
+    { timeout: Math.max(1, Math.min(5000, (data.deadlineAtMs ?? Date.now() + 5000) - Date.now())) },
+  );
 }
 
 export async function getOwnedPlan(db: PrismaClient, id: string, userId: string) {

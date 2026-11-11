@@ -195,7 +195,9 @@ tego, który algorytm go wygenerował.
 
 > Rdzeń strategii I-035 jest gotowy. Od 2026-11-11 warstwa trwałego zapisu
 > z I-045 zapisuje także `MealPlan.algorithm`. Warstwa HTTP nadal wymaga
-> podłączenia; same testy rdzenia nie potwierdzają odpowiedzi endpointów.
+> podłączenia w starszym stanie; obecnie I-045 wystawia API i ma testy HTTP
+> odmowy wymuszenia metody przez CLIENT. Pełny zakres I-035 nie jest ponownie
+> zamykany przez sam audyt.
 
 ---
 
