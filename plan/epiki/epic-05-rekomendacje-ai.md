@@ -179,15 +179,25 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 **Cel:** transparentność algorytmu — bardzo dobrze wypada na obronie.
 
 **Zadania:**
-- [ ] `GET /api/v1/meal-plans/:id/explanation`
-- [ ] Część **deterministyczna** (z danych, nie z AI): rozkład kalorii per dzień i slot, realizacja celów makro, koszt vs. budżet, liczba unikalnych posiłków, odrzucone posiłki i powód (alergen/dieta/kaloryczność)
-- [ ] Część **narracyjna** (AI): wyjaśnienie w języku naturalnym na podstawie powyższych danych
-- [ ] Cache wyjaśnienia (nie generuj przy każdym wyświetleniu)
+- [x] `GET /api/v1/meal-plans/:id/explanation`
+- [x] Część **deterministyczna** (z danych, nie z AI): rozkład kalorii per dzień i slot, realizacja celów makro, koszt vs. budżet, liczba unikalnych posiłków, odrzucone posiłki i powód (alergen/dieta/kaloryczność)
+- [x] Część **narracyjna** (AI): wyjaśnienie w języku naturalnym na podstawie powyższych danych
+- [x] Cache wyjaśnienia (nie generuj przy każdym wyświetleniu)
 
 **Kryteria akceptacji:**
-- [ ] Część deterministyczna działa bez dostępu do Groq
-- [ ] Liczby w wyjaśnieniu zgadzają się z `evaluatePlan` (test spójności)
+- [x] Część deterministyczna działa bez dostępu do Groq
+- [x] Liczby w wyjaśnieniu zgadzają się z `evaluatePlan` (test spójności)
 - [ ] AI nie podaje żadnych wartości odżywczych spoza dostarczonych danych
+
+> I-050 jest częściowe: liczby są liczone ponownie z lokalnych snapshotów przez evaluatePlan.
+> Opis AI wymaga `narrative=true&externalProcessingAccepted=true`; ma limit
+> wywołań, cache 30 min i walidację literałów liczbowych względem danych.
+> Test odrzuca zmyśloną kaloryczność 99999. Ta kontrola nie dowodzi poprawnego
+> powiązania każdej liczby z jej opisem ani słownie zapisanych wartości; pełne
+> kryterium kontroli wartości AI pozostaje otwarte. Część deterministyczna pozostaje
+> źródłem wartości. Nowe plany zapisują listę odrzuceń; stare mogą mieć null.
+> Korytarz kalorii dotyczy dnia, nie pojedynczego dania: endpoint nie wymyśla
+> powodu „kaloryczność” dla posiłku pominiętego przez ranking lub limit puli.
 
 ---
 

@@ -211,6 +211,23 @@ export async function generatePlan(
       solveTimeMs: outcome.result.solveTimeMs,
       deadlineAtMs: deadline,
       correlationId: input.correlationId,
+      rejectedMeals: meals.flatMap((meal) => {
+        const reasons: string[] = [];
+        if (!meal.isAvailable) reasons.push('UNAVAILABLE');
+        if (meal.allergenCodes.some((code) => profile.excludedAllergens.includes(code)))
+          reasons.push('ALLERGEN');
+        if (
+          !(profile.requiredDietTags ?? []).every((tag) =>
+            meal.dietTags.includes(tag as (typeof meal.dietTags)[number]),
+          )
+        )
+          reasons.push('DIET');
+        if (meal.ingredientCodes.some((code) => profile.dislikedIngredientCodes?.includes(code)))
+          reasons.push('DISLIKED_INGREDIENT');
+        if (!reasons.length && !pool.meals.some((candidate) => candidate.id === meal.id))
+          reasons.push('POOL_LIMIT');
+        return reasons.length ? [{ mealId: meal.id, mealName: meal.name, reasons }] : [];
+      }),
     });
   } catch (error) {
     checkDeadline();

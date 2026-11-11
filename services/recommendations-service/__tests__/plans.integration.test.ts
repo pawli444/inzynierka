@@ -16,6 +16,7 @@ import { publishPlanEvents } from '../src/outbox.ts';
 import { createCacheInvalidator, invalidatePlanCache } from '../src/plans/cache-invalidation.ts';
 import { performance } from 'node:perf_hooks';
 import { poolUserScope } from '../src/plans/pool-cache.ts';
+import { explainStoredPlan, narratePlan } from '../src/plans/explanation.ts';
 import {
   saveGeneratedPlan,
   getOwnedPlan,
@@ -429,6 +430,53 @@ it('stores 35 local meal snapshots, seven consecutive dates, provenance and an o
     type: 'mealplan.generated',
     status: 'PENDING',
   });
+});
+
+it('explains plan metrics independently of Groq and rejects invented numerical values in a narrative', async () => {
+  const data = input();
+  const saved = await saveGeneratedPlan(db, data);
+  const deterministic = explainStoredPlan(saved);
+  expect(deterministic.totalCostPln).toBe(saved.totalCostPln);
+  expect(deterministic.calorieMape).toBeCloseTo(Number(saved.calorieDeviationPct), 4);
+  expect(deterministic.macroMape).toBeCloseTo(Number(saved.macroDeviationPct), 4);
+  expect(deterministic.uniqueMeals).toBe(35);
+  expect(deterministic.days[0].calorieTargetPct).toBe(100);
+  let calls = 0;
+  const narrativeProvider = {
+    async complete() {
+      calls++;
+      return {
+        text: 'Koszt planu to 350 zł. Plan realizuje cele odżywcze.',
+        tokensUsed: 10,
+        latencyMs: 1,
+        model: 'test',
+      };
+    },
+  };
+  const first = await narratePlan(deterministic, narrativeProvider, redis);
+  expect(await narratePlan(deterministic, narrativeProvider, redis)).toBe(first);
+  expect(calls).toBe(1);
+  const bad = {
+    async complete() {
+      return { text: 'Zalecane kalorie to 99999.', tokensUsed: 10, latencyMs: 1, model: 'test' };
+    },
+  };
+  await expect(narratePlan(deterministic, bad)).rejects.toMatchObject({ statusCode: 503 });
+});
+
+it('serves a deterministic explanation over HTTP without a provider and requires acceptance for narrative processing', async () => {
+  const { app, data, token } = httpFixture();
+  const response = await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  const url = `/api/v1/meal-plans/${response.body.data.id}/explanation`;
+  const explanation = await request(app).get(url).auth(token, { type: 'bearer' }).expect(200);
+  expect(explanation.body.data.narrative).toBeNull();
+  expect(explanation.body.data.deterministic.totalCostPln).toBe(35000);
+  expect(explanation.body.data.deterministic.rejectedMeals).toEqual([]);
+  await request(app).get(`${url}?narrative=true`).auth(token, { type: 'bearer' }).expect(400);
 });
 
 it('rejects invalid plans, non-finite nutrition and impossible dates before inserting', async () => {

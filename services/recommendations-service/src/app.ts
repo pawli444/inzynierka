@@ -21,6 +21,9 @@ import { generatePlan, type GenerateDependencies } from './plans/generate.ts';
 import { getOwnedPlan, listOwnedPlans, deleteDraftPlan } from './plans/repository.ts';
 import { createAiRouter } from './ai/routes.ts';
 import type { AiProvider } from './ai/groq.ts';
+import { createGroqProvider } from './ai/groq.ts';
+import { AI_DISCLOSURE } from './ai/context.ts';
+import { explainStoredPlan, narratePlan } from './plans/explanation.ts';
 
 const route =
   (handler: RequestHandler): RequestHandler =>
@@ -143,6 +146,31 @@ export function createRecommendationsApp({
     route(async (req, res) => {
       await deleteDraftPlan(db, req.params.id, req.user!.id);
       res.sendStatus(204);
+    }),
+  );
+  const explanationLimiter = createRedisRateLimiter({
+    redis,
+    max: 20,
+    windowMs: 3600000,
+    keyPrefix: 'ai-messages',
+    fallbackToMemory: true,
+  });
+  app.get(
+    '/api/v1/meal-plans/:id/explanation',
+    (req, res, next) => {
+      if (req.query.narrative === 'true') return explanationLimiter(req, res, next);
+      next();
+    },
+    route(async (req, res) => {
+      const plan = await getOwnedPlan(db, req.params.id, req.user!.id);
+      const deterministic = explainStoredPlan(plan);
+      let narrative: string | null = null;
+      if (req.query.narrative === 'true') {
+        if (req.query.externalProcessingAccepted !== 'true')
+          throw new ValidationError(AI_DISCLOSURE);
+        narrative = await narratePlan(deterministic, aiProvider ?? createGroqProvider(), redis);
+      }
+      res.json({ data: { deterministic, narrative } });
     }),
   );
   app.use(notFoundHandler);

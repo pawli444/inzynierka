@@ -20,6 +20,7 @@ const DAY_MS = 86_400_000;
 const detail = { days: { orderBy: { dayOfWeek: 'asc' as const }, include: { items: true } } };
 
 export interface SavePlanInput {
+  rejectedMeals?: Array<{ mealId: string; mealName: string; reasons: string[] }>;
   deadlineAtMs?: number;
   correlationId?: string;
   userId: string;
@@ -123,6 +124,7 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
             menuVersion: data.menuVersion,
             configurationId: data.configurationId,
             poolSeed: data.poolSeed,
+            rejectedMeals: data.rejectedMeals ?? null,
           } as unknown as Prisma.InputJsonValue,
           calorieDeviationPct: evaluation.calorieMape,
           macroDeviationPct: evaluation.macroMape,
