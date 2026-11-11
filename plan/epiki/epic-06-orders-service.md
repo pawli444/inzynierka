@@ -20,7 +20,7 @@ zamówienia i koordynacja sagi płatniczej.
 - [x] Snapshot adresu i nazw posiłków w zamówieniu (dane historyczne odporne na zmiany)
 - [x] Generowanie czytelnego numeru zamówienia (`NP-2026-000123`)
 - [x] Walidacja właściciela i ACCEPTED oraz `validate-order` z recommendations: aktualne wersje profilu/menu, ceny, dostępność i C1–C9; nieaktualny plan → 409 `PLAN_STALE`, awaria walidacji → 503
-- [ ] Pierwsza dostawa co najmniej 48 h od rozpoczęcia checkoutu; wymaganie sprawdzane przy składaniu i przed otwarciem płatności
+- [x] Pierwsza dostawa co najmniej 48 h od rozpoczęcia checkoutu; wymaganie sprawdzane przy składaniu i przed otwarciem płatności
 - [x] Publikacja `order.created` przez outbox
 - [x] `Idempotency-Key` wymagany: UNIQUE(userId, key) + hash znormalizowanego żądania; powtórka tego samego → istniejące zamówienie, inna treść → 409
 - [x] Po uwierzytelnieniu i walidacji kształtu żądania najpierw odczyt istniejącego klucza/hash, dopiero dla nowego zamówienia świeża walidacja planu/menu/terminów; hash nie zależy od świeżych danych innych serwisów
@@ -37,10 +37,12 @@ zamówienia i koordynacja sagi płatniczej.
 - [x] To samo żądanie odzyskuje oryginalną migawkę również po przejściu planu do ORDERED, zmianie oferty lub niedostępności menu
 - [x] Opóźnione `order.created` nie umożliwia drugiego zamówienia i nie zmienia zamrożonej zawartości
 
-> I-055 częściowe: składanie zamówienia jest zaimplementowane i sprawdzone
-> integracyjnie z walidacją recommendations. Kontrola ≥48 h działa przy
-> składaniu; ponowna kontrola przed Stripe pozostaje w I-065. Nie zamykamy
-> całego I-055 przed jej podłączeniem. Podstawowy outbox nie zamyka I-057.
+> I-055 ukończone po podłączeniu I-065: kontrola ≥48 h działa przy składaniu
+> i bezpośrednio przed tworzeniem/odzyskiwaniem sesji Stripe. Testy HTTP
+> pokrywają dokładną granicę i retry po nieudanym wywołaniu. Pozostałe
+> wymagania zamówienia nadal przechodzą pełną serię integracyjną, w tym
+> walidację recommendations, zamrożenie cen, wyścigi i rollback. W tym zestawie
+> domknięto kontrolę przed płatnością; podstawowy outbox nie zamyka I-057.
 
 ---
 
@@ -111,7 +113,8 @@ zamówienia i koordynacja sagi płatniczej.
 > Replay oraz testy crash/utraty danych/wznowienia są gotowe dla obecnych usług.
 > CLI wymaga pauzy workerów; domyślnie jest tylko dry-run. Ograniczenia:
 > 50 000 zdarzeń/źródło, jedna instancja/workera, wznowienie do 24 h.
-> Adapter payments i jego grupy sagi pozostają do integracji w I-065/I-058;
+> Payments ma adapter, lokalny outbox, metryki i rejestrację replay z I-065;
+> atomowy zapis zdarzeń płatności i grupy sagi pozostają do integracji w I-066/I-058;
 > dlatego cały I-057 pozostaje częściowy. Nie zamykamy całego I-005.
 > Szczegóły: docs/outbox.md i docs/adr/ADR-002-redis-streams-outbox.md.
 

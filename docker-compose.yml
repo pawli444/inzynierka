@@ -195,6 +195,49 @@ services:
       start_period: 15s
     restart: unless-stopped
 
+  payments-service:
+    build:
+      context: .
+      dockerfile: services/payments-service/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      SERVICE_NAME: payments-service
+      PORT: 3005
+      DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/payments
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN in .env}
+      ORDERS_SERVICE_URL: http://orders-service:3003
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-http://localhost:5173/orders/success}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-http://localhost:5173/orders/cancel}
+      STRIPE_MOCK: ${STRIPE_MOCK:-false}
+      OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+    expose:
+      - '3005'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      orders-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3005/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
   menu-service:
     build:
       context: .

@@ -14,28 +14,36 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** użytkownik płaci za zamówienie przez hostowaną stronę Stripe.
 
 **Zadania:**
-- [ ] Modele `Payment`, `Refund`, `ProcessedWebhook`, lokalny `OutboxEvent` + migracja
-- [ ] `POST /api/v1/payments/checkout` — pobranie zamówienia z orders-service (`/internal`), utworzenie sesji Stripe
-- [ ] **Kwota pobierana z orders-service, nigdy z żądania klienta**
-- [ ] `client_reference_id` = `orderId`, metadane z `userId`
-- [ ] `success_url` / `cancel_url` z konfiguracji
-- [ ] Zapis `Payment` w statusie `CREATED` z `stripeSessionId`
-- [ ] Idempotency key Stripe = `orderId` (ochrona przed podwójną sesją przy podwójnym kliknięciu)
-- [ ] Przed zewnętrznym wywołaniem trwały Payment z kluczem, hash/payloadem i stałym expires_at; konkurencyjne żądania odczytują ten sam zamiar, nie przeliczają parametrów
-- [ ] Awaria po sukcesie Stripe przed zapisem stripeSessionId → ponowne create z identycznym kluczem/payloadem odzyskuje odpowiedź; automatyczne ponowienia tylko do creationRetryUntil (25 min)
-- [ ] Po tym oknie brak ID trafia do requiresReview i uzgodnienia z webhookiem/operatorem; bez nowego klucza i nowego expires_at, które mogłyby utworzyć drugą sesję
-- [ ] Waluta PLN, kwoty w groszach
-- [ ] MVP: płatności kartą, jedna sesja na zamówienie; expires_at ustawione na 60 min i zapisane jako sessionExpiresAt
-- [ ] Przed utworzeniem sesji ponowna kontrola właściciela, statusu i terminu pierwszej dostawy ≥48 h; błąd utworzenia pozostawia zamówienie do ponowienia, bez fikcyjnego anulowania
-- [ ] Rate limit checkoutu i podstawowe logi/zgodność kwoty obowiązują w P0; rozszerzone alerty pozostają I-070
-- [ ] Powrót przez cancel_url jedynie opuszcza Checkout. Nie zamyka sesji i nie anuluje zamówienia; ponowne wejście odzyskuje tę samą otwartą sesję
+- [x] Modele `Payment`, `Refund`, `ProcessedWebhook`, lokalny `OutboxEvent` + migracja
+- [x] `POST /api/v1/payments/checkout` — pobranie zamówienia z orders-service (`/internal`), utworzenie sesji Stripe
+- [x] **Kwota pobierana z orders-service, nigdy z żądania klienta**
+- [x] `client_reference_id` = `orderId`, metadane z `userId`
+- [x] `success_url` / `cancel_url` z konfiguracji
+- [x] Zapis `Payment` w statusie `CREATED` z `stripeSessionId`
+- [x] Idempotency key Stripe = `orderId` (ochrona przed podwójną sesją przy podwójnym kliknięciu)
+- [x] Przed zewnętrznym wywołaniem trwały Payment z kluczem, hash/payloadem i stałym expires_at; konkurencyjne żądania odczytują ten sam zamiar, nie przeliczają parametrów
+- [x] Awaria po sukcesie Stripe przed zapisem stripeSessionId → ponowne create z identycznym kluczem/payloadem odzyskuje odpowiedź; automatyczne ponowienia tylko do creationRetryUntil (25 min)
+- [x] Po tym oknie brak ID trafia do requiresReview i uzgodnienia z webhookiem/operatorem; bez nowego klucza i nowego expires_at, które mogłyby utworzyć drugą sesję
+- [x] Waluta PLN, kwoty w groszach
+- [x] MVP: płatności kartą, jedna sesja na zamówienie; expires_at ustawione na 60 min i zapisane jako sessionExpiresAt
+- [x] Przed utworzeniem sesji ponowna kontrola właściciela, statusu i terminu pierwszej dostawy ≥48 h; błąd utworzenia pozostawia zamówienie do ponowienia, bez fikcyjnego anulowania
+- [x] Rate limit checkoutu i podstawowe logi/zgodność kwoty obowiązują w P0; rozszerzone alerty pozostają I-070
+- [x] Powrót przez cancel_url jedynie opuszcza Checkout. Nie zamyka sesji i nie anuluje zamówienia; ponowne wejście odzyskuje tę samą otwartą sesję
 
 **Kryteria akceptacji:**
-- [ ] Sesja tworzy się z poprawną kwotą i pozycjami
-- [ ] Podwójne wywołanie dla tego samego zamówienia → ta sama sesja, nie dwie
-- [ ] Restart między utworzeniem sesji w Stripe i lokalnym zapisem ID odzyskuje tę samą sesję; retry zachowuje identyczne parametry
-- [ ] Pole kwoty spoza kontraktu → 400; kwota sesji pochodzi wyłącznie z zamówienia
-- [ ] Zamówienie w statusie innym niż `PENDING_PAYMENT` → 409
+- [x] Sesja tworzy się z poprawną kwotą i pozycjami
+- [x] Podwójne wywołanie dla tego samego zamówienia → ta sama sesja, nie dwie
+- [x] Restart między utworzeniem sesji w Stripe i lokalnym zapisem ID odzyskuje tę samą sesję; retry zachowuje identyczne parametry
+- [x] Pole kwoty spoza kontraktu → 400; kwota sesji pochodzi wyłącznie z zamówienia
+- [x] Zamówienie w statusie innym niż `PENDING_PAYMENT` → 409
+
+> I-065 ukończone: lokalny payments-service, migracja i API działają przez
+> gateway. Testy PostgreSQL/Redis + HTTP orders + SDK Stripe sprawdzają wyścig,
+> awarię zapisu ID, stały payload/wersję API, okno 25 min, 48 h, IDOR i limity.
+> Rzeczywisty Stripe testowy potwierdził 35 pozycji, 35000 groszy PLN,
+> płatność kartą i odzyskanie tej samej sesji; sesję wygaszono i posprzątano
+> dane testowe bez obciążenia karty. Webhook, potwierdzenie zamówienia i ekrany
+> klienta nadal należą do I-066/I-058/I-103. Szczegóły: docs/payments-service.md.
 
 ---
 

@@ -36,10 +36,12 @@ pozostawia zapisane zamówienie i zdarzenie PENDING z wykładniczym opóźnienie
 Po odzyskaniu Redis trafia do strumienia to samo eventId. Recommendations
 aktualizuje ORDERED niezależnie, jako idempotentną projekcję zdarzenia.
 
-Ten etap nie uruchamia płatności. Ponowna kontrola 48 h przed sesją Stripe
-pozostaje do podłączenia w I-065. I-055 pozostaje częściowe do tego sprawdzenia.
-W I-057 dodano wspólny publisher z DEAD po pięciu próbach i retencją 30 dni;
-DLQ odbiorców i replay nadal wymagają domknięcia. Zob. [outbox.md](outbox.md).
+Ponowna kontrola 48 h przed sesją Stripe jest podłączona w I-065, w osobnym
+payments-service. Testy HTTP sprawdzają granicę 48 h oraz ponowienie po
+nieudanym utworzeniu sesji. Domyka to ostatni punkt I-055.
+W I-057 dodano wspólny publisher, DEAD, retencję, DLQ odbiorców i replay;
+integracja przyszłych zdarzeń płatności oraz grup sagi pozostaje częściowa.
+Zob. [payments-service.md](payments-service.md) i [outbox.md](outbox.md).
 Lista, szczegóły, statusy i historia są opisane poniżej.
 
 Testy integracyjne korzystają z prawdziwego PostgreSQL i Redis oraz prawdziwego

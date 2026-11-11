@@ -1,6 +1,6 @@
 # Publikacja zdarzeń — I-057 (częściowo)
 
-Users, menu, recommendations i orders korzystają z `publishOutbox` w libs/common.
+Users, menu, recommendations, orders i payments korzystają z `publishOutbox` w libs/common.
 Każdy nadal zapisuje zdarzenia w swojej lokalnej bazie PostgreSQL razem z efektem
 domenowym. Nie ma transakcji obejmującej PostgreSQL i Redis.
 
@@ -34,12 +34,12 @@ Nieznane wiadomości starsze niż 31 dni według occurredAt, czasu wpisu Streams
 lub pierwszego błędu nie wykonują handlera: trafiają do trwałej DLQ. Ten sam
 stary event nie wykona efektu ponownie po usunięciu dawnej deduplikacji.
 
-`GET /internal/outbox/metrics` w orders-service, z X-Service-Token, zwraca
+`GET /internal/outbox/metrics` w orders-service i payments-service, z X-Service-Token, zwraca
 `{data:{pending,published,dead}}`. Gateway nie udostępnia tej trasy publicznie.
 Statystyki pochodzą z PostgreSQL, również gdy Redis jest niedostępny.
 
 OUTBOX_PAUSED=true w konfiguracji Compose wstrzymuje publikację i retencję
-wszystkich czterech producentów. Wymaga odtworzenia ich kontenerów z nową
+wszystkich pięciu producentów. Wymaga odtworzenia ich kontenerów z nową
 konfiguracją. API nadal może zapisywać nowe zmiany w PostgreSQL. Flaga dotyczy
 publikacji. EVENT_CONSUMERS_PAUSED=true zatrzymuje odbiorców notifications
 i recommendations (włącznie z invalidacją cache). Skrypt replay sprawdza
@@ -110,7 +110,7 @@ EVENT_CONSUMERS_PAUSED=true i pominąć --pause-workers. Przy błędzie skrypt
 pozostawia workery wstrzymane. Gdy trzeba je wznowić po ręcznym uzgodnieniu:
 
 ```sh
-OUTBOX_PAUSED=false EVENT_CONSUMERS_PAUSED=false docker compose up -d --no-deps --wait users-service menu-service recommendations-service orders-service notifications-service
+OUTBOX_PAUSED=false EVENT_CONSUMERS_PAUSED=false docker compose up -d --no-deps --wait users-service menu-service recommendations-service orders-service payments-service notifications-service
 ```
 
 Rejestr grup obejmuje aktualnych odbiorców, tworzonych od 0-0. Replay odczytuje
@@ -127,9 +127,10 @@ nie nadpisuje istniejącego znacznika. Domyślny limit to 50 000 zdarzeń na źr
 większy wolumen wymaga osobnego uzgodnienia procedury, bez częściowej odbudowy.
 
 CLI wymaga jednej działającej instancji każdego z obecnych workerów. Źródła to
-users/menu/recommendations/orders w lokalnym PostgreSQL z .env. Opcjonalne
+users/menu/recommendations/orders/payments w lokalnym PostgreSQL z .env. Opcjonalne
 REPLAY_USERS_DATABASE_URL, REPLAY_MENU_DATABASE_URL,
-REPLAY_RECOMMENDATIONS_DATABASE_URL i REPLAY_ORDERS_DATABASE_URL nadpisują URL.
+REPLAY_RECOMMENDATIONS_DATABASE_URL, REPLAY_ORDERS_DATABASE_URL i
+REPLAY_PAYMENTS_DATABASE_URL nadpisują URL.
 Redrive notifications obsługuje także REPLAY_NOTIFICATIONS_DATABASE_URL.
 Polecenia pracują w UTC. Dane połączeń nie trafiają do wyjścia ani plików.
 
@@ -140,6 +141,7 @@ trwałość DLQ, redrive i stare duplikaty po retencji. Na środowisku developer
 wykonano wyłącznie dry-run; dane rzeczywistego Redis nie były kasowane.
 
 Mechanizm dla obecnych serwisów jest gotowy. I-057 pozostaje częściowe do
-podłączenia producenta payments po utworzeniu jego lokalnego outboxu i grup
-sagi. Te prace należą do integracji I-065/I-058. Decyzję i ograniczenia opisuje
+atomowego zapisu zdarzeń płatności w I-066 oraz grup sagi w I-058. Payments
+ma już tabelę, publisher, metryki i wpis w replay z I-065; samo istnienie
+adaptera nie zamyka obsługi zdarzeń. Decyzję i ograniczenia opisuje
 [ADR-002](adr/ADR-002-redis-streams-outbox.md).

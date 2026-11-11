@@ -11,6 +11,7 @@ COPY services/notifications-service/package.json ./services/notifications-servic
 COPY services/menu-service/package.json ./services/menu-service/package.json
 COPY services/recommendations-service/package.json ./services/recommendations-service/package.json
 COPY services/orders-service/package.json ./services/orders-service/package.json
+COPY services/payments-service/package.json ./services/payments-service/package.json
 COPY services/users-service/prisma ./services/users-service/prisma
 COPY services/users-service/prisma.config.ts ./services/users-service/prisma.config.ts
 RUN npm ci --ignore-scripts && npm run db:generate --workspace=@nutriplan/users-service && npm prune --omit=dev --ignore-scripts

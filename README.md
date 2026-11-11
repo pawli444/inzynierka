@@ -29,6 +29,12 @@ docker compose ps
 The gateway is available at <http://localhost:8080/health>. Adminer is at
 <http://localhost:8081> and MailHog is at <http://localhost:8025>.
 
+Payments now require a Stripe **test** secret (`STRIPE_SECRET_KEY=sk_test_…`)
+in `.env`. Before starting payments against a new database, generate its Prisma
+client and run `npm run db:migrate:payments`. See
+[`docs/payments-service.md`](docs/payments-service.md) for the Checkout API,
+retry behavior and the remaining webhook/Saga work. SendGrid is not required.
+
 Useful commands:
 
 ```sh
@@ -52,6 +58,7 @@ docker compose -f docker-compose.test.yml up -d --wait
 
 - `services/users-service` — first service scaffold
 - `services/api-gateway` — public API entry point
+- `services/payments-service` — durable Stripe Checkout sessions (I-065)
 - `libs/common` — shared backend infrastructure
 - `libs/contracts` — shared event and DTO schemas
 - `templates/service` — source used by `npm run create-service -- <name> <port>`

@@ -25,6 +25,47 @@ const config = {
 
 const logger = { error() {}, info() {}, warn() {} };
 
+it('authenticates checkout and forwards its JSON body and the verified user to payments', async () => {
+  const upstream = createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+    });
+    req.on('end', () => {
+      res.writeHead(201, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({ path: req.url, userId: req.headers['x-user-id'], body: JSON.parse(raw) }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('Missing port');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, payments: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger,
+    });
+    const path = '/api/v1/payments/checkout';
+    const body = { orderId: 'order-fixture' };
+    await request(app).post(path).send(body).expect(401);
+    const access = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: 'verified-owner' });
+    const response = await request(app)
+      .post(path)
+      .auth(access, { type: 'bearer' })
+      .set('X-User-Id', 'forged')
+      .send(body)
+      .expect(201);
+    expect(response.body).toEqual({ path, userId: 'verified-owner', body });
+  } finally {
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
+});
+
 it('authenticates and proxies the administrator order status route with its JSON body', async () => {
   const upstream = createServer((req, res) => {
     let body = '';

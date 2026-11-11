@@ -5,7 +5,7 @@ import { createSqlAdapter } from '@nutriplan/common';
 // independently of the operator's desktop time zone.
 process.env.TZ = 'UTC';
 
-export const producerNames = ['users', 'menu', 'recommendations', 'orders'] as const;
+export const producerNames = ['users', 'menu', 'recommendations', 'orders', 'payments'] as const;
 export function recoveryDatabase(name: string, env: NodeJS.ProcessEnv = process.env) {
   if (![...producerNames, 'notifications'].includes(name)) throw new Error('Unknown service');
   const explicit = env[`REPLAY_${name.toUpperCase()}_DATABASE_URL`];

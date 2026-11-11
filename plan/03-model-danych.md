@@ -482,7 +482,9 @@ model Payment {
   stripePaymentIntentId String?       @unique
   sessionExpiresAt      DateTime?
   stripeCreateKey       String        @unique // stały klucz utworzenia sesji dla orderId
+  stripeApiVersion      String                // wersja kontraktu również stała dla retry
   sessionCreateRequest  Json                  // niezmienne parametry, w tym expires_at i kwota
+  sessionCreateHash     String                // hash niezależny od kolejności kluczy JSONB
   creationStartedAt     DateTime      @default(now())
   creationRetryUntil    DateTime              // MVP: do 25 min od zamiaru utworzenia
   requiresReview        Boolean       @default(false)

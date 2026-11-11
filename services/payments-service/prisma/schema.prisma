@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PaymentStatus {
+  CREATED
+  PROCESSING
+  SUCCEEDED
+  EXPIRED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id                    String        @id @default(uuid())
+  orderId               String        @unique
+  userId                String
+  stripeSessionId       String?       @unique
+  stripePaymentIntentId String?       @unique
+  sessionExpiresAt      DateTime
+  stripeCreateKey       String        @unique
+  stripeApiVersion      String
+  sessionCreateRequest  Json
+  sessionCreateHash     String
+  creationStartedAt     DateTime       @default(now())
+  creationRetryUntil    DateTime
+  requiresReview        Boolean       @default(false)
+  amountPln             Int
+  currency              String        @default("PLN")
+  status                PaymentStatus @default(CREATED)
+  failureReason         String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  refunds               Refund[]
+
+  @@index([userId, createdAt])
+  @@index([status, sessionExpiresAt])
+}
+
+model Refund {
+  id             String   @id @default(uuid())
+  paymentId      String
+  stripeRefundId String   @unique
+  amountPln      Int
+  reason         String?
+  createdAt      DateTime @default(now())
+  payment        Payment @relation(fields: [paymentId], references: [id])
+}
+
+model ProcessedWebhook {
+  stripeEventId String @id
+  type          String
+  processedAt   DateTime @default(now())
+}
+
+model OutboxEvent {
+  id            String @id @default(uuid())
+  type          String
+  payload       Json
+  aggregateId   String
+  sequence      Int
+  publishedAt   DateTime?
+  attempts      Int @default(0)
+  nextAttemptAt DateTime?
+  lastError     String?
+  status        String @default("PENDING")
+  createdAt     DateTime @default(now())
+
+  @@unique([aggregateId, sequence])
+  @@index([status, nextAttemptAt])
+  @@index([publishedAt])
+}
