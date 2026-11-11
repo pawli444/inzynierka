@@ -2,6 +2,8 @@ import { performance } from 'node:perf_hooks';
 import { AppError, ForbiddenError } from '@nutriplan/common';
 import type { CandidateMeal, OptimizationProfile, OptimizerRules } from '../domain/types.ts';
 import type { PoolSelectionResult } from '../filtering/content-based.ts';
+import { DEFAULT_OPTIMIZER_RULES } from '../evaluation/config.ts';
+import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import { GeneticOptimizer } from './genetic.ts';
 import { GreedyOptimizer } from './greedy.ts';
 import { MilpOptimizer } from './milp.ts';
@@ -123,6 +125,8 @@ export async function optimizeWithCascade(
   const now = dependencies.now ?? performance.now.bind(performance);
   const factory = dependencies.factory ?? createOptimizer;
   const totalTimeLimitMs = options.totalTimeLimitMs ?? 8_000;
+  if (!Number.isFinite(totalTimeLimitMs) || totalTimeLimitMs <= 0)
+    throw new RangeError('totalTimeLimitMs must be positive');
   const fallbackEnabled = options.fallbackEnabled ?? true;
   const configured =
     options.configuredStrategy ?? parseOptimizerStrategy(process.env.OPTIMIZER_STRATEGY);
@@ -135,7 +139,10 @@ export async function optimizeWithCascade(
   const deadline = startedAt + totalTimeLimitMs;
   const attempts: OptimizationAttempt[] = [];
   const pools: Array<{ name: 'TOP_N' | 'FULL'; meals: CandidateMeal[] }> = [
-    { name: 'TOP_N', meals: selection.meals },
+    {
+      name: samePool(selection.meals, selection.fullPool) ? 'FULL' : 'TOP_N',
+      meals: selection.meals,
+    },
   ];
   if (!samePool(selection.meals, selection.fullPool)) {
     pools.push({ name: 'FULL', meals: selection.fullPool });
@@ -164,7 +171,38 @@ export async function optimizeWithCascade(
         timeLimitMs: solverBudgetMs,
         hardTimeoutMs: remainingMs,
       };
-      const result = await optimizer.solve(profile, pool.meals, solverOptions);
+      let result: OptimizerResult;
+      try {
+        result = await optimizer.solve(profile, pool.meals, solverOptions);
+        if (result.plan) {
+          const canonical = new Map(pool.meals.map((meal) => [meal.id, meal]));
+          for (const day of result.plan.days) {
+            for (const item of day.items) {
+              const original = canonical.get(item.meal.id);
+              if (!original || JSON.stringify(original) !== JSON.stringify(item.meal))
+                throw new Error('Optimizer returned a foreign or modified meal');
+            }
+          }
+          const evaluation = evaluatePlan(
+            result.plan,
+            profile,
+            options.rules ?? DEFAULT_OPTIMIZER_RULES,
+          );
+          result = { ...result, evaluation, feasible: evaluation.feasible };
+          if (!evaluation.feasible || !['FEASIBLE', 'OPTIMAL'].includes(result.status))
+            result = { ...result, plan: null, feasible: false, status: 'NO_FEASIBLE_PLAN' };
+        }
+      } catch (error) {
+        result = {
+          algorithm: optimizer.name,
+          status: 'ERROR',
+          plan: null,
+          feasible: false,
+          evaluation: null,
+          solveTimeMs: 0,
+          message: error instanceof Error ? error.message : String(error),
+        };
+      }
       const attempt: OptimizationAttempt = {
         algorithm: result.algorithm,
         pool: pool.name,
@@ -173,6 +211,7 @@ export async function optimizeWithCascade(
       };
       attempts.push(attempt);
       dependencies.log?.({ event: 'optimizer_attempt', attempt });
+      if (now() >= deadline) throw new OptimizerTimeoutError(attempts);
       if (result.feasible && result.plan && result.evaluation?.feasible) {
         return {
           result,

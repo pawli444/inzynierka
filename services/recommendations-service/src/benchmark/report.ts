@@ -350,7 +350,7 @@ export async function readReportInputs(filenames: string[]) {
       rows: rows.length - start,
     });
   }
-  return { report: buildBenchmarkReport(rows), sources };
+  return { report: buildBenchmarkReport(rows), sources, records: rows };
 }
 
 const number = (value: number | null) => (value === null ? '—' : value.toFixed(4));

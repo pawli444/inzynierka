@@ -312,6 +312,12 @@ tego, który algorytm go wygenerował.
 
 **Cel:** rzetelna, statystycznie uzasadniona odpowiedź na pytanie „który algorytm jest lepszy”.
 
+> 2026-11-11: przygotowano analizę sparowanych agregatów instancji (`benchmark:analyze`),
+> Shapiro–Wilk, Wilcoxon, efekt rangowo-dwuseryjny i korektę Holma.
+> [Protokół i uruchomienie](../../benchmarks/analysis-protocol.md).
+> To częściowa implementacja I-039. Checkboxy pozostają otwarte do końcowych
+> pomiarów evaluation oraz oceny rzeczywistych wyników i opracowania wniosków.
+
 **Zadania:**
 - [ ] Finalne uruchomienie narzędzia z I-036 na evaluation po zamrożeniu I-038; 10 scenariuszy × min. 5 instancji × 3 metody × 30 powtórzeń
 - [ ] Osobny przebieg przy 4 s obok podstawowego 10 s; oddzielne agregaty, bez fallbacku i bez strojenia do evaluation

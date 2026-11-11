@@ -208,6 +208,23 @@ describe('benchmark runner', () => {
         split: 'evaluation',
       }),
     ).not.toThrow();
+    const finalConfig: BenchmarkConfig = {
+      ...defaultBenchmarkConfig(),
+      purpose: 'final',
+      split: 'evaluation',
+    };
+    for (const override of [
+      { poolMode: 'top-n' },
+      { timeLimitMs: 1000 },
+      { scenarios: ['S2'] },
+      { configurationId: 'other' },
+      { genetic: { ...finalConfig.genetic, populationSize: 50 } },
+      { rules: { ...finalConfig.rules!, weights: { calories: 0.5, cost: 0.2, macros: 0.3 } } },
+    ] as Partial<BenchmarkConfig>[]) {
+      expect(() => validateBenchmarkConfig({ ...finalConfig, ...override })).toThrow(
+        'Final evaluation requires',
+      );
+    }
     expect(() =>
       validateBenchmarkConfig(config({ purpose: 'watchdog-check', hardTimeoutMs: 1 })),
     ).not.toThrow();

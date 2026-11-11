@@ -1,4 +1,5 @@
 import {
+  DEFAULT_OPTIMIZER_RULES,
   GeneticOptimizer,
   GreedyOptimizer,
   MilpOptimizer,
@@ -16,13 +17,14 @@ import {
 } from '../src/index.ts';
 
 const profile: OptimizationProfile = {
-  targetCalories: 2_000,
-  targetProteinG: 100,
-  targetCarbsG: 250,
-  targetFatG: 60,
+  targetCalories: 400,
+  targetProteinG: 20,
+  targetCarbsG: 50,
+  targetFatG: 10,
   weeklyBudgetPln: 70_000,
   excludedAllergens: [],
 };
+const rules = { ...DEFAULT_OPTIMIZER_RULES, days: 1, slots: ['BREAKFAST'] as const };
 
 const meal = (id: string): CandidateMeal => ({
   id,
@@ -63,7 +65,9 @@ const result = (
   ({
     algorithm,
     status,
-    plan: feasible ? { days: [] } : null,
+    plan: feasible
+      ? { days: [{ day: 1, items: [{ slot: 'BREAKFAST', meal: meal('top') }] }] }
+      : null,
     solveTimeMs: 1,
     feasible,
     evaluation: feasible ? { feasible: true } : null,
@@ -107,13 +111,64 @@ describe('optimizer factory and authorization', () => {
 });
 
 describe('optimization cascade', () => {
+  it('rejects a false feasibility claim from a solver', async () => {
+    const fake = result('MILP', 'FEASIBLE', true);
+    fake.plan = { days: [] };
+    await expect(
+      optimizeWithCascade(
+        profile,
+        selection(true),
+        { configuredStrategy: 'milp', fallbackEnabled: false, rules },
+        { factory: () => new StubOptimizer('MILP', [fake], []) },
+      ),
+    ).rejects.toMatchObject({ code: 'OPTIMIZER_TIMEOUT' });
+  });
+
+  it('stops on proven infeasibility when the initial pool already is full', async () => {
+    const calls: StubOptimizer['calls'] = [];
+    await expect(
+      optimizeWithCascade(
+        profile,
+        selection(true),
+        { configuredStrategy: 'milp', rules },
+        { factory: () => new StubOptimizer('MILP', [result('MILP', 'INFEASIBLE')], calls) },
+      ),
+    ).rejects.toMatchObject({ code: 'OPTIMIZER_INFEASIBLE' });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('recovers from a thrown solver error and refuses a late result', async () => {
+    let clock = 0;
+    const faulty: Optimizer = {
+      name: 'MILP',
+      async solve() {
+        throw new Error('worker failed');
+      },
+    };
+    const working: Optimizer = {
+      name: 'GENETIC',
+      async solve() {
+        clock = 8001;
+        return result('GENETIC', 'FEASIBLE', true);
+      },
+    };
+    await expect(
+      optimizeWithCascade(
+        profile,
+        selection(true),
+        { configuredStrategy: 'milp', rules },
+        { now: () => clock, factory: (strategy) => (strategy === 'milp' ? faulty : working) },
+      ),
+    ).rejects.toMatchObject({ code: 'OPTIMIZER_TIMEOUT' });
+  });
+
   it('returns a feasible primary result without unnecessary fallback', async () => {
     const calls: StubOptimizer['calls'] = [];
     const milp = new StubOptimizer('MILP', [result('MILP', 'FEASIBLE', true)], calls);
     const outcome = await optimizeWithCascade(
       profile,
       selection(),
-      { configuredStrategy: 'milp' },
+      { configuredStrategy: 'milp', rules },
       { factory: () => milp },
     );
     expect(outcome).toMatchObject({ fallbackUsed: false, pool: 'TOP_N' });
@@ -135,7 +190,7 @@ describe('optimization cascade', () => {
     const outcome = await optimizeWithCascade(
       profile,
       selection(),
-      { configuredStrategy: 'milp', totalTimeLimitMs: 8_000 },
+      { configuredStrategy: 'milp', totalTimeLimitMs: 8_000, rules },
       { factory: (strategy) => optimizers[strategy] },
     );
     expect(outcome).toMatchObject({ fallbackUsed: true, pool: 'FULL' });

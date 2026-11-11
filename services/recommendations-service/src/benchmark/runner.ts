@@ -76,6 +76,21 @@ export function validateBenchmarkConfig(config: BenchmarkConfig): void {
     (config.split !== 'evaluation' || config.instancesPerScenario < 5 || config.runs < 30)
   )
     throw new Error('Final evaluation requires evaluation split, >=5 instances and >=30 runs');
+  if (config.purpose === 'final') {
+    const defaults = defaultBenchmarkConfig();
+    if (
+      config.poolMode !== 'full' ||
+      ![4_000, 10_000].includes(config.timeLimitMs) ||
+      JSON.stringify([...config.scenarios].sort()) !==
+        JSON.stringify([...defaults.scenarios].sort()) ||
+      config.configurationId !== defaults.configurationId ||
+      JSON.stringify(config.genetic) !== JSON.stringify(defaults.genetic) ||
+      JSON.stringify(config.rules) !== JSON.stringify(defaults.rules)
+    )
+      throw new Error(
+        'Final evaluation requires S1–S10, full pool, 4s/10s and frozen I-038 configuration',
+      );
+  }
   const ga = config.genetic;
   if (config.rules) {
     const rules = config.rules;

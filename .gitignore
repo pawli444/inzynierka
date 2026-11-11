@@ -8,6 +8,7 @@ benchmarks/instances/
 benchmarks/results*.csv.manifest.json
 benchmarks/pilot/
 benchmarks/report/
+benchmarks/analysis/
 benchmarks/tuning/runs/
 .venv-benchmark/
 __pycache__/
