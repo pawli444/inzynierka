@@ -36,6 +36,7 @@ export const userRegisteredPayloadSchema = z.object({
 });
 
 export const orderCreatedPayloadSchema = z.object({
+  mealPlanId: z.string().uuid(),
   orderId: z.string().uuid(),
   userId: z.string().uuid(),
   amount: z.number().int().nonnegative(),

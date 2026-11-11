@@ -24,6 +24,7 @@ import type { AiProvider } from './ai/groq.ts';
 import { createGroqProvider } from './ai/groq.ts';
 import { AI_DISCLOSURE } from './ai/context.ts';
 import { explainStoredPlan, narratePlan } from './plans/explanation.ts';
+import { acceptPlan, currentPlan, validateOrderPlan } from './plans/lifecycle.ts';
 
 const route =
   (handler: RequestHandler): RequestHandler =>
@@ -79,6 +80,28 @@ export function createRecommendationsApp({
     }),
   );
   app.use('/api/v1/meal-plans', authenticate({ secret: config.jwtSecret }));
+  app.get(
+    '/api/v1/meal-plans/current',
+    route(async (req, res) => {
+      res.json({ data: await currentPlan(db, req.user!.id) });
+    }),
+  );
+  app.post(
+    '/internal/meal-plans/:id/validate-order',
+    route(async (req, res) => {
+      const token = req.get('X-Service-Token') ?? '';
+      if (
+        Buffer.byteLength(token) !== Buffer.byteLength(config.serviceToken) ||
+        !timingSafeEqual(Buffer.from(token), Buffer.from(config.serviceToken))
+      )
+        throw new ForbiddenError();
+      const parsed = z.object({ userId: z.string().uuid() }).strict().safeParse(req.body);
+      if (!parsed.success) throw new ValidationError('Expected userId');
+      res.json({
+        data: await validateOrderPlan(db, config, req.params.id, parsed.data.userId, fetchImpl),
+      });
+    }),
+  );
   app.post(
     '/api/v1/meal-plans/generate',
     createRedisRateLimiter({
@@ -146,6 +169,12 @@ export function createRecommendationsApp({
     route(async (req, res) => {
       await deleteDraftPlan(db, req.params.id, req.user!.id);
       res.sendStatus(204);
+    }),
+  );
+  app.patch(
+    '/api/v1/meal-plans/:id/accept',
+    route(async (req, res) => {
+      res.json({ data: await acceptPlan(db, config, req.params.id, req.user!.id, fetchImpl) });
     }),
   );
   const explanationLimiter = createRedisRateLimiter({

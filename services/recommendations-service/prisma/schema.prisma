@@ -9,6 +9,11 @@ datasource db {
   provider = "postgresql"
 }
 
+model ProcessedEvent {
+  eventId     String   @id
+  processedAt DateTime @default(now())
+}
+
 enum AiRole {
   USER
   ASSISTANT

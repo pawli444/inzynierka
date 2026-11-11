@@ -6,6 +6,8 @@ import { createRecommendationsApp } from './app.ts';
 import { publishPlanEvents } from './outbox.ts';
 import { hostname } from 'node:os';
 import { createCacheInvalidator } from './plans/cache-invalidation.ts';
+import { createOrderProjector } from './plans/order-projection.ts';
+import { archiveOldPlans } from './plans/lifecycle.ts';
 
 const config = loadRecommendationsConfig();
 const logger = createLogger({ service: 'recommendations-service' });
@@ -28,21 +30,38 @@ let publishing = false;
 const invalidate = createCacheInvalidator(redis, `${hostname()}-${process.pid}`, (message) =>
   logger.warn(message),
 );
+const projectOrders = createOrderProjector(db, redis, `${hostname()}-${process.pid}`, (error) =>
+  logger.warn({ err: error }, 'Order projection remains pending'),
+);
+let lastArchive = 0;
 const timer = setInterval(async () => {
   if (publishing) return;
   publishing = true;
   try {
     await publishPlanEvents(db, redis);
     await invalidate();
+    await projectOrders();
   } catch (error) {
     logger.error({ err: error }, 'Plan outbox publication failed');
   } finally {
     publishing = false;
   }
 }, 1000);
+const archiveTimer = setInterval(async () => {
+  if (Date.now() - lastArchive < 3600000) return;
+  lastArchive = Date.now();
+  try {
+    await archiveOldPlans(db);
+  } catch (error) {
+    lastArchive = 0;
+    logger.warn({ err: error }, 'Plan archiving failed');
+  }
+}, 60000);
+archiveTimer.unref();
 timer.unref();
 const shutdown = () => {
   clearInterval(timer);
+  clearInterval(archiveTimer);
   server.close(async () => {
     await Promise.allSettled([db.$disconnect(), closeRedisClient()]);
     process.exit(0);

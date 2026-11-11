@@ -1,0 +1,30 @@
+# I-051 — akceptacja i walidacja oferty
+
+`PATCH /api/v1/meal-plans/:id/accept` wymaga JWT właściciela i statusu DRAFT.
+Ponownie ocenia plan z zapisanymi regułami, pobiera aktualny profil/restrykcje
+i ofertę, sprawdza wersje, ceny, dostępność, alergeny oraz makro. Niepełny lub
+uszkodzony snapshot daje 422 INVALID_MEAL_PLAN. Nieaktualna oferta/profil lub
+przeszły pierwszy dzień daje 409 PLAN_STALE. Awaria zależności daje 503.
+Nie zmieniamy cen ani posiłków; użytkownik musi wygenerować nowy plan.
+
+`POST /internal/meal-plans/:id/validate-order` wymaga X-Service-Token oraz
+`{"userId":"..."}`. Dopuszcza tylko ACCEPTED i zwraca zweryfikowany snapshot
+planu, aktualne wersje i ponownie obliczone metryki. Cena pochodzi ze snapshotu
+porównanego z aktualną ofertą, nie z klienta. Orders-service musi nadal pilnować
+UNIQUE(mealPlanId), idempotencji checkoutu i terminów dostawy (I-055).
+
+`order.created` wymaga mealPlanId, userId i orderId. Konsument Streams zapisuje
+ORDERED i ProcessedEvent w jednej transakcji, a dopiero potem XACK. Powtórki nie
+powielają efektu; pending jest ponawiane, osierocone wpisy przejmowane po 60 s.
+Błędne zdarzenia pozostają pending i są logowane. Zdarzenie nie ustawia statusu
+na DRAFT ani nie reaktywuje ARCHIVED.
+
+`GET /api/v1/meal-plans/current` zwraca aktywny ACCEPTED/ORDERED z zakresem
+zawierającym dzisiejszą datę UTC lub 404. Usuwanie dotyczy tylko DRAFT.
+Archiwizator co godzinę oznacza plany starsze niż 56 dni jako ARCHIVED,
+zachowując wszystkie pozycje i metryki. Pierwsze sprawdzenie następuje w ciągu
+minuty od uruchomienia serwisu.
+
+Testy HTTP pokrywają akceptację, nielegalne ponowienie, zmianę profilu/ceny,
+brak cichej zmiany snapshotu, current, uszkodzony plan, walidację checkoutu,
+Streams, idempotencję projekcji, archiwizację i blokadę usuwania ORDERED.

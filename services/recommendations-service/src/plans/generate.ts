@@ -18,7 +18,7 @@ import { planStartDate, saveGeneratedPlan } from './repository.ts';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import { diagnoseMealPool } from './diagnostics.ts';
 
-const nutrition = z.object({
+export const nutrition = z.object({
   targetCalories: z.number().int().positive(),
   targetProteinG: z.number().int().positive(),
   targetCarbsG: z.number().int().positive(),
@@ -33,7 +33,7 @@ const nutrition = z.object({
     }),
   ),
 });
-const menu = z.object({
+export const menu = z.object({
   menuVersion: z.number().int().positive(),
   meals: z.array(
     z.object({

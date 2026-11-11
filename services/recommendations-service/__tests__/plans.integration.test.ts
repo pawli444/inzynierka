@@ -17,6 +17,8 @@ import { createCacheInvalidator, invalidatePlanCache } from '../src/plans/cache-
 import { performance } from 'node:perf_hooks';
 import { poolUserScope } from '../src/plans/pool-cache.ts';
 import { explainStoredPlan, narratePlan } from '../src/plans/explanation.ts';
+import { archiveOldPlans, applyOrderCreated } from '../src/plans/lifecycle.ts';
+import { createOrderProjector } from '../src/plans/order-projection.ts';
 import {
   saveGeneratedPlan,
   getOwnedPlan,
@@ -96,6 +98,12 @@ beforeAll(async () => {
     await connection.query(
       await readFile(
         new URL('../prisma/migrations/202611110001_meal_plans/migration.sql', import.meta.url),
+        'utf8',
+      ),
+    );
+    await connection.query(
+      await readFile(
+        new URL('../prisma/migrations/202611110003_plan_projection/migration.sql', import.meta.url),
         'utf8',
       ),
     );
@@ -430,6 +438,128 @@ it('stores 35 local meal snapshots, seven consecutive dates, provenance and an o
     type: 'mealplan.generated',
     status: 'PENDING',
   });
+});
+
+it('accepts a current plan, validates its order offer and projects order.created idempotently', async () => {
+  const { app, data, token } = httpFixture();
+  data.weekStart = new Date().toISOString().slice(0, 10);
+  await request(app).get('/api/v1/meal-plans/current').auth(token, { type: 'bearer' }).expect(404);
+  const created = await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  const id = created.body.data.id;
+  await request(app)
+    .post(`/internal/meal-plans/${id}/validate-order`)
+    .set('X-Service-Token', config.serviceToken)
+    .send({ userId: data.userId })
+    .expect(409);
+  await request(app)
+    .patch(`/api/v1/meal-plans/${id}/accept`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  await request(app)
+    .patch(`/api/v1/meal-plans/${id}/accept`)
+    .auth(token, { type: 'bearer' })
+    .expect(409);
+  const current = await request(app)
+    .get('/api/v1/meal-plans/current')
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(current.body.data.id).toBe(id);
+  const verified = await request(app)
+    .post(`/internal/meal-plans/${id}/validate-order`)
+    .set('X-Service-Token', config.serviceToken)
+    .send({ userId: data.userId })
+    .expect(200);
+  expect(verified.body.data.evaluation.totalCost).toBe(35000);
+  const event = {
+    eventId: randomUUID(),
+    type: 'order.created',
+    version: 1,
+    occurredAt: new Date().toISOString(),
+    correlationId: randomUUID(),
+    producer: 'orders-service',
+    payload: {
+      mealPlanId: id,
+      userId: data.userId,
+      orderId: randomUUID(),
+      amount: 35000,
+      currency: 'PLN',
+    },
+  };
+  await redis.xadd('events:order.created', '*', 'event', JSON.stringify(event));
+  await createOrderProjector(db, redis, randomUUID(), (error) => {
+    throw error;
+  })();
+  await applyOrderCreated(db, event);
+  expect((await db.mealPlan.findUniqueOrThrow({ where: { id } })).status).toBe('ORDERED');
+  expect(await db.processedEvent.count({ where: { eventId: event.eventId } })).toBe(1);
+  await request(app).delete(`/api/v1/meal-plans/${id}`).auth(token, { type: 'bearer' }).expect(409);
+});
+
+it('refuses acceptance/order validation after a profile or offer change without changing the snapshot price', async () => {
+  const { app, data, token } = httpFixture();
+  const created = await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  const id = created.body.data.id;
+  data.profileVersion++;
+  const stale = await request(app)
+    .patch(`/api/v1/meal-plans/${id}/accept`)
+    .auth(token, { type: 'bearer' })
+    .expect(409);
+  expect(stale.body.error.code).toBe('PLAN_STALE');
+  data.profileVersion--;
+  await request(app)
+    .patch(`/api/v1/meal-plans/${id}/accept`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  const selectedId = created.body.data.days[0].items[0].mealId;
+  const selectedMeal = data.candidate.days
+    .flatMap((day) => day.items)
+    .find((item) => item.meal.id === selectedId)!.meal;
+  selectedMeal.pricePln++;
+  const changed = await request(app)
+    .post(`/internal/meal-plans/${id}/validate-order`)
+    .set('X-Service-Token', config.serviceToken)
+    .send({ userId: data.userId })
+    .expect(409);
+  expect(changed.body.error.code).toBe('PLAN_STALE');
+  expect((await db.mealPlan.findUniqueOrThrow({ where: { id } })).totalCostPln).toBe(35000);
+});
+
+it('archives old plans without deleting their readable history', async () => {
+  const data = input();
+  data.weekStart = '2020-01-01';
+  const saved = await saveGeneratedPlan(db, data);
+  await archiveOldPlans(db);
+  const stored = await getOwnedPlan(db, saved.id, data.userId);
+  expect(stored.status).toBe('ARCHIVED');
+  expect(stored.days).toHaveLength(7);
+  await expect(deleteDraftPlan(db, saved.id, data.userId)).rejects.toMatchObject({
+    statusCode: 409,
+  });
+});
+
+it('refuses acceptance of a corrupted or incomplete saved plan with 422', async () => {
+  const { app, data, token } = httpFixture();
+  const created = await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  const id = created.body.data.id;
+  const plan = await getOwnedPlan(db, id, data.userId);
+  await db.mealPlanItem.delete({ where: { id: plan.days[0].items[0].id } });
+  const response = await request(app)
+    .patch(`/api/v1/meal-plans/${id}/accept`)
+    .auth(token, { type: 'bearer' })
+    .expect(422);
+  expect(response.body.error.code).toBe('INVALID_MEAL_PLAN');
 });
 
 it('explains plan metrics independently of Groq and rejects invented numerical values in a narrative', async () => {

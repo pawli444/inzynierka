@@ -208,21 +208,29 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 **Cel:** cykl życia planu od szkicu do zamówienia.
 
 **Zadania:**
-- [ ] `PATCH /api/v1/meal-plans/:id/accept` — `DRAFT` → `ACCEPTED`
-- [ ] Akceptacja wymaga `feasible = true` i zachowanej migawki reguł; błędny/niepełny plan → 422
-- [ ] Akceptacja zamraża zawartość; edycja/re-optymalizacja tylko DRAFT lub nowa kopia. Przed akceptacją aktualne wersje profilu i oferty; zmiana → 409 `PLAN_STALE`
-- [ ] `POST /internal/meal-plans/:id/validate-order`: bieżący profil, restrykcje i menu; zgodność wersji, dostępności, cen i C1–C9 → zweryfikowana migawka oferty
-- [ ] Zmiana ceny/składu/alergenów lub utrata wykonalności → 409 `PLAN_STALE` i nowy plan do akceptacji, bez cichej zmiany ceny
-- [ ] Konsument `order.created` ustawia ORDERED idempotentnie jako projekcję; jeden plan → jedno zamówienie egzekwuje orders-service
-- [ ] Maszyna stanów: `DRAFT` → `ACCEPTED` → `ORDERED` → `ARCHIVED`
-- [ ] Automatyczna archiwizacja planów starszych niż 8 tygodni
-- [ ] `GET /api/v1/meal-plans/current` — aktywny plan na bieżący tydzień
-- [ ] Blokada usunięcia planu w statusie `ORDERED`
+- [x] `PATCH /api/v1/meal-plans/:id/accept` — `DRAFT` → `ACCEPTED`
+- [x] Akceptacja wymaga `feasible = true` i zachowanej migawki reguł; błędny/niepełny plan → 422
+- [x] Akceptacja zamraża zawartość; edycja/re-optymalizacja tylko DRAFT lub nowa kopia. Przed akceptacją aktualne wersje profilu i oferty; zmiana → 409 `PLAN_STALE`
+- [x] `POST /internal/meal-plans/:id/validate-order`: bieżący profil, restrykcje i menu; zgodność wersji, dostępności, cen i C1–C9 → zweryfikowana migawka oferty
+- [x] Zmiana ceny/składu/alergenów lub utrata wykonalności → 409 `PLAN_STALE` i nowy plan do akceptacji, bez cichej zmiany ceny
+- [x] Konsument `order.created` ustawia ORDERED idempotentnie jako projekcję; jeden plan → jedno zamówienie egzekwuje orders-service
+- [x] Maszyna stanów: `DRAFT` → `ACCEPTED` → `ORDERED` → `ARCHIVED`
+- [x] Automatyczna archiwizacja planów starszych niż 8 tygodni
+- [x] `GET /api/v1/meal-plans/current` — aktywny plan na bieżący tydzień
+- [x] Blokada usunięcia planu w statusie `ORDERED`
 
 **Kryteria akceptacji:**
-- [ ] Nielegalne przejście statusu → 409
-- [ ] Plan powiązany z zamówieniem nie może zostać usunięty
-- [ ] `current` zwraca 404 przy braku planu, nie pusty obiekt
+- [x] Nielegalne przejście statusu → 409
+- [x] Plan powiązany z zamówieniem nie może zostać usunięty
+- [x] `current` zwraca 404 przy braku planu, nie pusty obiekt
+
+> I-051: API akceptacji/walidacji, kontrola snapshotów i oferty, current,
+> archiwizacja oraz konsument Streams są gotowe. Efekt ORDERED i ProcessedEvent
+> zapisują się atomowo przed XACK. Test odtwarza zdarzenie i nie duplikuje efektu.
+> Unikalność zamówienia w bazie orders-service nadal należy do I-055; projekcja
+> ORDERED nie zastępuje tego zabezpieczenia. Archiwizacja zachowuje historię,
+> nie reaktywuje jej opóźnione zdarzenie. Current obejmuje ACCEPTED/ORDERED,
+> których siedmiodniowy zakres zawiera bieżącą datę UTC.
 
 ---
 
