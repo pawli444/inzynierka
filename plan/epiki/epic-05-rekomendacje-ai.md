@@ -84,17 +84,28 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 **Cel:** ograniczenie kosztownych obliczeń i wywołań między serwisami.
 
 **Zadania:**
-- [ ] Cache puli po CBF: hash całego profilu żywieniowego i restrykcji + aktualna menuVersion + wersja konfiguracji doboru + poolSeed; TTL 30 min
-- [ ] Cache wektora preferencji użytkownika
+- [x] Cache puli po CBF: hash całego profilu żywieniowego i restrykcji + aktualna menuVersion + wersja konfiguracji doboru + poolSeed; TTL 30 min
+- [x] Cache wektora preferencji użytkownika
 - [ ] Zmiana profilu lub restrykcji zwiększa profileVersion i publikuje `user.profile.updated`; każda zmiana oferty zwiększa menuVersion w P0, niezależnie od I-026
 - [ ] Zdarzenia unieważniają cache pomocniczo; świeżość sprawdza się przez aktualne wersje, nie przez obietnicę natychmiastowego doręczenia
 - [ ] Stale-while-revalidate wyłącznie jako późniejszy podgląd oznaczonego szkicu; nie omija ponownej walidacji akceptacji i zamówienia
-- [ ] Metryka trafień/chybień cache
+- [x] Metryka trafień/chybień cache
 
 **Kryteria akceptacji:**
 - [ ] Drugie generowanie planu dla tego samego profilu jest mierzalnie szybsze
 - [ ] Zmiana profilu/restrykcji/menu uniemożliwia użycie starej puli jako aktualnej, także przy opóźnionym zdarzeniu invalidacji
 - [ ] Wyłączenie Redis nie wywraca serwisu (degradacja do trybu bez cache)
+
+> Część I-047: cache puli i wektora jest podłączony do generacji, TTL 30 min.
+> Seed puli jest stabilny dla użytkownika oraz wersji profilu/menu i reguł.
+> Klucz obejmuje pełny profil, reguły, profileVersion, menuVersion i wersję CBF.
+> Trafienie odtwarza posiłki ze świeżej migawki menu, nie z zapisanych wartości
+> odżywczych/cen. Odczyt bieżącej wersji oferty nadal jest obowiązkowy. Błędy
+> cache i uszkodzony wpis powodują ponowne obliczenie; logi mają hit/miss/error.
+> Pozostają konsument zdarzeń invalidacji, pomiar przyspieszenia oraz pełna
+> degradacja przy awarii Redis (limiter generacji i gateway nadal go wymagają).
+> I-047 pozostaje częściowe; istniejący kod wersjonowania w innych serwisach
+> nie jest podstawą do zamknięcia niezrealizowanych zadań tego epiku.
 
 ---
 

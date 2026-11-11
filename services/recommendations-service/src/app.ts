@@ -32,6 +32,7 @@ export function createRecommendationsApp({
   redis,
   fetchImpl,
   optimize,
+  cacheMetric,
 }: GenerateDependencies & {
   config: RecommendationsConfig;
   redis: Redis;
@@ -84,7 +85,7 @@ export function createRecommendationsApp({
       if (!parsed.success)
         throw new ValidationError('Expected weekStart (YYYY-MM-DD) and optional algorithm');
       const plan = await generatePlan(
-        { db, config, fetchImpl, optimize },
+        { db, config, fetchImpl, optimize, cache: redis, cacheMetric },
         {
           userId: req.user!.id,
           role: req.user!.role as 'CLIENT' | 'ADMIN' | 'COURIER',
@@ -139,15 +140,13 @@ export function createRecommendationsApp({
       error instanceof AppError &&
       ['SERVICE_UNAVAILABLE', 'OPTIMIZER_TIMEOUT'].includes(error.code)
     ) {
-      res
-        .status(error.statusCode)
-        .json({
-          error: {
-            code: error.code,
-            message: error.message,
-            correlationId: req.correlationId ?? null,
-          },
-        });
+      res.status(error.statusCode).json({
+        error: {
+          code: error.code,
+          message: error.message,
+          correlationId: req.correlationId ?? null,
+        },
+      });
       return;
     }
     next(error);

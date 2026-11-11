@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import {
   AppError,
@@ -11,7 +11,8 @@ import { MEAL_SLOTS, type OptimizationProfile } from '../domain/types.ts';
 import type { RecommendationsConfig } from '../config/http.ts';
 import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
 import { loadOptimizerRules } from '../evaluation/config.ts';
-import { selectMealPool, assertMealPoolReady } from '../filtering/content-based.ts';
+import { assertMealPoolReady } from '../filtering/content-based.ts';
+import { cachedMealPool, type PoolCache } from './pool-cache.ts';
 import { optimizeWithCascade, type OptimizerStrategy } from '../optimizers/strategy.ts';
 import { planStartDate, saveGeneratedPlan } from './repository.ts';
 import type { PrismaClient } from '../generated/prisma/client.ts';
@@ -54,6 +55,8 @@ const menu = z.object({
 });
 
 export interface GenerateDependencies {
+  cache?: PoolCache;
+  cacheMetric?: (event: 'hit' | 'miss' | 'error') => void;
   db: PrismaClient;
   config: Pick<RecommendationsConfig, 'serviceToken' | 'usersUrl' | 'menuUrl'>;
   fetchImpl?: typeof fetch;
@@ -61,7 +64,14 @@ export interface GenerateDependencies {
 }
 
 export async function generatePlan(
-  { db, config, fetchImpl = fetch, optimize = optimizeWithCascade }: GenerateDependencies,
+  {
+    db,
+    config,
+    fetchImpl = fetch,
+    optimize = optimizeWithCascade,
+    cache,
+    cacheMetric,
+  }: GenerateDependencies,
   input: {
     userId: string;
     role: 'ADMIN' | 'CLIENT' | 'COURIER';
@@ -130,7 +140,9 @@ export async function generatePlan(
     dislikedIngredientCodes: restrictions('DISLIKED_INGREDIENT'),
   };
   const rules = loadOptimizerRules();
-  const poolSeed = randomUUID();
+  const poolSeed = createHash('sha256')
+    .update(JSON.stringify([input.userId, source.profileVersion, catalog.data.menuVersion, rules]))
+    .digest('hex');
   const meals = catalog.data.meals.map((meal) => ({
     ...meal,
     allergenCodes: meal.allergens,
@@ -138,11 +150,19 @@ export async function generatePlan(
   }));
   diagnoseMealPool(meals, profile, rules);
   const pool = assertMealPoolReady(
-    selectMealPool(meals, profile, {
-      seed: poolSeed,
-      poolVersion: catalog.data.menuVersion,
-      rules,
-    }),
+    await cachedMealPool(
+      {
+        userId: input.userId,
+        profileVersion: source.profileVersion,
+        menuVersion: catalog.data.menuVersion,
+        profile,
+        rules,
+        meals,
+        seed: poolSeed,
+      },
+      cache,
+      cacheMetric,
+    ),
   );
   checkDeadline();
   const remaining = deadline - Date.now() - 750;
@@ -176,19 +196,24 @@ export async function generatePlan(
   checkDeadline();
   if (!outcome.result.plan || !outcome.result.feasible)
     throw new AppError('No feasible plan', { statusCode: 504, code: 'OPTIMIZER_TIMEOUT' });
-  return saveGeneratedPlan(db, {
-    userId: input.userId,
-    weekStart: input.weekStart,
-    candidate: outcome.result.plan,
-    profile,
-    rules,
-    profileVersion: source.profileVersion,
-    menuVersion: catalog.data.menuVersion,
-    configurationId: OPTIMIZER_DEFAULTS.configurationId,
-    poolSeed,
-    algorithm: outcome.result.algorithm,
-    solveTimeMs: outcome.result.solveTimeMs,
-    deadlineAtMs: deadline,
-    correlationId: input.correlationId,
-  });
+  try {
+    return await saveGeneratedPlan(db, {
+      userId: input.userId,
+      weekStart: input.weekStart,
+      candidate: outcome.result.plan,
+      profile,
+      rules,
+      profileVersion: source.profileVersion,
+      menuVersion: catalog.data.menuVersion,
+      configurationId: OPTIMIZER_DEFAULTS.configurationId,
+      poolSeed,
+      algorithm: outcome.result.algorithm,
+      solveTimeMs: outcome.result.solveTimeMs,
+      deadlineAtMs: deadline,
+      correlationId: input.correlationId,
+    });
+  } catch (error) {
+    checkDeadline();
+    throw error;
+  }
 }

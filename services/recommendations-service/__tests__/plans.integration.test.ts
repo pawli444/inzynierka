@@ -156,10 +156,12 @@ function httpFixture({
       ),
     });
   }) as typeof fetch;
+  const cacheEvents: string[] = [];
   const app = createRecommendationsApp({
     db,
     config,
     redis,
+    cacheMetric: (event) => cacheEvents.push(event),
     fetchImpl,
     optimize:
       optimize ??
@@ -167,7 +169,7 @@ function httpFixture({
         optimizeWithCascade(profile, selection, { ...options, configuredStrategy: 'greedy' })),
   });
   const token = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: data.userId });
-  return { app, data, token };
+  return { app, data, token, cacheEvents };
 }
 
 it('generates and retrieves a plan through HTTP and publishes a valid event to Redis Streams', async () => {
@@ -268,6 +270,17 @@ it('returns a useful budget diagnosis over HTTP without running a solver or crea
   expect(response.body.error.details.minimumBudgetPln).toBe(28000);
   expect(solverCalled).toBe(false);
   expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
+});
+
+it('reuses a cached CBF pool on the second HTTP generation with the same profile and current menu', async () => {
+  const { app, data, token, cacheEvents } = httpFixture();
+  for (let i = 0; i < 2; i++)
+    await request(app)
+      .post('/api/v1/meal-plans/generate')
+      .auth(token, { type: 'bearer' })
+      .send({ weekStart: data.weekStart })
+      .expect(201);
+  expect(cacheEvents).toEqual(['miss', 'hit']);
 });
 
 it('stores 35 local meal snapshots, seven consecutive dates, provenance and an outbox event', async () => {

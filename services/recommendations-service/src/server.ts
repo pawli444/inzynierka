@@ -8,8 +8,17 @@ import { publishPlanEvents } from './outbox.ts';
 const config = loadRecommendationsConfig();
 const logger = createLogger({ service: 'recommendations-service' });
 const db = createRecommendationsDatabase(config.databaseUrl);
-const redis = getRedisClient(config.redisUrl, { logger, enableOfflineQueue: false });
-const app = createRecommendationsApp({ db, config, redis });
+const redis = getRedisClient(config.redisUrl, {
+  logger,
+  enableOfflineQueue: false,
+  commandTimeout: 250,
+});
+const app = createRecommendationsApp({
+  db,
+  config,
+  redis,
+  cacheMetric: (event) => logger.info({ event: `pool_cache_${event}` }, 'Meal pool cache'),
+});
 const server = app.listen(config.port, () =>
   logger.info({ port: config.port }, 'recommendations-service listening'),
 );
