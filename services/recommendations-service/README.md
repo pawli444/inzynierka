@@ -40,3 +40,8 @@ Brak profilu daje 422, cudzy plan 403, zmiana profilu/menu podczas generowania
 Generacja ma budżet 8 sekund, gateway 12 sekund. Algorytm otrzymuje czas
 pozostały po pobraniu danych, z rezerwą na sprawdzenie wersji i zapis.
 Akceptacja planu i checkout należą do kolejnych zadań; obecnie generacja tworzy DRAFT.
+
+Diagnostyka przed solverem zwraca 422 z kodem `INSUFFICIENT_MEALS`,
+`CALORIE_TARGET_UNREACHABLE` lub `BUDGET_TOO_LOW` i konkretną sugestią w `details`.
+`minimumBudgetPln` jest w groszach i stanowi dolną granicę — poprawne makro może
+wymagać większej kwoty. System nie zmienia sam celu, alergii, budżetu ani tolerancji.

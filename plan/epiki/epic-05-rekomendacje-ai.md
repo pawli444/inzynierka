@@ -56,17 +56,24 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 **Cel:** użytkownik z restrykcyjnym profilem dostaje konkretną podpowiedź, nie błąd.
 
 **Zadania:**
-- [ ] Diagnostyka przyczyny: za mała pula po filtrach / za wąski korytarz kaloryczny / za niski budżet
-- [ ] Odpowiedź 422 z kodem (`INSUFFICIENT_MEALS`, `CALORIE_TARGET_UNREACHABLE`, `BUDGET_TOO_LOW`) i sugestią naprawy
-- [ ] Brak automatycznego rozluźniania C1–C9; domyślny korytarz ±8% we wszystkich warstwach
-- [ ] Sugestia zmiany budżetu/preferencji wymaga świadomej edycji profilu i nowej generacji
-- [ ] Niedopuszczalny kandydat może zostać zapisany wyłącznie w danych badawczych; nie jest planem do akceptacji ani zamówienia
-- [ ] Timeout lub niepowodzenie heurystyki bez dowodu niewykonalności → 504 `OPTIMIZER_TIMEOUT`; dowiedziony brak rozwiązania → 422
+- [x] Diagnostyka przyczyny: za mała pula po filtrach / za wąski korytarz kaloryczny / za niski budżet
+- [x] Odpowiedź 422 z kodem (`INSUFFICIENT_MEALS`, `CALORIE_TARGET_UNREACHABLE`, `BUDGET_TOO_LOW`) i sugestią naprawy
+- [x] Brak automatycznego rozluźniania C1–C9; domyślny korytarz ±8% we wszystkich warstwach
+- [x] Sugestia zmiany budżetu/preferencji wymaga świadomej edycji profilu i nowej generacji
+- [x] Niedopuszczalny kandydat może zostać zapisany wyłącznie w danych badawczych; nie jest planem do akceptacji ani zamówienia
+- [x] Timeout lub niepowodzenie heurystyki bez dowodu niewykonalności → 504 `OPTIMIZER_TIMEOUT`; dowiedziony brak rozwiązania → 422
 
 **Kryteria akceptacji:**
-- [ ] Profil 2200 kcal + budżet 100 zł przy cenach ≥8 zł i 35 slotach → 422 `BUDGET_TOO_LOW`
-- [ ] Komunikat wskazuje działanie („zwiększ budżet do min. X zł”)
-- [ ] Żadna ścieżka awaryjna nie dopuszcza naruszenia C1–C9 do zamówienia
+- [x] Profil 2200 kcal + budżet 100 zł przy cenach ≥8 zł i 35 slotach → 422 `BUDGET_TOO_LOW`
+- [x] Komunikat wskazuje działanie („zwiększ budżet do min. X zł”)
+- [x] Żadna ścieżka awaryjna nie dopuszcza naruszenia C1–C9 do zamówienia
+
+> I-046: diagnostyka działa przed solverem na pełnej puli po filtrach twardych.
+> Dolna granica kosztu uwzględnia limit powtórzeń; granice kcal są warunkiem
+> koniecznym, nigdy obietnicą wykonalności. Testy obejmują oba krańce korytarza,
+> alergeny, brak mutacji danych oraz HTTP 422 z minimum 280 zł, bez wywołania
+> solvera i bez zapisu planu. Zapis planu nadal niezależnie egzekwuje C1–C9;
+> checkout będzie korzystać z osobnej walidacji w I-051 i orders-service.
 
 ---
 

@@ -15,6 +15,7 @@ import { selectMealPool, assertMealPoolReady } from '../filtering/content-based.
 import { optimizeWithCascade, type OptimizerStrategy } from '../optimizers/strategy.ts';
 import { planStartDate, saveGeneratedPlan } from './repository.ts';
 import type { PrismaClient } from '../generated/prisma/client.ts';
+import { diagnoseMealPool } from './diagnostics.ts';
 
 const nutrition = z.object({
   targetCalories: z.number().int().positive(),
@@ -130,16 +131,18 @@ export async function generatePlan(
   };
   const rules = loadOptimizerRules();
   const poolSeed = randomUUID();
+  const meals = catalog.data.meals.map((meal) => ({
+    ...meal,
+    allergenCodes: meal.allergens,
+    ingredientCodes: meal.ingredients.map((ingredient) => ingredient.code),
+  }));
+  diagnoseMealPool(meals, profile, rules);
   const pool = assertMealPoolReady(
-    selectMealPool(
-      catalog.data.meals.map((meal) => ({
-        ...meal,
-        allergenCodes: meal.allergens,
-        ingredientCodes: meal.ingredients.map((ingredient) => ingredient.code),
-      })),
-      profile,
-      { seed: poolSeed, poolVersion: catalog.data.menuVersion, rules },
-    ),
+    selectMealPool(meals, profile, {
+      seed: poolSeed,
+      poolVersion: catalog.data.menuVersion,
+      rules,
+    }),
   );
   checkDeadline();
   const remaining = deadline - Date.now() - 750;

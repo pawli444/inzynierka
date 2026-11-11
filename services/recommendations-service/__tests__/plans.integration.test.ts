@@ -111,13 +111,21 @@ function httpFixture({
   menuOffline = false,
   stale = false,
   optimize,
+  weeklyBudgetPln,
+  mealPricePln,
 }: {
   missingProfile?: boolean;
   menuOffline?: boolean;
   stale?: boolean;
   optimize?: typeof optimizeWithCascade;
+  weeklyBudgetPln?: number;
+  mealPricePln?: number;
 } = {}) {
   const data = input();
+  if (weeklyBudgetPln !== undefined) data.profile.weeklyBudgetPln = weeklyBudgetPln;
+  if (mealPricePln !== undefined)
+    for (const day of data.candidate.days)
+      for (const item of day.items) item.meal.pricePln = mealPricePln;
   let versionReads = 0;
   const fetchImpl = (async (resource: string | URL | Request) => {
     const url = new URL(String(resource));
@@ -237,6 +245,28 @@ it('rolls back an expired generation instead of saving a late plan', async () =>
   await expect(
     saveGeneratedPlan(db, { ...data, deadlineAtMs: Date.now() - 1 }),
   ).rejects.toMatchObject({ statusCode: 504 });
+  expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
+});
+
+it('returns a useful budget diagnosis over HTTP without running a solver or creating a plan', async () => {
+  let solverCalled = false;
+  const { app, data, token } = httpFixture({
+    weeklyBudgetPln: 10000,
+    mealPricePln: 800,
+    optimize: async () => {
+      solverCalled = true;
+      throw new Error('Must not run');
+    },
+  });
+  const response = await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(422);
+  expect(response.body.error.code).toBe('BUDGET_TOO_LOW');
+  expect(response.body.error.message).toContain('280.00');
+  expect(response.body.error.details.minimumBudgetPln).toBe(28000);
+  expect(solverCalled).toBe(false);
   expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
 });
 
