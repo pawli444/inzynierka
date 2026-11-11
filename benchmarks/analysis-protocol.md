@@ -3,6 +3,20 @@
 Stan: narzędzie analizy przygotowane; końcowe pomiary i wnioski nie są jeszcze wykonane.
 Konfiguracja zamrożona w I-038: `i038-4e1e081836dd`.
 
+Automatyczne wykonanie obu przebiegów oraz raportów, po zapisaniu kodu w commicie:
+
+```sh
+npm run benchmark:final -- --out benchmarks/analysis/study-i039-v1 --detach
+```
+
+Proces działa w tle na tym komputerze. `study.json` zawiera PID, bieżący etap,
+ukończone etapy i ewentualny błąd; `study.log` zawiera postęp runnera. Dane trafiają
+do CSV oraz PostgreSQL. Skrypt wymaga 4500 pomiarów bez ERROR w każdym przebiegu
+i stałej wersji źródeł. Po awarii zachowuje ukończone wyniki; ponowny start wymaga
+nowego katalogu. Przerwanego przebiegu nie uznaje za ukończony. Do zakończenia
+badania komputer/WSL i baza muszą pozostać uruchomione. Proces nie wykonuje
+automatycznie commitów ani nie zamyka I-039 — interpretacja wyników jest kolejnym krokiem.
+
 ## Dwa odrębne przebiegi
 
 Każdy obejmuje S1–S10 × 5 niezależnych instancji × 3 metody × 30 prób = 4500
@@ -69,6 +83,31 @@ ponowione indeksy prób tych samych instancji w wielu sesjach.
 To przygotowanie I-039, nie wybór zwycięzcy I-040. Ograniczenia obejmują
 syntetyczne menu ze świadkami wykonalności, małą liczbę niezależnych instancji,
 warunkową ocenę jakości i wpływ procesów działających na komputerze.
+
+## Ustalenia przed evaluation do późniejszej decyzji I-040
+
+Przed obejrzeniem evaluation ustalamy normalizację wymaganą przez §4.7 planu.
+Porównanie do wdrożenia dotyczy MILP i GA przy 4 s; greedy pozostaje baseline.
+Najpierw wygrywa wyższy odsetek poprawnych planów, uśredniony równo po
+instancjach i scenariuszach wykonalnych (bez S8). Przy remisie użyjemy punktów
+50% jakość Z, 30% czas p95, 10% powtarzalność Z i 10% różnorodność.
+
+Dla każdej instancji liczymy medianę Z, p95 czasu, odchylenie standardowe Z
+oraz medianę diversityScore. Jakość/powtarzalność/różnorodność liczymy z
+poprawnych wyników. Czas obejmuje wszystkie próby: worker-wall, a w razie
+watchdog jego oznaczony czas zewnętrzny (koszt oczekiwania użytkownika).
+Nie mieszamy tej miary aplikacyjnej ze statystykami czasu solvera.
+
+Każdą metrykę normalizujemy min–max między dwiema metodami na tej samej
+instancji: dla minimalizowanych `(max-x)/(max-min)`, dla różnorodności
+`(x-min)/(max-min)`. Przy dokładnym remisie oba wyniki otrzymują 0,5.
+Brak poprawnego planu daje 0 punktów jakości, powtarzalności i różnorodności;
+pojedynczy poprawny wynik daje 0 punktów powtarzalności (brak estymaty).
+Jeżeli tylko jedna metoda ma określoną metrykę, otrzymuje 1, a brakująca 0.
+Następnie uśredniamy punkty instancji, potem scenariuszy i stosujemy powyższe
+wagi. Raport pokaże także surowe metryki, ponieważ normalizacja dwóch metod
+nie oddaje wielkości różnic. Dokładny remis punktów oznacza brak przewagi;
+pozostaje dotychczasowa strategia do czasu opisania decyzji w ADR-008.
 
 Dokumentacja metod: [SciPy Wilcoxon](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wilcoxon.html),
 [SciPy Shapiro](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.shapiro.html).

@@ -33,6 +33,7 @@
     "benchmark:report": "node --import tsx scripts/benchmark-report.ts",
     "benchmark:analyze": "node --import tsx scripts/benchmark-analyze.ts",
     "benchmark:analyze:test": ".venv-benchmark/bin/python scripts/test-benchmark-analysis.py",
+    "benchmark:final": "node --import tsx scripts/final-study.ts",
     "benchmark:tune": "node --import tsx scripts/tune-genetic.ts",
     "benchmark:tune:report": "node --import tsx scripts/report-tuning.ts",
     "benchmark:report:setup": "python3 -m venv --without-pip .venv-benchmark && python3 -m pip --python .venv-benchmark/bin/python install -r benchmarks/requirements-report.txt",

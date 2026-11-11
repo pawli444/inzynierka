@@ -317,6 +317,9 @@ tego, który algorytm go wygenerował.
 > [Protokół i uruchomienie](../../benchmarks/analysis-protocol.md).
 > To częściowa implementacja I-039. Checkboxy pozostają otwarte do końcowych
 > pomiarów evaluation oraz oceny rzeczywistych wyników i opracowania wniosków.
+> Dodano `benchmark:final`: sekwencyjne pomiary 4 s/10 s, kontrolę kompletności,
+> raporty i analizę, z trwałym statusem oraz logiem. Przed evaluation zapisano
+> również regułę normalizacji punktów wymaganą przez §4.7; I-040 pozostaje otwarte.
 
 **Zadania:**
 - [ ] Finalne uruchomienie narzędzia z I-036 na evaluation po zamrożeniu I-038; 10 scenariuszy × min. 5 instancji × 3 metody × 30 powtórzeń
