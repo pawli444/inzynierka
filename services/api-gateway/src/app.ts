@@ -19,6 +19,7 @@ import type { GatewayConfig } from './config/env.ts';
 const routes = [
   { prefix: '/api/v1/admin/users', service: 'users' },
   { prefix: '/api/v1/admin/meals', service: 'menu' },
+  { prefix: '/api/v1/admin/orders', service: 'orders' },
   { prefix: '/api/v1/auth', service: 'users' },
   { prefix: '/api/v1/users', service: 'users' },
   { prefix: '/api/v1/meals', service: 'menu' },

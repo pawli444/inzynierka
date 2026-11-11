@@ -42,6 +42,7 @@ model Order {
   updatedAt       DateTime    @updatedAt
   items           OrderItem[]
   history         OrderStatusHistory[]
+  completedDeliveries CompletedDelivery[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, status])
@@ -67,8 +68,23 @@ model OrderStatusHistory {
   from      OrderStatus?
   to        OrderStatus
   reason    String?
+  sequence  Int @default(1)
+  actorId   String?
+  sourceEventId String?
   createdAt DateTime    @default(now())
   order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, sequence])
+}
+
+model CompletedDelivery {
+  deliveryId   String @id
+  orderId      String
+  deliveryDate DateTime @db.Date
+  deliveredAt  DateTime
+  order        Order @relation(fields: [orderId], references: [id])
+
+  @@unique([orderId, deliveryDate])
 }
 
 model OutboxEvent {

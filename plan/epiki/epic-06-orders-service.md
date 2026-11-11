@@ -51,19 +51,28 @@ zamówienia i koordynacja sagi płatniczej.
 **Cel:** kontrolowany, audytowalny cykl życia zamówienia.
 
 **Zadania:**
-- [ ] Definicja dozwolonych przejść wg [03-model-danych.md §3.4](../03-model-danych.md)
-- [ ] Funkcja `transition(order, to, reason)` walidująca przejście
-- [ ] Zapis każdej zmiany w `OrderStatusHistory` (from, to, reason, timestamp)
-- [ ] Nielegalne przejście → 409 z kodem `INVALID_STATE_TRANSITION`
-- [ ] Publikacja zdarzeń przy zmianach statusu
-- [ ] `GET /api/v1/orders/:id/history`
-- [ ] Podstawowy `PATCH /api/v1/admin/orders/:id/status` i prosty formularz administracyjny do CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY w P0, bez dashboardu z I-061
-- [ ] CANCELLED wyłącznie po potwierdzeniu payment.expired; DELIVERED wyłącznie po wszystkich różnych deliveryId/dniach, nie po ręcznym ustawieniu statusu
+- [x] Definicja dozwolonych przejść wg [03-model-danych.md §3.4](../03-model-danych.md)
+- [x] Funkcja `transition(order, to, reason)` walidująca przejście
+- [x] Zapis każdej zmiany w `OrderStatusHistory` (from, to, reason, timestamp)
+- [x] Nielegalne przejście → 409 z kodem `INVALID_STATE_TRANSITION`
+- [x] Publikacja zdarzeń przy zmianach statusu
+- [x] `GET /api/v1/orders/:id/history`
+- [x] Podstawowy `PATCH /api/v1/admin/orders/:id/status` i prosty formularz administracyjny do CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY w P0, bez dashboardu z I-061
+- [x] CANCELLED wyłącznie po potwierdzeniu payment.expired; DELIVERED wyłącznie po wszystkich różnych deliveryId/dniach, nie po ręcznym ustawieniu statusu
 
 **Kryteria akceptacji:**
-- [ ] Test pokrywający **wszystkie** legalne przejścia
-- [ ] Test odrzucający min. 5 nielegalnych przejść (np. `DELIVERED` → `PENDING_PAYMENT`)
-- [ ] Historia zawiera pełen ślad audytowy zamówienia
+- [x] Test pokrywający **wszystkie** legalne przejścia
+- [x] Test odrzucający min. 5 nielegalnych przejść (np. `DELIVERED` → `PENDING_PAYMENT`)
+- [x] Historia zawiera pełen ślad audytowy zamówienia
+
+> I-056: maszyna stanów i strażnicy wszystkich sześciu przejść MVP są gotowi.
+> Historia, status i outbox zapisują się atomowo; kolejność wyznaczają sequence,
+> a aktualizacja warunkowa chroni przed wyścigami. Formularz TSX na
+> /admin/orders/status pokazuje wyłącznie dozwolony następny etap.
+> Sprawdzono HTTP, uprawnienia, konflikty, rollback i Chromium desktop/mobile.
+> Nie zamyka to I-058: konsument płatności i zapisywanie potwierdzeń dostaw
+> zostają do podłączenia w sadze. REFUNDED oraz anulowanie opłaconego zamówienia
+> to rozszerzenie I-068, wyłączone z przejść podstawowego MVP.
 
 ---
 

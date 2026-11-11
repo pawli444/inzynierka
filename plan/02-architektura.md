@@ -84,7 +84,8 @@ Docker i chronione nagłówkiem `X-Service-Token`.
 |---|---|---|---|
 | `user.registered` | users | notifications | `{userId, email, firstName}` |
 | `user.profile.updated` | users | recommendations | `{userId, targetCalories, macros}` |
-| `order.created` | orders | recommendations, notifications | `{orderId, planId, userId, amount, currency}` |
+| `order.created` | orders | recommendations, notifications | `{orderId, mealPlanId, userId, amount, currency}` |
+| `order.status.changed` | orders | odbiorcy zmian operacyjnych | `{orderId, userId, from, to, reason, actorId?, sourceEventId?}` |
 | `payment.succeeded` | payments | orders, notifications | `{orderId, paymentId, sessionId, amount, currency, paidAt}` |
 | `payment.failed` | payments | notifications | `{orderId, sessionId, reason}` — nieudana próba, bez anulowania zamówienia |
 | `payment.expired` | payments | orders, notifications | `{orderId, sessionId, expiredAt}` — potwierdzone wygaśnięcie sesji |

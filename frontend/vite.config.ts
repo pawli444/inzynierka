@@ -34,9 +34,18 @@ export default defineConfig({
       ),
       'react-router-dom': resolvePackage('react-router-dom/dist/index.js'),
       'react-router': resolvePackage('react-router/dist/index.js'),
+      'lucide-react': resolvePackage('lucide-react/dist/esm/lucide-react.js'),
     },
     server: {
-      deps: { inline: ['@testing-library/react', 'react-dom', 'react-router-dom', 'react-router'] },
+      deps: {
+        inline: [
+          '@testing-library/react',
+          'react-dom',
+          'react-router-dom',
+          'react-router',
+          '@tanstack/react-query',
+        ],
+      },
     },
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

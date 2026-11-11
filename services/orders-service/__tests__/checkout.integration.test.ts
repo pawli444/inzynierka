@@ -10,6 +10,7 @@ import { ordersDatabaseUrl } from '../../../scripts/orders-database.ts';
 import { createOrdersDatabase } from '../src/database.ts';
 import { createOrdersApp } from '../src/app.ts';
 import { publishOrderEvents } from '../src/outbox.ts';
+import { transition } from '../src/states.ts';
 import { assertDeliveryLeadTime } from '../src/checkout.ts';
 import { createRecommendationsDatabase } from '../../recommendations-service/src/database.ts';
 import { createRecommendationsApp } from '../../recommendations-service/src/app.ts';
@@ -31,7 +32,7 @@ const db = createOrdersDatabase(base.toString());
 base.searchParams.set('schema', recoSchema);
 const recoDb = createRecommendationsDatabase(base.toString());
 const redis = createRedisClient(
-  `redis://:${process.env.TEST_REDIS_PASSWORD ?? 'test-only-password'}@127.0.0.1:${process.env.TEST_REDIS_PORT ?? '6380'}`,
+  `redis://:${process.env.TEST_REDIS_PASSWORD ?? 'test-only-password'}@127.0.0.1:${process.env.TEST_REDIS_PORT ?? '6380'}/2`,
 );
 const config = {
   port: 3003,
@@ -52,6 +53,12 @@ beforeAll(async () => {
     await connection.query(
       await readFile(
         new URL('../prisma/migrations/202611110001_orders/migration.sql', import.meta.url),
+        'utf8',
+      ),
+    );
+    await connection.query(
+      await readFile(
+        new URL('../prisma/migrations/202611110002_order_states/migration.sql', import.meta.url),
         'utf8',
       ),
     );
@@ -349,6 +356,57 @@ it('rolls back the order, all items and history when outbox insertion fails', as
     await db.orderStatusHistory.count(),
     await db.outboxEvent.count(),
   ]).toEqual(counts);
+});
+
+it('does not publish a later state event ahead of an earlier event waiting for retry', async () => {
+  const f = await fixture();
+  const order = (await f.submit().expect(201)).body.data;
+  await transition(
+    db,
+    order.id,
+    'PAID',
+    'Test payment',
+    {
+      kind: 'payment',
+      event: {
+        eventId: randomUUID(),
+        type: 'payment.succeeded',
+        version: 1,
+        occurredAt: new Date().toISOString(),
+        correlationId: randomUUID(),
+        producer: 'payments-service',
+        payload: {
+          orderId: order.id,
+          paymentId: randomUUID(),
+          sessionId: 'cs_test_ordering',
+          amount: order.totalPln,
+          currency: 'PLN',
+          paidAt: new Date().toISOString(),
+        },
+      },
+    },
+    randomUUID(),
+  );
+  await db.outboxEvent.updateMany({
+    where: { aggregateId: order.id, sequence: 1 },
+    data: { nextAttemptAt: new Date(Date.now() + 60000) },
+  });
+  await publishOrderEvents(db, redis);
+  const later = await db.outboxEvent.findFirstOrThrow({
+    where: { aggregateId: order.id, sequence: 2 },
+  });
+  expect(later.status).toBe('PENDING');
+  expect(later.attempts).toBe(0);
+  await db.outboxEvent.updateMany({
+    where: { aggregateId: order.id, sequence: 1 },
+    data: { nextAttemptAt: null },
+  });
+  await publishOrderEvents(db, redis);
+  expect(
+    (await db.outboxEvent.findMany({ where: { aggregateId: order.id } })).map(
+      (event) => event.status,
+    ),
+  ).toEqual(['PUBLISHED', 'PUBLISHED']);
 });
 
 it('keeps committed events pending during a Redis outage and publishes after recovery with the same eventId', async () => {

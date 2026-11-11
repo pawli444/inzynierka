@@ -9,6 +9,8 @@ trzeba jawnie dostosować tę konfigurację. Plik frontend/.env.example opisuje
 opcjonalne VITE_API_URL; nie umieszczaj sekretów w zmiennych VITE_*.
 
 Istnieją strony `/`, `/how-it-works`, `/register`, `/login` i chronione `/account`.
+I-056 dodaje chroniony formularz ADMIN `/admin/orders/status` z historią i zmianą
+etapu przygotowania/dostawy; szczegóły w [orders-service.md](orders-service.md).
 Nieistniejący adres wyświetla stronę 404. Układ dostosowuje się do telefonu.
 Komponenty są w TSX, logika w TS; konfiguracja PostCSS jest plikiem konfiguracyjnym
 JS. Stos: React 18, Router 6, Vite, Tailwind 3, React Query, axios, react-hook-form

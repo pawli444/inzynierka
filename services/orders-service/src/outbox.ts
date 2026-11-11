@@ -12,6 +12,15 @@ export async function publishOrderEvents(db: PrismaClient, redis: Redis) {
     take: 50,
   });
   for (const event of events) {
+    const earlier = await db.outboxEvent.findFirst({
+      where: {
+        aggregateId: event.aggregateId,
+        sequence: { lt: event.sequence },
+        status: { not: 'PUBLISHED' },
+      },
+      select: { id: true },
+    });
+    if (earlier) continue;
     try {
       await redis.xadd(`events:${event.type}`, '*', 'event', JSON.stringify(event.payload));
       await db.outboxEvent.update({

@@ -39,11 +39,66 @@ aktualizuje ORDERED niezależnie, jako idempotentną projekcję zdarzenia.
 Ten etap nie uruchamia płatności. Ponowna kontrola 48 h przed sesją Stripe
 pozostaje do podłączenia w I-065. I-055 pozostaje częściowe do tego sprawdzenia.
 Zaawansowane DEAD, retencja, DLQ i replay należą do I-057; obecny worker
-nie jest jeszcze pełną realizacją tego zadania. Historia/lista zamówień
-i zmiany statusów będą realizowane w I-056/I-059.
+nie jest jeszcze pełną realizacją tego zadania. Lista i szczegóły zamówień
+będą realizowane w I-059. Statusy i historia są opisane poniżej.
 
 Testy integracyjne korzystają z prawdziwego PostgreSQL i Redis oraz prawdziwego
 HTTP routera walidacji recommendations. Zewnętrzne odpowiedzi menu/profilu/adresu
 są kontrolowanymi danymi testowymi. Sprawdzają wyścigi kluczy, idempotencję po
 ORDERED i awarii, integralność migawki, brak zaufania do cen klienta, rollback
 całej transakcji i wznowienie publikacji po awarii Redis.
+
+## Historia i statusy — I-056
+
+`GET /api/v1/orders/:id/history` wymaga JWT właściciela lub ADMIN. Zwraca
+`data` z historią uporządkowaną po sequence oraz `meta` z numerem, bieżącym
+statusem i allowedNextStatuses (dla klienta puste). Nieznany UUID daje 404,
+cudze zamówienie 403. Wpisy zawierają from/to/reason/createdAt, a także
+actorId administratora lub sourceEventId potwierdzenia systemowego.
+
+`PATCH /api/v1/admin/orders/:id/status` wymaga ADMIN i ścisłego żądania:
+
+```json
+{
+  "status": "IN_PREPARATION",
+  "expectedStatus": "CONFIRMED",
+  "reason": "Przekazano do kuchni"
+}
+```
+
+Dozwolone ręczne kroki to CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY.
+expectedStatus zapobiega zastosowaniu formularza opartego na starych danych.
+Powód jest wymagany, obcinamy białe znaki, limit wynosi 500 znaków. Nielegalna
+zmiana zwraca 409 INVALID_STATE_TRANSITION. Conditional UPDATE rozstrzyga
+równoległe próby; tylko zwycięska zapisuje historię i zdarzenie.
+
+Maszyna stanów udostępnia także prywatny interfejs do sagi: PAID i CONFIRMED
+wymagają koperty payment.succeeded wersji 1 od payments-service, zgodnego
+orderId, kwoty i waluty. CANCELLED wymaga payment.expired i nadal nieopłaconego
+zamówienia. Pojedyncze payment.failed lub lokalny zegar nie anulują zamówienia.
+Późna zapłata może ustawić PAID, ale potwierdzenie terminu w przeszłości jest
+blokowane. DELIVERED wymaga OUT_FOR_DELIVERY i zapisanych potwierdzeń dla
+wszystkich siedmiu różnych dni zamówienia. Baza wymusza unikalność deliveryId
+i pary orderId/deliveryDate. Te argumenty nie są przyjmowane przez publiczne API.
+
+Zmiana statusu, historia i outbox są jedną transakcją. CONFIRMED emituje
+order.confirmed z siedmioma deliveryDates, CANCELLED emituje order.cancelled,
+pozostałe zmiany order.status.changed. Publisher czeka z kolejnym sequence,
+gdy wcześniejsze zdarzenie agregatu nadal oczekuje lub wymaga interwencji.
+Konsument i atomowy zapis ProcessedEvent należą nadal do I-058; same strażniki
+nie uruchamiają płatności/dostaw. Zwroty i anulowanie po zapłacie są poza MVP.
+
+Formularz: **http://localhost:5173/admin/orders/status** po `npm run dev:frontend`.
+Wymaga konta ADMIN; zwykła rejestracja pozostaje CLIENT. Nowe logowanie wydaje
+JWT z bieżącą rolą konta. Formularz pobiera historię po UUID, pokazuje dozwoloną
+akcję, wymaga powodu i odświeża stan po zapisie/konflikcie. Nie jest panelem
+listy/statystyk I-061.
+
+Weryfikacja obejmuje sześć legalnych przejść MVP, 13 nielegalnych par,
+potwierdzenia płatności/dostaw, wyścig HTTP, IDOR, rollback, kolejność outboxu
+i testy formularza. Chromium sprawdził realne logowanie administratora,
+oba ręczne kroki, historię oraz odrzucenie ręcznego DELIVERED na lokalnym
+gatewayu i PostgreSQL. Przy 375 px brak przewijania poziomego i błędów JS.
+Syntetyczne konto/zamówienie zostały usunięte. Checkout testuje strumienie
+w osobnej testowej bazie Redis nr 2, aby jego projekcja nie odbierała
+zdarzeń zestawu recommendations z inną izolowaną bazą PostgreSQL.

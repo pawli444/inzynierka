@@ -7,10 +7,16 @@ import {
   notFoundHandler,
   requestIdMiddleware,
   ValidationError,
+  requireRole,
+  requireOwnership,
+  NotFoundError,
 } from '@nutriplan/common';
+import { z } from 'zod';
+import { orderStatusSchema } from '@nutriplan/contracts';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { OrdersConfig } from './config.ts';
 import { checkoutBody, createOrder, idempotencyHeader } from './checkout.ts';
+import { adminNextStates, transition } from './states.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -71,6 +77,67 @@ export function createOrdersApp({
       });
       res.set('Idempotency-Replayed', String(result.replayed));
       res.status(result.replayed ? 200 : 201).json({ data: result.order });
+    }),
+  );
+  app.get(
+    '/api/v1/orders/:id/history',
+    route(async (req, _res, next) => {
+      if (!z.string().uuid().safeParse(req.params.id).success)
+        throw new ValidationError('Nieprawidłowy identyfikator zamówienia');
+      next();
+    }),
+    requireOwnership(async (req) => {
+      const order = await db.order.findUnique({
+        where: { id: req.params.id },
+        select: { userId: true },
+      });
+      if (!order) throw new NotFoundError('Zamówienie nie istnieje');
+      return order.userId;
+    }),
+    route(async (req, res) => {
+      const order = await db.order.findUnique({
+        where: { id: req.params.id },
+        include: { history: { orderBy: { sequence: 'asc' } } },
+      });
+      if (!order) throw new NotFoundError('Zamówienie nie istnieje');
+      res.json({
+        data: order.history,
+        meta: {
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          status: order.status,
+          allowedNextStatuses: req.user!.role === 'ADMIN' ? adminNextStates(order.status) : [],
+        },
+      });
+    }),
+  );
+  app.patch(
+    '/api/v1/admin/orders/:id/status',
+    authenticate({ secret: config.jwtSecret }),
+    requireRole('ADMIN'),
+    route(async (req, res) => {
+      const id = z.string().uuid().safeParse(req.params.id);
+      const body = z
+        .object({
+          status: orderStatusSchema,
+          expectedStatus: orderStatusSchema,
+          reason: z.string().trim().min(1).max(500),
+        })
+        .strict()
+        .safeParse(req.body);
+      if (!id.success || !body.success)
+        throw new ValidationError(
+          'Podaj identyfikator, status, oczekiwany poprzedni status i powód zmiany',
+        );
+      const order = await transition(
+        db,
+        id.data,
+        body.data.status,
+        body.data.reason,
+        { kind: 'admin', actorId: req.user!.id, expectedStatus: body.data.expectedStatus },
+        req.correlationId!,
+      );
+      res.json({ data: { id: order.id, orderNumber: order.orderNumber, status: order.status } });
     }),
   );
   app.use(notFoundHandler);

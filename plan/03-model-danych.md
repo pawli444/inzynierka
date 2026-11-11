@@ -397,8 +397,12 @@ model OrderStatusHistory {
   from      OrderStatus?
   to        OrderStatus
   reason    String?
+  sequence  Int         @default(1)
+  actorId   String?     // administrator zmieniający status
+  sourceEventId String? // potwierdzenie systemowe, np. payment.succeeded
   createdAt DateTime    @default(now())
   order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  @@unique([orderId, sequence])
 }
 
 model OutboxEvent {
