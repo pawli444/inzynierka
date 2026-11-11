@@ -20,6 +20,7 @@ import type { PrismaClient } from './generated/prisma/client.ts';
 import type { OrdersConfig } from './config.ts';
 import { checkoutBody, createOrder, idempotencyHeader } from './checkout.ts';
 import { adminNextStates, transition } from './states.ts';
+import { listOrders, orderSnapshot, publicOrderDetails } from './repository.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -48,6 +49,29 @@ export function createOrdersApp({
     next();
   });
   app.use(express.json({ limit: '100kb' }));
+  const requireService: RequestHandler = (req, _res, next) => {
+    const token = req.get('X-Service-Token') ?? '';
+    if (
+      Buffer.byteLength(token) !== Buffer.byteLength(config.serviceToken) ||
+      !timingSafeEqual(Buffer.from(token), Buffer.from(config.serviceToken))
+    )
+      return next(new ForbiddenError());
+    next();
+  };
+  const validOrderId = route(async (req, _res, next) => {
+    const parsed = z.string().uuid().safeParse(req.params.id);
+    if (!parsed.success) throw new ValidationError('Nieprawidłowy identyfikator zamówienia');
+    req.params.id = parsed.data.toLowerCase();
+    next();
+  });
+  const ownsOrder = requireOwnership(async (req) => {
+    const order = await db.order.findUnique({
+      where: { id: req.params.id },
+      select: { userId: true },
+    });
+    if (!order) throw new NotFoundError('Zamówienie nie istnieje');
+    return order.userId;
+  });
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
@@ -60,17 +84,45 @@ export function createOrdersApp({
   );
   app.get(
     '/internal/outbox/metrics',
-    route(async (req, res) => {
-      const token = req.get('X-Service-Token') ?? '';
-      if (
-        Buffer.byteLength(token) !== Buffer.byteLength(config.serviceToken) ||
-        !timingSafeEqual(Buffer.from(token), Buffer.from(config.serviceToken))
-      )
-        throw new ForbiddenError();
+    requireService,
+    route(async (_req, res) => {
       res.json({ data: await outboxMetrics(db) });
     }),
   );
+  app.get(
+    '/internal/orders/:id',
+    requireService,
+    validOrderId,
+    route(async (req, res) => {
+      res.json({ data: await orderSnapshot(db, req.params.id) });
+    }),
+  );
   app.use('/api/v1/orders', authenticate({ secret: config.jwtSecret }));
+  app.get(
+    '/api/v1/orders',
+    requireOwnership((req) => req.user?.id),
+    route(async (req, res) => {
+      const parsed = z
+        .object({
+          page: z.coerce.number().int().min(1).max(10000).default(1),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+          status: orderStatusSchema.optional(),
+        })
+        .strict()
+        .safeParse(req.query);
+      if (!parsed.success)
+        throw new ValidationError('Nieprawidłowa paginacja lub status zamówienia');
+      res.json(await listOrders(db, req.user!.id, parsed.data));
+    }),
+  );
+  app.get(
+    '/api/v1/orders/:id',
+    validOrderId,
+    ownsOrder,
+    route(async (req, res) => {
+      res.json({ data: publicOrderDetails(await orderSnapshot(db, req.params.id)) });
+    }),
+  );
   app.post(
     '/api/v1/orders',
     route(async (req, res) => {
@@ -96,19 +148,8 @@ export function createOrdersApp({
   );
   app.get(
     '/api/v1/orders/:id/history',
-    route(async (req, _res, next) => {
-      if (!z.string().uuid().safeParse(req.params.id).success)
-        throw new ValidationError('Nieprawidłowy identyfikator zamówienia');
-      next();
-    }),
-    requireOwnership(async (req) => {
-      const order = await db.order.findUnique({
-        where: { id: req.params.id },
-        select: { userId: true },
-      });
-      if (!order) throw new NotFoundError('Zamówienie nie istnieje');
-      return order.userId;
-    }),
+    validOrderId,
+    ownsOrder,
     route(async (req, res) => {
       const order = await db.order.findUnique({
         where: { id: req.params.id },

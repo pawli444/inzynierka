@@ -60,13 +60,17 @@ afterAll(async () => {
   await admin.end();
 });
 
-async function fixture(status: OrderStatus = 'PENDING_PAYMENT', daysFromNow = 5) {
+async function fixture(
+  status: OrderStatus = 'PENDING_PAYMENT',
+  daysFromNow = 5,
+  userId = randomUUID(),
+) {
   const id = randomUUID();
   const start = new Date(new Date(Date.now() + daysFromNow * 86400000).toISOString().slice(0, 10));
   const order = await db.order.create({
     data: {
       id,
-      userId: randomUUID(),
+      userId,
       mealPlanId: randomUUID(),
       orderNumber: `TEST-${id}`,
       idempotencyKey: randomUUID(),
@@ -76,7 +80,7 @@ async function fixture(status: OrderStatus = 'PENDING_PAYMENT', daysFromNow = 5)
       totalPln: 35000,
       startDate: start,
       endDate: new Date(start.getTime() + 6 * 86400000),
-      addressSnapshot: {},
+      addressSnapshot: { street: 'Testowa 1', city: 'Warszawa', postalCode: '00-001' },
       offerSnapshot: {},
       checkoutStartedAt: new Date(),
       items: {
@@ -482,6 +486,139 @@ it('keeps a monotonically increasing event sequence after outbox retention remov
   expect(
     (await db.outboxEvent.findFirstOrThrow({ where: { aggregateId: order.id } })).sequence,
   ).toBe(3);
+});
+
+it('lists only the authenticated user orders with pagination and status filtering', async () => {
+  const userId = randomUUID();
+  const mine = [
+    await fixture('PENDING_PAYMENT', 5, userId),
+    await fixture('PAID', 5, userId),
+    await fixture('CONFIRMED', 5, userId),
+  ];
+  const other = await fixture();
+  await request(app).get('/api/v1/orders').expect(401);
+  const first = await request(app)
+    .get('/api/v1/orders?page=1&limit=2')
+    .auth(token(userId), { type: 'bearer' })
+    .expect(200);
+  const second = await request(app)
+    .get('/api/v1/orders?page=2&limit=2')
+    .auth(token(userId), { type: 'bearer' })
+    .expect(200);
+  expect(first.body.meta).toEqual({ page: 1, limit: 2, total: 3, totalPages: 2 });
+  expect(second.body.data).toHaveLength(1);
+  const ids = [...first.body.data, ...second.body.data].map((order: { id: string }) => order.id);
+  expect(new Set(ids)).toEqual(new Set(mine.map((order) => order.id)));
+  expect(ids).not.toContain(other.id);
+  expect(first.body.data[0]).not.toHaveProperty('addressSnapshot');
+  const filtered = await request(app)
+    .get('/api/v1/orders?status=PAID')
+    .auth(token(userId), { type: 'bearer' })
+    .expect(200);
+  expect(filtered.body.data.map((order: { id: string }) => order.id)).toEqual([mine[1].id]);
+  expect(filtered.body.meta.total).toBe(1);
+  const adminOwn = await request(app)
+    .get('/api/v1/orders')
+    .auth(token(userId, 'ADMIN'), { type: 'bearer' })
+    .expect(200);
+  expect(adminOwn.body.meta.total).toBe(3);
+});
+
+it('validates list input and returns a useful empty collection instead of exposing other users', async () => {
+  const access = token(randomUUID());
+  for (const query of [
+    'page=0',
+    'limit=101',
+    'status=UNKNOWN',
+    `userId=${randomUUID()}`,
+    'page=1&page=2',
+  ])
+    await request(app).get(`/api/v1/orders?${query}`).auth(access, { type: 'bearer' }).expect(400);
+  const empty = await request(app)
+    .get('/api/v1/orders')
+    .auth(access, { type: 'bearer' })
+    .expect(200);
+  expect(empty.body).toEqual({ data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } });
+});
+
+it('returns frozen order details grouped into seven delivery days and enforces ownership', async () => {
+  const order = await fixture();
+  const path = `/api/v1/orders/${order.id}`;
+  await request(app).get(path).expect(401);
+  await request(app).get(path).auth(token(randomUUID()), { type: 'bearer' }).expect(403);
+  const detail = await request(app)
+    .get(`/api/v1/orders/${order.id.toUpperCase()}`)
+    .auth(token(order.userId), { type: 'bearer' })
+    .expect(200);
+  expect(detail.body.data.days).toHaveLength(7);
+  expect(detail.body.data.days[0].items.map((item: { slot: string }) => item.slot)).toEqual([
+    'BREAKFAST',
+    'SECOND_BREAKFAST',
+    'LUNCH',
+    'SNACK',
+    'DINNER',
+  ]);
+  expect(
+    detail.body.data.days.every(
+      (day: { items: unknown[]; totalPln: number }) =>
+        day.items.length === 5 && day.totalPln === 5000,
+    ),
+  ).toBe(true);
+  expect(detail.body.data.totalPln).toBe(35000);
+  expect(detail.body.data.addressSnapshot.street).toBe('Testowa 1');
+  for (const internal of ['idempotencyKey', 'requestHash', 'offerSnapshot'])
+    expect(detail.body.data).not.toHaveProperty(internal);
+  await request(app)
+    .get('/api/v1/orders/not-a-uuid')
+    .auth(token(order.userId), { type: 'bearer' })
+    .expect(400);
+  await request(app)
+    .get(`/api/v1/orders/${randomUUID()}`)
+    .auth(token(order.userId), { type: 'bearer' })
+    .expect(404);
+});
+
+it('exposes the authoritative internal order snapshot only to services', async () => {
+  const order = await fixture();
+  const path = `/internal/orders/${order.id}`;
+  await request(app).get(path).auth(token(order.userId), { type: 'bearer' }).expect(403);
+  await request(app).get(path).set('X-Service-Token', 'incorrect').expect(403);
+  const response = await request(app)
+    .get(path)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  expect(response.body.data).toMatchObject({
+    id: order.id,
+    userId: order.userId,
+    totalPln: 35000,
+    currency: 'PLN',
+    status: 'PENDING_PAYMENT',
+  });
+  expect(response.body.data.items).toHaveLength(35);
+  await request(app)
+    .get(`/internal/orders/${randomUUID()}`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(404);
+});
+
+it('does not change status from a checkout redirect query and provides no manual cancellation endpoint', async () => {
+  const order = await fixture();
+  const path = `/api/v1/orders/${order.id}`;
+  for (const checkout of ['success', 'cancelled']) {
+    const response = await request(app)
+      .get(`${path}?checkout=${checkout}&status=PAID`)
+      .auth(token(order.userId), { type: 'bearer' })
+      .expect(200);
+    expect(response.body.data.status).toBe('PENDING_PAYMENT');
+  }
+  await request(app)
+    .post(`${path}/cancel`)
+    .auth(token(order.userId), { type: 'bearer' })
+    .expect(404);
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+    'PENDING_PAYMENT',
+  );
+  expect(await db.orderStatusHistory.count({ where: { orderId: order.id } })).toBe(1);
 });
 
 it('rolls back both status and history when event persistence fails', async () => {

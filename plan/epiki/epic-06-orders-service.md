@@ -151,16 +151,24 @@ zamówienia i koordynacja sagi płatniczej.
 **Cel:** klient widzi i zarządza swoimi zamówieniami.
 
 **Zadania:**
-- [ ] `GET /api/v1/orders` — lista z paginacją i filtrem po statusie
-- [ ] `GET /api/v1/orders/:id` — szczegóły z pozycjami pogrupowanymi po dniach dostawy
-- [ ] Brak ręcznej trasy cancel w MVP; tylko wygaśnięcie potwierdzone przez payments. Rozszerzenie I-068 definiuje anulowanie wraz z zamykaniem sesji/zwrotem
-- [ ] `requireOwnership` na wszystkich trasach
-- [ ] `GET /internal/orders/:id` — dla payments-service i delivery-service
+- [x] `GET /api/v1/orders` — lista z paginacją i filtrem po statusie
+- [x] `GET /api/v1/orders/:id` — szczegóły z pozycjami pogrupowanymi po dniach dostawy
+- [x] Brak ręcznej trasy cancel w MVP; tylko wygaśnięcie potwierdzone przez payments. Rozszerzenie I-068 definiuje anulowanie wraz z zamykaniem sesji/zwrotem
+- [x] `requireOwnership` na wszystkich trasach
+- [x] `GET /internal/orders/:id` — dla payments-service i delivery-service
 
 **Kryteria akceptacji:**
-- [ ] Lista zwraca wyłącznie zamówienia zalogowanego użytkownika
-- [ ] Sam powrót ze Stripe nie zmienia statusu zamówienia; publiczna trasa anulowania pozostaje niedostępna w MVP
-- [ ] Próba dostępu do cudzego zamówienia → 403 (test IDOR)
+- [x] Lista zwraca wyłącznie zamówienia zalogowanego użytkownika
+- [x] Sam powrót ze Stripe nie zmienia statusu zamówienia; publiczna trasa anulowania pozostaje niedostępna w MVP
+- [x] Próba dostępu do cudzego zamówienia → 403 (test IDOR)
+
+> I-059 gotowe: lista filtruje userId z JWT także dla kont ADMIN; szczegóły
+> i historia używają requireOwnership (z istniejącym wyjątkiem ADMIN).
+> Dni i sloty mają porządek dostawy, dane pochodzą z zamrożonego zamówienia.
+> Endpoint internal wymaga X-Service-Token i nie jest publikowany przez gateway.
+> Testy obejmują paginację, filtr, IDOR, niepoprawne query, puste wyniki,
+> brak ręcznego cancel oraz brak zmiany statusu przez parametry redirectu.
+> To API; ekran listy/szczegółów klienta pozostaje w I-104.
 
 ---
 

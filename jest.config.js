@@ -20,6 +20,8 @@ const commonProjectOptions = {
 };
 
 export default {
+  // jest-circus reads this from GlobalConfig; a project-level value is ignored.
+  testTimeout: 10000,
   projects: [
     {
       ...commonProjectOptions,
@@ -30,7 +32,6 @@ export default {
       ...commonProjectOptions,
       displayName: 'integration',
       testMatch: ['<rootDir>/**/__tests__/**/*.integration.test.ts'],
-      testTimeout: 10000,
     },
   ],
   collectCoverageFrom: [

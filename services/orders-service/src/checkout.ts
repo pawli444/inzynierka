@@ -7,12 +7,15 @@ import {
   ServiceUnavailableError,
   ValidationError,
 } from '@nutriplan/common';
-import { eventEnvelopeSchema, orderCreatedPayloadSchema } from '@nutriplan/contracts';
+import {
+  eventEnvelopeSchema,
+  orderCreatedPayloadSchema,
+  orderMealSlots as SLOTS,
+} from '@nutriplan/contracts';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { OrdersConfig } from './config.ts';
 
 const DAY_MS = 86400000;
-const SLOTS = ['BREAKFAST', 'SECOND_BREAKFAST', 'LUNCH', 'SNACK', 'DINNER'] as const;
 export const checkoutBody = z
   .object({
     mealPlanId: z

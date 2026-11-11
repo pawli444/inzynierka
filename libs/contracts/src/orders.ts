@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+export const orderMealSlots = [
+  'BREAKFAST',
+  'SECOND_BREAKFAST',
+  'LUNCH',
+  'SNACK',
+  'DINNER',
+] as const;
+
 export const orderStatuses = [
   'PENDING_PAYMENT',
   'PAID',

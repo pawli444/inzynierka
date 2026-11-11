@@ -40,8 +40,7 @@ Ten etap nie uruchamia płatności. Ponowna kontrola 48 h przed sesją Stripe
 pozostaje do podłączenia w I-065. I-055 pozostaje częściowe do tego sprawdzenia.
 W I-057 dodano wspólny publisher z DEAD po pięciu próbach i retencją 30 dni;
 DLQ odbiorców i replay nadal wymagają domknięcia. Zob. [outbox.md](outbox.md).
-Lista i szczegóły zamówień
-będą realizowane w I-059. Statusy i historia są opisane poniżej.
+Lista, szczegóły, statusy i historia są opisane poniżej.
 
 Testy integracyjne korzystają z prawdziwego PostgreSQL i Redis oraz prawdziwego
 HTTP routera walidacji recommendations. Zewnętrzne odpowiedzi menu/profilu/adresu
@@ -103,3 +102,38 @@ gatewayu i PostgreSQL. Przy 375 px brak przewijania poziomego i błędów JS.
 Syntetyczne konto/zamówienie zostały usunięte. Checkout testuje strumienie
 w osobnej testowej bazie Redis nr 2, aby jego projekcja nie odbierała
 zdarzeń zestawu recommendations z inną izolowaną bazą PostgreSQL.
+
+## Odczyt zamówień — I-059
+
+`GET /api/v1/orders?page=1&limit=20&status=PENDING_PAYMENT` wymaga JWT.
+status jest opcjonalny; page 1–10000, limit 1–100. Nieznane parametry i błędne
+wartości dają 400. Lista jest ograniczona do userId z JWT, również dla ADMIN;
+nie można podać innego właściciela w query. Zwraca podsumowania cen/statusów/dat
+oraz meta.page/limit/total/totalPages. Pusty wynik to 200, data=[] i total=0.
+Count i strona są czytane w jednej transakcji RepeatableRead, z deterministycznym
+sortowaniem createdAt/id malejąco. Lista nie zawiera adresów ani pozycji.
+
+`GET /api/v1/orders/:id` zwraca zamrożony adres i siedem days: date, totalPln,
+items. Posiłki są uporządkowane od śniadania do kolacji. Sumy dni obejmują same
+pozycje, czyli składają się na subtotalPln; opłata dostawy i rabat są polami
+całego zamówienia. Ceny i nazwy pochodzą z zapisanych pozycji, bez odpytywania
+menu/recommendations. Publiczne szczegóły nie zawierają requestHash,
+idempotencyKey ani wewnętrznego offerSnapshot. Kwoty nadal są w groszach.
+
+requireOwnership chroni odczyty; cudzy identyfikator klienta daje 403,
+nieznany 404, nieprawidłowy UUID 400. ADMIN zachowuje istniejący wyjątek
+pozwalający na operacyjny odczyt konkretnego zamówienia i jego historii.
+Publiczna lista nadal obejmuje tylko własne zamówienia.
+
+`GET /internal/orders/:id` wymaga X-Service-Token. Zwraca autorytatywny rekord
+z płaską listą 35 pozycji i lokalnymi migawkami dla payments/delivery. Sam JWT
+użytkownika nie wystarcza. Gateway blokuje udostępnienie /internal.
+
+Parametry checkout=success/cancelled lub status=PAID w odczycie nie zmieniają
+stanu. Nie istnieje publiczne POST /orders/:id/cancel; stan płatności zmieni
+dopiero obsługa zdarzenia w I-058. Ekran klienta jest osobnym zadaniem I-104.
+
+Weryfikacja obejmuje HTTP z PostgreSQL, trzy zamówienia jednego właściciela
+i obce zamówienie, paginację/filtr, IDOR, migawkę 35 pozycji, porządek slotów,
+ochronę internal oraz brak skutków redirectu/cancel. Sprawdzono także odczyt
+listy przez działający gateway i blokadę publicznej ścieżki internal.
