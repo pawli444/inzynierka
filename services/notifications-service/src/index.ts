@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
-import { createLogger } from '@nutriplan/common';
+import { createLogger, consumerFailureSchemaSql } from '@nutriplan/common';
 import { createMailTransport } from './mail.ts';
 import { streams, processStreamEntry } from './consumer.ts';
 const logger = createLogger({ service: 'notifications-service' });
@@ -12,8 +12,12 @@ const db = new Pool({ connectionString: process.env.DATABASE_URL });
 const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
 const transport = createMailTransport();
 const consumer = `email-${randomUUID()}`;
+await db.query(consumerFailureSchemaSql);
 await db.query(
   'CREATE TABLE IF NOT EXISTS "ProcessedEvent" ("eventId" TEXT PRIMARY KEY, "processedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)',
+);
+await db.query(
+  'CREATE INDEX IF NOT EXISTS "ProcessedEvent_processedAt_idx" ON "ProcessedEvent"("processedAt")',
 );
 for (const stream of streams) {
   try {
@@ -59,6 +63,10 @@ process.once('SIGTERM', stop);
 process.once('SIGINT', stop);
 
 while (running) {
+  if (process.env.EVENT_CONSUMERS_PAUSED === 'true') {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    continue;
+  }
   try {
     for (const stream of streams) {
       const reclaimed = (await redis.xautoclaim(
@@ -71,6 +79,17 @@ while (running) {
         20,
       )) as [string, [string, string[]][]];
       await handle(stream, reclaimed[1]);
+      const own = (await redis.xreadgroup(
+        'GROUP',
+        'notifications-email',
+        consumer,
+        'COUNT',
+        20,
+        'STREAMS',
+        stream,
+        '0',
+      )) as [string, [string, string[]][]][] | null;
+      for (const [, entries] of own ?? []) await handle(stream, entries);
     }
     const messages = (await redis.xreadgroup(
       'GROUP',

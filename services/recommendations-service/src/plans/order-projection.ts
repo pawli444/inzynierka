@@ -1,6 +1,7 @@
 import type Redis from 'ioredis';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import { applyOrderCreated } from './lifecycle.ts';
+import { consumeStoredEvent } from '@nutriplan/common';
 
 export function createOrderProjector(
   db: PrismaClient,
@@ -13,16 +14,22 @@ export function createOrderProjector(
   const handle = async (entries: [string, string[]][]) => {
     for (const [id, fields] of entries) {
       try {
-        const offset = fields.indexOf('event');
-        if (offset < 0) throw new Error('Missing event envelope');
-        await applyOrderCreated(db, JSON.parse(fields[offset + 1]));
-        await redis.xack(stream, group, id);
+        await consumeStoredEvent({
+          db,
+          redis,
+          stream,
+          group,
+          streamId: id,
+          fields,
+          handler: (raw) => applyOrderCreated(db, JSON.parse(raw)),
+        });
       } catch (error) {
         warn(error);
       } // Keep pending until the projection transaction succeeds.
     }
   };
   return async () => {
+    if (process.env.EVENT_CONSUMERS_PAUSED === 'true') return;
     try {
       await redis.xgroup('CREATE', stream, group, '0', 'MKSTREAM');
     } catch (error) {

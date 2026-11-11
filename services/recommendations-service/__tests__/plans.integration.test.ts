@@ -101,12 +101,13 @@ beforeAll(async () => {
         'utf8',
       ),
     );
-    await connection.query(
-      await readFile(
-        new URL('../prisma/migrations/202611110003_plan_projection/migration.sql', import.meta.url),
-        'utf8',
-      ),
-    );
+    for (const migration of ['202611110003_plan_projection', '202611110004_consumer_failures'])
+      await connection.query(
+        await readFile(
+          new URL(`../prisma/migrations/${migration}/migration.sql`, import.meta.url),
+          'utf8',
+        ),
+      );
   } finally {
     connection.release();
   }

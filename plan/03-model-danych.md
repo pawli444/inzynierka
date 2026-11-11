@@ -434,6 +434,11 @@ model CompletedDelivery {
 Ten model istnieje w **lokalnej bazie każdego producenta** zdarzeń biznesowych,
 także payments, users, recommendations i delivery; nie jest współdzieloną tabelą.
 Każdy konsument ma lokalny `ProcessedEvent` z kluczem `eventId` i `processedAt`.
+Odbiorcy mają również lokalny `ConsumerFailure`: key (grupa/strumień/eventId lub
+hash niepoprawnej wiadomości), oryginalne fields Streams, streamId, attempts,
+status PENDING/DEAD/RETRYING, nextAttemptAt, lastError, firstSeenAt i updatedAt.
+Po wyczerpaniu prób rekord DEAD musi być utrwalony w PostgreSQL przed XACK.
+Ręczny redrive zachowuje eventId; stare wiadomości wymagają uzgodnienia stanu.
 Zapis efektu obsługi i tego klucza musi być jedną transakcją, przed `XACK`.
 `publishedAt` oznacza dopisanie do Redis Streams, a nie obsłużenie przez wszystkie serwisy.
 Zachowujemy outbox 30 dni od pierwszego publishedAt, ProcessedEvent co najmniej 31 dni od processedAt; oczekujące

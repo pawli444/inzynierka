@@ -8,6 +8,8 @@ PostgreSQL jest źródłem stanu domenowego i zachowanych zdarzeń. Każdy produ
 ma lokalny OutboxEvent zapisany atomowo z operacją biznesową. Redis Streams
 przenosi te zdarzenia do osobnych grup odbiorców. Pub/Sub nie jest transportem
 trwałych zdarzeń domenowych.
+Compose ustawia jawnie AOF oraz appendfsync=everysec. Odtwarzanie po utracie
+wolumenu nadal opiera się na zachowanym PostgreSQL i opisanym niżej oknie.
 
 Potwierdzenie XADD oznacza PUBLISHED w lokalnej bazie. Nie jest potwierdzeniem
 obsługi przez wszystkie grupy. Publikację można powtórzyć z tym samym eventId;
@@ -43,10 +45,18 @@ i ręcznego uzgodnienia, aby nie wykonać ponownie efektu po usunięciu deduplik
 ## Stan wdrożenia
 
 Gotowy jest wspólny publisher czterech producentów, retry/DEAD, porządek agregatu,
-retencja publikacji, pauza publishera i metryki orders. Istniejący odbiorcy
-przechowują deduplikację bez automatycznego usuwania.
+retencja publikacji, pauza publishera i metryki orders. Odbiorcy notifications
+i recommendations mają trwałą DLQ, retencję ProcessedEvent 31 dni i kontrolę
+wieku wiadomości. Skrypt replay waliduje źródła, wymaga pauzy, odtwarza grupy
+od 0-0 i zachowuje tożsamość zdarzeń. Przerwany replay można wznowić.
 
-Trwała DLQ odbiorców, kontrola wieku pending, skrypt pełnego replay i test utraty
-całego Redis pozostają do wykonania. Niniejszy ADR opisuje wymagany protokół;
-nie stanowi dowodu ukończenia mechanizmu odzyskiwania. Szczegóły aktualnego kodu:
+Sprawdzono utratę wszystkich danych odseparowanej testowej bazy Redis przy
+zachowanym PostgreSQL, pomijanie starych efektów i odtworzenie brakujących.
+Próby obejmują również crash przed XACK i wznowienie częściowego replay.
+Limit operacyjny CLI to 50 000 zdarzeń na źródło, jedna instancja każdego
+workera i 24 h na wznowienie danej operacji. Większy wolumen lub dłuższa
+przerwa wymagają osobnego uzgodnienia stanu/procedury.
+
+Payments i nowe grupy sagi zostaną podłączone po ich implementacji. I-057
+nie jest uznane za ukończone przed tą integracją. Szczegóły aktualnego kodu:
 [outbox.md](../outbox.md).

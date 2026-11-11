@@ -1,8 +1,9 @@
 import type Redis from 'ioredis';
 import type { Pool } from 'pg';
-import { decryptResetToken } from '@nutriplan/common';
+import { decryptResetToken, consumeStoredEvent, createSqlAdapter } from '@nutriplan/common';
 import { eventEnvelopeSchema, userRegisteredPayloadSchema } from '@nutriplan/contracts';
 import type { MailTransport } from './mail.ts';
+const adapters = new WeakMap<Pool, ReturnType<typeof createSqlAdapter>>();
 export const streams = [
   'user.password.reset.requested',
   'user.password.changed',
@@ -71,8 +72,18 @@ export async function processStreamEntry(
   serviceToken: string,
   frontendUrl: string,
 ) {
-  const index = fields.indexOf('event');
-  if (index < 0) throw new Error('Missing event envelope');
-  await deliverEvent(fields[index + 1], db, transport, serviceToken, frontendUrl);
-  await redis.xack(stream, 'notifications-email', id);
+  let adapter = adapters.get(db);
+  if (!adapter) {
+    adapter = createSqlAdapter((text, values) => db.query(text, values));
+    adapters.set(db, adapter);
+  }
+  await consumeStoredEvent({
+    db: adapter,
+    redis,
+    stream,
+    group: 'notifications-email',
+    streamId: id,
+    fields,
+    handler: (raw) => deliverEvent(raw, db, transport, serviceToken, frontendUrl),
+  });
 }

@@ -51,6 +51,7 @@ export function createCacheInvalidator(
     }
   }
   return async () => {
+    if (process.env.EVENT_CONSUMERS_PAUSED === 'true') return;
     for (const stream of STREAMS) {
       try {
         await redis.xgroup('CREATE', stream, GROUP, '0', 'MKSTREAM');

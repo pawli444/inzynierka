@@ -63,7 +63,11 @@ beforeAll(async () => {
       ),
     );
     await connection.query(`SET search_path TO "${recoSchema}"`);
-    for (const migration of ['202611110001_meal_plans', '202611110003_plan_projection'])
+    for (const migration of [
+      '202611110001_meal_plans',
+      '202611110003_plan_projection',
+      '202611110004_consumer_failures',
+    ])
       await connection.query(
         await readFile(
           new URL(

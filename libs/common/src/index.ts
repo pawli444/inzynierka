@@ -21,6 +21,14 @@ export {
 } from './middleware/index.ts';
 export { getRedisClient, createRedisClient, closeRedisClient } from './redis.ts';
 export { EventBus } from './event-bus.ts';
+export { replayOutboxes, inspectReplayWindow, type ReplaySource } from './outbox-replay.ts';
+export {
+  consumeStoredEvent,
+  redriveDeadLetter,
+  consumerFailureSchemaSql,
+  createSqlAdapter,
+  cleanupProcessedEvents,
+} from './stream-consumer.ts';
 export {
   publishOutbox,
   cleanupPublishedOutbox,
