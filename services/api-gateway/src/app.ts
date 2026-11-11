@@ -45,6 +45,7 @@ function isInternalPath(path: string): boolean {
 
 function isPublicRoute(req: Pick<Request, 'path' | 'method'>): boolean {
   const path = req.path;
+  if (req.method === 'POST' && path === '/api/v1/payments/webhook') return true;
   if (req.method === 'OPTIONS') return true;
   if (req.method === 'GET' && path === '/api/v1/users/health') return true;
   if (
@@ -109,7 +110,11 @@ export function createGatewayApp({
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
+  const jsonParser = express.json({ limit: config.jsonBodyLimit ?? '100kb' });
+  app.use((req, res, next) => {
+    if (req.method === 'POST' && req.path === '/api/v1/payments/webhook') return next();
+    return jsonParser(req, res, next);
+  });
   app.use(requestIdMiddleware);
   app.use((req, res, next) => {
     const startedAt = process.hrtime.bigint();

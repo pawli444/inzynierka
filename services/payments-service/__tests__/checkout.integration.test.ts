@@ -36,6 +36,7 @@ let time = new Date();
 let ordersServer: Server;
 let stripeServer: Server;
 const config = {
+  webhookSecret: 'whsec_integration_fixture',
   port: 3005,
   databaseUrl: 'unused',
   redisUrl: redisUrl.toString(),
@@ -88,7 +89,7 @@ beforeAll(async () => {
       await connection.query(`SET search_path TO "${schema}"`);
       const migrations =
         name === 'payments'
-          ? ['202611110001_payments']
+          ? ['202611110001_payments', '202611110002_webhook_sequence']
           : ['202611110001_orders', '202611110002_order_states'];
       for (const migration of migrations)
         await connection.query(
@@ -543,4 +544,168 @@ it('blocks a changed durable intent before another provider call', async () => {
   expect((await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).failureReason).toBe(
     'CHECKOUT_INTENT_MISMATCH',
   );
+});
+
+const signatureSdk = new Stripe('sk_test_signatures');
+function webhook(type: string, object: unknown, id = `evt_${randomUUID()}`) {
+  const raw = JSON.stringify(
+    {
+      id,
+      object: 'event',
+      type,
+      created: Math.floor(Date.now() / 1000),
+      livemode: false,
+      data: { object },
+    },
+    null,
+    2,
+  );
+  const signature = signatureSdk.webhooks.generateTestHeaderString({
+    payload: raw,
+    secret: config.webhookSecret,
+  });
+  return { raw, signature, id };
+}
+const sendWebhook = (event: ReturnType<typeof webhook>) =>
+  request(makeApp())
+    .post('/api/v1/payments/webhook')
+    .set('Content-Type', 'application/json')
+    .set('stripe-signature', event.signature)
+    .send(event.raw);
+
+it('rejects missing, forged and modified signatures without recording a payment effect', async () => {
+  const order = await fixture();
+  await pay(makeApp(), order).expect(201);
+  const before = await db.outboxEvent.count();
+  const event = webhook('checkout.session.completed', {});
+  await request(makeApp()).post('/api/v1/payments/webhook').send({}).expect(400);
+  await sendWebhook({ ...event, signature: 't=1,v1=forged' }).expect(400);
+  await sendWebhook({ ...event, raw: `${event.raw} ` }).expect(400);
+  expect(await db.outboxEvent.count()).toBe(before);
+  expect(await db.processedWebhook.findUnique({ where: { stripeEventId: event.id } })).toBeNull();
+});
+
+it('atomically deduplicates success, restores a missing session ID and ignores delayed failure/expiration', async () => {
+  const order = await fixture();
+  const result = await pay(makeApp(), order).expect(201);
+  const session = sessions.get(result.body.data.sessionId)!;
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  session.payment_intent = 'pi_test_success';
+  await db.payment.update({
+    where: { orderId: order.id },
+    data: { stripeSessionId: null, requiresReview: true },
+  });
+  const event = webhook('checkout.session.completed', session);
+  await sendWebhook(event).expect(200);
+  await sendWebhook(event).expect(200);
+  await Promise.all([
+    sendWebhook(webhook('checkout.session.completed', session)).expect(200),
+    sendWebhook(webhook('checkout.session.completed', session)).expect(200),
+  ]);
+  const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+  expect(payment).toMatchObject({
+    status: 'SUCCEEDED',
+    stripeSessionId: session.id,
+    requiresReview: false,
+    eventSequence: 1,
+  });
+  expect(await db.outboxEvent.count({ where: { aggregateId: payment.id } })).toBe(1);
+  const failed = {
+    id: 'pi_test_success',
+    amount: 35000,
+    currency: 'pln',
+    metadata: session.metadata,
+  };
+  await sendWebhook(webhook('payment_intent.payment_failed', failed)).expect(200);
+  session.status = 'expired';
+  session.payment_status = 'unpaid';
+  await sendWebhook(webhook('checkout.session.expired', session)).expect(200);
+  expect((await db.payment.findUniqueOrThrow({ where: { id: payment.id } })).status).toBe(
+    'SUCCEEDED',
+  );
+  expect(await db.outboxEvent.count({ where: { aggregateId: payment.id } })).toBe(1);
+});
+
+it('records failed attempts without closing a session and accepts a later successful card', async () => {
+  const order = await fixture();
+  const result = await pay(makeApp(), order).expect(201);
+  const session = sessions.get(result.body.data.sessionId)!;
+  await sendWebhook(
+    webhook('payment_intent.payment_failed', {
+      id: 'pi_test_retry',
+      amount: 35000,
+      currency: 'pln',
+      metadata: session.metadata,
+    }),
+  ).expect(200);
+  let payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+  expect(payment).toMatchObject({ status: 'CREATED', failureReason: 'CARD_ATTEMPT_FAILED' });
+  await pay(makeApp(), order).expect(200);
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  session.payment_intent = 'pi_test_retry';
+  await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+  payment = await db.payment.findUniqueOrThrow({ where: { id: payment.id } });
+  expect(payment).toMatchObject({ status: 'SUCCEEDED', failureReason: null, eventSequence: 2 });
+});
+
+it('rolls back the payment and receipt if its outbox insert fails, then accepts provider retry', async () => {
+  const order = await fixture();
+  const result = await pay(makeApp(), order).expect(201);
+  const session = sessions.get(result.body.data.sessionId)!;
+  session.status = 'expired';
+  const event = webhook('checkout.session.expired', session);
+  await db.$executeRawUnsafe(
+    `CREATE FUNCTION "${schemas.payments}".reject_outbox() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'simulated outbox failure'; END $$`,
+  );
+  await db.$executeRawUnsafe(
+    `CREATE TRIGGER reject_outbox BEFORE INSERT ON "OutboxEvent" FOR EACH ROW EXECUTE FUNCTION "${schemas.payments}".reject_outbox()`,
+  );
+  try {
+    await sendWebhook(event).expect(500);
+    expect((await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).status).toBe(
+      'CREATED',
+    );
+    expect(await db.processedWebhook.findUnique({ where: { stripeEventId: event.id } })).toBeNull();
+  } finally {
+    await db.$executeRawUnsafe('DROP TRIGGER reject_outbox ON "OutboxEvent"');
+    await db.$executeRawUnsafe(`DROP FUNCTION "${schemas.payments}".reject_outbox()`);
+  }
+  await sendWebhook(event).expect(200);
+  expect((await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).status).toBe(
+    'EXPIRED',
+  );
+});
+
+it('rejects amount mismatches and records a full refund once after a confirmed payment', async () => {
+  const order = await fixture();
+  const result = await pay(makeApp(), order).expect(201);
+  const session = sessions.get(result.body.data.sessionId)!;
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  session.payment_intent = 'pi_test_refund';
+  session.amount_total = 1;
+  const bad = webhook('checkout.session.completed', session);
+  await sendWebhook(bad).expect(400);
+  expect(await db.processedWebhook.findUnique({ where: { stripeEventId: bad.id } })).toBeNull();
+  session.amount_total = 35000;
+  await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+  const charge = {
+    id: 'ch_test_refund',
+    payment_intent: 'pi_test_refund',
+    metadata: session.metadata,
+    amount: 35000,
+    amount_refunded: 35000,
+    currency: 'pln',
+    refunded: true,
+  };
+  const event = webhook('charge.refunded', charge);
+  await sendWebhook(event).expect(200);
+  await sendWebhook(event).expect(200);
+  const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+  expect(payment.status).toBe('REFUNDED');
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: payment.id, type: 'payment.refunded' } }),
+  ).toBe(1);
 });

@@ -25,6 +25,45 @@ const config = {
 
 const logger = { error() {}, info() {}, warn() {} };
 
+it('forwards a webhook without JWT preserving every signed body byte', async () => {
+  const raw = '{\n  "test": "zażółć", "value":  2\n}\n';
+  const upstream = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          same: Buffer.concat(chunks).equals(Buffer.from(raw)),
+          signature: req.headers['stripe-signature'],
+        }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('No port');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, payments: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger,
+    });
+    const response = await request(app)
+      .post('/api/v1/payments/webhook')
+      .set('Content-Type', 'application/json')
+      .set('stripe-signature', 'signed-body-header')
+      .send(raw)
+      .expect(200);
+    expect(response.body).toEqual({ same: true, signature: 'signed-body-header' });
+  } finally {
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
+});
+
 it('authenticates checkout and forwards its JSON body and the verified user to payments', async () => {
   const upstream = createServer((req, res) => {
     let raw = '';

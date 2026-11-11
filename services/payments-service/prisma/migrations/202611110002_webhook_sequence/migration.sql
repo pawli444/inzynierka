@@ -1,0 +1,1 @@
+ALTER TABLE "Payment" ADD COLUMN "eventSequence" INTEGER NOT NULL DEFAULT 0;

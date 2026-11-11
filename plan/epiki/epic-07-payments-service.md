@@ -57,26 +57,32 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** bezpieczne, idempotentne przyjmowanie zdarzeń od Stripe.
 
 **Zadania:**
-- [ ] `POST /api/v1/payments/webhook` z `express.raw({ type: 'application/json' })` — **surowe body wymagane do weryfikacji podpisu**
-- [ ] `stripe.webhooks.constructEvent(rawBody, signature, webhookSecret)` — odrzucenie przy błędzie
-- [ ] Gateway przepuszcza trasę bez access JWT i bez zmiany bajtów body; weryfikacja podpisu w payments-service
-- [ ] **Idempotencja:** `event.id` w `ProcessedWebhook`, zmiana Payment i outbox w jednej transakcji; powtórka → 200 bez efektu
-- [ ] `checkout.session.completed` z payment_status=paid i zgodną kwotą/walutą → SUCCEEDED + payment.succeeded
-- [ ] `checkout.session.expired` → EXPIRED + payment.expired, o ile płatność nie jest już potwierdzona
-- [ ] `payment_intent.payment_failed` → zapis nieudanej próby i payment.failed, bez zamykania sesji, bez anulowania zamówienia i bez cofania SUCCEEDED
-- [ ] Wspólna idempotentna funkcja uzgodnienia stanu dla webhooka i I-071: blokada/warunkowa aktualizacja Payment, pojedynczy efekt i outbox nawet dla różnych event.id tego samego sukcesu
-- [ ] Obsługa `charge.refunded` → aktualizacja statusu
-- [ ] Zwrot 200 dopiero po poprawnej weryfikacji i trwałym zapisie transakcji; wysyłka do Streams oraz dalsze efekty poza requestem
-- [ ] Brak możliwości zapisu → 5xx, żeby Stripe mógł ponowić; restart po odpowiedzi nie gubi zdarzenia
-- [ ] Konfiguracja `stripe listen --forward-to` dla developmentu
+- [x] `POST /api/v1/payments/webhook` z `express.raw({ type: 'application/json' })` — **surowe body wymagane do weryfikacji podpisu**
+- [x] `stripe.webhooks.constructEvent(rawBody, signature, webhookSecret)` — odrzucenie przy błędzie
+- [x] Gateway przepuszcza trasę bez access JWT i bez zmiany bajtów body; weryfikacja podpisu w payments-service
+- [x] **Idempotencja:** `event.id` w `ProcessedWebhook`, zmiana Payment i outbox w jednej transakcji; powtórka → 200 bez efektu
+- [x] `checkout.session.completed` z payment_status=paid i zgodną kwotą/walutą → SUCCEEDED + payment.succeeded
+- [x] `checkout.session.expired` → EXPIRED + payment.expired, o ile płatność nie jest już potwierdzona
+- [x] `payment_intent.payment_failed` → zapis nieudanej próby i payment.failed, bez zamykania sesji, bez anulowania zamówienia i bez cofania SUCCEEDED
+- [x] Wspólna idempotentna funkcja uzgodnienia stanu dla webhooka i I-071: blokada/warunkowa aktualizacja Payment, pojedynczy efekt i outbox nawet dla różnych event.id tego samego sukcesu
+- [x] Obsługa `charge.refunded` → aktualizacja statusu
+- [x] Zwrot 200 dopiero po poprawnej weryfikacji i trwałym zapisie transakcji; wysyłka do Streams oraz dalsze efekty poza requestem
+- [x] Brak możliwości zapisu → 5xx, żeby Stripe mógł ponowić; restart po odpowiedzi nie gubi zdarzenia
+- [x] Konfiguracja `stripe listen --forward-to` dla developmentu
 
 **Kryteria akceptacji:**
-- [ ] Żądanie bez nagłówka `stripe-signature` → 400, **brak zmiany stanu zamówienia**
-- [ ] Żądanie ze sfałszowanym podpisem → 400
-- [ ] Ten sam `event.id` dwa razy → jedna zmiana stanu (test idempotencji)
+- [x] Żądanie bez nagłówka `stripe-signature` → 400, **brak zmiany stanu zamówienia**
+- [x] Żądanie ze sfałszowanym podpisem → 400
+- [x] Ten sam `event.id` dwa razy → jedna zmiana stanu (test idempotencji)
 - [ ] Pełna ścieżka z kartą testową `4242 4242 4242 4242` kończy się statusem `CONFIRMED`
 - [ ] Karta odrzucana, następnie poprawna karta w tej samej sesji → zamówienie CONFIRMED bez wcześniejszego anulowania
 - [ ] Wygaśnięcie potwierdzone przez Stripe anuluje nieopłacone zamówienie; opóźnione/nieuporządkowane zdarzenia nie cofają SUCCEEDED
+
+> I-066 częściowe: podpis, surowe body przez gateway, transakcja z outboxem,
+> duplikaty, awarie zapisu i stany płatności są zaimplementowane i przetestowane.
+> Lokalne Stripe CLI jest skonfigurowane. Trzy kryteria obejmujące status
+> zamówienia pozostają otwarte do integracji z sagą I-058 i uzgadnianiem I-071.
+> Nie oznaczamy całego I-066 jako ukończonego. Zob. docs/stripe-webhooks.md.
 
 ---
 

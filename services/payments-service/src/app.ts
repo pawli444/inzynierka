@@ -19,6 +19,7 @@ import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentsConfig } from './config.ts';
 import type { CheckoutClient } from './stripe.ts';
 import { checkout, checkoutBody, type CheckoutLogger } from './checkout.ts';
+import { applyStripeEvent, verifyWebhook } from './webhook.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -48,6 +49,23 @@ export function createPaymentsApp({
   app.use(helmet());
   app.use(cors({ origin: config.allowedOrigins, credentials: true }));
   app.use(requestIdMiddleware);
+  app.post(
+    '/api/v1/payments/webhook',
+    express.raw({ type: 'application/json', limit: '100kb' }),
+    route(async (req, res) => {
+      const event = verifyWebhook(req.body, req.get('stripe-signature'), config.webhookSecret);
+      try {
+        await applyStripeEvent(db, stripe, event, req.correlationId!);
+      } catch (error) {
+        logger.warn(
+          { eventId: event.id, type: event.type, correlationId: req.correlationId },
+          'Stripe event reconciliation failed',
+        );
+        throw error;
+      }
+      res.json({ received: true });
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   const requireService: RequestHandler = (req, _res, next) => {
     const token = req.get('X-Service-Token') ?? '';

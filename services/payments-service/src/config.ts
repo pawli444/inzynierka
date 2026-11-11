@@ -6,6 +6,7 @@ export interface PaymentsConfig {
   serviceToken: string;
   ordersUrl: string;
   stripeSecretKey: string;
+  webhookSecret?: string;
   successUrl: string;
   cancelUrl: string;
   allowedOrigins: string[];
@@ -43,6 +44,7 @@ export function loadPaymentsConfig(env: NodeJS.ProcessEnv = process.env): Paymen
     serviceToken: required('SERVICE_TOKEN', 32),
     ordersUrl: httpUrl('ORDERS_SERVICE_URL', 'http://localhost:3003'),
     stripeSecretKey,
+    webhookSecret: env.STRIPE_WEBHOOK_SECRET?.trim() || undefined,
     successUrl: httpUrl('STRIPE_SUCCESS_URL'),
     cancelUrl: httpUrl('STRIPE_CANCEL_URL'),
     allowedOrigins: (env.ALLOWED_ORIGINS ?? 'http://localhost:5173')

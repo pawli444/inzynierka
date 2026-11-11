@@ -75,8 +75,9 @@ odzyskuje tę samą otwartą sesję. Data wygaśnięcia w lokalnym zegarze, stro
 success/cancel ani dane od przeglądarki nie zmieniają statusu zamówienia.
 Zamknięta sesja daje 409 PAYMENT_SESSION_NOT_OPEN, bez tworzenia następnej.
 
-**I-065 tworzy sesję, ale nie potwierdza opłacenia zamówienia.** Podpisany
-webhook i transakcja Payment + ProcessedWebhook + OutboxEvent należą do I-066,
+**I-065 tworzy sesję; status zamówienia aktualizuje przyszła saga I-058.** Podpisany
+webhook i transakcja Payment + ProcessedWebhook + OutboxEvent są opisane w
+[stripe-webhooks.md](stripe-webhooks.md), w ramach częściowego I-066;
 uzgadnianie zaległości do I-071, a aktualizacja zamówienia do I-058.
 STRIPE_WEBHOOK_SECRET jest potrzebny dopiero przy podłączeniu webhooka;
 lokalnie uzyskuje się go z `stripe listen`, osobno od klucza API.

@@ -8,6 +8,8 @@
     "doc": "docs"
   },
   "scripts": {
+    "stripe:setup": "node --import tsx scripts/stripe-local.ts --setup",
+    "stripe:listen": "node --import tsx scripts/stripe-local.ts",
     "dev:users": "npm run dev --workspace=@nutriplan/users-service",
     "dev:menu": "npm run dev --workspace=@nutriplan/menu-service",
     "dev:gateway": "npm run dev --workspace=@nutriplan/api-gateway",

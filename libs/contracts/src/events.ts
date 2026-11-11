@@ -13,6 +13,7 @@ export const eventTypes = [
   'payment.succeeded',
   'payment.failed',
   'payment.expired',
+  'payment.refunded',
   'order.confirmed',
   'order.cancelled',
   'delivery.scheduled',
