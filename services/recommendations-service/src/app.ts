@@ -73,7 +73,13 @@ export function createRecommendationsApp({
   app.use('/api/v1/meal-plans', authenticate({ secret: config.jwtSecret }));
   app.post(
     '/api/v1/meal-plans/generate',
-    createRedisRateLimiter({ redis, max: 10, windowMs: 3600000, keyPrefix: 'plan-generation' }),
+    createRedisRateLimiter({
+      redis,
+      max: 10,
+      windowMs: 3600000,
+      keyPrefix: 'plan-generation',
+      fallbackToMemory: true,
+    }),
     route(async (req, res) => {
       const parsed = z
         .object({

@@ -15,6 +15,9 @@ interface RedisRateLimiterOptions {
   windowMs?: number;
   max?: number;
   keyPrefix?: string;
+  /** Single-instance emergency limiter; successful requests are mirrored locally. */
+  fallbackToMemory?: boolean;
+  now?: () => number;
   keyGenerator?: (req: import('express').Request) => string | Promise<string>;
 }
 
@@ -23,20 +26,48 @@ export function createRedisRateLimiter({
   windowMs = 15 * 60 * 1000,
   max = 100,
   keyPrefix = 'global',
+  fallbackToMemory = false,
+  now = Date.now,
   keyGenerator = (req) => req.user?.id ?? req.ip ?? req.socket?.remoteAddress ?? 'unknown',
 }: RedisRateLimiterOptions): RequestHandler {
   if (!redis) throw new TypeError('A Redis client is required for the rate limiter');
+  const windows = new Map<string, { count: number; expiresAt: number }>();
 
   return async (req, res, next) => {
     try {
       const rawKey = String(await keyGenerator(req));
       const digest = createHash('sha256').update(rawKey).digest('hex');
-      const [count, ttl] = (await redis.eval(
-        incrementWindowScript,
-        1,
-        `rate-limit:${keyPrefix}:${digest}`,
-        String(windowMs),
-      )) as [number | string, number | string];
+      let local: { count: number; expiresAt: number } | undefined;
+      if (fallbackToMemory) {
+        const time = now();
+        for (const [key, entry] of windows) if (entry.expiresAt <= time) windows.delete(key);
+        local = windows.get(digest);
+        if (!local) {
+          if (windows.size >= 10000) throw new Error('Emergency limiter capacity reached');
+          local = { count: 0, expiresAt: time + windowMs };
+          windows.set(digest, local);
+        }
+        local.count += 1;
+      }
+      let count: number | string;
+      let ttl: number | string;
+      try {
+        [count, ttl] = (await redis.eval(
+          incrementWindowScript,
+          1,
+          `rate-limit:${keyPrefix}:${digest}`,
+          String(windowMs),
+        )) as [number | string, number | string];
+        if (local && local.count > Number(count)) {
+          count = local.count;
+          ttl = Math.max(Number(ttl), local.expiresAt - now());
+        }
+      } catch (error) {
+        if (!local) throw error;
+        count = local.count;
+        ttl = local.expiresAt - now();
+        res.set('RateLimit-Policy', 'local-emergency');
+      }
       const remaining = Math.max(0, max - Number(count));
       const resetSeconds = Math.max(1, Math.ceil(Number(ttl) / 1000));
 

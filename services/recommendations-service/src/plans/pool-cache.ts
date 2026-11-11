@@ -12,6 +12,8 @@ export interface PoolCache {
   set(key: string, value: string, mode: 'EX', ttl: number): Promise<unknown>;
 }
 export const POOL_SELECTION_VERSION = 'stratified-cbf-v1';
+export const poolUserScope = (userId: string) =>
+  createHash('sha256').update(userId).digest('hex').slice(0, 24);
 
 export interface PoolCacheInput {
   userId: string;
@@ -47,7 +49,7 @@ export function poolCacheKey(input: PoolCacheInput): string {
       }),
     )
     .digest('hex');
-  return `recommendations:pool:${hash}`;
+  return `recommendations:pool:${poolUserScope(input.userId)}:${hash}`;
 }
 
 export async function cachedMealPool(

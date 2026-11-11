@@ -7,7 +7,11 @@ import { publishMenuEvents } from './outbox.ts';
 
 const logger = createLogger({ service: config.serviceName, level: config.logLevel });
 const db = createMenuDatabase(config.databaseUrl);
-const redis = getRedisClient(config.redisUrl, { logger });
+const redis = getRedisClient(config.redisUrl, {
+  logger,
+  enableOfflineQueue: false,
+  commandTimeout: 250,
+});
 const router = createMenuRouter({ db, redis, config, logger });
 const app = createMenuApp({
   config,

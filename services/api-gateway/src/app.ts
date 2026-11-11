@@ -141,6 +141,7 @@ export function createGatewayApp({
     windowMs: 15 * 60 * 1000,
     max: 100,
     keyPrefix: 'gateway',
+    fallbackToMemory: true,
   });
   const requireAccessToken = authenticate({ secret: config.jwtSecret });
 

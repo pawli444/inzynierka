@@ -4,6 +4,8 @@ import { loadRecommendationsConfig } from './config/http.ts';
 import { createRecommendationsDatabase } from './database.ts';
 import { createRecommendationsApp } from './app.ts';
 import { publishPlanEvents } from './outbox.ts';
+import { hostname } from 'node:os';
+import { createCacheInvalidator } from './plans/cache-invalidation.ts';
 
 const config = loadRecommendationsConfig();
 const logger = createLogger({ service: 'recommendations-service' });
@@ -23,11 +25,15 @@ const server = app.listen(config.port, () =>
   logger.info({ port: config.port }, 'recommendations-service listening'),
 );
 let publishing = false;
+const invalidate = createCacheInvalidator(redis, `${hostname()}-${process.pid}`, (message) =>
+  logger.warn(message),
+);
 const timer = setInterval(async () => {
   if (publishing) return;
   publishing = true;
   try {
     await publishPlanEvents(db, redis);
+    await invalidate();
   } catch (error) {
     logger.error({ err: error }, 'Plan outbox publication failed');
   } finally {

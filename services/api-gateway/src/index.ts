@@ -3,7 +3,11 @@ import { createGatewayApp } from './app.ts';
 import { config } from './config/env.ts';
 
 const logger = createLogger({ service: config.serviceName, level: config.logLevel });
-const redis = getRedisClient(config.redisUrl, { logger });
+const redis = getRedisClient(config.redisUrl, {
+  logger,
+  enableOfflineQueue: false,
+  commandTimeout: 250,
+});
 const app = createGatewayApp({ config, redis, logger });
 const server = app.listen(config.port, () => {
   logger.info({ port: config.port }, 'api-gateway listening');

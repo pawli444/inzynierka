@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { benchmarkDatabaseUrl } from '../../../scripts/benchmark-database.ts';
 import { benchmarkPgPool } from '../src/benchmark/storage.ts';
 import { createRecommendationsDatabase } from '../src/database.ts';
@@ -13,6 +13,9 @@ import { eventEnvelopeSchema } from '@nutriplan/contracts';
 import { createRecommendationsApp } from '../src/app.ts';
 import { optimizeWithCascade } from '../src/optimizers/strategy.ts';
 import { publishPlanEvents } from '../src/outbox.ts';
+import { createCacheInvalidator, invalidatePlanCache } from '../src/plans/cache-invalidation.ts';
+import { performance } from 'node:perf_hooks';
+import { poolUserScope } from '../src/plans/pool-cache.ts';
 import {
   saveGeneratedPlan,
   getOwnedPlan,
@@ -113,6 +116,8 @@ function httpFixture({
   optimize,
   weeklyBudgetPln,
   mealPricePln,
+  redisClient = redis,
+  catalogSize,
 }: {
   missingProfile?: boolean;
   menuOffline?: boolean;
@@ -120,6 +125,8 @@ function httpFixture({
   optimize?: typeof optimizeWithCascade;
   weeklyBudgetPln?: number;
   mealPricePln?: number;
+  redisClient?: typeof redis;
+  catalogSize?: number;
 } = {}) {
   const data = input();
   if (weeklyBudgetPln !== undefined) data.profile.weeklyBudgetPln = weeklyBudgetPln;
@@ -127,6 +134,15 @@ function httpFixture({
     for (const day of data.candidate.days)
       for (const item of day.items) item.meal.pricePln = mealPricePln;
   let versionReads = 0;
+  const sourceMeals = data.candidate.days.flatMap((day) => day.items.map(({ meal }) => meal));
+  const sourceCatalog = catalogSize
+    ? MEAL_SLOTS.flatMap((category) =>
+        Array.from({ length: catalogSize / 5 }, () => ({
+          ...sourceMeals.find((meal) => meal.category === category)!,
+          id: randomUUID(),
+        })),
+      )
+    : sourceMeals;
   const fetchImpl = (async (resource: string | URL | Request) => {
     const url = new URL(String(resource));
     if (url.host === 'menu.test' && menuOffline) throw new Error('Menu offline');
@@ -138,29 +154,30 @@ function httpFixture({
               ...data.profile,
               mealsPerDay: 5,
               profileVersion: data.profileVersion,
-              restrictions: [],
+              restrictions: data.profile.excludedAllergens.map((value) => ({
+                type: 'ALLERGEN',
+                value,
+              })),
             },
           });
     if (url.pathname.endsWith('/version'))
-      return Response.json({ menuVersion: stale && ++versionReads > 1 ? 8 : 7 });
+      return Response.json({ menuVersion: stale && ++versionReads > 1 ? 8 : data.menuVersion });
     return Response.json({
-      menuVersion: 7,
-      meals: data.candidate.days.flatMap((day) =>
-        day.items.map(({ meal }) => ({
-          ...meal,
-          allergens: meal.allergenCodes,
-          dietTags: [],
-          ingredients: [],
-          isAvailable: true,
-        })),
-      ),
+      menuVersion: data.menuVersion,
+      meals: sourceCatalog.map((meal) => ({
+        ...meal,
+        allergens: meal.allergenCodes,
+        dietTags: [],
+        ingredients: [],
+        isAvailable: true,
+      })),
     });
   }) as typeof fetch;
   const cacheEvents: string[] = [];
   const app = createRecommendationsApp({
     db,
     config,
-    redis,
+    redis: redisClient,
     cacheMetric: (event) => cacheEvents.push(event),
     fetchImpl,
     optimize:
@@ -281,6 +298,119 @@ it('reuses a cached CBF pool on the second HTTP generation with the same profile
       .send({ weekStart: data.weekStart })
       .expect(201);
   expect(cacheEvents).toEqual(['miss', 'hit']);
+  data.profileVersion++;
+  await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  data.profile.excludedAllergens = ['EGGS'];
+  await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  data.menuVersion++;
+  await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  expect(cacheEvents).toEqual(['miss', 'hit', 'miss', 'miss', 'miss']);
+});
+
+it('measures cold/hit full HTTP generations for a 300-meal catalog after warmup', async () => {
+  const { app, data, token } = httpFixture({ catalogSize: 300 });
+  const generate = async () => {
+    const start = performance.now();
+    await request(app)
+      .post('/api/v1/meal-plans/generate')
+      .auth(token, { type: 'bearer' })
+      .send({ weekStart: data.weekStart })
+      .expect(201);
+    return performance.now() - start;
+  };
+  await generate();
+  await generate();
+  const cold: number[] = [];
+  const hit: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    await invalidatePlanCache(redis, data.userId);
+    cold.push(await generate());
+    hit.push(await generate());
+  }
+  const measurement = {
+    measurement: 'I-047-cache-http',
+    catalogSize: 300,
+    optimizer: 'GREEDY',
+    coldMs: cold,
+    hitMs: hit,
+  };
+  console.log(JSON.stringify(measurement));
+  if (process.env.CACHE_MEASUREMENT_OUT)
+    await writeFile(process.env.CACHE_MEASUREMENT_OUT, JSON.stringify(measurement, null, 2));
+});
+
+it('generates with Redis offline and still enforces ten attempts in memory', async () => {
+  const offline = createRedisClient('redis://127.0.0.1:1', {
+    lazyConnect: true,
+    enableOfflineQueue: false,
+    retryStrategy: () => null,
+    commandTimeout: 20,
+  });
+  try {
+    const { app, data, token } = httpFixture({ redisClient: offline });
+    await request(app)
+      .post('/api/v1/meal-plans/generate')
+      .auth(token, { type: 'bearer' })
+      .send({ weekStart: data.weekStart })
+      .expect(201);
+    for (let i = 0; i < 9; i++)
+      await request(app)
+        .post('/api/v1/meal-plans/generate')
+        .auth(token, { type: 'bearer' })
+        .send({})
+        .expect(400);
+    await request(app)
+      .post('/api/v1/meal-plans/generate')
+      .auth(token, { type: 'bearer' })
+      .send({ weekStart: data.weekStart })
+      .expect(429);
+  } finally {
+    offline.disconnect();
+  }
+});
+
+it('invalidates selected user caches from Streams and clears all menu-dependent caches after menu.updated', async () => {
+  const user = randomUUID();
+  const otherUser = randomUUID();
+  const key = `recommendations:pool:${poolUserScope(user)}:integration`;
+  const other = `recommendations:pool:${poolUserScope(otherUser)}:integration`;
+  const pref = `recommendations:preference:${user}:integration`;
+  const consumer = createCacheInvalidator(redis, randomUUID());
+  await consumer(); // consume existing test events before placing the probe keys
+  await redis.mset(key, 'one', other, 'two', pref, 'vector');
+  const publish = async (type: 'menu.updated' | 'user.profile.updated', payload: object) =>
+    redis.xadd(
+      `events:${type}`,
+      '*',
+      'event',
+      JSON.stringify({
+        eventId: randomUUID(),
+        type,
+        version: 1,
+        occurredAt: new Date().toISOString(),
+        correlationId: randomUUID(),
+        producer: 'integration',
+        payload,
+      }),
+    );
+  await publish('user.profile.updated', { userId: user, profileVersion: 2 });
+  await consumer();
+  expect(await redis.mget(key, pref, other)).toEqual([null, null, 'two']);
+  await publish('menu.updated', { menuVersion: 8 });
+  await consumer();
+  expect(await redis.get(other)).toBeNull();
 });
 
 it('stores 35 local meal snapshots, seven consecutive dates, provenance and an outbox event', async () => {
