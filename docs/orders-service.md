@@ -38,8 +38,9 @@ aktualizuje ORDERED niezależnie, jako idempotentną projekcję zdarzenia.
 
 Ten etap nie uruchamia płatności. Ponowna kontrola 48 h przed sesją Stripe
 pozostaje do podłączenia w I-065. I-055 pozostaje częściowe do tego sprawdzenia.
-Zaawansowane DEAD, retencja, DLQ i replay należą do I-057; obecny worker
-nie jest jeszcze pełną realizacją tego zadania. Lista i szczegóły zamówień
+W I-057 dodano wspólny publisher z DEAD po pięciu próbach i retencją 30 dni;
+DLQ odbiorców i replay nadal wymagają domknięcia. Zob. [outbox.md](outbox.md).
+Lista i szczegóły zamówień
 będą realizowane w I-059. Statusy i historia są opisane poniżej.
 
 Testy integracyjne korzystają z prawdziwego PostgreSQL i Redis oraz prawdziwego

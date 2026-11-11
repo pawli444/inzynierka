@@ -36,11 +36,12 @@ teraz zdarzenie trafia do trwałego outboxu i następnie Redis Streams.
 2. Hasło ma minimum 10 znaków i maksimum 72 bajty UTF-8. Bcrypt ma domyślnie
    koszt 12; BCRYPT_ROUNDS dopuszcza 12–16. Błąd walidacji nie zwraca hasła.
 3. Zapis użytkownika i pełnej koperty `user.registered` jest jedną transakcją.
-   Worker próbuje XADD do `events:user.registered` co sekundę, z ponowieniami
+   Worker próbuje XADD do `events:user.registered` co 2 sekundy, z ponowieniami
    i opóźnieniem. Pole strumienia `event` zawiera JSON koperty.
    Potwierdzenie XADD ustawia PUBLISHED. Możliwe duplikaty mają ten sam eventId.
-   Konsument będzie wymagał idempotencji; obecny wspólny EventBus Pub/Sub nie
-   służy do odbioru tych zdarzeń. Ogólny adapter Streams pozostaje pracą E01.
+   Publisher korzysta ze wspólnego EventBus.publishStored. Konsumenci nadal
+   wymagają idempotencji; DLQ i pełny replay pozostają do domknięcia w I-057.
+   Szczegóły limitu pięciu prób, retencji i metryk: outbox.md.
 4. `POST /api/v1/auth/login` zwraca JWT (900 sekund) i publicznego użytkownika.
    Refresh token to losowe 256 bitów; baza przechowuje wyłącznie SHA-256.
    Domyślnie wygasa po 7 dniach (REFRESH_TOKEN_DAYS, zakres 1–30).

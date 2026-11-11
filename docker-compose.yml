@@ -84,6 +84,7 @@ services:
       REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
       SERVICE_NAME: users-service
       PORT: 3001
+      OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
       DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/users
       REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -161,6 +162,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: 3003
+      OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
       DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/orders
       REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -199,6 +201,7 @@ services:
       NODE_ENV: ${NODE_ENV:-development}
       SERVICE_NAME: menu-service
       PORT: 3002
+      OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
       DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/menu
       REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -271,6 +274,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: 3004
+      OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
       DATABASE_URL: postgresql://nutriplan:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/recommendations
       REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}

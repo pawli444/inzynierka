@@ -171,7 +171,7 @@ export async function transitionInTransaction(
       id: eventId,
       type,
       aggregateId: id,
-      sequence: (previousEvent?.sequence ?? 0) + 1,
+      sequence: Math.max(previousEvent?.sequence ?? 0, previousHistory?.sequence ?? 0) + 1,
       payload: { ...envelope, payload },
     },
   });

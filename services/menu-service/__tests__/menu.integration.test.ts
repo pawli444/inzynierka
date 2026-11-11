@@ -1,4 +1,9 @@
 import { jest } from '@jest/globals';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import pg from 'pg';
+import { eventEnvelopeSchema } from '@nutriplan/contracts';
+import { publishMenuEvents } from '../src/outbox.ts';
 import jwt from 'jsonwebtoken';
 import Redis from 'ioredis';
 import request from 'supertest';
@@ -261,6 +266,64 @@ describe('public and internal menu API', () => {
       .set('X-Service-Token', serviceToken)
       .expect(200);
     expect(changed.body.menuVersion).toBeGreaterThan(initial.body.menuVersion);
+  });
+
+  it('stores and publishes complete menu.updated envelopes from the PostgreSQL trigger', async () => {
+    const created = await createFixture();
+    const saved = await db.outboxEvent.findFirstOrThrow({
+      where: { aggregateId: created.body.data.id },
+    });
+    const envelope = eventEnvelopeSchema.parse(saved.payload);
+    expect(envelope).toMatchObject({
+      eventId: saved.id,
+      type: 'menu.updated',
+      producer: 'menu-service',
+      payload: { mealId: created.body.data.id },
+    });
+    await publishMenuEvents(db, redis);
+    const messages = await redis.xrange('events:menu.updated', '-', '+');
+    expect(JSON.parse(messages[0][1][1])).toEqual(saved.payload);
+    expect((await db.outboxEvent.findUniqueOrThrow({ where: { id: saved.id } })).status).toBe(
+      'PUBLISHED',
+    );
+  });
+
+  it('upgrades a legacy menu payload once while preserving its original event identity and timestamp', async () => {
+    const id = randomUUID();
+    const createdAt = new Date('2026-11-01T12:34:56.123Z');
+    await db.outboxEvent.create({
+      data: {
+        id,
+        type: 'menu.updated',
+        aggregateId: randomUUID(),
+        sequence: 1,
+        createdAt,
+        payload: { mealId: randomUUID(), menuVersion: 1 },
+      },
+    });
+    const schema = new URL(databaseUrl).searchParams.get('schema') ?? 'public';
+    if (!/^[a-z_][a-z0-9_]*$/i.test(schema)) throw new Error('Invalid test schema');
+    const connection = new pg.Client({
+      connectionString: databaseUrl,
+      options: `-c search_path=${schema}`,
+    });
+    const sql = await readFile(
+      new URL('../prisma/migrations/202611110001_event_envelopes/migration.sql', import.meta.url),
+      'utf8',
+    );
+    await connection.connect();
+    try {
+      await connection.query(sql);
+      const first = eventEnvelopeSchema.parse(
+        (await db.outboxEvent.findUniqueOrThrow({ where: { id } })).payload,
+      );
+      expect(first.eventId).toBe(id);
+      expect(first.occurredAt).toBe(createdAt.toISOString());
+      await connection.query(sql);
+      expect((await db.outboxEvent.findUniqueOrThrow({ where: { id } })).payload).toEqual(first);
+    } finally {
+      await connection.end();
+    }
   });
 
   it('invalidates the snapshot immediately after availability changes', async () => {

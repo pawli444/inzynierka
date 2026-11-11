@@ -34,7 +34,7 @@ const outboxTimer = setInterval(async () => {
   } finally {
     publishing = false;
   }
-}, 1_000);
+}, 2_000);
 outboxTimer.unref();
 
 const server = app.listen(config.port, () => {

@@ -84,11 +84,11 @@ zamówienia i koordynacja sagi płatniczej.
 
 **Zadania:**
 - [ ] Zapis zdarzenia w `OutboxEvent` **w tej samej transakcji** co zmiana stanu zamówienia
-- [ ] Worker (interwał 2 s) dopisujący zdarzenia do Streams przez wspólny `EventBus`; oznaczenie po sukcesie `XADD`
-- [ ] Ponawianie wykładnicze przy błędzie publikacji, licznik prób
-- [ ] Po 5 nieudanych próbach → oznaczenie jako `DEAD` + log `error`
+- [x] Worker (interwał 2 s) dopisujący zdarzenia do Streams przez wspólny `EventBus`; oznaczenie po sukcesie `XADD`
+- [x] Ponawianie wykładnicze przy błędzie publikacji, licznik prób
+- [x] Po 5 nieudanych próbach → oznaczenie jako `DEAD` + log `error`
 - [ ] Retencja opublikowanych zdarzeń 30 dni, ProcessedEvent co najmniej 31 dni; PENDING/DEAD bez automatycznego usuwania
-- [ ] Metryka: liczba zdarzeń oczekujących
+- [x] Metryka: liczba zdarzeń oczekujących
 - [ ] Ten sam mechanizm outbox w każdym producencie, w szczególności payments; wspólne narzędzia w I-005, osobne tabele w bazach
 - [ ] Grupy per serwis, `XACK` po transakcji efekt + `ProcessedEvent`, odzyskiwanie pending i trwała DLQ zgodnie z dokumentem 02
 - [ ] Skrypt replay po utracie wolumenu Redis: pauza, odbudowa strumieni/grup od 0-0, publikacja zachowanego okna z oryginalnymi eventId i kolejnością, wznowienie
@@ -101,6 +101,16 @@ zamówienia i koordynacja sagi płatniczej.
 - [ ] Zatrzymany odbiorca przy działającym Redis → po restarcie odbiera zaległe zdarzenie
 - [ ] Awaria po zapisie efektu, przed `XACK` → ponowne dostarczenie nie duplikuje efektu
 - [ ] Pełna utrata danych Redis przy zachowanym PostgreSQL → replay odtwarza brakujące efekty, nie powiela istniejących; brak nowego eventId
+
+> I-057 częściowe: wspólny publisher users/menu/recommendations/orders,
+> 2 s, FIFO agregatu, backoff, DEAD i log, retencja PUBLISHED 30 dni, pauza
+> oraz chronione metryki orders są zaimplementowane. Menu zapisuje odtąd
+> pełne koperty, migracja opakowuje stare payloady z istniejącym eventId.
+> ProcessedEvent pozostaje zachowany bez automatycznego czyszczenia.
+> Pozostają DLQ/kontrola wieku pending odbiorców, replay i testy crash/replay;
+> adapter payments zostanie podłączony po jego utworzeniu. Nie zamykamy I-057
+> ani wspólnych narzędzi I-005 na podstawie samego publishera.
+> Szczegóły: docs/outbox.md i docs/adr/ADR-002-redis-streams-outbox.md.
 
 ---
 

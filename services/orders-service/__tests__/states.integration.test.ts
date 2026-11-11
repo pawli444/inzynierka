@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
+import { cleanupPublishedOutbox } from '@nutriplan/common';
 import { eventEnvelopeSchema, type OrderStatus } from '@nutriplan/contracts';
 import { ordersDatabaseUrl } from '../../../scripts/orders-database.ts';
 import { createOrdersDatabase } from '../src/database.ts';
@@ -404,6 +405,13 @@ it('allows a single concurrent administrator transition and rejects a stale form
 it('protects history ownership and administrator API and validates strict request input', async () => {
   const order = await fixture('CONFIRMED');
   const path = `/api/v1/admin/orders/${order.id}/status`;
+  await request(app).get('/internal/outbox/metrics').expect(403);
+  const metrics = await request(app)
+    .get('/internal/outbox/metrics')
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  expect(metrics.body.data.pending).toBeGreaterThan(0);
+  expect(metrics.body.data.dead).toBe(0);
   const change = { status: 'IN_PREPARATION', expectedStatus: 'CONFIRMED', reason: 'Powód' };
   await request(app).patch(path).send(change).expect(401);
   await request(app)
@@ -445,6 +453,35 @@ it('protects history ownership and administrator API and validates strict reques
     .get(`/api/v1/orders/${randomUUID()}/history`)
     .auth(token(actorId, 'ADMIN'), { type: 'bearer' })
     .expect(404);
+});
+
+it('keeps a monotonically increasing event sequence after outbox retention removes prior events', async () => {
+  const order = await fixture('CONFIRMED');
+  await transition(
+    db,
+    order.id,
+    'IN_PREPARATION',
+    'Kuchnia',
+    adminCause('CONFIRMED'),
+    correlationId,
+  );
+  await db.outboxEvent.updateMany({
+    where: { aggregateId: order.id },
+    data: { status: 'PUBLISHED', publishedAt: new Date(Date.now() - 31 * 86400000) },
+  });
+  await cleanupPublishedOutbox(db);
+  expect(await db.outboxEvent.count({ where: { aggregateId: order.id } })).toBe(0);
+  await transition(
+    db,
+    order.id,
+    'OUT_FOR_DELIVERY',
+    'Kurier',
+    adminCause('IN_PREPARATION'),
+    correlationId,
+  );
+  expect(
+    (await db.outboxEvent.findFirstOrThrow({ where: { aggregateId: order.id } })).sequence,
+  ).toBe(3);
 });
 
 it('rolls back both status and history when event persistence fails', async () => {

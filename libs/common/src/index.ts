@@ -21,6 +21,12 @@ export {
 } from './middleware/index.ts';
 export { getRedisClient, createRedisClient, closeRedisClient } from './redis.ts';
 export { EventBus } from './event-bus.ts';
+export {
+  publishOutbox,
+  cleanupPublishedOutbox,
+  outboxMetrics,
+  type OutboxMetrics,
+} from './outbox.ts';
 export { createRedisRateLimiter } from './rate-limiter.ts';
 export { createInternalClient } from './internal-client.ts';
 export { paginationMeta, paginatedResponse } from './pagination.ts';

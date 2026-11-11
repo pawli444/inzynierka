@@ -39,7 +39,7 @@ const outboxTimer = setInterval(async () => {
   } finally {
     publishing = false;
   }
-}, 1000);
+}, 2000);
 outboxTimer.unref();
 
 let cleaning = false;

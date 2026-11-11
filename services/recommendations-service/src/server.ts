@@ -46,7 +46,7 @@ const timer = setInterval(async () => {
   } finally {
     publishing = false;
   }
-}, 1000);
+}, 2000);
 const archiveTimer = setInterval(async () => {
   if (Date.now() - lastArchive < 3600000) return;
   lastArchive = Date.now();

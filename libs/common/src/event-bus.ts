@@ -50,6 +50,20 @@ export class EventBus {
     return parsed;
   }
 
+  /** Durable outbox publication. Reuses the saved identity, version and timestamp. */
+  async publishStored(raw: unknown): Promise<string> {
+    const event = eventEnvelopeSchema.parse(raw);
+    const streamId = await this.publisher.xadd(
+      channelFor(event.type),
+      '*',
+      'event',
+      JSON.stringify(event),
+    );
+    if (!streamId || !/^\d+-\d+$/.test(streamId))
+      throw new Error('Missing Redis Streams acknowledgement');
+    return streamId;
+  }
+
   async subscribe(type: string, handler: EventHandler): Promise<() => Promise<void>> {
     if (typeof handler !== 'function') throw new TypeError('Event handler must be a function');
     if (!this.subscriber) {

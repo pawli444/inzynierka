@@ -10,7 +10,10 @@ import {
   requireRole,
   requireOwnership,
   NotFoundError,
+  ForbiddenError,
+  outboxMetrics,
 } from '@nutriplan/common';
+import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { orderStatusSchema } from '@nutriplan/contracts';
 import type { PrismaClient } from './generated/prisma/client.ts';
@@ -53,6 +56,18 @@ export function createOrdersApp({
     route(async (_req, res) => {
       await db.$queryRaw`SELECT 1`;
       res.json({ status: 'ready' });
+    }),
+  );
+  app.get(
+    '/internal/outbox/metrics',
+    route(async (req, res) => {
+      const token = req.get('X-Service-Token') ?? '';
+      if (
+        Buffer.byteLength(token) !== Buffer.byteLength(config.serviceToken) ||
+        !timingSafeEqual(Buffer.from(token), Buffer.from(config.serviceToken))
+      )
+        throw new ForbiddenError();
+      res.json({ data: await outboxMetrics(db) });
     }),
   );
   app.use('/api/v1/orders', authenticate({ secret: config.jwtSecret }));
