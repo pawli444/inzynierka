@@ -282,21 +282,27 @@ tego, który algorytm go wygenerował.
 **Cel:** uzasadniony dobór parametrów algorytmu genetycznego — osobny rozdział pracy.
 
 **Zadania:**
-- [ ] Siatka: $p_c \in \{0{,}7; 0{,}85; 0{,}95\}$ × $p_m \in \{0{,}01; 0{,}03; 0{,}05; 0{,}10\}$ × populacja $\in \{50; 100; 150; 300\}$ = 48 kombinacji
-- [ ] 10 uruchomień na kombinację, na 3 scenariuszach w split=tuning; instancje i seedy rozłączne z evaluation
-- [ ] Metryki: odsetek poprawnych wyników, mediana Z wśród poprawnych, czas, generacje do zbieżności
-- [ ] Heatmapa jakości w funkcji $p_c$ i $p_m$
-- [ ] Analiza kompromisu jakość/czas dla rozmiaru populacji
-- [ ] Pilot wspólnych wag i granic C3–C5 tylko na tuning: wariant startowy i 0.45/0.10/0.45, kilka profili; brak traktowania kosztu jako tie-breaker
-- [ ] Porównanie konfiguracji wag według rzeczywistych błędów/kosztu/wykonalności, bez bezpośredniego porównywania Z liczonych z innymi wagami
-- [ ] Zapis wybranej konfiguracji jako domyślnej w `.env.example`
+- [x] Siatka: $p_c \in \{0{,}7; 0{,}85; 0{,}95\}$ × $p_m \in \{0{,}01; 0{,}03; 0{,}05; 0{,}10\}$ × populacja $\in \{50; 100; 150; 300\}$ = 48 kombinacji
+- [x] 10 uruchomień na kombinację, na 3 scenariuszach w split=tuning; instancje i seedy rozłączne z evaluation
+- [x] Metryki: odsetek poprawnych wyników, mediana Z wśród poprawnych, czas, generacje do zbieżności
+- [x] Heatmapa jakości w funkcji $p_c$ i $p_m$
+- [x] Analiza kompromisu jakość/czas dla rozmiaru populacji
+- [x] Pilot wspólnych wag i granic C3–C5 tylko na tuning: wariant startowy i 0.45/0.10/0.45, kilka profili; brak traktowania kosztu jako tie-breaker
+- [x] Porównanie konfiguracji wag według rzeczywistych błędów/kosztu/wykonalności, bez bezpośredniego porównywania Z liczonych z innymi wagami
+- [x] Zapis wybranej konfiguracji jako domyślnej w `.env.example`
 
 **Kryteria akceptacji:**
-- [ ] Raport z tabelą 48 kombinacji i uzasadnieniem wyboru
-- [ ] Heatmapa PNG gotowa do pracy
-- [ ] Wybrane parametry faktycznie ustawione jako domyślne w kodzie
-- [ ] Konfiguracja zamrożona i gotowa do finalnej oceny w I-039; brak uzależnienia ukończenia tuningu od wyników evaluation
-- [ ] Jedne zamrożone wagi i reguły obowiązują wszystkie metody oraz ewaluator
+- [x] Raport z tabelą 48 kombinacji i uzasadnieniem wyboru
+- [x] Heatmapa PNG gotowa do pracy
+- [x] Wybrane parametry faktycznie ustawione jako domyślne w kodzie
+- [x] Konfiguracja zamrożona i gotowa do finalnej oceny w I-039; brak uzależnienia ukończenia tuningu od wyników evaluation
+- [x] Jedne zamrożone wagi i reguły obowiązują wszystkie metody oraz ewaluator
+
+> Na zbiorze tuning wykonano 1440 prób GA dla 48 konfiguracji i 480 pomiarów
+> kalibracji. Wybrano populację 300, krzyżowanie 0,70 i mutację 0,03. Zamrożono
+> wagi 0,45/0,10/0,45 (kcal/koszt/makro) i granice C3–C5: ±8% kcal, co najmniej
+> 85% celu białka i najwyżej 115% celu tłuszczu. Tabelę, wykresy i dane pomiarowe
+> zawiera [raport I-038](../../benchmarks/tuning/report.md).
 
 ---
 

@@ -164,7 +164,10 @@ describe('MilpOptimizer', () => {
       'exact-cheap',
       'exact-cheap',
     ]);
-    expect(result.evaluation?.objectiveValue).toBeCloseTo(0.2 * (1_400 / 10_000), 10);
+    expect(result.evaluation?.objectiveValue).toBeCloseTo(
+      compactRules.weights.cost * (1_400 / 10_000),
+      10,
+    );
     expect(result.diagnostics?.rawObjective).toBeCloseTo(result.evaluation!.objectiveValue, 10);
     expect(result.diagnostics?.objectiveDifference).toBeLessThan(1e-9);
     expect(logs).toHaveLength(2);

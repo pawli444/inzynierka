@@ -4,6 +4,9 @@ import type { MealPlanCandidate } from '../domain/types.ts';
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import { selectMealPool } from '../filtering/content-based.ts';
 import { DEFAULT_GENETIC_CONFIG } from '../optimizers/genetic-core.ts';
+import { DEFAULT_OPTIMIZER_RULES, loadOptimizerRules } from '../evaluation/config.ts';
+import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
+import { MEAL_SLOTS } from '../domain/types.ts';
 import type { OptimizerName, OptimizerOptions } from '../optimizers/types.ts';
 import { benchmarkDataHash, benchmarkSolverInput, generateBenchmarkInstance } from './instances.ts';
 import { BENCHMARK_SCENARIOS } from './scenarios.ts';
@@ -34,6 +37,8 @@ export function defaultBenchmarkConfig(): BenchmarkConfig {
     purpose: 'pilot',
     poolMode: 'full',
     genetic: { ...DEFAULT_GENETIC_CONFIG },
+    rules: structuredClone(DEFAULT_OPTIMIZER_RULES),
+    configurationId: OPTIMIZER_DEFAULTS.configurationId,
   };
 }
 
@@ -72,6 +77,20 @@ export function validateBenchmarkConfig(config: BenchmarkConfig): void {
   )
     throw new Error('Final evaluation requires evaluation split, >=5 instances and >=30 runs');
   const ga = config.genetic;
+  if (config.rules) {
+    const rules = config.rules;
+    if (rules.days !== 7 || JSON.stringify(rules.slots) !== JSON.stringify(MEAL_SLOTS))
+      throw new Error('Benchmark rules require seven days and five canonical slots');
+    loadOptimizerRules({
+      OBJECTIVE_WEIGHT_CALORIES: String(rules.weights.calories),
+      OBJECTIVE_WEIGHT_COST: String(rules.weights.cost),
+      OBJECTIVE_WEIGHT_MACROS: String(rules.weights.macros),
+      CALORIE_TOLERANCE_PCT: String(rules.calorieTolerance * 100),
+      MINIMUM_PROTEIN_FACTOR: String(rules.minimumProteinFactor),
+      MAXIMUM_FAT_FACTOR: String(rules.maximumFatFactor),
+      MAX_MEAL_REPEATS: String(rules.maximumMealRepeats),
+    });
+  }
   for (const [name, minimum] of [
     ['populationSize', 2],
     ['maxGenerations', 1],
@@ -168,6 +187,15 @@ export async function runBenchmark(
         masterSeed: config.masterSeed,
       });
       const input = benchmarkSolverInput(instance);
+      if (config.rules) {
+        input.rules = structuredClone(config.rules);
+        if (scenarioId === 'S10') input.rules.calorieTolerance = 0.03;
+        if (
+          instance.feasibility.kind === 'WITNESS' &&
+          !evaluatePlan(instance.feasibility.plan, input.profile, input.rules).feasible
+        )
+          throw new Error('Configured benchmark rules invalidate the feasibility certificate');
+      }
       if (config.poolMode === 'top-n')
         input.mealPool = selectMealPool(input.mealPool, input.profile, {
           seed: instance.seed,

@@ -17,6 +17,7 @@ import {
   PostgresBenchmarkSink,
 } from '../services/recommendations-service/src/benchmark/storage.ts';
 import { benchmarkDatabaseUrl } from './benchmark-database.ts';
+import { OPTIMIZER_DEFAULTS } from '../services/recommendations-service/src/config/optimizer-defaults.ts';
 
 async function main() {
   const { values } = parseArgs({
@@ -81,6 +82,14 @@ Output files are never overwritten. --storage csv explicitly enables an offline 
   validateBenchmarkConfig(config);
   if (config.purpose === 'final' && values.storage !== 'both')
     throw new Error('Final evaluation requires PostgreSQL + CSV storage');
+  if (
+    config.purpose === 'final' &&
+    (!OPTIMIZER_DEFAULTS.frozen ||
+      JSON.stringify(config.genetic) !== JSON.stringify(defaults.genetic))
+  )
+    throw new Error(
+      'Final evaluation requires the frozen I-038 configuration without GA overrides',
+    );
   const environment = await benchmarkEnvironment(fileURLToPath(new URL('../', import.meta.url)));
   const sessionId = randomUUID();
   const out = values.out!;

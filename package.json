@@ -31,6 +31,8 @@
     "benchmark": "node --import tsx scripts/benchmark.ts",
     "benchmark:import": "node --import tsx scripts/import-benchmark.ts",
     "benchmark:report": "node --import tsx scripts/benchmark-report.ts",
+    "benchmark:tune": "node --import tsx scripts/tune-genetic.ts",
+    "benchmark:tune:report": "node --import tsx scripts/report-tuning.ts",
     "benchmark:report:setup": "python3 -m venv --without-pip .venv-benchmark && python3 -m pip --python .venv-benchmark/bin/python install -r benchmarks/requirements-report.txt",
     "db:migrate:recommendations": "node --import tsx scripts/migrate-recommendations.ts",
     "db:migrate:recommendations:test": "node --import tsx scripts/migrate-recommendations.ts --test"

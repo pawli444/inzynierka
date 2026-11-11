@@ -49,7 +49,10 @@ describe('evaluatePlan objective and metrics', () => {
     expect(result.calorieMape).toBe(0);
     expect(result.macroMape).toBe(0);
     expect(result.totalCost).toBe(35_000);
-    expect(result.objectiveValue).toBeCloseTo(0.2 * (35_000 / 70_000), 12);
+    expect(result.objectiveValue).toBeCloseTo(
+      DEFAULT_OPTIMIZER_RULES.weights.cost * (35_000 / 70_000),
+      12,
+    );
     expect(result.diversityScore).toBe(1);
     expect(result.diversityEntropy).toBeCloseTo(Math.log(35), 12);
     expect(result.normalizedDiversityEntropy).toBeCloseTo(1, 12);
@@ -63,7 +66,8 @@ describe('evaluatePlan objective and metrics', () => {
     const cheapResult = evaluatePlan(cheap, profile);
     expect(cheapResult.feasible).toBe(true);
     expect(cheapResult.objectiveValue).toBeLessThan(expensiveResult.objectiveValue);
-    expect(cheapResult.objectiveValue).toBeCloseTo(0.05, 12);
+    // Frozen cost weight 0.10 × budget fraction 0.25.
+    expect(cheapResult.objectiveValue).toBeCloseTo(0.025, 12);
   });
 
   it('calculates calorie and three-macro MAPE by hand', () => {
@@ -79,7 +83,8 @@ describe('evaluatePlan objective and metrics', () => {
     const result = evaluatePlan(plan, profile);
     expect(result.calorieMape).toBeCloseTo(10, 12);
     expect(result.macroMape).toBeCloseTo((10 + 20 + 10) / 3, 12);
-    expect(result.objectiveValue).toBeCloseTo(0.19, 12);
+    // Frozen weights: 0.45×0.10 + 0.10×0.50 + 0.45×((0.10+0.20+0.10)/3).
+    expect(result.objectiveValue).toBeCloseTo(0.155, 12);
   });
 
   it('does not mutate its plan, profile, or rules inputs', () => {

@@ -10,6 +10,7 @@ import type {
 } from '../domain/types.ts';
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import { SLOT_CALORIE_SHARES } from './greedy.ts';
+import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
 
 export interface GeneticConfig {
   populationSize: number;
@@ -26,16 +27,7 @@ export interface GeneticConfig {
 }
 
 export const DEFAULT_GENETIC_CONFIG: Readonly<GeneticConfig> = Object.freeze({
-  populationSize: 150,
-  maxGenerations: 500,
-  crossoverRate: 0.85,
-  mutationRate: 0.03,
-  targetedMutationRate: 0.2,
-  eliteCount: 3,
-  tournamentSize: 3,
-  stagnationGenerations: 60,
-  penaltyWeight: 10,
-  seed: 'nutriplan-ga',
+  ...OPTIMIZER_DEFAULTS.genetic,
 });
 
 export interface GeneticContext {

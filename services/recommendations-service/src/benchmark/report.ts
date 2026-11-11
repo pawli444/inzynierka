@@ -112,6 +112,8 @@ function cohortOf(row: BenchmarkRecord) {
     masterSeed: row.config.masterSeed,
     warmups: row.config.warmups,
     genetic: row.config.genetic,
+    rules: row.config.rules ?? null,
+    configurationId: row.config.configurationId ?? null,
     environment: row.environment,
   };
 }

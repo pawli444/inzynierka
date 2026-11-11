@@ -1,6 +1,7 @@
 import type { GeneticConfig } from '../optimizers/genetic-core.ts';
 import type { OptimizerDiagnostics, OptimizerName, OptimizerStatus } from '../optimizers/types.ts';
 import type { BenchmarkScenarioId, BenchmarkSplit } from './scenarios.ts';
+import type { OptimizerRules } from '../domain/types.ts';
 
 export interface BenchmarkConfig {
   scenarios: BenchmarkScenarioId[];
@@ -14,6 +15,9 @@ export interface BenchmarkConfig {
   purpose: 'pilot' | 'final' | 'watchdog-check';
   poolMode: 'full' | 'top-n';
   genetic: GeneticConfig;
+  /** Missing in pre-I-038 CSV files; current runs record explicit shared rules. */
+  rules?: OptimizerRules;
+  configurationId?: string;
 }
 
 export interface BenchmarkEnvironment {

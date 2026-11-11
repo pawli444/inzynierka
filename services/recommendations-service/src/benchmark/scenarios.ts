@@ -1,3 +1,5 @@
+import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
+
 export const BENCHMARK_SCENARIOS = [
   { id: 'S1', goal: 'WEIGHT_LOSS', calories: 1600, menuSize: 100 },
   { id: 'S2', goal: 'WEIGHT_LOSS', calories: 1600, menuSize: 300 },
@@ -39,7 +41,7 @@ export function getBenchmarkScenario(id: BenchmarkScenarioId) {
   return {
     budgetGrosze: 70_000,
     minimumPriceGrosze: 600,
-    calorieTolerance: 0.08,
+    calorieTolerance: OPTIMIZER_DEFAULTS.rules.calorieTolerance,
     excludedAllergens: [] as readonly string[],
     requiredDietTags: [] as readonly string[],
     ...scenario,

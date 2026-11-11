@@ -1,0 +1,24 @@
+{
+  "matplotlib": "3.11.2",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "artifacts": [
+    {
+      "file": "heatmap.png",
+      "width": 3549,
+      "height": 2917,
+      "dpi": [319.9892, 319.9892]
+    },
+    {
+      "file": "population-tradeoff.png",
+      "width": 3237,
+      "height": 1957,
+      "dpi": [319.9892, 319.9892]
+    },
+    {
+      "file": "calibration.png",
+      "width": 3877,
+      "height": 2597,
+      "dpi": [319.9892, 319.9892]
+    }
+  ]
+}
