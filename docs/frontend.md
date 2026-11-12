@@ -36,8 +36,9 @@ ochrona serwerowa pozostaje niezależna. Koordynacja refresh dotyczy jednej
 karty. Równoległe karty mogą uruchomić ścisłą ochronę przed reuse i wymagać
 ponownego logowania.
 
-Prisma Studio w monorepo ma własną zależność React 19. Vite jawnie rozwiązuje
-React i ReactDOM z workspace frontend oraz deduplikuje importy. Testy używają
+W monorepo React i ReactDOM 18.3.1 są również przypięte jako zależności dev
+w katalogu głównym, aby testy i biblioteki formularzy/wykresów współdzieliły
+jedną instancję Reacta. Vite dodatkowo deduplikuje importy. Testy używają
 wydań ESM bibliotek, aby Node nie rozwiązywał ich CommonJS require do innej
 wersji Reacta. Dwa znane ostrzeżenia INVALID_ANNOTATION dotyczące komentarzy
 Zod są filtrowane wyłącznie dla tej biblioteki; pozostałe ostrzeżenia są widoczne.
@@ -52,5 +53,36 @@ rzeczywisty lokalny gateway/users-service: rejestracja → login → konto → r
 → jedno odświeżenie sesji → dwa wymuszone 401 i jeden refresh → logout →
 chroniona trasa przekierowuje do login. Web Storage jest pusty, refresh cookie
 jest HttpOnly, brak błędów JavaScript i poziomego przewijania. Syntetyczne konto
-testowe usunięto po sprawdzeniu. Pozostałe ekrany profilu, menu i planu nadal
-wymagają implementacji w I-097/I-098/I-100; ten etap ich nie zamyka.
+testowe usunięto po sprawdzeniu. Powyższy historyczny test obejmował I-095/I-096;
+wdrożenie profilu I-097 opisano poniżej. Menu i plan pozostają I-098/I-100.
+
+## Profil żywieniowy — I-097
+
+Chroniona strona `/profile` jest dostępna z nawigacji i ekranu konta. Cztery kroki
+prowadzą przez dane podstawowe, aktywność, cel/budżet i restrykcje. Każdy krok
+waliduje swoje pola przed przejściem dalej. Cofnięcie zachowuje wpisane wartości.
+Obsługiwane są osoby 18–120 lat, wzrost 100–250 cm i waga 30–300 kg.
+Budżet jest pokazywany w złotych, a wysyłany w groszach; domyślnie 700 zł.
+Liczba posiłków jest stała i wynosi 5.
+
+Podgląd BMR/TDEE i kalorii/makro aktualizuje się lokalnie przy zmianie danych.
+Front i backend importują wspólny kalkulator z contracts. Chroniony endpoint
+`GET /api/v1/users/me/profile/config` udostępnia aktywny wzór BMR, więc podgląd
+uwzględnia też serwer skonfigurowany na Harris–Benedicta. Wynik jest orientacyjny;
+ostateczne cele zapisuje backend. Recharts pokazuje udział kalorii z białka,
+węglowodanów i tłuszczu; tekstowa legenda i lista celów są dostępne obok wykresu.
+Wykres i kreator ładują się dopiero po wejściu na tę stronę.
+
+Edycja korzysta z tego samego kreatora i ładuje istniejący profil. Zmienione cele
+są podświetlane wraz z poprzednimi wartościami. Alergeny można zaznaczać wielokrotnie,
+osobno wybierane są typy diety. Istniejące kody nielubianych składników są zachowane.
+Serwerowe błędy pól przenoszą do właściwego kroku i pojawiają się przy polu.
+
+Zapis profilu i restrykcji to dwa istniejące wywołania API. Jeżeli drugi zapis
+zawiedzie, użytkownik widzi informację o częściowym sukcesie i może ponowić;
+ponowienie aktualizuje utworzony profil przez PATCH, zachowując wybór restrykcji.
+Nie ma deklaracji atomowości między tymi żądaniami.
+
+Weryfikacja: testy interakcji kreatora i formatów żądań, istniejące testy kalkulatora,
+integracja PostgreSQL/users-service z konfiguracją obu wzorów, lint, typecheck i build.
+To zamknięcie nie obejmuje rzeczywistego przejścia przez Stripe ani generowania planu.

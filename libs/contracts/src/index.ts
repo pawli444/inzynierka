@@ -3,3 +3,5 @@ export * from './dto.ts';
 
 export * from './nutrition.ts';
 export * from './orders.ts';
+
+export * from './nutrition-calculator.ts';

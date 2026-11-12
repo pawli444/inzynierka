@@ -62,18 +62,18 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-014, I-096
 
 **Zadania:**
-- [ ] Wielokrokowy formularz: dane podstawowe → aktywność → cel → restrykcje
-- [ ] Wskaźnik postępu, walidacja per krok, możliwość cofnięcia
-- [ ] Podgląd na żywo wyliczonego BMR/TDEE/makro
-- [ ] Wizualizacja rozkładu makro (wykres kołowy, Recharts)
-- [ ] Wybór alergenów (multiselect z ikonami) i typu diety
-- [ ] Walidacja 18+, stałe 5 posiłków w MVP i edycja tygodniowego budżetu z widocznym domyślnym limitem 700 zł
-- [ ] Ekran edycji profilu z podświetleniem zmian celów
+- [x] Wielokrokowy formularz: dane podstawowe → aktywność → cel → restrykcje
+- [x] Wskaźnik postępu, walidacja per krok, możliwość cofnięcia
+- [x] Podgląd na żywo wyliczonego BMR/TDEE/makro
+- [x] Wizualizacja rozkładu makro (wykres kołowy, Recharts)
+- [x] Wybór alergenów (multiselect z ikonami) i typu diety
+- [x] Walidacja 18+, stałe 5 posiłków w MVP i edycja tygodniowego budżetu z widocznym domyślnym limitem 700 zł
+- [x] Ekran edycji profilu z podświetleniem zmian celów
 
 **Kryteria akceptacji:**
-- [ ] Pełny przepływ kreatora bez odświeżania strony
-- [ ] Zmiana wagi natychmiast aktualizuje podgląd celów
-- [ ] Błędy walidacji z backendu wyświetlane przy właściwych polach
+- [x] Pełny przepływ kreatora bez odświeżania strony
+- [x] Zmiana wagi natychmiast aktualizuje podgląd celów
+- [x] Błędy walidacji z backendu wyświetlane przy właściwych polach
 
 ---
 

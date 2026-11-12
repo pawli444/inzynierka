@@ -8,6 +8,12 @@ import { RegisterPage } from './pages/RegisterPage';
 import { AccountPage } from './pages/AccountPage';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import { AdminOrderStatusPage } from './pages/AdminOrderStatusPage';
+import { lazy, Suspense } from 'react';
+const NutritionProfilePage = lazy(() =>
+  import('./pages/NutritionProfilePage').then((module) => ({
+    default: module.NutritionProfilePage,
+  })),
+);
 
 export function App() {
   return (
@@ -19,6 +25,14 @@ export function App() {
         <Route path="register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<AccountPage />} />
+          <Route
+            path="profile"
+            element={
+              <Suspense fallback={<p role="status">Wczytuję kreator…</p>}>
+                <NutritionProfilePage />
+              </Suspense>
+            }
+          />
         </Route>
         <Route element={<AdminRoute />}>
           <Route path="admin/orders/status" element={<AdminOrderStatusPage />} />

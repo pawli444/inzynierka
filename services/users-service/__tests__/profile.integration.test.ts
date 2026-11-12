@@ -52,6 +52,25 @@ beforeAll(async () => {
       },
     });
 });
+it('exposes authenticated calculation settings matching the server formula', async () => {
+  await request(app).get('/api/v1/users/me/profile/config').expect(401);
+  const response = await send('get', '/users/me/profile/config').expect(200);
+  expect(response.body.data).toEqual({
+    bmrFormula: 'MIFFLIN_ST_JEOR',
+    mealsPerDay: 5,
+    defaultWeeklyBudgetPln: 70000,
+  });
+  const alternative = createUsersApp({
+    config,
+    authRouter: createProfileRouter(db, { ...config, bmrFormula: 'HARRIS_BENEDICT' }, logger),
+    logger,
+  });
+  const result = await request(alternative)
+    .get('/api/v1/users/me/profile/config')
+    .auth(token(userId), { type: 'bearer' })
+    .expect(200);
+  expect(result.body.data.bmrFormula).toBe('HARRIS_BENEDICT');
+});
 afterAll(async () => {
   await db.outboxEvent.deleteMany({ where: { aggregateId: { in: [userId, otherId, adminId] } } });
   await db.user.deleteMany({ where: { id: { in: [userId, otherId, adminId] } } });

@@ -1,6 +1,7 @@
 # Kalkulator żywieniowy prototypu
 
-Implementacja: `services/users-service/src/nutrition/calculator.ts`.
+Wspólna implementacja backendu i podglądu frontendu: `libs/contracts/src/nutrition-calculator.ts`.
+`services/users-service/src/nutrition/calculator.ts` zachowuje dotychczasowy re-eksport.
 Przyjmujemy masę w kg, wzrost w cm i pełne lata obliczone na datę zapisu w UTC.
 Profil przyjmuje osoby 18–120 lat, 30–300 kg, 100–250 cm. Wynik jest szacunkiem
 projektowym dla dorosłych, a nie diagnozą ani indywidualną rekomendacją medyczną.

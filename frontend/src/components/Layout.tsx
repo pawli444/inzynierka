@@ -40,6 +40,7 @@ export function Layout() {
           {user ? (
             <>
               <NavLink to="/account">Moje konto</NavLink>
+              <NavLink to="/profile">Profil żywieniowy</NavLink>
               {user.role === 'ADMIN' && <NavLink to="/admin/orders/status">Zamówienia</NavLink>}
               <button className="nav-button" onClick={() => void logout()}>
                 Wyloguj

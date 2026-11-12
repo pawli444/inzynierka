@@ -103,6 +103,15 @@ export function createProfileRouter(
       body('weeklyBudgetPln').optional().isInt({ min: 1, max: 10000000 }).toInt(),
     ];
   };
+  router.get('/api/v1/users/me/profile/config', (_req, res) => {
+    res.json({
+      data: {
+        bmrFormula: config.bmrFormula ?? 'MIFFLIN_ST_JEOR',
+        mealsPerDay: 5,
+        defaultWeeklyBudgetPln: 70000,
+      },
+    });
+  });
   for (const method of ['post', 'patch'] as const)
     router[method](
       '/api/v1/users/me/profile',
