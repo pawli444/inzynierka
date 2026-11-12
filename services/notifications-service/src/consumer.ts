@@ -3,6 +3,7 @@ import type { Pool } from 'pg';
 import { decryptResetToken, consumeStoredEvent, createSqlAdapter } from '@nutriplan/common';
 import { eventEnvelopeSchema, userRegisteredPayloadSchema } from '@nutriplan/contracts';
 import type { MailTransport } from './mail.ts';
+import { sendNotification } from './notifications.ts';
 const adapters = new WeakMap<Pool, ReturnType<typeof createSqlAdapter>>();
 export const streams = [
   'user.password.reset.requested',
@@ -47,12 +48,13 @@ export async function deliverEvent(
       text =
         'Po wielu nieudanych próbach logowania konto zablokowano na 30 minut. Możesz skorzystać z resetu hasła.';
     } else throw new Error('Unsupported email event');
-    await transport.send({
+    const receipt = await sendNotification(db, transport, {
       to: email,
       subject,
       text,
       messageId: `<${event.eventId}@nutriplan.local>`,
     });
+    if (receipt.status === 'FAILED') throw new Error('Email transport failed');
     await connection.query('INSERT INTO "ProcessedEvent" ("eventId") VALUES ($1)', [event.eventId]);
     await connection.query('COMMIT');
   } catch (error) {

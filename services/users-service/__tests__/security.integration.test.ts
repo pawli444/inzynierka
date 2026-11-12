@@ -13,6 +13,7 @@ import { createLoginProtection } from '../src/auth/protection.ts';
 import { createUsersApp } from '../src/app.ts';
 import { deliverEvent } from '../../notifications-service/src/consumer.ts';
 import { createMailTransport } from '../../notifications-service/src/mail.ts';
+import { migrateNotifications } from '../../notifications-service/src/database.ts';
 import type { UsersConfig } from '../src/config/env.ts';
 import type { Prisma } from '../src/generated/prisma/client.ts';
 const databaseUrl =
@@ -56,9 +57,7 @@ beforeAll(async () => {
   router.use(await createAuthRouter(db, config, logger, protection));
   router.use(createPasswordRouter(db, config, protection));
   app = createUsersApp({ config, authRouter: router, logger });
-  await mailDb.query(
-    'CREATE TABLE IF NOT EXISTS "ProcessedEvent" ("eventId" TEXT PRIMARY KEY, "processedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)',
-  );
+  await migrateNotifications(mailDb);
 });
 beforeEach(async () => {
   await db.user.update({
@@ -79,6 +78,7 @@ beforeEach(async () => {
   await redis.del(`rate-limit:password-reset:${createHash('sha256').update(email).digest('hex')}`);
 });
 afterAll(async () => {
+  await mailDb.query('DELETE FROM "Notification" WHERE "recipient"=$1', [email]);
   await mailDb.query('DELETE FROM "ProcessedEvent" WHERE "eventId" = ANY($1::text[])', [eventIds]);
   await db.outboxEvent.deleteMany({ where: { aggregateId: userId } });
   await db.user.deleteMany({ where: { id: userId } });
@@ -185,7 +185,7 @@ it('sends encrypted reset events to real MailHog, deduplicates, and consumes the
       config.serviceToken,
       'http://localhost:5173',
     ),
-  ).rejects.toThrow('SMTP unavailable');
+  ).rejects.toThrow('Email transport failed');
   expect(
     (await mailDb.query('SELECT 1 FROM "ProcessedEvent" WHERE "eventId"=$1', [event.id])).rowCount,
   ).toBe(0);

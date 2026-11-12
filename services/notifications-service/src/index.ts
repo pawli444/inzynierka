@@ -1,10 +1,11 @@
-import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
 import { createLogger, consumerFailureSchemaSql } from '@nutriplan/common';
 import { createMailTransport } from './mail.ts';
 import { streams, processStreamEntry } from './consumer.ts';
+import { migrateNotifications } from './database.ts';
+import { createNotificationsApp } from './app.ts';
 const logger = createLogger({ service: 'notifications-service' });
 if (!process.env.DATABASE_URL || !process.env.REDIS_URL || !process.env.SERVICE_TOKEN)
   throw new Error('Missing notifications configuration');
@@ -13,12 +14,7 @@ const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
 const transport = createMailTransport();
 const consumer = `email-${randomUUID()}`;
 await db.query(consumerFailureSchemaSql);
-await db.query(
-  'CREATE TABLE IF NOT EXISTS "ProcessedEvent" ("eventId" TEXT PRIMARY KEY, "processedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)',
-);
-await db.query(
-  'CREATE INDEX IF NOT EXISTS "ProcessedEvent_processedAt_idx" ON "ProcessedEvent"("processedAt")',
-);
+await migrateNotifications(db);
 for (const stream of streams) {
   try {
     await redis.xgroup('CREATE', stream, 'notifications-email', '0-0', 'MKSTREAM');
@@ -27,16 +23,11 @@ for (const stream of streams) {
   }
 }
 let running = true;
-const server = createServer(async (_req, res) => {
-  try {
-    await db.query('SELECT 1');
-    await redis.ping();
-    res.writeHead(200);
-    res.end('{"status":"ready"}');
-  } catch {
-    res.writeHead(503);
-    res.end('{"status":"not_ready"}');
-  }
+const server = createNotificationsApp({
+  db,
+  transport,
+  serviceToken: process.env.SERVICE_TOKEN,
+  pingRedis: () => redis.ping(),
 }).listen(3006);
 const handle = async (stream: string, entries: [string, string[]][]) => {
   for (const [id, fields] of entries) {

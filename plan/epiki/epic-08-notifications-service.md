@@ -14,17 +14,24 @@ ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
 **Cel:** działająca wysyłka e-maili z przełącznikiem dev/prod.
 
 **Zadania:**
-- [ ] Model `Notification` + `ProcessedEvent` + migracja
-- [ ] Interfejs `MailTransport` + implementacje: `SendGridTransport`, `SmtpTransport` (MailHog), `NoopTransport`
-- [ ] Wybór transportu przez `EMAIL_TRANSPORT` (`mailhog` | `sendgrid` | `noop`)
-- [ ] `POST /internal/notifications` — wysyłka na żądanie innego serwisu
-- [ ] Zapis każdej wysyłki z `providerId` i statusem
-- [ ] Walidacja adresu odbiorcy
+- [x] Model `Notification` + `ProcessedEvent` + migracja
+- [x] Interfejs `MailTransport` + implementacje: `SendGridTransport`, `SmtpTransport` (MailHog), `NoopTransport`
+- [x] Wybór transportu przez `EMAIL_TRANSPORT` (`mailhog` | `sendgrid` | `noop`)
+- [x] `POST /internal/notifications` — wysyłka na żądanie innego serwisu
+- [x] Zapis każdej wysyłki z `providerId` i statusem
+- [x] Walidacja adresu odbiorcy
 
 **Kryteria akceptacji:**
-- [ ] W środowisku dev e-mail pojawia się w MailHog (`:8025`)
-- [ ] Awaria dostawcy → status `FAILED`, serwis nie pada
-- [ ] Konfiguracja bez klucza SendGrid nie blokuje startu w trybie `mailhog`
+- [x] W środowisku dev e-mail pojawia się w MailHog (`:8025`)
+- [x] Awaria dostawcy → status `FAILED`, serwis nie pada
+- [x] Konfiguracja bez klucza SendGrid nie blokuje startu w trybie `mailhog`
+
+**Status:** ukończone I-075. Wersjonowana migracja SQL na istniejącym `pg`, chronione API,
+rejestr obejmujący też dotychczasowe wiadomości bezpieczeństwa konta. Test rzeczywistego
+SMTP w izolowanym MailHog (port testowy 8026; dev 8025) i odmowy połączenia.
+SendGrid odłożony konfiguracyjnie; nie wykonano wysyłki na rzeczywistym koncie.
+`noop` zapisuje `SKIPPED`. Kolejka/retry i pełna atomowość odbioru zdarzeń pozostają I-077/I-078.
+Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 
 ---
 
