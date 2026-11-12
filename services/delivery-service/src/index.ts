@@ -5,6 +5,9 @@ import { createLogger } from '@nutriplan/common';
 import { createDeliveryApp } from './app.ts';
 import { migrateDelivery } from './database.ts';
 import { deliveryGroup, deliveryStreams, processDeliveryEntry } from './consumer.ts';
+import { loadOrsConfig } from './ors-config.ts';
+import { OrsClient } from './ors-client.ts';
+import { geocodePending } from './geocoding.ts';
 if (
   !process.env.DATABASE_URL ||
   !process.env.REDIS_URL ||
@@ -34,11 +37,30 @@ const config = {
 };
 const consumer = `delivery-${randomUUID()}`;
 let running = true;
+const ors = new OrsClient(loadOrsConfig(), redis);
+let geocoding = false;
+const pumpGeocoding = async () => {
+  if (geocoding || !running || process.env.EVENT_CONSUMERS_PAUSED === 'true') return;
+  geocoding = true;
+  try {
+    await geocodePending(db, ors);
+  } catch {
+    logger.error('Geocoding worker unavailable; will retry');
+  } finally {
+    geocoding = false;
+  }
+};
+const geocodingTimer = setInterval(() => {
+  void pumpGeocoding();
+}, 10000);
+void pumpGeocoding();
 process.once('SIGTERM', () => {
   running = false;
+  clearInterval(geocodingTimer);
 });
 process.once('SIGINT', () => {
   running = false;
+  clearInterval(geocodingTimer);
 });
 async function handle(stream: string, entries: [string, string[]][]) {
   for (const [id, fields] of entries) {
@@ -93,6 +115,8 @@ while (running) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }
+clearInterval(geocodingTimer);
+while (geocoding) await new Promise((resolve) => setTimeout(resolve, 50));
 await new Promise<void>((resolve) => server.close(() => resolve()));
 await redis.quit();
 await db.end();

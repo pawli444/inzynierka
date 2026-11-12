@@ -36,22 +36,22 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** rzeczywiste odległości i czasy przejazdu zamiast odległości w linii prostej.
 
 **Zadania:**
-- [ ] Macierz: ORS_BASE_URL + `/v2/matrix/driving-car`; geokodowanie: ORS_GEOCODING_BASE_URL + `/search` (nowe adresy HeiGIT w dokumencie 08)
-- [ ] Geokodowanie migawki adresu dostawy; adres bez poprawnych współrzędnych → stan do weryfikacji, nie zmyślona lokalizacja
-- [ ] Cache macierzy: hash uporządkowanej listy [lon,lat] (depot pierwszy), profilu jazdy i metryk; zapis tej samej kolejności points, TTL 7 dni
-- [ ] Wiersz/kolumna i mapowanie do Delivery odpowiadają kolejności wejścia; nie sortuj samych współrzędnych bez przemapowania macierzy
-- [ ] Limity endpointów odczytane z aktualnego planu konta; data i źródło zapisane, wartości konfigurowalne
-- [ ] Rate limiter po stronie klienta (kolejkowanie żądań)
-- [ ] **Fallback na odległość haversine** przy niedostępności ORS lub przekroczeniu limitu
-- [ ] Tryb `ORS_MOCK=true` — deterministyczna macierz syntetyczna dla testów i k6
-- [ ] Retry z backoffem przy błędach 429/5xx
+- [x] Macierz: ORS_BASE_URL + `/v2/matrix/driving-car`; geokodowanie: ORS_GEOCODING_BASE_URL + `/search` (nowe adresy HeiGIT w dokumencie 08)
+- [x] Geokodowanie migawki adresu dostawy; adres bez poprawnych współrzędnych → stan do weryfikacji, nie zmyślona lokalizacja
+- [x] Cache macierzy: hash uporządkowanej listy [lon,lat] (depot pierwszy), profilu jazdy i metryk; zapis tej samej kolejności points, TTL 7 dni
+- [x] Wiersz/kolumna i mapowanie do Delivery odpowiadają kolejności wejścia; nie sortuj samych współrzędnych bez przemapowania macierzy
+- [x] Limity endpointów odczytane z aktualnego planu konta; data i źródło zapisane, wartości konfigurowalne
+- [x] Rate limiter po stronie klienta (kolejkowanie żądań)
+- [x] **Fallback na odległość haversine** przy niedostępności ORS lub przekroczeniu limitu
+- [x] Tryb `ORS_MOCK=true` — deterministyczna macierz syntetyczna dla testów i k6
+- [x] Retry z backoffem przy błędach 429/5xx
 
 **Kryteria akceptacji:**
-- [ ] Druga identyczna macierz pobierana jest z cache (0 wywołań ORS — zweryfikowane licznikiem)
-- [ ] Te same punkty w innej kolejności nie dostają macierzy z błędnie przypisanymi wierszami; adres FAILED/PENDING nie trafia do trasy
-- [ ] Przekroczenie limitu ORS → fallback haversine, system działa dalej
-- [ ] Testy przechodzą bez dostępu do internetu (`ORS_MOCK=true`)
-- [ ] Przekroczenie limitu lokalizacji konta → czytelny błąd; klastrowanie dopiero w I-090
+- [x] Druga identyczna macierz pobierana jest z cache (0 wywołań ORS — zweryfikowane licznikiem)
+- [x] Te same punkty w innej kolejności nie dostają macierzy z błędnie przypisanymi wierszami; adres FAILED/PENDING nie trafia do trasy
+- [x] Przekroczenie limitu ORS → fallback haversine, system działa dalej
+- [x] Testy przechodzą bez dostępu do internetu (`ORS_MOCK=true`)
+- [x] Przekroczenie limitu lokalizacji konta → czytelny błąd; klastrowanie dopiero w I-090
 
 ---
 

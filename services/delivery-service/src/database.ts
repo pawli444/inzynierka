@@ -9,13 +9,17 @@ export async function migrateDelivery(db: Pool) {
     await client.query(
       'CREATE TABLE IF NOT EXISTS "DeliveryMigration" ("version" TEXT PRIMARY KEY,"appliedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)',
     );
-    if (
-      !(await client.query('SELECT 1 FROM "DeliveryMigration" WHERE "version"=\'001\'')).rowCount
-    ) {
+    for (const file of ['001_deliveries', '002_geocoding']) {
+      const version = file.slice(0, 3);
+      if (
+        (await client.query('SELECT 1 FROM "DeliveryMigration" WHERE "version"=$1', [version]))
+          .rowCount
+      )
+        continue;
       await client.query(
-        await readFile(new URL('../migrations/001_deliveries.sql', import.meta.url), 'utf8'),
+        await readFile(new URL(`../migrations/${file}.sql`, import.meta.url), 'utf8'),
       );
-      await client.query('INSERT INTO "DeliveryMigration" ("version") VALUES (\'001\')');
+      await client.query('INSERT INTO "DeliveryMigration" ("version") VALUES ($1)', [version]);
     }
     await client.query(consumerFailureSchemaSql);
     await client.query('COMMIT');
