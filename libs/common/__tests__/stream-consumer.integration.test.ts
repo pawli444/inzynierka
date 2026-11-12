@@ -14,6 +14,8 @@ import { replayOutboxes } from '../src/outbox-replay.ts';
 import { eventEnvelopeSchema } from '@nutriplan/contracts';
 import { ordersDatabaseUrl } from '../../../scripts/orders-database.ts';
 import { processStreamEntry } from '../../../services/notifications-service/src/consumer.ts';
+import { migrateNotifications } from '../../../services/notifications-service/src/database.ts';
+import { dispatchQueuedNotifications } from '../../../services/notifications-service/src/queue.ts';
 
 const schema = `consumer_test_${randomUUID().replaceAll('-', '')}`;
 const url = new URL(ordersDatabaseUrl(process.env, true));
@@ -32,12 +34,14 @@ beforeAll(async () => {
   await pool.query(
     'CREATE TABLE "ProcessedEvent" ("eventId" TEXT PRIMARY KEY, "processedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP)',
   );
+  await migrateNotifications(pool);
   await pool.query('CREATE TABLE "Effect" ("id" TEXT PRIMARY KEY, "count" INTEGER NOT NULL)');
   await pool.query(
     'CREATE TABLE "OutboxEvent" (id TEXT PRIMARY KEY, type TEXT NOT NULL, payload JSONB NOT NULL, "aggregateId" TEXT NOT NULL, sequence INTEGER NOT NULL, status TEXT NOT NULL, "publishedAt" TIMESTAMP, "nextAttemptAt" TIMESTAMP, "lastError" TEXT)',
   );
 });
 beforeEach(async () => {
+  await pool.query('DELETE FROM "Notification"');
   await pool.query('DELETE FROM "ConsumerFailure"');
   await pool.query('DELETE FROM "ProcessedEvent"');
   await pool.query('DELETE FROM "Effect"');
@@ -57,7 +61,7 @@ const event = (occurredAt = new Date().toISOString()) => ({
   occurredAt,
   correlationId: randomUUID(),
   producer: 'users-service',
-  payload: { email: 'test@example.test' },
+  payload: { userId: '00000000-0000-4000-8000-000000000001', email: 'test@example.test' },
 });
 async function add(raw: unknown, consumerGroup = group) {
   await redis.xgroup('CREATE', stream, consumerGroup, '0-0', 'MKSTREAM').catch((error: Error) => {
@@ -377,6 +381,12 @@ it('integrates notifications with the same durable protocol without sending dupl
   const saved = event();
   const entry = await add(saved, 'notifications-email');
   const transport = { send: jest.fn(async () => undefined) };
+  const overrides = {
+    fetchImpl: async () =>
+      Response.json({
+        data: { id: saved.payload.userId, email: saved.payload.email, firstName: 'Jan' },
+      }),
+  };
   await processStreamEntry(
     redis,
     pool,
@@ -386,6 +396,7 @@ it('integrates notifications with the same durable protocol without sending dupl
     entry.fields,
     'test-service-token',
     'http://localhost:5173',
+    overrides,
   );
   const duplicate = await add(saved, 'notifications-email');
   await processStreamEntry(
@@ -397,7 +408,16 @@ it('integrates notifications with the same durable protocol without sending dupl
     duplicate.fields,
     'test-service-token',
     'http://localhost:5173',
+    overrides,
   );
+  expect(transport.send).not.toHaveBeenCalled();
+  expect(
+    (await pool.query('SELECT 1 FROM "Notification" WHERE "sourceEventId"=$1', [saved.eventId]))
+      .rowCount,
+  ).toBe(1);
+  expect((await pending('notifications-email'))[0]).toBe(0);
+  await dispatchQueuedNotifications(pool, transport, 'test-service-token', redis);
+  await dispatchQueuedNotifications(pool, transport, 'test-service-token', redis);
   expect(transport.send).toHaveBeenCalledTimes(1);
   expect((await pending('notifications-email'))[0]).toBe(0);
 });

@@ -282,11 +282,27 @@ it('requires JWT, a valid key and a strict body before querying dependencies', a
     { totalPln: 1 },
     { items: [] },
     { startDate: '2030-01-01' },
-    { addressId: randomUUID() },
+    { addressId: 'invalid-address-id' },
   ])
     await f.submit(randomUUID(), { mealPlanId: f.plan.id, ...addition }).expect(400);
   await f.submit('invalid key with spaces').expect(400);
   expect(f.state.calls).toBe(0);
+});
+
+it('freezes the explicitly selected address, preserves replay, and rejects a changed address with the same key', async () => {
+  const f = await fixture(),
+    key = randomUUID();
+  const body = { mealPlanId: f.plan.id, addressId: f.address.id };
+  const first = await f.submit(key, body).expect(201);
+  expect(first.body.data.addressSnapshot.id).toBe(f.address.id);
+  f.state.addressOffline = true;
+  await f.submit(key, body).expect(200);
+  await f.submit(key, { ...body, addressId: randomUUID() }).expect(409);
+  const mismatch = await fixture();
+  await mismatch
+    .submit(randomUUID(), { mealPlanId: mismatch.plan.id, addressId: randomUUID() })
+    .expect(503);
+  expect(await db.order.count({ where: { mealPlanId: mismatch.plan.id } })).toBe(0);
 });
 
 it('rejects foreign and unaccepted plans, past dates and less than 48 hours lead time', async () => {

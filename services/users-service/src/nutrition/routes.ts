@@ -61,10 +61,16 @@ export function createProfileRouter(
     '/internal/users/:id/address',
     internalGuard(config.serviceToken),
     param('id').isUUID(),
+    query('addressId').optional().isUUID(),
     validate,
     asyncRoute(async (req, res) => {
       const data = await db.address.findFirst({
-        where: { userId: req.params.id, isDefault: true },
+        where: {
+          userId: req.params.id,
+          ...(typeof req.query.addressId === 'string'
+            ? { id: req.query.addressId }
+            : { isDefault: true }),
+        },
       });
       if (!data) throw new NotFoundError('Default address not found');
       res.json({ data });

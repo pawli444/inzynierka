@@ -183,17 +183,17 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-015, I-051, I-055, I-067, I-100
 
 **Zadania:**
-- [ ] Podsumowanie zamówienia: plan, okres, adres, kwota
-- [ ] Daty z zaakceptowanego planu i wybór adresu (z możliwością dodania nowego); zmiana tygodnia wymaga nowego planu
-- [ ] Kody rabatowe nie należą do tego zadania; pole pojawia się dopiero z opcjonalnym I-060
-- [ ] Akceptacja regulaminu (checkbox wymagany)
-- [ ] Przekierowanie do Stripe Checkout
-- [ ] Strony `success` i `cancel` z odpytywaniem statusu płatności (polling)
+- [x] Podsumowanie zamówienia: plan, okres, adres, kwota
+- [x] Daty z zaakceptowanego planu i wybór adresu (z możliwością dodania nowego); zmiana tygodnia wymaga nowego planu
+- [x] Kody rabatowe nie należą do tego zadania; pole pojawia się dopiero z opcjonalnym I-060
+- [x] Akceptacja regulaminu (checkbox wymagany)
+- [x] Przekierowanie do Stripe Checkout
+- [x] Strony `success` i `cancel` z odpytywaniem statusu płatności (polling)
 
 **Kryteria akceptacji:**
-- [ ] Pełna ścieżka do Stripe działa z kartą testową
-- [ ] Powrót ze Stripe pokazuje aktualny status zamówienia
-- [ ] Powrót przez cancel_url pokazuje nieopłacone zamówienie i pozwala wrócić do tej samej otwartej sesji; nie oznacza CANCELLED
+- [x] Pełna ścieżka do Stripe działa z kartą testową
+- [x] Powrót ze Stripe pokazuje aktualny status zamówienia
+- [x] Powrót przez cancel_url pokazuje nieopłacone zamówienie i pozwala wrócić do tej samej otwartej sesji; nie oznacza CANCELLED
 
 ---
 

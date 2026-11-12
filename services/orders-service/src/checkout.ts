@@ -22,6 +22,10 @@ export const checkoutBody = z
       .string()
       .uuid()
       .transform((id) => id.toLowerCase()),
+    addressId: z
+      .uuid()
+      .transform((id) => id.toLowerCase())
+      .optional(),
   })
   .strict();
 export const idempotencyHeader = z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/);
@@ -85,7 +89,12 @@ export function assertDeliveryLeadTime(startDate: Date, checkoutStartedAt: Date)
 /** Client shape only. Neither source snapshots nor availability affect this hash. */
 export const checkoutHash = (body: z.infer<typeof checkoutBody>) =>
   createHash('sha256')
-    .update(JSON.stringify({ mealPlanId: body.mealPlanId }))
+    .update(
+      JSON.stringify({
+        mealPlanId: body.mealPlanId,
+        ...(body.addressId ? { addressId: body.addressId } : {}),
+      }),
+    )
     .digest('hex');
 
 export async function createOrder({
@@ -155,7 +164,11 @@ export async function createOrder({
       throw new ValidationError('Nieprawidłowy termin planu');
     if (response.status === 404)
       throw new ValidationError(
-        kind === 'address' ? 'Dodaj domyślny adres dostawy' : 'Plan nie istnieje',
+        kind === 'address'
+          ? body.addressId
+            ? 'Wybrany adres dostawy nie istnieje'
+            : 'Dodaj domyślny adres dostawy'
+          : 'Plan nie istnieje',
       );
     if (!response.ok)
       throw new ServiceUnavailableError('Walidacja planu lub adresu jest niedostępna');
@@ -175,7 +188,12 @@ export async function createOrder({
         { method: 'POST', body: JSON.stringify({ userId }) },
         'offer',
       ),
-      request(config.usersUrl, `/internal/users/${userId}/address`, {}, 'address'),
+      request(
+        config.usersUrl,
+        `/internal/users/${userId}/address${body.addressId ? `?addressId=${body.addressId}` : ''}`,
+        {},
+        'address',
+      ),
     ]);
   } catch (error) {
     // Another identical checkout may have committed while its plan projection was changing.
@@ -190,6 +208,8 @@ export async function createOrder({
   const offer = parsed.data.data;
   const plan = offer.plan;
   if (plan.userId !== userId || address.data.data.userId !== userId) throw new ForbiddenError();
+  if (body.addressId && address.data.data.id !== body.addressId)
+    throw new ServiceUnavailableError('Odpowiedź zawiera inny adres');
   if (plan.id !== body.mealPlanId) throw new ServiceUnavailableError('Odpowiedź zawiera inny plan');
   const startDate = new Date(plan.weekStart);
   // Dates in this contract are UTC dates; never silently truncate a time or shift days.

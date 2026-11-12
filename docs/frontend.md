@@ -154,3 +154,56 @@ rozbieżnych sum i przekroczenia budżetu, wybór daty, generowanie i akceptacja
 błędy 422/504/409. Chromium z kontrolowanym API przy 375 i 1365 px potwierdziło
 7×5 pozycji, poziome przewijanie dni bez przewijania całej strony i akceptację.
 Ten przegląd nie jest testem prawdziwego solvera ani Stripe.
+
+## Checkout — I-103
+
+Chroniony `/checkout?mealPlanId=<uuid>` pobiera zaakceptowany plan razem z oceną
+i listą własnych adresów. Pokazuje cały tydzień i kwotę; wybrany adres jest przekazywany
+jako opcjonalne addressId do orders-service, bez zmiany domyślnego adresu użytkownika.
+Formularz dodawania adresu waliduje ulicę, miejscowość i polski kod pocztowy.
+Przed utworzeniem zamówienia wymagany jest checkbox akceptacji widocznego regulaminu
+wersji demonstracyjnej. Nie jest to regulamin komercyjnej usługi.
+
+Po utworzeniu zamówienia widok pokazuje zapisane daty, migawkę adresu i ostateczną
+kwotę z GET `/orders/:id`. Przycisk płatności wywołuje POST `/payments/checkout`
+wyłącznie z orderId. Front sprawdza zgodność kwoty, waluty i identyfikatora oraz
+dopuszcza przekierowanie tylko do HTTPS checkout.stripe.com bez userinfo.
+Kody rabatowe i zmiana dat nie są częścią tego widoku.
+
+Przed pierwszym POST zamówienia sessionStorage zapisuje klucz próby oraz ID adresu,
+scopowane identyfikatorem użytkownika i planu. Nie zapisuje tokenu sesji, treści
+adresu ani adresu Stripe. Utrata odpowiedzi lub reload ponawia ten sam klucz i body;
+adres pozostaje zablokowany do rozstrzygnięcia. Definitywne 400/404 umożliwia poprawę
+adresu. Po sukcesie zapisuje się także orderId; ponowne wejście odzyskuje istniejące
+zamówienie. Skończone utworzenie prowadzi do `/checkout?orderId=<uuid>`.
+
+`/orders/success?orderId=<uuid>` i `/orders/cancel?orderId=<uuid>` odczytują niezależnie
+płatność i zamówienie. Parametry return URL nie dowodzą wpłaty. Polling co 2 sekundy
+trwa do ustalenia końcowego statusu zamówienia lub przez maksymalnie 2 minuty;
+pozostaje też przycisk ręcznego odświeżenia. Cancel nie zmienia statusu i pozwala
+wrócić przez ten sam checkout do otwartej sesji. Czas po expiresAt to oczekiwanie
+na wynik z backendu, odrębne od potwierdzonego EXPIRED/CANCELLED. requiresReview
+blokuje ponawianie. Pozytywna wiadomość wymaga potwierdzenia SUCCEEDED z API.
+
+Testy sprawdzają walidację/zgody, wybór i dodanie adresu, migawkę, odtwarzanie próby
+po utracie odpowiedzi, bezpieczny adres Stripe i stany return URL. Integracja
+backendu sprawdza własność adresu, zgodność ID, idempotencję i konflikt zmiany adresu.
+
+12.11.2026 sprawdzono rzeczywistą ścieżkę w Chromium przez Vite i gateway:
+rejestracja → login → kreator profilu → prawdziwy solver → niezależna ocena →
+akceptacja → nowy adres → zamówienie → rzeczywisty Checkout Stripe.
+Powrót cancel pozostawił PENDING_PAYMENT i wznowił ten sam stripeSessionId.
+Testową Visę 4242 potwierdzono oficjalnym mechanizmem fixture Stripe CLI
+na istniejącej sesji aplikacji. Podpisany webhook przez lokalny listener doprowadził
+do SUCCEEDED i CONFIRMED, a strona success odczytała te stany z rzeczywistych API.
+Nie wpisywano danych karty w hostowanym formularzu Stripe; w środowisku headless
+formularz zewnętrzny zgłosił błąd pobierania własnego init, niezależny od widoku NutriPlan.
+Terminalny powrót w osobnym przebiegu nie zgłosił błędów JavaScript aplikacji.
+Rzeczywiste widoki zapisanego zamówienia i potwierdzonego powrotu sprawdzono również
+przy 375 i 1365 px, bez poziomego przewijania całej strony.
+Wzorzec fixture: [oficjalny trigger Stripe CLI](https://github.com/stripe/stripe-cli/blob/master/pkg/fixtures/triggers/checkout.session.completed.json).
+
+Po tym zestawie zmian pełne `make test` przeszło: 210 testów Jest unit,
+46 frontendowych i 176 integracyjnych (432 łącznie), wraz z buildem frontendu.
+Stary test protokołu konsumenta dostosowano do rozdzielenia enqueue/dispatch;
+sprawdza commit zadania i ACK przed wysyłką oraz jedną wysyłkę po duplikacie.

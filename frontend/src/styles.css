@@ -579,6 +579,36 @@
   }
 }
 
+@layer components {
+  .checkout-panel {
+    @apply my-5;
+  }
+  .checkout-panel h2 {
+    @apply mb-4 text-xl font-semibold text-forest;
+  }
+  .checkout-panel > p {
+    @apply my-4 leading-7;
+  }
+  .checkout-panel > button {
+    @apply mb-3 mr-3;
+  }
+  .checkout-panel details {
+    @apply my-4 rounded-xl border border-forest/10 p-4 text-sm leading-7;
+  }
+  .checkout-panel summary {
+    @apply cursor-pointer font-semibold text-forest;
+  }
+  .checkout-terms {
+    @apply flex cursor-pointer items-start gap-3 text-sm leading-6;
+  }
+  .checkout-terms input {
+    @apply mt-1 h-4 w-4 shrink-0 accent-forest;
+  }
+  .address-form {
+    @apply mt-4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -157,6 +157,20 @@ it('keeps exactly one default with concurrent address creation and ignores forge
     addresses.every((address) => address.verificationStatus === 'PENDING' && !address.latitude),
   ).toBe(true);
   const second = addresses.find((address) => !address.isDefault)!;
+  const selected = await request(app)
+    .get(`/internal/users/${userId}/address?addressId=${second.id}`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  expect(selected.body.data.id).toBe(second.id);
+  expect(selected.body.data.isDefault).toBe(false);
+  await request(app)
+    .get(`/internal/users/${otherId}/address?addressId=${second.id}`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(404);
+  await request(app)
+    .get(`/internal/users/${userId}/address?addressId=invalid`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(400);
   await send('patch', `/users/me/addresses/${second.id}`).send({ isDefault: true }).expect(200);
   await send('patch', `/users/me/addresses/${second.id}`, otherId)
     .send({ street: 'Cudza' })

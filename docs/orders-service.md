@@ -9,16 +9,22 @@ Authorization: Bearer <access-token>
 Idempotency-Key: <nowy UUID dla nowego checkoutu>
 Content-Type: application/json
 
-{"mealPlanId":"<UUID zaakceptowanego planu>"}
+{"mealPlanId":"<UUID zaakceptowanego planu>","addressId":"<UUID własnego adresu>"}
 ```
 
 Nowe zamówienie zwraca 201. Ponowienie tego samego klucza i treści zwraca 200,
 oryginalne zamówienie i `Idempotency-Replayed: true`. Ten sam klucz z innym
-planem daje 409. Przed nowymi wywołaniami zależności odczytywany jest klucz
+planem lub innym wskazanym adresem daje 409. Przed nowymi wywołaniami zależności odczytywany jest klucz
 z lokalnej bazy. Hash obejmuje wyłącznie znormalizowane żądanie klienta.
 Powtórka działa także po ORDERED, zmianie oferty i podczas awarii zależności.
 
-Nowy checkout wywołuje `validate-order` w recommendations oraz pobiera domyślny
+Od I-103 opcjonalne `addressId` wybiera konkretny własny adres. Pominięcie zachowuje
+zgodność ze starszym API i używa domyślnego adresu. Users obsługuje chronione
+`GET /internal/users/:id/address?addressId=<uuid>`, zawsze z ograniczeniem do właściciela.
+Orders dodatkowo sprawdza zgodność ID odpowiedzi. Nie trzeba zmieniać domyślnego adresu,
+żeby zamówić dostawę na inny zapisany adres.
+
+Nowy checkout wywołuje `validate-order` w recommendations oraz pobiera wybrany
 adres z users. Recommendations ponownie pobiera aktualne menu/profil, sprawdza
 ceny, dostępność i ograniczenia. Orders sprawdza właściciela, pełne 7 dni × 5
 różnych slotów, zgodność sum pozycji i potwierdzonej kwoty oraz termin ≥48 h od
