@@ -4,6 +4,7 @@ import { decryptResetToken, consumeStoredEvent, createSqlAdapter } from '@nutrip
 import { eventEnvelopeSchema, userRegisteredPayloadSchema } from '@nutriplan/contracts';
 import type { MailTransport } from './mail.ts';
 import { sendNotification } from './notifications.ts';
+import { renderTemplate, type TemplateName } from './templates.ts';
 const adapters = new WeakMap<Pool, ReturnType<typeof createSqlAdapter>>();
 export const streams = [
   'user.password.reset.requested',
@@ -32,26 +33,23 @@ export async function deliverEvent(
       await connection.query('COMMIT');
       return;
     }
-    let subject: string, text: string;
+    let template: TemplateName;
+    const data: Record<string, unknown> = {};
     if (event.type === 'user.password.reset.requested') {
       if (typeof encryptedToken !== 'string') throw new Error('Missing encrypted reset token');
       const token = decryptResetToken(encryptedToken, serviceToken);
       const url = new URL('/reset-password', frontendUrl);
       url.hash = new URLSearchParams({ token }).toString();
-      subject = 'NutriPlan — reset hasła';
-      text = `Aby ustawić nowe hasło, użyj tokenu z tego linku (ważny 30 minut):\n${url}\nJeśli nie prosisz o reset, zignoruj wiadomość.`;
+      template = 'PASSWORD_RESET';
+      data.actionUrl = url.toString();
     } else if (event.type === 'user.password.changed') {
-      subject = 'NutriPlan — hasło zmienione';
-      text = 'Hasło konta zostało zmienione. Dotychczasowe sesje odświeżania zostały unieważnione.';
+      template = 'PASSWORD_CHANGED';
     } else if (event.type === 'user.account.locked') {
-      subject = 'NutriPlan — czasowa blokada konta';
-      text =
-        'Po wielu nieudanych próbach logowania konto zablokowano na 30 minut. Możesz skorzystać z resetu hasła.';
+      template = 'ACCOUNT_LOCKED';
     } else throw new Error('Unsupported email event');
     const receipt = await sendNotification(db, transport, {
       to: email,
-      subject,
-      text,
+      ...renderTemplate(template, data),
       messageId: `<${event.eventId}@nutriplan.local>`,
     });
     if (receipt.status === 'FAILED') throw new Error('Email transport failed');

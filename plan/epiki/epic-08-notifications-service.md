@@ -42,16 +42,16 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 **Cel:** czytelne, spójne wiadomości transakcyjne.
 
 **Zadania:**
-- [ ] Silnik szablonów (Handlebars lub MJML), wersja HTML + tekstowa
-- [ ] Szablony: `WELCOME`, `EMAIL_VERIFICATION`, `PASSWORD_RESET`, `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ORDER_CONFIRMATION`, `PAYMENT_SUCCESS`, `PAYMENT_FAILED`, `ORDER_CANCELLED`, `REFUND_PROCESSED`, `DELIVERY_TOMORROW`, `DELIVERY_COMPLETED`, `MEAL_PLAN_READY`
-- [ ] Wspólny layout z nagłówkiem i stopką dla wiadomości transakcyjnych; marketing i link wypisania dopiero z I-079
-- [ ] **Escapowanie zmiennych** — ochrona przed wstrzyknięciem HTML w treść e-maila
-- [ ] Podgląd szablonów: `GET /internal/notifications/preview/:template`
+- [x] Silnik szablonów (Handlebars lub MJML), wersja HTML + tekstowa
+- [x] Szablony: `WELCOME`, `EMAIL_VERIFICATION`, `PASSWORD_RESET`, `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ORDER_CONFIRMATION`, `PAYMENT_SUCCESS`, `PAYMENT_FAILED`, `ORDER_CANCELLED`, `REFUND_PROCESSED`, `DELIVERY_TOMORROW`, `DELIVERY_COMPLETED`, `MEAL_PLAN_READY`
+- [x] Wspólny layout z nagłówkiem i stopką dla wiadomości transakcyjnych; marketing i link wypisania dopiero z I-079
+- [x] **Escapowanie zmiennych** — ochrona przed wstrzyknięciem HTML w treść e-maila
+- [x] Podgląd szablonów: `GET /internal/notifications/preview/:template`
 
 **Kryteria akceptacji:**
-- [ ] Każdy szablon renderuje się z przykładowymi danymi bez błędu
-- [ ] Nazwa użytkownika `<script>alert(1)</script>` jest escapowana w treści
-- [ ] Wiadomości czytelne w kliencie tekstowym (wersja plain text)
+- [x] Każdy szablon renderuje się z przykładowymi danymi bez błędu
+- [x] Nazwa użytkownika `<script>alert(1)</script>` jest escapowana w treści
+- [x] Wiadomości czytelne w kliencie tekstowym (wersja plain text)
 
 ---
 

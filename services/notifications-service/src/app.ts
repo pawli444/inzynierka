@@ -4,12 +4,15 @@ import { timingSafeEqual } from 'node:crypto';
 import type { Pool } from 'pg';
 import type { MailTransport } from './mail.ts';
 import { notificationBody, sendNotification } from './notifications.ts';
+import { z } from 'zod';
+import { renderTemplate, previewTemplate, templateNameSchema } from './templates.ts';
 import {
   createErrorHandler,
   requestIdMiddleware,
   notFoundHandler,
   ForbiddenError,
   ValidationError,
+  NotFoundError,
 } from '@nutriplan/common';
 
 export function createNotificationsApp({
@@ -32,6 +35,22 @@ export function createNotificationsApp({
     (req, res, next) => {
       Promise.resolve(fn(req, res, next)).catch(next);
     };
+  const requireService: RequestHandler = (req, _res, next) => {
+    const incoming = Buffer.from(req.get('X-Service-Token') ?? '');
+    const expected = Buffer.from(serviceToken);
+    if (incoming.length !== expected.length || !timingSafeEqual(incoming, expected))
+      return next(new ForbiddenError());
+    next();
+  };
+  app.get(
+    '/internal/notifications/preview/:template',
+    requireService,
+    route(async (req, res) => {
+      const parsed = templateNameSchema.safeParse(req.params.template);
+      if (!parsed.success) throw new NotFoundError('Nieznany szablon');
+      res.set('Cache-Control', 'no-store').json({ data: previewTemplate(parsed.data) });
+    }),
+  );
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
@@ -49,18 +68,29 @@ export function createNotificationsApp({
   );
   app.post(
     '/internal/notifications',
-    (req, _res, next) => {
-      const incoming = Buffer.from(req.get('X-Service-Token') ?? '');
-      const expected = Buffer.from(serviceToken);
-      if (incoming.length !== expected.length || !timingSafeEqual(incoming, expected))
-        return next(new ForbiddenError());
-      next();
-    },
+    requireService,
     express.json({ limit: '100kb' }),
     route(async (req, res) => {
-      const parsed = notificationBody.safeParse(req.body);
+      const templated = z
+        .object({
+          to: z.email().max(254),
+          template: templateNameSchema,
+          data: z.record(z.string(), z.unknown()),
+        })
+        .strict();
+      const parsed = z.union([notificationBody, templated]).safeParse(req.body);
       if (!parsed.success) throw new ValidationError('Nieprawidłowe dane powiadomienia');
-      const data = await sendNotification(db, transport, parsed.data);
+      let message;
+      try {
+        message =
+          'template' in parsed.data
+            ? { to: parsed.data.to, ...renderTemplate(parsed.data.template, parsed.data.data) }
+            : parsed.data;
+      } catch (error) {
+        if (error instanceof z.ZodError) throw new ValidationError('Nieprawidłowe dane szablonu');
+        throw error;
+      }
+      const data = await sendNotification(db, transport, message);
       res.status(data.status === 'FAILED' ? 502 : 201).json({ data });
     }),
   );

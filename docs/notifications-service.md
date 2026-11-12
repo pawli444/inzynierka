@@ -87,3 +87,26 @@ serwisu oraz tryb `noop`. Istniejący test bezpieczeństwa konta sprawdza reset 
 przez MailHog i deduplikację zdarzenia po wprowadzeniu rejestru wysyłek.
 Wysyłka przez rzeczywiste konto SendGrid pozostaje niesprawdzona — zgodnie z decyzją
 o odłożeniu aktywacji tego dostawcy.
+
+## Szablony — I-076
+
+`src/templates.ts` używa osobnej instancji Handlebars, wspólnego layoutu HTML i wersji
+tekstowej. Udostępnia 13 szablonów wymienionych w planie. Każdy ma własny schemat
+danych; nieznane pola i brak wymaganych wartości powodują błąd. Kwoty są w groszach
+i formatowane jako PLN. Linki wymagają HTTP/HTTPS, a zmienne w HTML są escapowane.
+Tekst użytkownika nie jest kompilowany jako kod szablonu. Wiadomości nie zawierają
+marketingu ani linku wypisania.
+
+Alternatywny format `POST /internal/notifications`:
+
+```json
+{ "to": "jan@example.com", "template": "WELCOME", "data": { "firstName": "Jan" } }
+```
+
+`GET /internal/notifications/preview/:template` wymaga tego samego tokenu serwisowego.
+Zwraca JSON `data: { subject, html, text }` ze stałymi danymi przykładowymi
+i `Cache-Control: no-store`; nie odczytuje danych użytkowników. Nieznany szablon
+daje 404. Przykłady wszystkich szablonów znajdują się w funkcji `previewTemplate`.
+Wysyłka wymaga danych zgodnych z definicją w `definitions` (np. `actionUrl` dla resetu,
+`orderId` dla zamówień, dodatkowo `amount` i `currency: "PLN"` dla wpłaty/zwrotu).
+Dotychczasowe wiadomości bezpieczeństwa korzystają już z tych szablonów.

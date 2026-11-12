@@ -129,3 +129,35 @@ it('marks noop as SKIPPED rather than claiming delivery', async () => {
   expect(() => createMailTransport({ EMAIL_TRANSPORT: 'sendgrid' })).toThrow('SENDGRID_API_KEY');
   expect(() => createMailTransport({ EMAIL_TRANSPORT: 'typo' })).toThrow('Invalid EMAIL_TRANSPORT');
 });
+
+it('sends a rendered template as a multipart message to MailHog', async () => {
+  const to = `${randomUUID()}@example.com`;
+  await request(app())
+    .post('/internal/notifications')
+    .set('X-Service-Token', token)
+    .send({
+      to,
+      template: 'WELCOME',
+      data: { firstName: '<script>test</script>' },
+    })
+    .expect(201);
+  const messages = await (
+    await fetch(
+      `http://localhost:${process.env.TEST_MAILHOG_PORT ?? '8026'}/api/v2/messages?limit=100`,
+    )
+  ).json();
+  const sent = messages.items.find((item: { Content: { Headers: Record<string, string[]> } }) =>
+    item.Content.Headers.To?.includes(to),
+  );
+  expect(sent.Content.Headers['Content-Type'][0]).toContain('multipart/alternative');
+  expect(
+    sent.MIME.Parts.map(
+      (part: { Headers: Record<string, string[]> }) => part.Headers['Content-Type']?.[0],
+    ),
+  ).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining('text/plain'),
+      expect.stringContaining('text/html'),
+    ]),
+  );
+});
