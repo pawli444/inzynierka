@@ -82,18 +82,18 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 7 h · **Zależności:** I-024, I-095
 
 **Zadania:**
-- [ ] Siatka kart posiłków ze zdjęciem, makro i ceną
-- [ ] Panel filtrów: kategoria, kalorie (suwak), makro, dieta, cena
-- [ ] Wyszukiwarka z debounce
-- [ ] Paginacja lub infinite scroll (React Query `useInfiniteQuery`)
-- [ ] Modal szczegółów: składniki, alergeny, pełne makro
-- [ ] **Wyróżnienie posiłków niezgodnych z profilem** (ikona alergenu)
-- [ ] Skeleton loading i stan pusty
+- [x] Siatka kart posiłków ze zdjęciem, makro i ceną
+- [x] Panel filtrów: kategoria, kalorie (suwak), makro, dieta, cena
+- [x] Wyszukiwarka z debounce
+- [x] Paginacja lub infinite scroll (React Query `useInfiniteQuery`)
+- [x] Modal szczegółów: składniki, alergeny, pełne makro
+- [x] **Wyróżnienie posiłków niezgodnych z profilem** (ikona alergenu)
+- [x] Skeleton loading i stan pusty
 
 **Kryteria akceptacji:**
-- [ ] Filtry łączą się poprawnie i są odzwierciedlone w URL (możliwość udostępnienia linku)
-- [ ] Posiłek z alergenem użytkownika jest wyraźnie oznaczony
-- [ ] Lista 300 posiłków przewija się płynnie
+- [x] Filtry łączą się poprawnie i są odzwierciedlone w URL (możliwość udostępnienia linku)
+- [x] Posiłek z alergenem użytkownika jest wyraźnie oznaczony
+- [x] Lista 300 posiłków przewija się płynnie
 
 ---
 

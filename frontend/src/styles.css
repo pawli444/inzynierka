@@ -416,6 +416,84 @@
   }
 }
 
+@layer components {
+  .menu-filters {
+    @apply mb-6 grid items-end gap-x-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+  .menu-filters input[type='range'] {
+    @apply px-0 accent-forest;
+  }
+  .meal-grid {
+    @apply my-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3;
+  }
+  .meal-card {
+    @apply min-w-0 overflow-hidden rounded-2xl border border-forest/10 bg-white;
+  }
+  .meal-photo {
+    @apply flex aspect-[16/10] items-center justify-center overflow-hidden bg-leaf/60 text-forest;
+  }
+  .meal-photo img {
+    @apply h-full w-full object-cover;
+  }
+  .meal-photo > span {
+    @apply flex flex-col items-center gap-3;
+  }
+  .meal-card-body {
+    @apply p-5;
+  }
+  .meal-card-body h2 {
+    @apply my-2 text-xl font-semibold text-forest;
+  }
+  .meal-card-body > p:not(.eyebrow) {
+    @apply text-sm leading-6;
+  }
+  .meal-card-body > p:not(.meal-warning):not(.eyebrow) {
+    @apply line-clamp-3;
+  }
+  .meal-macros {
+    @apply my-4 grid grid-cols-2 gap-3 rounded-xl bg-cream/60 p-3;
+  }
+  .meal-macros dt {
+    @apply text-xs text-muted;
+  }
+  .meal-macros dd {
+    @apply mt-1 text-sm font-semibold;
+  }
+  .meal-warning {
+    @apply my-3 flex items-start gap-2 rounded-xl bg-amber-100 p-3 text-sm leading-6 text-amber-950;
+  }
+  .meal-warning svg {
+    @apply mt-1 shrink-0;
+  }
+  .meal-card-bottom {
+    @apply mt-4 flex flex-wrap items-center justify-between gap-3;
+  }
+  .meal-skeleton {
+    @apply h-96 rounded-2xl bg-forest/10;
+  }
+  .menu-pagination {
+    @apply my-7 flex flex-wrap items-center justify-center gap-3 text-sm;
+  }
+  .meal-dialog {
+    @apply fixed inset-0 m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-0 bg-white p-5 text-ink shadow-xl md:p-7;
+  }
+  .meal-dialog::backdrop {
+    background: rgb(10 30 22 / 55%);
+  }
+  .meal-dialog h2 {
+    @apply mb-5 mr-12 text-2xl font-semibold text-forest;
+  }
+  .meal-dialog h3 {
+    @apply mb-2 mt-5 text-lg font-semibold;
+  }
+  .meal-dialog .meal-photo {
+    @apply mb-5 rounded-xl;
+  }
+  .meal-dialog-close {
+    @apply absolute right-3 top-3 min-h-10 px-3 py-2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

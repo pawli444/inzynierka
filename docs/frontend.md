@@ -86,3 +86,35 @@ Nie ma deklaracji atomowości między tymi żądaniami.
 Weryfikacja: testy interakcji kreatora i formatów żądań, istniejące testy kalkulatora,
 integracja PostgreSQL/users-service z konfiguracją obu wzorów, lint, typecheck i build.
 To zamknięcie nie obejmuje rzeczywistego przejścia przez Stripe ani generowania planu.
+
+## Menu — I-098
+
+Publiczna strona `/menu` pokazuje karty posiłków, zdjęcia (z czytelnym zamiennikiem
+przy braku lub błędzie obrazu), makro i cenę w złotych. Na stronie jest 12 kart,
+więc katalog 300 pozycji nie powoduje renderowania całej listy naraz.
+Filtry kategorii, maksymalnych kalorii (suwak), minimalnego białka, typu diety
+i maksymalnej ceny są łączone z wyszukiwaniem tekstowym. Wyszukiwanie ma debounce
+300 ms; zmiana filtra resetuje numer strony. Ceny w API są w groszach.
+
+URL zachowuje `q`, `category`, `maxCalories`, `minProtein`, `maxPrice`, `dietTags`
+i `page`; można udostępnić link lub użyć nawigacji wstecz. Nieprawidłowy filtr
+wyświetla błąd i nie uruchamia żądania. Lista `/api/v1/meals` otrzymała opcjonalne
+`q` (1–100 znaków, fragment nazwy/opisu/składnika) działające przed paginacją
+w połączeniu z filtrami; sortowanie ma stabilny dodatkowy klucz id.
+Osobny istniejący `/meals/search` zachowuje wyszukiwanie pełnotekstowe.
+
+Szczegóły otwierają natywny dialog z nazwą, opisem, składnikami i gramaturami,
+alergenami, błonnikiem i pełnym makro. Fokus jest zamknięty w dialogu przez
+przeglądarkę, Escape i przycisk zamykają okno. Parametr `meal` pozwala także
+otworzyć szczegóły bezpośrednim linkiem.
+
+Profil zalogowanej osoby służy do oznaczania konfliktów alergenów, diety
+i kodów nielubianych składników. Ostrzeżenia nie ukrywają automatycznie posiłków.
+Awaria odczytu profilu ma osobny komunikat, aby brak ostrzeżeń nie sugerował
+sprawdzonej zgodności. Stan pusty, skeleton i błędy katalogu mają własne widoki.
+
+Weryfikacja: pięć testów interakcji UI oraz integracja PostgreSQL filtrów i wyszukiwania.
+W Chromium sprawdzono build przy 375 i 1365 px z kontrolowanym API katalogu 300 pozycji:
+renderowanie 12 kart, przejście na drugą stronę, natywny fokus i Escape dialogu,
+brak poziomego przewijania menu i kreatora profilu oraz brak błędów JavaScript.
+Ten test przeglądarkowy używał danych syntetycznych, a nie rzeczywistego menu-service.

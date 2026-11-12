@@ -8,6 +8,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { AccountPage } from './pages/AccountPage';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import { AdminOrderStatusPage } from './pages/AdminOrderStatusPage';
+import { MenuPage } from './pages/MenuPage';
 import { lazy, Suspense } from 'react';
 const NutritionProfilePage = lazy(() =>
   import('./pages/NutritionProfilePage').then((module) => ({
@@ -21,6 +22,7 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="menu" element={<MenuPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>

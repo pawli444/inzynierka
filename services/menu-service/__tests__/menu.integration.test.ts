@@ -208,6 +208,24 @@ describe('menu database and admin API', () => {
 });
 
 describe('public and internal menu API', () => {
+  it('combines paginated text search with category, nutrition, diet and price filters', async () => {
+    await createFixture();
+    const filters =
+      'q=ingredient&category=LUNCH&maxCalories=300&minProtein=20&maxPrice=1600&dietTags=VEGAN&page=1&limit=12';
+    const response = await request(app).get(`/api/v1/meals?${filters}`).expect(200);
+    expect(response.body.meta).toMatchObject({ total: 1, totalPages: 1, page: 1 });
+    expect(response.body.data[0].slug).toBe(mealBody.slug);
+    await request(app)
+      .get(`/api/v1/meals?${filters.replace('LUNCH', 'BREAKFAST')}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.meta.total).toBe(0));
+    await request(app)
+      .get('/api/v1/meals?q=not-present-in-catalog')
+      .expect(200)
+      .expect(({ body }) => expect(body.meta.total).toBe(0));
+    await request(app).get('/api/v1/meals?q=').expect(400);
+    await request(app).get('/api/v1/meals?q=a&q=b').expect(400);
+  });
   it('filters excluded allergens and rejects malformed filters with 400', async () => {
     await createFixture();
     await request(app)

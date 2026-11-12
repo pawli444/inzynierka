@@ -34,6 +34,7 @@ export function Layout() {
           <NavLink to="/" end>
             Na początek
           </NavLink>
+          <NavLink to="/menu">Menu</NavLink>
           <NavLink to="/how-it-works">
             Jak to działa <ArrowUpRight size={15} aria-hidden="true" />
           </NavLink>

@@ -258,6 +258,9 @@ export function createMenuRouter({
     asyncHandler(async (req, res) => {
       const page = integerQuery(req.query.page, 'page', { min: 1, max: 100_000 }) ?? 1;
       const limit = integerQuery(req.query.limit, 'limit', { min: 1, max: 100 }) ?? 20;
+      const search = singleQueryValue(req.query.q, 'q')?.trim();
+      if (search !== undefined && (!search.length || search.length > 100))
+        throw new ValidationError('q must contain between 1 and 100 characters');
       const maxCalories = integerQuery(req.query.maxCalories, 'maxCalories', {
         min: 50,
         max: 1500,
@@ -277,6 +280,19 @@ export function createMenuRouter({
 
       const where: Prisma.MealWhereInput = {
         isAvailable: true,
+        ...(search
+          ? {
+              OR: [
+                { name: { contains: search, mode: 'insensitive' } },
+                { description: { contains: search, mode: 'insensitive' } },
+                {
+                  ingredients: {
+                    some: { ingredient: { name: { contains: search, mode: 'insensitive' } } },
+                  },
+                },
+              ],
+            }
+          : {}),
         ...(categories[0] ? { category: categories[0] } : {}),
         ...(maxCalories === undefined ? {} : { calories: { lte: maxCalories } }),
         ...(minProtein === undefined ? {} : { proteinG: { gte: minProtein } }),
@@ -290,7 +306,7 @@ export function createMenuRouter({
         db.meal.findMany({
           where,
           include: mealRelations,
-          orderBy: { [sortFields[sort as keyof typeof sortFields]]: order },
+          orderBy: [{ [sortFields[sort as keyof typeof sortFields]]: order }, { id: 'asc' }],
           skip: (page - 1) * limit,
           take: limit,
         }),

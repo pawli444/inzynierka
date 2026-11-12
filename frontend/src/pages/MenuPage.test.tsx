@@ -1,0 +1,171 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MenuPage } from './MenuPage';
+import { getMeals, getMeal, type Meal } from '../api/meals';
+import { getProfile } from '../api/profile';
+vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'menu-test-user' } }) }));
+vi.mock('../api/meals', async (original) => ({
+  ...(await original<typeof import('../api/meals')>()),
+  getMeals: vi.fn(),
+  getMeal: vi.fn(),
+}));
+vi.mock('../api/profile', () => ({ getProfile: vi.fn() }));
+const meal: Meal = {
+  id: '00000000-0000-4000-8000-000000000001',
+  name: 'Owsianka',
+  description: 'Owsianka ze świeżymi owocami',
+  category: 'BREAKFAST',
+  pricePln: 1299,
+  imageUrl: null,
+  weightG: 300,
+  calories: 400,
+  proteinG: 20,
+  carbsG: 50,
+  fatG: 13,
+  fiberG: 5,
+  dietTags: ['VEGETARIAN'],
+  ingredients: [{ code: 'milk', name: 'Mleko', amountG: 100 }],
+  allergens: [{ code: 'MILK', name: 'Mleko' }],
+};
+const clients: QueryClient[] = [];
+beforeEach(() => {
+  vi.mocked(getMeals)
+    .mockReset()
+    .mockResolvedValue({ data: [meal], meta: { page: 1, total: 300, totalPages: 25 } });
+  vi.mocked(getMeal).mockReset().mockResolvedValue(meal);
+  vi.mocked(getProfile).mockReset().mockResolvedValue(null);
+  Object.defineProperty(globalThis.HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    },
+  });
+  Object.defineProperty(globalThis.HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    },
+  });
+});
+afterEach(() => {
+  cleanup();
+  for (const client of clients.splice(0)) client.clear();
+});
+function Location() {
+  const location = useLocation();
+  return <output aria-label="Adres strony">{location.search}</output>;
+}
+function mount(path = '/menu') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  clients.push(client);
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <MenuPage />
+        <Location />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
+}
+it('restores combined filters from the URL and resets pagination when a filter changes', async () => {
+  const user = mount(
+    '/menu?category=BREAKFAST&maxCalories=500&minProtein=10&maxPrice=1500&dietTags=VEGETARIAN&page=2',
+  );
+  await screen.findByRole('heading', { name: 'Owsianka' });
+  expect(getMeals).toHaveBeenCalledWith(
+    {
+      category: 'BREAKFAST',
+      maxCalories: 500,
+      minProtein: 10,
+      maxPrice: 1500,
+      dietTags: 'VEGETARIAN',
+      page: 2,
+    },
+    expect.any(AbortSignal),
+  );
+  expect(screen.getByLabelText('Maksymalna cena (zł)')).toHaveValue(15);
+  await user.selectOptions(screen.getByLabelText('Kategoria'), 'LUNCH');
+  await waitFor(() =>
+    expect(screen.getByLabelText('Adres strony')).toHaveTextContent('category=LUNCH'),
+  );
+  expect(screen.getByLabelText('Adres strony').textContent).not.toContain('page=2');
+  expect(screen.getByLabelText('Adres strony')).toHaveTextContent('dietTags=VEGETARIAN');
+});
+it('debounces text search and sends it alongside the other active filters', async () => {
+  const user = mount('/menu?category=BREAKFAST&page=2');
+  await screen.findByRole('heading', { name: 'Owsianka' });
+  await user.type(screen.getByLabelText('Szukaj posiłku lub składnika'), 'owsianka');
+  expect(screen.getByLabelText('Adres strony').textContent).not.toContain('q=');
+  await waitFor(() =>
+    expect(getMeals).toHaveBeenLastCalledWith(
+      { category: 'BREAKFAST', q: 'owsianka', page: 1 },
+      expect.any(AbortSignal),
+    ),
+  );
+  expect(screen.getByLabelText('Adres strony')).toHaveTextContent('q=owsianka');
+});
+it('warns about profile allergens and shows a complete accessible detail dialog', async () => {
+  vi.mocked(getProfile).mockResolvedValue({
+    sex: 'FEMALE',
+    birthDate: '1990-01-01',
+    heightCm: 170,
+    weightKg: 70,
+    activityLevel: 'SEDENTARY',
+    goal: 'MAINTENANCE',
+    weeklyBudgetPln: 70000,
+    mealsPerDay: 5,
+    bmr: 1500,
+    tdee: 1800,
+    targetCalories: 1800,
+    targetProteinG: 110,
+    targetCarbsG: 200,
+    targetFatG: 60,
+    restrictions: [{ type: 'ALLERGEN', value: 'MILK' }],
+  });
+  const user = mount();
+  await screen.findByText('Alergeny z Twojego profilu: Mleko.');
+  await user.click(screen.getByRole('button', { name: 'Szczegóły: Owsianka' }));
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(() => expect(dialog).toHaveAccessibleName('Owsianka'));
+  expect(screen.getByRole('heading', { name: 'Składniki' })).toBeVisible();
+  expect(screen.getByText('Mleko — 100 g')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Zamknij szczegóły posiłku' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+it('paginates, supports empty results and rejects invalid URL filters before requesting meals', async () => {
+  const user = mount();
+  await screen.findByRole('heading', { name: 'Owsianka' });
+  await user.click(screen.getByRole('button', { name: 'Następna' }));
+  await waitFor(() =>
+    expect(getMeals).toHaveBeenLastCalledWith({ page: 2 }, expect.any(AbortSignal)),
+  );
+  cleanup();
+  for (const client of clients.splice(0)) client.clear();
+  vi.mocked(getMeals).mockClear();
+  mount('/menu?maxCalories=invalid');
+  expect(screen.getByRole('alert')).toHaveTextContent('nieprawidłowe filtry');
+  expect(getMeals).not.toHaveBeenCalled();
+  vi.mocked(getMeals).mockResolvedValue({ data: [], meta: { page: 1, total: 0, totalPages: 0 } });
+  await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+  expect(await screen.findByText(/Nie znaleźliśmy posiłków/)).toBeVisible();
+});
+it('shows loading placeholders and reports profile and catalog failures without hiding them', async () => {
+  vi.mocked(getMeals).mockImplementation(() => new Promise(() => {}));
+  mount();
+  expect(screen.getByRole('status', { name: 'Wczytuję menu' })).toBeVisible();
+  cleanup();
+  for (const client of clients.splice(0)) client.clear();
+  vi.mocked(getMeals).mockRejectedValue(new Error('offline'));
+  vi.mocked(getProfile).mockRejectedValue(new Error('offline'));
+  mount();
+  await screen.findByRole('button', { name: 'Ponów wczytywanie menu' });
+  expect(screen.getByRole('button', { name: 'Ponów sprawdzenie profilu' })).toBeVisible();
+  fireEvent.change(screen.getByLabelText('Maksymalna cena (zł)'), { target: { value: '17.50' } });
+  await waitFor(() =>
+    expect(getMeals).toHaveBeenLastCalledWith({ maxPrice: 1750, page: 1 }, expect.any(AbortSignal)),
+  );
+});
