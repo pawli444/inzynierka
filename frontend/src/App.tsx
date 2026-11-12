@@ -12,6 +12,7 @@ import { MenuPage } from './pages/MenuPage';
 import { MealPlanPage } from './pages/MealPlanPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { PaymentReturnPage } from './pages/PaymentReturnPage';
+import { OrdersPage, OrderDetailsPage } from './pages/OrdersPage';
 import { lazy, Suspense } from 'react';
 const NutritionProfilePage = lazy(() =>
   import('./pages/NutritionProfilePage').then((module) => ({
@@ -34,6 +35,8 @@ export function App() {
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="orders/success" element={<PaymentReturnPage />} />
           <Route path="orders/cancel" element={<PaymentReturnPage cancelledReturn />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:id" element={<OrderDetailsPage />} />
           <Route
             path="profile"
             element={

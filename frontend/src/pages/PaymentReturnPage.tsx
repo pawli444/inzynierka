@@ -153,6 +153,10 @@ export function PaymentReturnPage({ cancelledReturn = false }: { cancelledReturn
         </div>
       )}
       <p>
+        <Link className="text-link" to={`/orders/${orderId}`}>
+          Szczegóły zamówienia
+        </Link>
+        {' · '}
         <Link className="text-link" to="/meal-plan">
           Wróć do jadłospisu
         </Link>

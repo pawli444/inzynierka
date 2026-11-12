@@ -609,6 +609,48 @@
   }
 }
 
+@layer components {
+  .customer-order-list {
+    @apply my-6 grid gap-4;
+  }
+  .customer-order-list > li {
+    @apply flex flex-wrap items-center justify-between gap-4;
+  }
+  .customer-order-list h2 {
+    @apply mb-2 text-lg font-semibold;
+  }
+  .customer-order-list p {
+    @apply text-sm text-muted;
+  }
+  .customer-order-list .status-badge {
+    @apply mb-0;
+  }
+  .order-total {
+    @apply my-4 text-lg font-semibold text-forest;
+  }
+  .fulfilment-progress {
+    @apply my-6 flex flex-wrap gap-2;
+  }
+  .fulfilment-progress li {
+    @apply rounded-xl bg-forest/5 px-3 py-2 text-xs text-muted;
+  }
+  .fulfilment-progress .stage-reached {
+    @apply bg-leaf text-forest;
+  }
+  .fulfilment-progress [aria-current='step'] {
+    @apply font-bold ring-2 ring-forest/30;
+  }
+  .ordered-day {
+    @apply my-4 rounded-xl border border-forest/10 p-3 text-sm;
+  }
+  .ordered-day summary {
+    @apply cursor-pointer font-semibold text-forest;
+  }
+  .ordered-day li {
+    @apply mt-3 flex flex-wrap justify-between gap-2 leading-6;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

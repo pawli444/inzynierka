@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { orderStatusSchema, type OrderStatus } from '@nutriplan/contracts';
 import { api } from './http';
+import { orderSummarySchema } from './checkout';
 
 export const orderStatusLabels: Record<OrderStatus, string> = {
   PENDING_PAYMENT: 'Oczekuje na płatność',
@@ -43,4 +44,41 @@ export async function changeOrderStatus(input: {
 }) {
   const { id, ...body } = input;
   return (await api.patch(`/admin/orders/${id}/status`, body)).data;
+}
+export const customerOrderFilters = z
+  .object({
+    page: z.coerce.number().int().min(1).max(10000).default(1),
+    status: orderStatusSchema.optional(),
+  })
+  .strict();
+export async function getCustomerOrders(
+  filters: z.infer<typeof customerOrderFilters>,
+  signal?: AbortSignal,
+) {
+  return z
+    .object({
+      data: z.array(orderSummarySchema.omit({ mealPlanId: true, addressSnapshot: true })),
+      meta: z.object({ page: z.number(), total: z.number(), totalPages: z.number() }),
+    })
+    .parse((await api.get('/orders', { params: { ...filters, limit: 10 }, signal })).data);
+}
+export async function getCustomerOrderDetails(id: string, signal?: AbortSignal) {
+  const schema = orderSummarySchema.extend({
+    days: z.array(
+      z.object({
+        date: z.iso.date(),
+        totalPln: z.number().int(),
+        items: z.array(
+          z.object({
+            id: z.uuid(),
+            slot: z.string(),
+            mealName: z.string(),
+            quantity: z.number().int(),
+            unitPricePln: z.number().int(),
+          }),
+        ),
+      }),
+    ),
+  });
+  return schema.parse((await api.get(`/orders/${id}`, { signal })).data.data);
 }

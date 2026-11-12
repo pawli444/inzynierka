@@ -207,3 +207,24 @@ Po tym zestawie zmian pełne `make test` przeszło: 210 testów Jest unit,
 46 frontendowych i 176 integracyjnych (432 łącznie), wraz z buildem frontendu.
 Stary test protokołu konsumenta dostosowano do rozdzielenia enqueue/dispatch;
 sprawdza commit zadania i ACK przed wysyłką oraz jedną wysyłkę po duplikacie.
+
+## Historia zamówień — I-104
+
+Chroniona lista `/orders` korzysta z własnych zamówień z I-059, filtra statusu
+i paginacji po 10 pozycji, zapisanych w URL. Szczegóły `/orders/:id` pokazują
+zapisany adres, daty, koszt i posiłki. Oś czasu pochodzi z OrderStatusHistory,
+jest uporządkowana po sequence i zawiera faktyczne daty oraz powody zmian.
+Pasek postępu pokazuje etap, ale nie dopisuje fikcyjnych wpisów historii.
+Nie ma szczegółowego ETA ani harmonogramu kuriera (I-091).
+
+Status płatności jest odczytywany osobno; jego niedostępność nie ukrywa historii.
+Przekroczony termin CREATED i potwierdzone EXPIRED mają różne opisy; tylko
+status CANCELLED zamówienia oznacza potwierdzone anulowanie. Nie ma przycisku
+ręcznego anulowania ani żądania zwrotu. Nowy zakup prowadzi do `/meal-plan`,
+bez przekazywania starego mealPlanId, i wymaga nowego zaakceptowanego planu.
+
+Testy UI obejmują filtry/paginację, przejście do szczegółów, zgodność osi czasu,
+migawki posiłków, rozróżnienie statusów płatności, awarię płatności i brak dostępu.
+Po I-104 wszystkie 52 testy frontendowe przeszły. Chromium z rzeczywistym gatewayem
+i zamówieniem opłaconym w teście I-103 potwierdziło listę oraz historię
+PENDING_PAYMENT → PAID → CONFIRMED przy 375 i 1365 px, bez poziomego przewijania.

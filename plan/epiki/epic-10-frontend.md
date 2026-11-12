@@ -202,16 +202,16 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P1` · **Estymata:** 6 h · **Zależności:** I-059, I-103
 
 **Zadania:**
-- [ ] Lista zamówień z filtrem po statusie
-- [ ] Szczegóły zamówienia z osią czasu statusów
-- [ ] Status zamówienia i postęp realizacji; szczegółowy harmonogram/ETA dopiero z opcjonalnym I-091
-- [ ] Brak ręcznego anulowania w MVP; status wygasłej płatności aktualizuje backend po potwierdzeniu przez Stripe
-- [ ] Ponowny zakup wymaga nowego planu na nowe daty i ponownej akceptacji, zamiast ponownego użycia mealPlanId
+- [x] Lista zamówień z filtrem po statusie
+- [x] Szczegóły zamówienia z osią czasu statusów
+- [x] Status zamówienia i postęp realizacji; szczegółowy harmonogram/ETA dopiero z opcjonalnym I-091
+- [x] Brak ręcznego anulowania w MVP; status wygasłej płatności aktualizuje backend po potwierdzeniu przez Stripe
+- [x] Ponowny zakup wymaga nowego planu na nowe daty i ponownej akceptacji, zamiast ponownego użycia mealPlanId
 
 **Kryteria akceptacji:**
-- [ ] Oś czasu odzwierciedla `OrderStatusHistory`
-- [ ] Wygaśnięcie sesji i oczekiwanie na jej rozstrzygnięcie mają różne, czytelne komunikaty; brak obietnicy zwrotów w MVP
-- [ ] Widok działa na urządzeniu mobilnym
+- [x] Oś czasu odzwierciedla `OrderStatusHistory`
+- [x] Wygaśnięcie sesji i oczekiwanie na jej rozstrzygnięcie mają różne, czytelne komunikaty; brak obietnicy zwrotów w MVP
+- [x] Widok działa na urządzeniu mobilnym
 
 ---
 
