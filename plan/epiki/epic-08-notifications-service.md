@@ -83,18 +83,18 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 **Cel:** chwilowa awaria dostawcy nie powoduje utraty powiadomienia.
 
 **Zadania:**
-- [ ] Status `QUEUED` → `SENDING` → `SENT` / `FAILED` / `DEAD_LETTER`
-- [ ] Worker przetwarzający kolejkę (interwał 10 s, przetwarzanie wsadowe)
-- [ ] Ponawianie wykładnicze: 1 min → 5 min → 15 min, max 3 próby
-- [ ] Po wyczerpaniu prób → `DEAD_LETTER` + log `error`
-- [ ] Ochrona przed równoległym przetwarzaniem tej samej wiadomości (blokada w Redis)
-- [ ] `GET /api/v1/admin/notifications` — podgląd z filtrem po statusie
-- [ ] `POST /api/v1/admin/notifications/:id/retry` — ręczne ponowienie
+- [x] Status `QUEUED` → `SENDING` → `SENT` / `FAILED` / `DEAD_LETTER`
+- [x] Worker przetwarzający kolejkę (interwał 10 s, przetwarzanie wsadowe)
+- [x] Ponawianie z rosnącym opóźnieniem: 1 min → 5 min, max 3 próby łącznie (pierwsza od razu)
+- [x] Po wyczerpaniu prób → `DEAD_LETTER` + log `error`
+- [x] Ochrona przed równoległym przetwarzaniem tej samej wiadomości (blokada w Redis)
+- [x] `GET /api/v1/admin/notifications` — podgląd z filtrem po statusie
+- [x] `POST /api/v1/admin/notifications/:id/retry` — ręczne ponowienie
 
 **Kryteria akceptacji:**
-- [ ] Symulowana awaria transportu → wiadomość ponawiana zgodnie z harmonogramem
-- [ ] Po 3 nieudanych próbach status `DEAD_LETTER`
-- [ ] Dwa równoległe workery nie pobierają naraz tego samego zadania; awaria między akceptacją przez dostawcę a zapisem SENT ma udokumentowane ryzyko ponownej wysyłki (brak obietnicy exactly-once e-mail)
+- [x] Symulowana awaria transportu → wiadomość ponawiana zgodnie z harmonogramem
+- [x] Po 3 nieudanych próbach status `DEAD_LETTER`
+- [x] Dwa równoległe workery nie pobierają naraz tego samego zadania; awaria między akceptacją przez dostawcę a zapisem SENT ma udokumentowane ryzyko ponownej wysyłki (brak obietnicy exactly-once e-mail)
 
 ---
 

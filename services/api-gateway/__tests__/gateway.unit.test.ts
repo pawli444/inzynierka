@@ -105,54 +105,59 @@ it('authenticates checkout and forwards its JSON body and the verified user to p
   }
 });
 
-it('authenticates and proxies the administrator order status route with its JSON body', async () => {
-  const upstream = createServer((req, res) => {
-    let body = '';
-    req.on('data', (data) => {
-      body += data;
+it.each([
+  { service: 'orders', path: '/api/v1/admin/orders/test/status', method: 'patch' },
+  { service: 'notifications', path: '/api/v1/admin/notifications/test/retry', method: 'post' },
+] as const)(
+  'authenticates and proxies the administrator $service route with its JSON body',
+  async ({ service, path, method }) => {
+    const upstream = createServer((req, res) => {
+      let body = '';
+      req.on('data', (data) => {
+        body += data;
+      });
+      req.on('end', () => {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            path: req.url,
+            method: req.method,
+            role: req.headers['x-user-role'],
+            body: JSON.parse(body),
+          }),
+        );
+      });
     });
-    req.on('end', () => {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          path: req.url,
-          method: req.method,
-          role: req.headers['x-user-role'],
-          body: JSON.parse(body),
-        }),
-      );
-    });
-  });
-  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
-  const address = upstream.address();
-  if (!address || typeof address === 'string') throw new Error('Missing port');
-  try {
-    const app = createGatewayApp({
-      config: {
-        ...config,
-        services: { ...config.services, orders: `http://127.0.0.1:${address.port}` },
-      },
-      redis: { eval: jest.fn(async () => [1, 10000]) },
-      logger,
-    });
-    const path = '/api/v1/admin/orders/test/status';
-    const body = {
-      status: 'IN_PREPARATION',
-      expectedStatus: 'CONFIRMED',
-      reason: 'Test forwarding',
-    };
-    await request(app).patch(path).send(body).expect(401);
-    const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-test' });
-    const response = await request(app)
-      .patch(path)
-      .auth(access, { type: 'bearer' })
-      .send(body)
-      .expect(200);
-    expect(response.body).toEqual({ path, method: 'PATCH', role: 'ADMIN', body });
-  } finally {
-    await new Promise<void>((resolve) => upstream.close(() => resolve()));
-  }
-});
+    await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+    const address = upstream.address();
+    if (!address || typeof address === 'string') throw new Error('Missing port');
+    try {
+      const app = createGatewayApp({
+        config: {
+          ...config,
+          services: { ...config.services, [service]: `http://127.0.0.1:${address.port}` },
+        },
+        redis: { eval: jest.fn(async () => [1, 10000]) },
+        logger,
+      });
+      const body = {
+        status: 'IN_PREPARATION',
+        expectedStatus: 'CONFIRMED',
+        reason: 'Test forwarding',
+      };
+      await request(app)[method](path).send(body).expect(401);
+      const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-test' });
+      const response = await request(app)
+        [method](path)
+        .auth(access, { type: 'bearer' })
+        .send(body)
+        .expect(200);
+      expect(response.body).toEqual({ path, method: method.toUpperCase(), role: 'ADMIN', body });
+    } finally {
+      await new Promise<void>((resolve) => upstream.close(() => resolve()));
+    }
+  },
+);
 
 describe('API gateway', () => {
   it('keeps liveness healthy while reporting unavailable upstream services', async () => {

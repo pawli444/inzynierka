@@ -147,8 +147,8 @@ it('commits one welcome job and ledger before XACK, then sends one real MailHog 
   const before = contactCalls;
   await processStreamEntry(redis, db, smtp, stream, id, fields, secret, config.frontendUrl, config);
   expect(contactCalls).toBe(before);
-  await dispatchQueuedNotifications(db, smtp, secret);
-  await dispatchQueuedNotifications(db, smtp, secret);
+  await dispatchQueuedNotifications(db, smtp, secret, redis);
+  await dispatchQueuedNotifications(db, smtp, secret, redis);
   const result = (
     await db.query('SELECT * FROM "Notification" WHERE "sourceEventId"=$1', [envelope.eventId])
   ).rows;
@@ -183,7 +183,7 @@ it.each(notificationEventTypes)(
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ status: 'QUEUED', recipient: email });
     expect(rows[0].encryptedMessage).not.toContain('secret-reset-token');
-    await dispatchQueuedNotifications(db, noop, secret);
+    await dispatchQueuedNotifications(db, noop, secret, redis);
   },
 );
 
@@ -208,7 +208,7 @@ it('rolls back the job if the ledger cannot commit, then allows a safe retry', a
 
 it('keeps the committed event ledger during SMTP failure and skips expired reset links', async () => {
   // Drain unrelated jobs before deliberately failing this transport.
-  await dispatchQueuedNotifications(db, noop, secret);
+  await dispatchQueuedNotifications(db, noop, secret, redis);
   const envelope = event('payment.failed');
   await enqueueDomainEvent(JSON.stringify(envelope), db, smtp, config);
   await dispatchQueuedNotifications(
@@ -219,6 +219,7 @@ it('keeps the committed event ledger during SMTP failure and skips expired reset
       },
     },
     secret,
+    redis,
   );
   expect(
     (
@@ -249,6 +250,7 @@ it('keeps the committed event ledger during SMTP failure and skips expired reset
       },
     },
     secret,
+    redis,
   );
   expect(calls).toBe(0);
   expect(

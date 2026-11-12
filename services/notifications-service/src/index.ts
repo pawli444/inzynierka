@@ -8,7 +8,12 @@ import { migrateNotifications } from './database.ts';
 import { createNotificationsApp } from './app.ts';
 import { dispatchQueuedNotifications } from './event-jobs.ts';
 const logger = createLogger({ service: 'notifications-service' });
-if (!process.env.DATABASE_URL || !process.env.REDIS_URL || !process.env.SERVICE_TOKEN)
+if (
+  !process.env.DATABASE_URL ||
+  !process.env.REDIS_URL ||
+  !process.env.SERVICE_TOKEN ||
+  !process.env.JWT_SECRET
+)
   throw new Error('Missing notifications configuration');
 const db = new Pool({ connectionString: process.env.DATABASE_URL });
 const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
@@ -29,7 +34,24 @@ const server = createNotificationsApp({
   transport,
   serviceToken: process.env.SERVICE_TOKEN,
   pingRedis: () => redis.ping(),
+  jwtSecret: process.env.JWT_SECRET,
 }).listen(3006);
+let sending = false;
+const pumpQueue = async () => {
+  if (sending || !running) return;
+  sending = true;
+  try {
+    await dispatchQueuedNotifications(db, transport, process.env.SERVICE_TOKEN!, redis);
+  } catch {
+    logger.error('Notification queue unavailable; will retry on the next tick');
+  } finally {
+    sending = false;
+  }
+};
+const queueTimer = setInterval(() => {
+  void pumpQueue();
+}, 10000);
+void pumpQueue();
 const handle = async (stream: string, entries: [string, string[]][]) => {
   for (const [id, fields] of entries) {
     try {
@@ -50,6 +72,7 @@ const handle = async (stream: string, entries: [string, string[]][]) => {
 };
 function stop() {
   running = false;
+  clearInterval(queueTimer);
 }
 process.once('SIGTERM', stop);
 process.once('SIGINT', stop);
@@ -60,7 +83,6 @@ while (running) {
     continue;
   }
   try {
-    await dispatchQueuedNotifications(db, transport, process.env.SERVICE_TOKEN!);
     for (const stream of streams) {
       const reclaimed = (await redis.xautoclaim(
         stream,
@@ -102,6 +124,7 @@ while (running) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }
+while (sending) await new Promise((resolve) => setTimeout(resolve, 50));
 await redis.quit();
 await db.end();
 server.close();

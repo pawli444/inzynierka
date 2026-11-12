@@ -193,9 +193,9 @@ it('sends encrypted reset events to real MailHog, deduplicates, and consumes the
     (await mailDb.query('SELECT 1 FROM "Notification" WHERE "sourceEventId"=$1', [event.id]))
       .rowCount,
   ).toBe(1);
-  await dispatchQueuedNotifications(mailDb, transport, config.serviceToken);
+  await dispatchQueuedNotifications(mailDb, transport, config.serviceToken, redis);
   const duplicate = { send: jest.fn(async () => {}) };
-  await dispatchQueuedNotifications(mailDb, duplicate, config.serviceToken);
+  await dispatchQueuedNotifications(mailDb, duplicate, config.serviceToken, redis);
   expect(duplicate.send).not.toHaveBeenCalled();
   const response = await fetch(
     `http://localhost:${process.env.TEST_MAILHOG_PORT ?? '8026'}/api/v2/messages?limit=100`,

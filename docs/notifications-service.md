@@ -44,7 +44,8 @@ Po akceptacji SMTP odpowiedź ma status 201:
 ```
 
 Awaria SMTP daje 502 oraz `data` z identyfikatorem rekordu, statusem `FAILED`
-i `providerId: null`. Szczegóły błędu dostawcy nie trafiają do odpowiedzi.
+i `providerId: null`. Worker ponowi tę samą wiadomość; nie należy powtarzać POST
+tylko z powodu 502. Szczegóły błędu dostawcy nie trafiają do odpowiedzi.
 Tryb `noop` daje 201 z `SKIPPED` i `providerId: null`.
 Nieprawidłowe dane dają 400, brak lub błędny token 403, nieznana trasa 404.
 Ponowienie POST tworzy nową próbę; ten endpoint nie deklaruje idempotencji.
@@ -58,7 +59,8 @@ wykonaniu. Obsługuje istniejącą tabelę `ProcessedEvent` ze starszej wersji s
 
 `Notification` zapisuje identyfikator UUID, adres odbiorcy, tytuł, transport,
 status, `providerId`, stały kod błędu i czas utworzenia/aktualizacji.
-Treść wiadomości oraz token resetowania hasła nie są zapisywane w tym rejestrze.
+Treść oczekujących wiadomości jest zapisywana wyłącznie jako szyfrogram;
+po SENT/SKIPPED jest usuwana. Jawna treść i tokeny resetowania nie są przechowywane.
 Konsument zdarzeń korzysta z trwałych zadań opisanych w części I-077;
 nieudana wysyłka nie cofa potwierdzenia odebranego zdarzenia.
 
@@ -69,9 +71,9 @@ z zapasowym RFC Message-ID, nie identyfikator webhooka SendGrid.
 
 Wysyłka u dostawcy i zapis w PostgreSQL nie są jedną transakcją. Awaria procesu
 lub bazy po akceptacji wiadomości może zostawić `SENDING`; ponowienie może wysłać
-duplikat. Dla synchronicznego POST nie ma jeszcze odzyskiwania SENDING.
+duplikat. Worker odzyskuje SENDING z zachowaną zaszyfrowaną treścią.
 Zdarzenia mają atomowy zapis zadania i ledgeru (I-077), a retry i panel
-administratora należą do I-078.
+administratora opisano w części I-078.
 
 `GET /health` sprawdza działanie procesu. `GET /health/ready` sprawdza PostgreSQL
 i Redis; niedostępny SMTP nie wyłącza tych endpointów.
@@ -138,10 +140,9 @@ z osobną domeną `notification-body`. Po SENT/SKIPPED szyfrogram jest usuwany.
 Zmiana SERVICE_TOKEN wymaga opróżnienia lub migracji oczekujących wiadomości.
 Reset hasła ma termin ważności od czasu zdarzenia; przeterminowany link nie jest wysyłany.
 
-Podstawowy dispatcher przetwarza do 20 QUEUED w pętli serwisu i zapisuje SENT/FAILED/SKIPPED.
-Blokada wiersza `FOR UPDATE SKIP LOCKED` chroni równoległe pobranie.
-W tej wersji FAILED nie jest automatycznie ponawiane; harmonogram, Redis,
-odzyskiwanie oraz administracja należą do I-078. Wysłany e-mail nadal może zostać
+Dispatcher przetwarza do 20 rekordów i zapisuje wynik. Blokada wiersza
+`FOR UPDATE SKIP LOCKED` chroni równoległe pobranie. I-078 dodaje harmonogram
+i ponowienia opisane poniżej. Wysłany e-mail nadal może zostać
 powtórzony po awarii między akceptacją SMTP a zatwierdzeniem wyniku w PostgreSQL.
 
 Testy integracyjne sprawdzają rzeczywisty Redis, PostgreSQL, lokalne HTTP kontaktów
@@ -149,3 +150,46 @@ i MailHog: zapis przed ACK, jedną wiadomość po duplikacie, wszystkie mapowani
 równoległe dostarczenia, rollback, awarie zależności, brak kontaktu,
 awarię transportu i wygasły reset. Obsługa zdarzeń dostaw jest przygotowana;
 producent dostaw pozostaje osobnym zadaniem EPIC-09.
+
+## Kolejka i administracja — I-078
+
+Niezależny worker co 10 sekund obsługuje do 20 rekordów bez nakładania się przebiegów.
+Nieudane lub przerwane synchroniczne wysyłki wewnętrzne też mogą być ponawiane.
+Migracja 003 dodaje `attempts`, `nextAttemptAt`, `DEAD_LETTER`.
+Limit to **3 próby łącznie**: pierwsza od razu, druga po 1 minucie, trzecia po kolejnych
+5 minutach. Trzecia porażka daje `DEAD_LETTER` i log error. Usunięto z planu dodatkowe
+15 minut, bo oznaczałoby to czwartą próbę wbrew kryterium akceptacji.
+
+Worker blokuje wiersz PostgreSQL przez cały kontakt z dostawcą i używa dodatkowej
+blokady Redis `notification:send:<id>` z losowym tokenem i TTL 45 sekund. Zwalnia
+wyłącznie własny token. Blokada wiersza chroni przed równoległą wysyłką także wtedy,
+gdy TTL Redis upłynie w trakcie operacji. Przy niedostępnym Redis worker nie wysyła
+i nie zużywa próby. Zamknięcie procesu czeka na bieżący przebieg workera.
+Aktualizacja SENDING i wyniku workera jest jedną transakcją, więc równoległy odczyt
+może widzieć poprzedni zatwierdzony status do zakończenia próby.
+
+Przerwanie przed zapisem wyniku cofa transakcję i umożliwia ponowienie. Synchroniczne
+SENDING z treścią i bez aktualizacji od minuty kwalifikuje się do odzyskania.
+Historyczne rekordy bez zaszyfrowanej treści pozostają w rejestrze, ale nie można
+ich odtworzyć ani ponowić. Akceptacja u dostawcy, a potem awaria procesu/bazy
+nadal może skutkować duplikatem. Nie ma gwarancji exactly-once e-mail.
+Tokeny resetowania nadal wygasają po 30 minutach.
+
+API administratora wymaga JWT z rolą ADMIN również w samym serwisie i jest
+udostępnione przez gateway:
+
+- `GET /api/v1/admin/notifications?status=FAILED&page=1&limit=20` — lista z `meta`
+  zawierającym page, limit i total; limit 1–100, status ze znanego enum.
+- `POST /api/v1/admin/notifications/:id/retry` — FAILED lub DEAD_LETTER → QUEUED,
+  zeruje licznik prób; 202 po sukcesie, 409 przy niedozwolonym stanie lub wygasłej
+  wiadomości, 404 przy brakującym rekordzie. Równoległe żądania nie resetują drugi raz zadania.
+
+Lista zawiera adres, tytuł, transport, status, providerId, stały kod błędu, licznik
+i daty. Nie zwraca treści wiadomości, szyfrogramu ani tokenów resetowania.
+SERVICE_TOKEN nie daje dostępu do API administratora. JWT_SECRET jest wymagany
+przy starcie serwisu. SendGrid nadal nie jest wymagany w trybie MailHog.
+
+Testy integracyjne sprawdzają harmonogram bez czekania w czasie rzeczywistym,
+limit prób, odzyskanie dostawcy, dwa równoległe workery, własność blokady Redis,
+awarię Redis, odzyskiwanie SENDING, ochronę wygasłych resetów oraz autoryzację,
+filtry i ręczne ponowienia. Gateway ma osobny test przekazania trasy retry.

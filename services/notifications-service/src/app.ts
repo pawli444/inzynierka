@@ -13,6 +13,9 @@ import {
   ForbiddenError,
   ValidationError,
   NotFoundError,
+  ConflictError,
+  authenticate,
+  requireRole,
 } from '@nutriplan/common';
 
 export function createNotificationsApp({
@@ -20,11 +23,13 @@ export function createNotificationsApp({
   transport,
   serviceToken,
   pingRedis,
+  jwtSecret,
 }: {
   db: Pool;
   transport: MailTransport;
   serviceToken: string;
   pingRedis: () => Promise<unknown>;
+  jwtSecret?: string;
 }) {
   if (!serviceToken) throw new Error('SERVICE_TOKEN is required');
   const app = express();
@@ -90,8 +95,73 @@ export function createNotificationsApp({
         if (error instanceof z.ZodError) throw new ValidationError('Nieprawidłowe dane szablonu');
         throw error;
       }
-      const data = await sendNotification(db, transport, message);
+      const data = await sendNotification(db, transport, message, serviceToken);
       res.status(data.status === 'FAILED' ? 502 : 201).json({ data });
+    }),
+  );
+  app.use(
+    '/api/v1/admin/notifications',
+    authenticate({ secret: jwtSecret ?? '' }),
+    requireRole('ADMIN'),
+  );
+  app.get(
+    '/api/v1/admin/notifications',
+    route(async (req, res) => {
+      const parsed = z
+        .object({
+          page: z.coerce.number().int().min(1).max(10000).default(1),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+          status: z
+            .enum(['QUEUED', 'SENDING', 'SENT', 'FAILED', 'SKIPPED', 'DEAD_LETTER'])
+            .optional(),
+        })
+        .strict()
+        .safeParse(req.query);
+      if (!parsed.success) throw new ValidationError('Nieprawidłowe filtry powiadomień');
+      const { page, limit, status } = parsed.data;
+      const client = await db.connect();
+      try {
+        await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        const where = 'WHERE ($1::text IS NULL OR "status"=$1)';
+        const total = (
+          await client.query(`SELECT count(*)::int AS total FROM "Notification" ${where}`, [
+            status ?? null,
+          ])
+        ).rows[0].total;
+        const rows = (
+          await client.query(
+            `SELECT "id","recipient","subject","transport","status","providerId","failureCode","attempts","nextAttemptAt","createdAt","updatedAt" FROM "Notification" ${where} ORDER BY "createdAt" DESC,"id" DESC LIMIT $2 OFFSET $3`,
+            [status ?? null, limit, (page - 1) * limit],
+          )
+        ).rows;
+        await client.query('COMMIT');
+        res.set('Cache-Control', 'no-store').json({ data: rows, meta: { page, limit, total } });
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+    }),
+  );
+  app.post(
+    '/api/v1/admin/notifications/:id/retry',
+    route(async (req, res) => {
+      const parsed = z.uuid().safeParse(req.params.id);
+      if (!parsed.success) throw new ValidationError('Nieprawidłowy identyfikator powiadomienia');
+      const result = await db.query(
+        `UPDATE "Notification" SET "status"='QUEUED',"attempts"=0,
+      "nextAttemptAt"=NULL,"failureCode"=NULL,"updatedAt"=CURRENT_TIMESTAMP
+      WHERE "id"=$1 AND "status" IN ('FAILED','DEAD_LETTER') AND "encryptedMessage" IS NOT NULL
+      AND ("expiresAt" IS NULL OR "expiresAt">CURRENT_TIMESTAMP) RETURNING "id","status"`,
+        [parsed.data],
+      );
+      if (!result.rowCount) {
+        if (!(await db.query('SELECT 1 FROM "Notification" WHERE "id"=$1', [parsed.data])).rowCount)
+          throw new NotFoundError();
+        throw new ConflictError('Tej wiadomości nie można ponowić');
+      }
+      res.status(202).json({ data: result.rows[0] });
     }),
   );
   app.use(notFoundHandler);
