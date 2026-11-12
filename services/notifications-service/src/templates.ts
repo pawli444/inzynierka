@@ -51,6 +51,11 @@ const definitions = {
     subject: 'NutriPlan — nieudana próba płatności',
     body: 'Próba płatności za zamówienie {{orderId}} nie powiodła się. Możesz ponowić płatność, jeśli sesja pozostaje aktywna. Ta wiadomość nie oznacza anulowania zamówienia.',
   },
+  PAYMENT_EXPIRED: {
+    schema: order,
+    subject: 'NutriPlan — sesja płatności wygasła',
+    body: 'Sesja płatności za zamówienie {{orderId}} wygasła. Aktualny status zamówienia sprawdzisz w aplikacji.',
+  },
   ORDER_CANCELLED: {
     schema: order,
     subject: 'NutriPlan — zamówienie anulowane',

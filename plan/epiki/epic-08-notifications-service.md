@@ -62,17 +62,17 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 **Cel:** powiadomienia wysyłane automatycznie w reakcji na zdarzenia domenowe.
 
 **Zadania:**
-- [ ] Subskrypcje: `user.registered`, `order.created`, `payment.succeeded`, `payment.failed`, `payment.expired`, `order.cancelled`, `delivery.scheduled`, `delivery.completed`, `mealplan.generated`; payment.refunded dopiero z I-068
-- [ ] Mapowanie zdarzenie → szablon → odbiorca
-- [ ] Komunikat payment.failed dotyczy próby i możliwości ponowienia, nie twierdzi, że zamówienie anulowano; wygaśnięcie/cancelled to osobny komunikat
-- [ ] **Idempotencja** — zapis Notification i ProcessedEvent w jednej transakcji przed XACK; duplikat nie tworzy drugiego zadania wysyłki
-- [ ] Pobranie danych odbiorcy z users-service (`/internal`)
-- [ ] Obsługa braku danych odbiorcy → log `warn`, brak crashu
+- [x] Subskrypcje: `user.registered`, `order.created`, `payment.succeeded`, `payment.failed`, `payment.expired`, `order.cancelled`, `delivery.scheduled`, `delivery.completed`, `mealplan.generated`; payment.refunded dopiero z I-068
+- [x] Mapowanie zdarzenie → szablon → odbiorca
+- [x] Komunikat payment.failed dotyczy próby i możliwości ponowienia, nie twierdzi, że zamówienie anulowano; wygaśnięcie/cancelled to osobny komunikat
+- [x] **Idempotencja** — zapis Notification i ProcessedEvent w jednej transakcji przed XACK; duplikat nie tworzy drugiego zadania wysyłki
+- [x] Pobranie danych odbiorcy z users-service (`/internal`)
+- [x] Obsługa braku danych odbiorcy → log `warn`, brak crashu
 
 **Kryteria akceptacji:**
-- [ ] Rejestracja użytkownika → e-mail powitalny w MailHog
-- [ ] Powtórzone zdarzenie → **jeden** e-mail (test idempotencji)
-- [ ] Nieznany typ zdarzenia → log, brak błędu
+- [x] Rejestracja użytkownika → e-mail powitalny w MailHog
+- [x] Powtórzone zdarzenie → **jeden** e-mail (test idempotencji)
+- [x] Nieznany typ zdarzenia → log, brak błędu
 
 ---
 

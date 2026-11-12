@@ -11,7 +11,10 @@ import { createAuthRouter } from '../src/auth/routes.ts';
 import { createPasswordRouter } from '../src/auth/passwords.ts';
 import { createLoginProtection } from '../src/auth/protection.ts';
 import { createUsersApp } from '../src/app.ts';
-import { deliverEvent } from '../../notifications-service/src/consumer.ts';
+import {
+  enqueueDomainEvent,
+  dispatchQueuedNotifications,
+} from '../../notifications-service/src/event-jobs.ts';
 import { createMailTransport } from '../../notifications-service/src/mail.ts';
 import { migrateNotifications } from '../../notifications-service/src/database.ts';
 import type { UsersConfig } from '../src/config/env.ts';
@@ -173,37 +176,26 @@ it('sends encrypted reset events to real MailHog, deduplicates, and consumes the
     SMTP_PORT: process.env.TEST_SMTP_PORT ?? '1026',
     EMAIL_FROM: 'noreply@nutriplan.local',
   });
-  await expect(
-    deliverEvent(
-      JSON.stringify(event.payload),
-      mailDb,
-      {
-        send: async () => {
-          throw new Error('SMTP unavailable');
-        },
-      },
-      config.serviceToken,
-      'http://localhost:5173',
-    ),
-  ).rejects.toThrow('Email transport failed');
+  const jobConfig = {
+    serviceToken: config.serviceToken,
+    frontendUrl: 'http://localhost:5173',
+    usersUrl: 'http://users.test',
+    ordersUrl: 'http://orders.test',
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ data: { id: userId, email, firstName: 'Jan' } })),
+  };
+  await enqueueDomainEvent(JSON.stringify(event.payload), mailDb, transport, jobConfig);
   expect(
     (await mailDb.query('SELECT 1 FROM "ProcessedEvent" WHERE "eventId"=$1', [event.id])).rowCount,
-  ).toBe(0);
-  await deliverEvent(
-    JSON.stringify(event.payload),
-    mailDb,
-    transport,
-    config.serviceToken,
-    'http://localhost:5173',
-  );
+  ).toBe(1);
+  await enqueueDomainEvent(JSON.stringify(event.payload), mailDb, transport, jobConfig);
+  expect(
+    (await mailDb.query('SELECT 1 FROM "Notification" WHERE "sourceEventId"=$1', [event.id]))
+      .rowCount,
+  ).toBe(1);
+  await dispatchQueuedNotifications(mailDb, transport, config.serviceToken);
   const duplicate = { send: jest.fn(async () => {}) };
-  await deliverEvent(
-    JSON.stringify(event.payload),
-    mailDb,
-    duplicate,
-    config.serviceToken,
-    'http://localhost:5173',
-  );
+  await dispatchQueuedNotifications(mailDb, duplicate, config.serviceToken);
   expect(duplicate.send).not.toHaveBeenCalled();
   const response = await fetch(
     `http://localhost:${process.env.TEST_MAILHOG_PORT ?? '8026'}/api/v2/messages?limit=100`,

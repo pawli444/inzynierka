@@ -24,9 +24,20 @@ export const replayGroups = [
   { stream: 'events:order.created', group: 'recommendations-orders-v1' },
   { stream: 'events:user.profile.updated', group: 'recommendations-cache-v1' },
   { stream: 'events:menu.updated', group: 'recommendations-cache-v1' },
-  ...['user.password.reset.requested', 'user.password.changed', 'user.account.locked'].map(
-    (type) => ({ stream: `events:${type}`, group: 'notifications-email' }),
-  ),
+  ...[
+    'user.password.reset.requested',
+    'user.password.changed',
+    'user.account.locked',
+    'user.registered',
+    'order.created',
+    'payment.succeeded',
+    'payment.failed',
+    'payment.expired',
+    'order.cancelled',
+    'delivery.scheduled',
+    'delivery.completed',
+    'mealplan.generated',
+  ].map((type) => ({ stream: `events:${type}`, group: 'notifications-email' })),
 ];
 const markerKey = 'recovery:outbox-replay';
 

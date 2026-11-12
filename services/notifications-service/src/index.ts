@@ -6,6 +6,7 @@ import { createMailTransport } from './mail.ts';
 import { streams, processStreamEntry } from './consumer.ts';
 import { migrateNotifications } from './database.ts';
 import { createNotificationsApp } from './app.ts';
+import { dispatchQueuedNotifications } from './event-jobs.ts';
 const logger = createLogger({ service: 'notifications-service' });
 if (!process.env.DATABASE_URL || !process.env.REDIS_URL || !process.env.SERVICE_TOKEN)
   throw new Error('Missing notifications configuration');
@@ -59,6 +60,7 @@ while (running) {
     continue;
   }
   try {
+    await dispatchQueuedNotifications(db, transport, process.env.SERVICE_TOKEN!);
     for (const stream of streams) {
       const reclaimed = (await redis.xautoclaim(
         stream,

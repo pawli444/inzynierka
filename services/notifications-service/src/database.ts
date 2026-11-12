@@ -3,10 +3,6 @@ import type { Pool } from 'pg';
 
 // Keep the existing pg service; apply each version once, atomically across replicas.
 export async function migrateNotifications(db: Pool): Promise<void> {
-  const sql = await readFile(
-    new URL('../migrations/001_notifications.sql', import.meta.url),
-    'utf8',
-  );
   const client = await db.connect();
   try {
     await client.query('BEGIN');
@@ -14,12 +10,17 @@ export async function migrateNotifications(db: Pool): Promise<void> {
     await client.query(
       'CREATE TABLE IF NOT EXISTS "NotificationMigration" ("version" TEXT PRIMARY KEY, "appliedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)',
     );
-    const applied = await client.query('SELECT 1 FROM "NotificationMigration" WHERE "version"=$1', [
-      '001',
-    ]);
-    if (!applied.rowCount) {
-      await client.query(sql);
-      await client.query('INSERT INTO "NotificationMigration" ("version") VALUES ($1)', ['001']);
+    for (const file of ['001_notifications', '002_event_jobs']) {
+      const version = file.slice(0, 3);
+      const applied = await client.query(
+        'SELECT 1 FROM "NotificationMigration" WHERE "version"=$1',
+        [version],
+      );
+      if (applied.rowCount) continue;
+      await client.query(
+        await readFile(new URL(`../migrations/${file}.sql`, import.meta.url), 'utf8'),
+      );
+      await client.query('INSERT INTO "NotificationMigration" ("version") VALUES ($1)', [version]);
     }
     await client.query('COMMIT');
   } catch (error) {
