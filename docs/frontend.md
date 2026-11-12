@@ -118,3 +118,39 @@ W Chromium sprawdzono build przy 375 i 1365 px z kontrolowanym API katalogu 300 
 renderowanie 12 kart, przejście na drugą stronę, natywny fokus i Escape dialogu,
 brak poziomego przewijania menu i kreatora profilu oraz brak błędów JavaScript.
 Ten test przeglądarkowy używał danych syntetycznych, a nie rzeczywistego menu-service.
+
+## Jadłospis — I-100
+
+Chroniona strona `/meal-plan` generuje tydzień od wybranej daty. Domyślny pierwszy
+dzień to najbliższa pełna data z co najmniej 48 godzinami wyprzedzenia (checkout
+ponownie sprawdza ten warunek na serwerze). POST wysyła wyłącznie `weekStart`,
+bez nadpisywania metody optymalizacji przez klienta. Powstaje link
+`/meal-plan?id=<uuid>`, który pozwala wrócić do tego samego planu po przeładowaniu.
+
+Widok ma 7 przewijanych poziomo kolumn, w każdej 5 kanonicznych slotów, migawki
+nazw posiłków, makro i cen. Podsumowania porównują dzień z celami za pomocą
+tekstowych wartości i pasków; kolory wyrażają odchylenie, nie zastępują oceny
+dopuszczalności. Tydzień pokazuje średnie kalorie, koszt/budżet i liczbę różnych dań.
+
+Przed prezentacją planu jako dopuszczalnego frontend pobiera zapisany plan oraz
+deterministyczną ocenę `/meal-plans/:id/explanation` bez zewnętrznego AI.
+Wymaga feasible=true i pustej listy naruszeń, sprawdza strukturę 7×5, daty,
+zgodność sum makro, kosztów i celów pomiędzy odpowiedziami. Niepełna odpowiedź
+lub brak potwierdzenia blokuje akceptację i link checkoutu. Decyzja C1–C9 pochodzi
+z niezależnego backendowego evaluatePlan, a nie z kolorów pasków ani solvera.
+
+Przycisk akceptacji wywołuje istniejące PATCH `/meal-plans/:id/accept`, które
+ponownie sprawdza aktualny profil i menu. Dopiero status ACCEPTED odczytany z API
+udostępnia przejście do checkoutu (I-103). ORDERED i ARCHIVED nie pozwalają
+ponownie kupić tego samego planu. Zmiana dat wymaga nowej generacji.
+
+Błędy 422 wyjaśniają brak dopuszczalnego zestawu i sugerują zmianę budżetu lub
+preferencji bez usuwania wykluczeń alergicznych. 504 ma komunikat o przekroczonym
+czasie, 409 wymaga nowej generacji, a brak profilu prowadzi do kreatora.
+Podczas obliczeń i akceptacji widoczny jest stan oczekiwania i blokada przycisku.
+
+Testy: odczyt obu odpowiedzi, konwersja Decimal, odrzucenie niepełnych planów,
+rozbieżnych sum i przekroczenia budżetu, wybór daty, generowanie i akceptacja,
+błędy 422/504/409. Chromium z kontrolowanym API przy 375 i 1365 px potwierdziło
+7×5 pozycji, poziome przewijanie dni bez przewijania całej strony i akceptację.
+Ten przegląd nie jest testem prawdziwego solvera ani Stripe.

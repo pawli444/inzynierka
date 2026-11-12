@@ -122,21 +122,21 @@ w tej samej iteracji.
 **Cel:** najważniejszy ekran aplikacji.
 
 **Zadania:**
-- [ ] Przycisk „Generuj plan” z ekranem ładowania (generowanie może trwać sekundy)
-- [ ] Wybór pierwszego dnia planu; checkout pokaże cały wygenerowany tydzień, bez zmiany dat po akceptacji
-- [ ] Widok tygodniowy: 7 dni × sloty posiłkowe, siatka kart
-- [ ] Podsumowanie dnia: kalorie, makro, koszt — z porównaniem do celu
-- [ ] **Wizualizacja odchylenia** (pasek postępu: cel vs. rzeczywistość, kolor wg odchylenia)
-- [ ] Podsumowanie tygodnia: średnie kalorie, koszt, różnorodność
-- [ ] Widok mobilny: przewijanie dni w poziomie
-- [ ] Obsługa 422 (brak rozwiązania) z czytelnym komunikatem i sugestią
-- [ ] Akceptacja poprawnego planu przez I-051 przed przejściem do zamówienia
+- [x] Przycisk „Generuj plan” z ekranem ładowania (generowanie może trwać sekundy)
+- [x] Wybór pierwszego dnia planu; checkout pokaże cały wygenerowany tydzień, bez zmiany dat po akceptacji
+- [x] Widok tygodniowy: 7 dni × sloty posiłkowe, siatka kart
+- [x] Podsumowanie dnia: kalorie, makro, koszt — z porównaniem do celu
+- [x] **Wizualizacja odchylenia** (pasek postępu: cel vs. rzeczywistość, kolor wg odchylenia)
+- [x] Podsumowanie tygodnia: średnie kalorie, koszt, różnorodność
+- [x] Widok mobilny: przewijanie dni w poziomie
+- [x] Obsługa 422 (brak rozwiązania) z czytelnym komunikatem i sugestią
+- [x] Akceptacja poprawnego planu przez I-051 przed przejściem do zamówienia
 
 **Kryteria akceptacji:**
-- [ ] Plan generuje się i wyświetla bez przeładowania strony
-- [ ] Plan poza C1–C9 nigdy nie jest prezentowany jako gotowy do zamówienia; błąd 422/504 ma czytelny komunikat
-- [ ] Komunikat przy braku rozwiązania jest zrozumiały dla laika
-- [ ] Widok czytelny na ekranie 375 px
+- [x] Plan generuje się i wyświetla bez przeładowania strony
+- [x] Plan poza C1–C9 nigdy nie jest prezentowany jako gotowy do zamówienia; błąd 422/504 ma czytelny komunikat
+- [x] Komunikat przy braku rozwiązania jest zrozumiały dla laika
+- [x] Widok czytelny na ekranie 375 px
 
 ---
 
