@@ -7,7 +7,8 @@ process.env.TZ = 'UTC';
 
 export const producerNames = ['users', 'menu', 'recommendations', 'orders', 'payments'] as const;
 export function recoveryDatabase(name: string, env: NodeJS.ProcessEnv = process.env) {
-  if (![...producerNames, 'notifications'].includes(name)) throw new Error('Unknown service');
+  if (![...producerNames, 'notifications', 'delivery'].includes(name))
+    throw new Error('Unknown service');
   const explicit = env[`REPLAY_${name.toUpperCase()}_DATABASE_URL`];
   let url: URL;
   try {

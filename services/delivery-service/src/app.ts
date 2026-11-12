@@ -1,0 +1,76 @@
+import express, { type RequestHandler } from 'express';
+import helmet from 'helmet';
+import type { Pool } from 'pg';
+import {
+  authenticate,
+  createErrorHandler,
+  notFoundHandler,
+  requestIdMiddleware,
+  ValidationError,
+} from '@nutriplan/common';
+import { windowSchema } from './orders.ts';
+export function createDeliveryApp({
+  db,
+  jwtSecret,
+  pingRedis,
+}: {
+  db: Pool;
+  jwtSecret: string;
+  pingRedis: () => Promise<unknown>;
+}) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet(), requestIdMiddleware, express.json({ limit: '10kb' }));
+  const route =
+    (fn: RequestHandler): RequestHandler =>
+    (req, res, next) => {
+      Promise.resolve(fn(req, res, next)).catch(next);
+    };
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+  app.get(
+    '/health/ready',
+    route(async (_req, res) => {
+      try {
+        await db.query('SELECT 1');
+        await pingRedis();
+        res.json({ status: 'ready' });
+      } catch {
+        res.status(503).json({ status: 'not_ready' });
+      }
+    }),
+  );
+  app.use('/api/v1/delivery', authenticate({ secret: jwtSecret }));
+  app.get(
+    '/api/v1/delivery/preferences',
+    route(async (req, res) => {
+      const row = (
+        await db.query(
+          'SELECT "timeWindowFrom","timeWindowTo" FROM "DeliveryPreference" WHERE "userId"=$1',
+          [req.user!.id],
+        )
+      ).rows[0];
+      res.json({ data: row ?? { timeWindowFrom: '06:00', timeWindowTo: '10:00' } });
+    }),
+  );
+  app.patch(
+    '/api/v1/delivery/preferences',
+    route(async (req, res) => {
+      const parsed = windowSchema.safeParse(req.body);
+      if (!parsed.success)
+        throw new ValidationError('Podaj poprawne godziny HH:MM; początek musi być przed końcem.');
+      const { timeWindowFrom, timeWindowTo } = parsed.data;
+      const row = (
+        await db.query(
+          'INSERT INTO "DeliveryPreference" ("userId","timeWindowFrom","timeWindowTo") VALUES ($1,$2,$3) ON CONFLICT ("userId") DO UPDATE SET "timeWindowFrom"=EXCLUDED."timeWindowFrom","timeWindowTo"=EXCLUDED."timeWindowTo" RETURNING "timeWindowFrom","timeWindowTo"',
+          [req.user!.id, timeWindowFrom, timeWindowTo],
+        )
+      ).rows[0];
+      res.json({ data: row });
+    }),
+  );
+  app.use(notFoundHandler);
+  app.use(createErrorHandler());
+  return app;
+}

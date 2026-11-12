@@ -1,0 +1,20 @@
+{
+  "name": "@nutriplan/delivery-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@nutriplan/common": "1.0.0",
+    "@nutriplan/contracts": "1.0.0",
+    "express": "^4.22.3",
+    "helmet": "^8.3.0",
+    "ioredis": "^5.6.1",
+    "pg": "^8.13.3",
+    "tsx": "^4.19.3",
+    "zod": "^4.6.7"
+  }
+}

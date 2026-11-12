@@ -558,7 +558,7 @@ model ProcessedEvent {
 }
 ```
 
-Wysyłka z **ponawianiem wykładniczym** (1 min → 5 min → 15 min, max 3 próby),
+Wysyłka z **rosnącym opóźnieniem ponowień** (1 min → 5 min, max 3 próby łącznie; pierwsza od razu),
 po wyczerpaniu prób status `DEAD_LETTER` i wpis w logu do ręcznej analizy.
 
 ---

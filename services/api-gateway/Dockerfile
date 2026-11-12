@@ -11,6 +11,7 @@ COPY services/notifications-service/package.json ./services/notifications-servic
 COPY services/menu-service/package.json ./services/menu-service/package.json
 COPY services/recommendations-service/package.json ./services/recommendations-service/package.json
 COPY services/orders-service/package.json ./services/orders-service/package.json
+COPY services/delivery-service/package.json ./services/delivery-service/package.json
 COPY services/payments-service/package.json ./services/payments-service/package.json
 RUN npm ci --omit=dev --ignore-scripts
 

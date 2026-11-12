@@ -18,6 +18,10 @@ type Row = {
   status: string;
 };
 export const replayGroups = [
+  ...['order.confirmed', 'order.cancelled'].map((type) => ({
+    stream: `events:${type}`,
+    group: 'delivery-orders-v1',
+  })),
   ...['payment.succeeded', 'payment.failed', 'payment.expired', 'delivery.completed'].map(
     (type) => ({ stream: `events:${type}`, group: 'orders-saga-v1' }),
   ),

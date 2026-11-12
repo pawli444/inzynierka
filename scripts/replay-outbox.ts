@@ -15,7 +15,11 @@ if ([...args].some((arg) => !allowed.includes(arg)) || (!apply && args.size))
   throw new Error(
     'Use no flags for dry run, or --apply [--pause-workers] [--start-workers] [--continue-replay]',
   );
-const services = [...producerNames.map((name) => `${name}-service`), 'notifications-service'];
+const services = [
+  ...producerNames.map((name) => `${name}-service`),
+  'notifications-service',
+  'delivery-service',
+];
 const databases = producerNames.map((name) => ({ name, ...recoveryDatabase(name) }));
 let redis: ReturnType<typeof createRedisClient> | undefined;
 function compose(paused: boolean) {
@@ -54,7 +58,12 @@ try {
   } else {
     if (args.has('--pause-workers')) compose(true);
     for (const name of producerNames) verifyPause(`${name}-service`, 'OUTBOX_PAUSED');
-    for (const name of ['recommendations-service', 'notifications-service', 'orders-service'])
+    for (const name of [
+      'recommendations-service',
+      'notifications-service',
+      'orders-service',
+      'delivery-service',
+    ])
       verifyPause(name, 'EVENT_CONSUMERS_PAUSED');
     redis = createRedisClient(recoveryRedisUrl(), {
       enableOfflineQueue: false,

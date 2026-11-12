@@ -1,0 +1,98 @@
+import { randomUUID } from 'node:crypto';
+import { Pool } from 'pg';
+import Redis from 'ioredis';
+import { createLogger } from '@nutriplan/common';
+import { createDeliveryApp } from './app.ts';
+import { migrateDelivery } from './database.ts';
+import { deliveryGroup, deliveryStreams, processDeliveryEntry } from './consumer.ts';
+if (
+  !process.env.DATABASE_URL ||
+  !process.env.REDIS_URL ||
+  !process.env.JWT_SECRET ||
+  !process.env.SERVICE_TOKEN
+)
+  throw new Error('Missing delivery configuration');
+const logger = createLogger({ service: 'delivery-service' }),
+  db = new Pool({ connectionString: process.env.DATABASE_URL }),
+  redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
+await migrateDelivery(db);
+for (const stream of deliveryStreams) {
+  try {
+    await redis.xgroup('CREATE', stream, deliveryGroup, '0-0', 'MKSTREAM');
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes('BUSYGROUP')) throw error;
+  }
+}
+const server = createDeliveryApp({
+  db,
+  jwtSecret: process.env.JWT_SECRET,
+  pingRedis: () => redis.ping(),
+}).listen(3007);
+const config = {
+  serviceToken: process.env.SERVICE_TOKEN,
+  ordersUrl: process.env.ORDERS_SERVICE_URL ?? 'http://localhost:3003',
+};
+const consumer = `delivery-${randomUUID()}`;
+let running = true;
+process.once('SIGTERM', () => {
+  running = false;
+});
+process.once('SIGINT', () => {
+  running = false;
+});
+async function handle(stream: string, entries: [string, string[]][]) {
+  for (const [id, fields] of entries) {
+    if (!running) return;
+    await processDeliveryEntry(db, redis, config, stream, id, fields);
+  }
+}
+while (running) {
+  if (process.env.EVENT_CONSUMERS_PAUSED === 'true') {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    continue;
+  }
+  try {
+    for (const stream of deliveryStreams) {
+      const reclaimed = (await redis.xautoclaim(
+        stream,
+        deliveryGroup,
+        consumer,
+        60000,
+        '0-0',
+        'COUNT',
+        20,
+      )) as [string, [string, string[]][]];
+      await handle(stream, reclaimed[1]);
+      const own = (await redis.xreadgroup(
+        'GROUP',
+        deliveryGroup,
+        consumer,
+        'COUNT',
+        20,
+        'STREAMS',
+        stream,
+        '0',
+      )) as [string, [string, string[]][]][] | null;
+      for (const [, entries] of own ?? []) await handle(stream, entries);
+    }
+    const messages = (await redis.xreadgroup(
+      'GROUP',
+      deliveryGroup,
+      consumer,
+      'COUNT',
+      20,
+      'BLOCK',
+      1000,
+      'STREAMS',
+      ...deliveryStreams,
+      ...deliveryStreams.map(() => '>'),
+    )) as [string, [string, string[]][]][] | null;
+    for (const [stream, entries] of messages ?? []) await handle(stream, entries);
+  } catch {
+    logger.error('Delivery consumer unavailable; entries remain pending');
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+}
+await new Promise<void>((resolve) => server.close(() => resolve()));
+await redis.quit();
+await db.end();

@@ -14,18 +14,18 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** potwierdzone zamówienie automatycznie tworzy dostawy na poszczególne dni.
 
 **Zadania:**
-- [ ] Modele `Delivery`, `Route`, `RouteStop`, `DistanceMatrixCache` + migracja
-- [ ] UNIQUE(orderId, deliveryDate), opcjonalne lat/lng, geocodingStatus PENDING/VERIFIED/FAILED oraz DeliveryStatus.CANCELLED
-- [ ] Konsument `order.confirmed` → utworzenie `Delivery` dla każdego dnia dostawy
-- [ ] Pobranie migawki adresu z zamówienia; współrzędne do niej wyznacza I-086, bez zmieniania historii zamówienia
-- [ ] Domyślne okno czasowe dostawy (06:00–10:00), konfigurowalne per użytkownik
-- [ ] Konsument `order.cancelled` → anulowanie niezrealizowanych dostaw
-- [ ] Idempotencja konsumentów
+- [x] Modele `Delivery`, `Route`, `RouteStop`, `DistanceMatrixCache` + migracja
+- [x] UNIQUE(orderId, deliveryDate), opcjonalne lat/lng, geocodingStatus PENDING/VERIFIED/FAILED oraz DeliveryStatus.CANCELLED
+- [x] Konsument `order.confirmed` → utworzenie `Delivery` dla każdego dnia dostawy
+- [x] Pobranie migawki adresu z zamówienia; współrzędne do niej wyznacza I-086, bez zmieniania historii zamówienia
+- [x] Domyślne okno czasowe dostawy (06:00–10:00), konfigurowalne per użytkownik
+- [x] Konsument `order.cancelled` → anulowanie niezrealizowanych dostaw
+- [x] Idempotencja konsumentów
 
 **Kryteria akceptacji:**
-- [ ] Zamówienie na 7 dni tworzy dokładnie 7 rekordów `Delivery`
-- [ ] Powtórzone zdarzenie nie duplikuje dostaw
-- [ ] Anulowanie zamówienia anuluje przyszłe dostawy, zostawia zrealizowane
+- [x] Zamówienie na 7 dni tworzy dokładnie 7 rekordów `Delivery`
+- [x] Powtórzone zdarzenie nie duplikuje dostaw
+- [x] Anulowanie zamówienia anuluje przyszłe dostawy, zostawia zrealizowane
 
 ---
 
