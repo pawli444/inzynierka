@@ -62,18 +62,18 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** zachłanne wyznaczenie trasy kuriera.
 
 **Zadania:**
-- [ ] Wspólny interfejs `RouteOptimizer`: `solve(depot, stops, matrix) → { sequence, totalDistance, totalDuration, computeTimeMs }`
-- [ ] Implementacja NN: start z depotu, zawsze najbliższy nieodwiedzony punkt, powrót do depotu
+- [x] Wspólny interfejs `RouteOptimizer`: `solve(depot, stops, matrix) → { sequence, totalDistance, totalDuration, computeTimeMs }`
+- [x] Implementacja NN: start z depotu, zawsze najbliższy nieodwiedzony punkt, powrót do depotu
 - [ ] Wariant multi-start (NN z każdego punktu startowego, wybór najlepszego) — opcjonalny
-- [ ] Wyliczenie ETA dla każdego przystanku (czas przejazdu + 5 min na obsługę)
-- [ ] Zapis `Route` i `RouteStop` z sekwencją
-- [ ] Pomiar czasu obliczeń
+- [x] Wyliczenie ETA dla każdego przystanku (czas przejazdu + 5 min na obsługę)
+- [x] Zapis `Route` i `RouteStop` z sekwencją
+- [x] Pomiar czasu obliczeń
 
 **Kryteria akceptacji:**
-- [ ] Na macierzy o znanym optimum (5 punktów) NN daje przewidywalny, zweryfikowany ręcznie wynik
-- [ ] Trasa zaczyna się i kończy w depocie
-- [ ] Każdy przystanek odwiedzony dokładnie raz (test właściwościowy)
-- [ ] 30 przystanków → obliczenie w < 100 ms
+- [x] Na macierzy o znanym optimum (5 punktów) NN daje przewidywalny, zweryfikowany ręcznie wynik
+- [x] Trasa zaczyna się i kończy w depocie
+- [x] Każdy przystanek odwiedzony dokładnie raz (test właściwościowy)
+- [x] 30 przystanków → obliczenie w < 100 ms
 
 ---
 
