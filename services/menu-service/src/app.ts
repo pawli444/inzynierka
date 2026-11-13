@@ -35,6 +35,10 @@ export function createMenuApp({
     }),
   );
   app.use(express.text({ type: ['text/csv', 'application/csv'], limit: '5mb' }));
+  app.use(
+    ['/api/v1/admin/meals/import', '/api/v1/admin/meals/import/preview'],
+    express.json({ limit: '1mb' }),
+  );
   app.use(express.json({ limit: config.jsonBodyLimit }));
   app.use(requestIdMiddleware);
   app.use((req, res, next) => {

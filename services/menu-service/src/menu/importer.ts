@@ -1,6 +1,8 @@
 import { parse } from 'csv-parse/sync';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import { createMeal } from './catalog.ts';
+import { ValidationError } from '@nutriplan/common';
+import { createMealSchema, slugify } from './validation.ts';
 
 type CsvRow = Record<string, string>;
 
@@ -61,14 +63,79 @@ export interface ImportReport {
   errors: Array<{ row: number; slug?: string; message: string }>;
 }
 
+function csvRows(csv: string): CsvRow[] {
+  try {
+    const rows = parse(csv, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+      bom: true,
+      relax_column_count: false,
+    }) as CsvRow[];
+    if (!rows.length || rows.length > 500) throw new Error('row count');
+    return rows;
+  } catch {
+    throw new ValidationError('CSV: wymagane 1–500 wierszy, nagłówki i jednakowa liczba kolumn.');
+  }
+}
+
+export async function previewMealsCsv(db: PrismaClient, csv: string) {
+  const rows = csvRows(csv);
+  const [ingredients, allergens, meals] = await Promise.all([
+    db.ingredient.findMany({ select: { code: true } }),
+    db.allergen.findMany({ select: { code: true } }),
+    db.meal.findMany({ select: { slug: true } }),
+  ]);
+  const ingredientCodes = new Set(ingredients.map((item) => item.code));
+  const allergenCodes = new Set(allergens.map((item) => item.code));
+  const slugs = new Set(meals.map((item) => item.slug));
+  const errors: ImportReport['errors'] = [];
+  const items: Array<{
+    row: number;
+    name: string;
+    category: string;
+    calories: number;
+    pricePln: number;
+  }> = [];
+  let valid = 0;
+  for (const [index, row] of rows.entries()) {
+    try {
+      const parsed = createMealSchema.safeParse(mealInputFromCsvRow(row));
+      if (!parsed.success)
+        throw new Error(
+          'Niepoprawne pola: ' +
+            [...new Set(parsed.error.issues.map((issue) => issue.path[0]))].join(', '),
+        );
+      const input = parsed.data;
+      if (input.ingredients.some((item) => !ingredientCodes.has(item.code)))
+        throw new Error('Nieznany kod składnika.');
+      if (input.allergenCodes.some((code) => !allergenCodes.has(code)))
+        throw new Error('Nieznany kod alergenu.');
+      const slug = input.slug ?? slugify(input.name);
+      if (slugs.has(slug)) throw new Error('Taki slug już istnieje w katalogu lub pliku.');
+      slugs.add(slug);
+      valid++;
+      if (items.length < 10)
+        items.push({
+          row: index + 2,
+          name: input.name,
+          category: input.category,
+          calories: input.calories,
+          pricePln: input.pricePln,
+        });
+    } catch (error) {
+      errors.push({
+        row: index + 2,
+        slug: row.slug || undefined,
+        message: error instanceof Error ? error.message : 'Niepoprawny wiersz.',
+      });
+    }
+  }
+  return { total: rows.length, valid, failed: errors.length, items, errors };
+}
+
 export async function importMealsCsv(db: PrismaClient, csv: string): Promise<ImportReport> {
-  const rows = parse(csv, {
-    columns: true,
-    skip_empty_lines: true,
-    trim: true,
-    bom: true,
-    relax_column_count: false,
-  }) as CsvRow[];
+  const rows = csvRows(csv);
   const report: ImportReport = { total: rows.length, imported: 0, failed: 0, errors: [] };
 
   for (const [index, row] of rows.entries()) {

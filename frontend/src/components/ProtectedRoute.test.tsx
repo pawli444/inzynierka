@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import axios from 'axios';
 import { AuthProvider } from '../contexts/AuthContext';
 import { AuthSession } from '../api/auth-session';
+import { ForbiddenPage } from '../pages/ForbiddenPage';
 import { AdminRoute, CourierRoute, ProtectedRoute } from './ProtectedRoute';
 
 const sessions: AuthSession[] = [];
@@ -54,6 +55,7 @@ async function renderRoute(role?: 'CLIENT' | 'ADMIN' | 'COURIER', courier = fals
               <Route path={courier ? 'courier' : 'admin'} element={<h1>Widok chroniony</h1>} />
             </Route>
           </Route>
+          <Route path="403" element={<ForbiddenPage />} />
           <Route path="login" element={<h1>Logowanie</h1>} />
         </Routes>
       </AuthProvider>

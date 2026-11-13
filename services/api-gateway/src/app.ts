@@ -114,9 +114,15 @@ export function createGatewayApp({
       credentials: true,
     }),
   );
+  const importParser = express.json({ limit: '1mb' });
   const jsonParser = express.json({ limit: config.jsonBodyLimit ?? '100kb' });
   app.use((req, res, next) => {
     if (req.method === 'POST' && req.path === '/api/v1/payments/webhook') return next();
+    if (
+      req.method === 'POST' &&
+      ['/api/v1/admin/meals/import', '/api/v1/admin/meals/import/preview'].includes(req.path)
+    )
+      return importParser(req, res, next);
     return jsonParser(req, res, next);
   });
   app.use(requestIdMiddleware);

@@ -14,7 +14,7 @@ import type { MenuConfig } from '../config/env.ts';
 import { Prisma, type PrismaClient } from '../generated/prisma/client.ts';
 import { getCachedMenuSnapshot, invalidateMenuCache } from './cache.ts';
 import { createMeal, setMealAvailability, softDeleteMeal, updateMeal } from './catalog.ts';
-import { importMealsCsv } from './importer.ts';
+import { importMealsCsv, previewMealsCsv } from './importer.ts';
 import { getMenuVersion } from './snapshot.ts';
 import { mealRelations, serializeMeal } from './serializer.ts';
 import { MEAL_CATEGORIES } from './validation.ts';
@@ -109,6 +109,77 @@ export function createMenuRouter({
   const requireAdminToken = authenticate({ secret: config.jwtSecret });
 
   router.use('/api/v1/admin/meals', requireAdminToken, requireRole('ADMIN'));
+
+  router.get(
+    '/api/v1/admin/meals',
+    asyncHandler(async (req, res) => {
+      const page = integerQuery(req.query.page, 'page', { min: 1, max: 100000 }) ?? 1;
+      const limit = integerQuery(req.query.limit, 'limit', { min: 1, max: 100 }) ?? 20;
+      const q = singleQueryValue(req.query.q, 'q')?.trim();
+      if (q && q.length > 100) throw new ValidationError('Search too long');
+      const available = singleQueryValue(req.query.available, 'available');
+      if (available !== undefined && !['true', 'false'].includes(available))
+        throw new ValidationError('Invalid availability');
+      const where: Prisma.MealWhereInput = {
+        ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}),
+        ...(available === undefined ? {} : { isAvailable: available === 'true' }),
+      };
+      const [meals, total] = await db.$transaction([
+        db.meal.findMany({
+          where,
+          include: mealRelations,
+          orderBy: [{ name: 'asc' }, { id: 'asc' }],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        db.meal.count({ where }),
+      ]);
+      res.json({
+        data: meals.map(serializeMeal),
+        meta: { page, total, totalPages: Math.ceil(total / limit) },
+      });
+    }),
+  );
+  router.get(
+    '/api/v1/admin/meals/dictionaries',
+    asyncHandler(async (_req, res) => {
+      const [ingredients, allergens] = await Promise.all([
+        db.ingredient.findMany({
+          orderBy: { name: 'asc' },
+          select: {
+            code: true,
+            name: true,
+            caloriesPer100g: true,
+            proteinPer100g: true,
+            carbsPer100g: true,
+            fatPer100g: true,
+            fiberPer100g: true,
+          },
+        }),
+        db.allergen.findMany({ orderBy: { code: 'asc' }, select: { code: true, name: true } }),
+      ]);
+      res.json({
+        data: {
+          ingredients: ingredients.map((item) => ({
+            ...item,
+            proteinPer100g: Number(item.proteinPer100g),
+            carbsPer100g: Number(item.carbsPer100g),
+            fatPer100g: Number(item.fatPer100g),
+            fiberPer100g: Number(item.fiberPer100g ?? 0),
+          })),
+          allergens,
+        },
+      });
+    }),
+  );
+  router.post(
+    '/api/v1/admin/meals/import/preview',
+    asyncHandler(async (req, res) => {
+      const csv = req.body?.csv;
+      if (typeof csv !== 'string' || !csv.trim()) throw new ValidationError('Podaj plik CSV.');
+      res.json(await previewMealsCsv(db, csv));
+    }),
+  );
 
   router.post(
     '/api/v1/admin/meals/import',

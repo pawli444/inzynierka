@@ -1,5 +1,7 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AdminLayout } from './components/AdminLayout';
 import { Layout } from './components/Layout';
+import { ForbiddenPage } from './pages/ForbiddenPage';
 import { HomePage } from './pages/HomePage';
 import { HowItWorksPage } from './pages/HowItWorksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -20,6 +22,13 @@ const NutritionProfilePage = lazy(() =>
   import('./pages/NutritionProfilePage').then((module) => ({
     default: module.NutritionProfilePage,
   })),
+);
+
+const AdminMenuPage = lazy(() =>
+  import('./pages/AdminMenuPage').then((m) => ({ default: m.AdminMenuPage })),
+);
+const AdminMenuImportPage = lazy(() =>
+  import('./pages/AdminMenuImportPage').then((m) => ({ default: m.AdminMenuImportPage })),
 );
 
 export function App() {
@@ -49,12 +58,32 @@ export function App() {
           />
         </Route>
         <Route element={<AdminRoute />}>
-          <Route path="admin/orders/status" element={<AdminOrderStatusPage />} />
-          <Route path="admin/routes" element={<AdminRoutesPage />} />
+          <Route element={<AdminLayout />}>
+            <Route path="admin" element={<Navigate to="/admin/menu" replace />} />
+            <Route
+              path="admin/menu"
+              element={
+                <Suspense fallback={<p role="status">Wczytuję katalog…</p>}>
+                  <AdminMenuPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="admin/menu/import"
+              element={
+                <Suspense fallback={<p role="status">Wczytuję import…</p>}>
+                  <AdminMenuImportPage />
+                </Suspense>
+              }
+            />
+            <Route path="admin/orders/status" element={<AdminOrderStatusPage />} />
+            <Route path="admin/routes" element={<AdminRoutesPage />} />
+          </Route>
         </Route>
         <Route element={<CourierRoute />}>
           <Route path="courier/route" element={<CourierRoutePage />} />
         </Route>
+        <Route path="403" element={<ForbiddenPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

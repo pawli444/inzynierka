@@ -19,16 +19,7 @@ export function ProtectedRoute({
   if (!user)
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if ((admin && user.role !== 'ADMIN') || (courier && user.role !== 'COURIER'))
-    return (
-      <section className="reading-page">
-        <h1>Brak dostępu</h1>
-        <p>
-          {courier
-            ? 'Ta część jest dostępna dla kuriera.'
-            : 'Ta część jest dostępna dla administratora.'}
-        </p>
-      </section>
-    );
+    return <Navigate to="/403" replace />;
   return <Outlet />;
 }
 

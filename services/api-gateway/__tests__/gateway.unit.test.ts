@@ -109,6 +109,8 @@ it.each([
   { service: 'orders', path: '/api/v1/admin/orders/test/status', method: 'patch' },
   { service: 'notifications', path: '/api/v1/admin/notifications/test/retry', method: 'post' },
   { service: 'delivery', path: '/api/v1/admin/routes/generate', method: 'post' },
+  { service: 'menu', path: '/api/v1/admin/meals/import/preview', method: 'post' },
+  { service: 'menu', path: '/api/v1/admin/meals/import', method: 'post' },
   { service: 'delivery', path: '/api/v1/routes/test/stops/stop/complete', method: 'patch' },
 ] as const)(
   'authenticates and proxies the administrator $service route with its JSON body',
@@ -142,11 +144,13 @@ it.each([
         redis: { eval: jest.fn(async () => [1, 10000]) },
         logger,
       });
-      const body = {
-        status: 'IN_PREPARATION',
-        expectedStatus: 'CONFIRMED',
-        reason: 'Test forwarding',
-      };
+      const body = path.includes('/meals/import')
+        ? { csv: 'a,b,c\n'.repeat(20000) }
+        : {
+            status: 'IN_PREPARATION',
+            expectedStatus: 'CONFIRMED',
+            reason: 'Test forwarding',
+          };
       await request(app)[method](path).send(body).expect(401);
       const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-test' });
       const response = await request(app)

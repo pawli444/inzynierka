@@ -220,15 +220,15 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 10 h · **Zależności:** I-021, I-096
 
 **Zadania:**
-- [ ] Layout panelu z nawigacją boczną, dostęp tylko dla `ADMIN`
-- [ ] CRUD posiłków: tabela, formularz, przypisywanie składników i alergenów
-- [ ] Import CSV z podglądem i raportem błędów
-- [ ] Podstawowe zadanie obejmuje wyłącznie zarządzanie menu; panel zamówień, dashboard i benchmarki pozostają rozszerzeniem realizowanym wraz z I-061/I-052
+- [x] Layout panelu z nawigacją boczną, dostęp tylko dla `ADMIN`
+- [x] CRUD posiłków: tabela, formularz, przypisywanie składników i alergenów
+- [x] Import CSV z podglądem i raportem błędów
+- [x] Podstawowe zadanie obejmuje wyłącznie zarządzanie menu; panel zamówień, dashboard i benchmarki pozostają rozszerzeniem realizowanym wraz z I-061/I-052
 
 **Kryteria akceptacji:**
-- [ ] CLIENT wpisujący `/admin` → przekierowanie, brak dostępu do danych
-- [ ] Dodanie posiłku natychmiast widoczne w menu klienta
-- [ ] CRUD menu działa bez implementacji opcjonalnych API administratora zamówień i benchmarków
+- [x] CLIENT wpisujący `/admin` → przekierowanie, brak dostępu do danych
+- [x] Dodanie posiłku natychmiast widoczne w menu klienta
+- [x] CRUD menu działa bez implementacji opcjonalnych API administratora zamówień i benchmarków
 
 ---
 

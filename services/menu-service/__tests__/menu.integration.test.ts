@@ -169,6 +169,40 @@ describe('menu database and admin API', () => {
     await request(app).get(`/api/v1/meals/${id}`).expect(404);
   });
 
+  it('lists unavailable meals and dictionaries only for ADMIN', async () => {
+    const created = await createFixture();
+    await request(app)
+      .delete(`/api/v1/admin/meals/${created.body.data.id}`)
+      .auth(adminToken, { type: 'bearer' })
+      .expect(204);
+    const outboxBeforeReads = await db.outboxEvent.count();
+    for (const path of ['/api/v1/admin/meals', '/api/v1/admin/meals/dictionaries']) {
+      await request(app).get(path).expect(401);
+      await request(app).get(path).auth(clientToken, { type: 'bearer' }).expect(403);
+    }
+    const all = await request(app)
+      .get('/api/v1/admin/meals')
+      .auth(adminToken, { type: 'bearer' })
+      .expect(200);
+    expect(all.body.data).toHaveLength(1);
+    expect(all.body.data[0].isAvailable).toBe(false);
+    await request(app)
+      .get('/api/v1/admin/meals?available=true')
+      .auth(adminToken, { type: 'bearer' })
+      .expect(200)
+      .expect(({ body }) => expect(body.data).toHaveLength(0));
+    const dictionary = await request(app)
+      .get('/api/v1/admin/meals/dictionaries')
+      .auth(adminToken, { type: 'bearer' })
+      .expect(200);
+    expect(dictionary.body.data.ingredients[0]).toMatchObject({
+      code: 'integration-base',
+      proteinPer100g: 10,
+    });
+    expect(dictionary.body.data.allergens).toHaveLength(14);
+    expect(await db.outboxEvent.count()).toBe(outboxBeforeReads);
+  });
+
   it('imports 150 valid CSV rows and returns a row-level report', async () => {
     const header =
       'slug,name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,fiberG,prepTimeMin,dietTags,allergens,ingredients,source,sourceUrl,isAvailable';
@@ -194,6 +228,41 @@ describe('menu database and admin API', () => {
         'true',
       ].join(','),
     );
+    const csv = `${header}\n${rows.join('\n')}\n`;
+    await request(app)
+      .post('/api/v1/admin/meals/import/preview')
+      .auth(clientToken, { type: 'bearer' })
+      .send({ csv })
+      .expect(403);
+    const version = await db.menuState.findUniqueOrThrow({ where: { id: 1 } });
+    await request(app)
+      .post('/api/v1/admin/meals/import/preview')
+      .auth(adminToken, { type: 'bearer' })
+      .send({ csv })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ total: 150, valid: 150, failed: 0, errors: [] });
+        expect(body.items).toHaveLength(10);
+      });
+    expect(await db.meal.count()).toBe(0);
+    expect((await db.menuState.findUniqueOrThrow({ where: { id: 1 } })).version).toBe(
+      version.version,
+    );
+    const mixed = `${header}\n${rows[0]}\n${rows[0]}\n${rows[1].replace('integration-base:250', 'missing-code:250')}\n`;
+    await request(app)
+      .post('/api/v1/admin/meals/import/preview')
+      .auth(adminToken, { type: 'bearer' })
+      .send({ csv: mixed })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ total: 3, valid: 1, failed: 2 });
+        expect(body.errors.map((error: { row: number }) => error.row)).toEqual([3, 4]);
+      });
+    await request(app)
+      .post('/api/v1/admin/meals/import/preview')
+      .auth(adminToken, { type: 'bearer' })
+      .send({ csv: 'a,b\nc,d,e' })
+      .expect(400);
     await request(app)
       .post('/api/v1/admin/meals/import')
       .set('Authorization', `Bearer ${adminToken}`)
