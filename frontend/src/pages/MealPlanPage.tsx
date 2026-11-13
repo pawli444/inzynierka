@@ -253,6 +253,11 @@ export function MealPlanPage() {
               </p>
             )}
           </div>
+          <p>
+            <Link className="text-link" to={`/advisor?mealPlanId=${plan.id}`}>
+              Omów ten jadłospis z doradcą AI
+            </Link>
+          </p>
           <div className="plan-week" aria-label="Jadłospis na siedem dni">
             {[...plan.days]
               .sort((a, b) => a.dayOfWeek - b.dayOfWeek)

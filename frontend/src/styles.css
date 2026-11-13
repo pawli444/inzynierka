@@ -754,3 +754,79 @@
     @apply w-full rounded-xl border border-forest/20 bg-white p-3;
   }
 }
+
+@layer components {
+  .advisor-page {
+    @apply mx-auto my-10 max-w-6xl;
+  }
+  .advisor-page h1 {
+    @apply my-4 text-4xl font-semibold text-forest;
+  }
+  .advisor-page h2 {
+    @apply mb-4 text-xl font-semibold text-forest;
+  }
+  .ai-disclaimer {
+    @apply my-4 rounded-xl border border-forest/20 bg-leaf/30 p-4 text-sm leading-6;
+  }
+  .advisor-shell {
+    @apply mt-8 grid min-w-0 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)];
+  }
+  .advisor-shell aside {
+    @apply self-start;
+  }
+  .advisor-shell aside li {
+    @apply my-4 text-sm;
+  }
+  .advisor-shell aside p {
+    @apply my-4 text-sm;
+  }
+  .advisor-shell [aria-current='page'] {
+    @apply font-bold text-forest;
+  }
+  .advisor-main {
+    @apply min-w-0;
+  }
+  .advisor-main .order-panel {
+    @apply min-w-0;
+  }
+  .ai-disclosure {
+    @apply mb-4 text-sm leading-6;
+  }
+  .advisor-main .checkbox-label {
+    @apply mb-5;
+  }
+  .advisor-heading {
+    @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+  }
+  .advisor-messages {
+    @apply my-6 grid gap-4;
+  }
+  .advisor-messages li {
+    @apply min-w-0 rounded-xl border border-forest/10 p-4;
+  }
+  .advisor-messages li > div {
+    @apply mb-3 flex flex-wrap justify-between gap-2 text-xs text-muted;
+  }
+  .advisor-messages p {
+    @apply whitespace-pre-wrap break-words text-sm leading-7;
+    overflow-wrap: anywhere;
+  }
+  .advisor-user {
+    @apply bg-leaf/30;
+  }
+  .advisor-assistant {
+    @apply bg-white;
+  }
+  .advisor-suggestions {
+    @apply my-5 flex flex-wrap gap-3;
+  }
+  .advisor-suggestions button {
+    @apply whitespace-normal text-left text-sm;
+  }
+  .advisor-main textarea {
+    @apply w-full rounded-xl border border-forest/20 bg-white p-3;
+  }
+  .advisor-wait {
+    @apply my-4 text-sm text-muted;
+  }
+}

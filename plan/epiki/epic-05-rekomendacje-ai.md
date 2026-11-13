@@ -154,7 +154,7 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 - [x] Sztywny prompt systemowy; treść użytkownika w wyraźnie oddzielonej sekcji
 - [x] Filtr tematyczny — odmowa odpowiedzi poza dietetyką i żywieniem
 - [x] **Odmowa porad medycznych** (leki, choroby, diagnozy) + przekierowanie do specjalisty
-- [ ] Obowiązkowa klauzula „nie zastępuje porady lekarskiej” w UI i odpowiedzi
+- [x] Obowiązkowa klauzula „nie zastępuje porady lekarskiej” w UI i odpowiedzi
 - [x] Limit `max_tokens` odpowiedzi (kontrola kosztu)
 - [x] Log prób prompt injection
 
@@ -166,8 +166,8 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 
 > Backend I-049 ma lokalne filtry, kontrolę odpowiedzi dostawcy i 14 testów
 > polityki. Test HTTP weryfikuje lokalną odmowę bez Groq i 429 przy 21. próbie.
-> Odpowiedź zawiera klauzulę; część UI pozostaje do wykonania z frontendem,
-> dlatego I-049 nie jest jeszcze zamknięte w całości. Filtry są heurystyczne,
+> Odpowiedź zawiera klauzulę; I-102 dodaje jej stałą obecność w UI i jawną
+> akceptację informacji o przetwarzaniu. To domyka brakującą część I-049. Filtry są heurystyczne,
 > nie stanowią dowodu odporności na każdą parafrazę lub obfuskację.
 
 ---

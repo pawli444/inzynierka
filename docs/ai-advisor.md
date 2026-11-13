@@ -27,7 +27,7 @@ Ograniczenie to jest jawnie podane w informacji wymagającej akceptacji użytkow
 
 AI nie ma narzędzi do generowania/zmieniania jadłospisów ani zamówień. Odpowiedzi
 otrzymują klauzulę o niezastępowaniu porady lekarskiej. Szczegółowe filtry i testy
-adversarialne to I-049; interfejs użytkownika powstanie w epiku frontendowym.
+adversarialne to I-049; interfejs I-102 opisuje [advisor-ui.md](advisor-ui.md).
 Streaming SSE jest opcjonalny i nie został włączony.
 
 I-049: backend ma heurystyczny filtr wejścia (temat, porady medyczne i typowe
@@ -36,7 +36,7 @@ tych ostatnich dwóch kategorii. Lokalna odmowa nie wywołuje Groq i ma
 tokensUsed=0 oraz model=local-policy. Próby injection logują powód i correlationId,
 bez treści wiadomości. Limit 20 prób/h jest współdzielony między rozmowami.
 Filtry mogą dać fałszywą odmowę lub pominąć obfuskację; nie są pełnym systemem
-moderacji medycznej. Klauzula UI będzie dodana razem z frontendem.
+moderacji medycznej. Klauzula UI i jawna akceptacja informacji są wdrożone w I-102.
 
 Kontrola rzeczywistego API 2026-11-11: stary domyślny model zwracał 404
 model_not_found. Lista `/models` dla dostępnego klucza zawierała

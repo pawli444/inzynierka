@@ -31,6 +31,10 @@ const AdminMenuImportPage = lazy(() =>
   import('./pages/AdminMenuImportPage').then((m) => ({ default: m.AdminMenuImportPage })),
 );
 
+const AdvisorPage = lazy(() =>
+  import('./pages/AdvisorPage').then((m) => ({ default: m.AdvisorPage })),
+);
+
 export function App() {
   return (
     <Routes>
@@ -42,6 +46,14 @@ export function App() {
         <Route path="register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<AccountPage />} />
+          <Route
+            path="advisor"
+            element={
+              <Suspense fallback={<p role="status">Wczytuję doradcę…</p>}>
+                <AdvisorPage />
+              </Suspense>
+            }
+          />
           <Route path="meal-plan" element={<MealPlanPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="orders/success" element={<PaymentReturnPage />} />

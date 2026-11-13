@@ -43,6 +43,7 @@ export function Layout() {
               <NavLink to="/account">Moje konto</NavLink>
               <NavLink to="/profile">Profil żywieniowy</NavLink>
               <NavLink to="/meal-plan">Jadłospis</NavLink>
+              <NavLink to="/advisor">Doradca AI</NavLink>
               <NavLink to="/orders">Moje zamówienia</NavLink>
               {user.role === 'ADMIN' && <NavLink to="/admin">Administracja</NavLink>}
               {user.role === 'COURIER' && <NavLink to="/courier/route">Moja trasa</NavLink>}

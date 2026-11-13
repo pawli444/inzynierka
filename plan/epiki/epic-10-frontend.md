@@ -163,18 +163,18 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 7 h · **Zależności:** I-049, I-096
 
 **Zadania:**
-- [ ] Widget czatu (panel boczny lub dedykowana strona)
-- [ ] Lista wiadomości z rozróżnieniem ról, wskaźnik pisania
-- [ ] Sugerowane pytania startowe („dlaczego tyle białka?”, „czym zastąpić nabiał?”)
-- [ ] Historia rozmów
-- [ ] Streaming odpowiedzi (jeśli SSE zaimplementowane)
-- [ ] **Widoczna klauzula** o charakterze informacyjnym porad
-- [ ] Obsługa 429 i 503 z komunikatem
+- [x] Widget czatu (panel boczny lub dedykowana strona)
+- [x] Lista wiadomości z rozróżnieniem ról, wskaźnik pisania
+- [x] Sugerowane pytania startowe („dlaczego tyle białka?”, „czym zastąpić nabiał?”)
+- [x] Historia rozmów
+- [ ] Streaming odpowiedzi (jeśli SSE zaimplementowane) — opcjonalne SSE nie jest wdrożone w I-048 i nie wchodzi w to zamknięcie
+- [x] **Widoczna klauzula** o charakterze informacyjnym porad
+- [x] Obsługa 429 i 503 z komunikatem
 
 **Kryteria akceptacji:**
-- [ ] Odpowiedź pojawia się w < 5 s lub widoczny jest wskaźnik oczekiwania
-- [ ] Niedostępność AI nie blokuje reszty aplikacji
-- [ ] Klauzula widoczna w interfejsie czatu
+- [x] Odpowiedź pojawia się w < 5 s lub widoczny jest wskaźnik oczekiwania
+- [x] Niedostępność AI nie blokuje reszty aplikacji
+- [x] Klauzula widoczna w interfejsie czatu
 
 ---
 
