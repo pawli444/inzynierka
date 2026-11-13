@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import { verifyAccessToken } from '../security/access-token.ts';
 import type { Request, RequestHandler } from 'express';
 import { ForbiddenError, UnauthorizedError } from '../errors.ts';
 
@@ -12,13 +12,7 @@ export function authenticate({
     if (!match || !secret) return next(new UnauthorizedError());
 
     try {
-      const payload = jwt.verify(match[1], secret, { algorithms: ['HS256'] });
-      const subject = typeof payload === 'object' ? payload.sub : undefined;
-      const role = typeof payload === 'object' ? payload.role : undefined;
-      if (typeof subject !== 'string' || typeof role !== 'string') {
-        return next(new UnauthorizedError('Invalid access token'));
-      }
-      req.user = { id: subject, role };
+      req.user = verifyAccessToken(match[1], secret);
       return next();
     } catch {
       return next(new UnauthorizedError('Invalid or expired access token'));

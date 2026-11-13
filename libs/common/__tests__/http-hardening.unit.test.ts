@@ -1,7 +1,7 @@
+import { issueAccessToken } from '@nutriplan/common';
 import request from 'supertest';
 import express from 'express';
 import { createServer } from 'node:http';
-import jwt from 'jsonwebtoken';
 import { jest } from '@jest/globals';
 import { apiCors } from '../src/security/http.ts';
 import { createUsersApp } from '../../../services/users-service/src/app.ts';
@@ -159,7 +159,7 @@ it('ignores forged forwarded IPs at the gateway and trusts only its sanitized ho
     redis: gatewayRedis,
     logger,
   });
-  const token = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: 'client-fixture' });
+  const token = issueAccessToken({ id: 'client-fixture', role: 'CLIENT' }, config.jwtSecret);
   try {
     for (const fake of ['198.51.100.1', '203.0.113.99, 192.0.2.7']) {
       const response = await request(app)

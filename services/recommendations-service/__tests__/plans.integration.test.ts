@@ -1,3 +1,4 @@
+import { issueAccessToken } from '@nutriplan/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -7,7 +8,6 @@ import { createRecommendationsDatabase } from '../src/database.ts';
 import { DEFAULT_OPTIMIZER_RULES } from '../src/evaluation/config.ts';
 import { MEAL_SLOTS } from '../src/domain/types.ts';
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import { createRedisClient } from '@nutriplan/common';
 import { eventEnvelopeSchema } from '@nutriplan/contracts';
 import { createRecommendationsApp } from '../src/app.ts';
@@ -195,7 +195,7 @@ function httpFixture({
       ((profile, selection, options) =>
         optimizeWithCascade(profile, selection, { ...options, configuredStrategy: 'greedy' })),
   });
-  const token = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: data.userId });
+  const token = issueAccessToken({ id: data.userId, role: 'CLIENT' }, config.jwtSecret);
   return { app, data, token, cacheEvents };
 }
 
@@ -210,7 +210,7 @@ it('generates and retrieves a plan through HTTP and publishes a valid event to R
   expect(response.body.data.algorithm).toBe('GREEDY');
   expect(response.body.data.days).toHaveLength(7);
   await request(app).get(`/api/v1/meal-plans/${id}`).auth(token, { type: 'bearer' }).expect(200);
-  const other = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: randomUUID() });
+  const other = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, config.jwtSecret);
   await request(app).get(`/api/v1/meal-plans/${id}`).auth(other, { type: 'bearer' }).expect(403);
   await request(app).get(`/internal/meal-plans/${id}`).expect(403);
   await request(app)
@@ -660,7 +660,7 @@ it('denies every foreign plan operation and linked AI conversation before changi
   const eventsBefore = await db.outboxEvent.count({ where: { aggregateId: plan.id } });
   for (const role of ['CLIENT', 'COURIER', 'ADMIN']) {
     const outsider = randomUUID();
-    const access = jwt.sign({ role }, config.jwtSecret, { subject: outsider });
+    const access = issueAccessToken({ id: outsider, role: role }, config.jwtSecret);
     await request(app)
       .get(`/api/v1/meal-plans/${plan.id}`)
       .auth(access, { type: 'bearer' })

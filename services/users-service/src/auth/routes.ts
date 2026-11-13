@@ -1,10 +1,10 @@
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
 import { Router, type CookieOptions, type Request, type RequestHandler } from 'express';
 import { body, validationResult } from 'express-validator';
 import {
   authenticate,
+  issueAccessToken,
   createLogger,
   ForbiddenError,
   NotFoundError,
@@ -134,11 +134,10 @@ export async function createAuthRouter(
         ...csrfOptions,
         maxAge,
       });
-      const accessToken = jwt.sign({ role: result.role }, config.jwtSecret, {
-        subject: result.userId,
-        algorithm: 'HS256',
-        expiresIn: 900,
-      });
+      const accessToken = issueAccessToken(
+        { id: result.userId, role: result.role },
+        config.jwtSecret,
+      );
       res.json({ data: { accessToken, expiresIn: 900 } });
     }),
   );
@@ -250,11 +249,7 @@ export async function createAuthRouter(
       const nonce = randomBytes(32).toString('hex');
       res.cookie('refresh_token', rawToken, { ...cookieOptions, maxAge });
       res.cookie('csrf_token', `${nonce}.${signCsrf(familyId, nonce)}`, { ...csrfOptions, maxAge });
-      const accessToken = jwt.sign({ role: user.role }, config.jwtSecret, {
-        subject: user.id,
-        algorithm: 'HS256',
-        expiresIn: 900,
-      });
+      const accessToken = issueAccessToken({ id: user.id, role: user.role }, config.jwtSecret);
       const publicUser = Object.fromEntries(
         Object.keys(publicSelect).map((key) => [key, user[key as keyof typeof publicSelect]]),
       );

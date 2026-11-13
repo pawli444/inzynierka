@@ -59,21 +59,24 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 **Etykiety:** `security` `P0` · **Estymata:** 6 h · **Zależności:** I-011, I-017
 
 **Zadania:**
-- [ ] Weryfikacja algorytmu JWT — odrzucenie tokenu z `alg: none` i `alg: HS256` podpisanego innym kluczem
-- [ ] Weryfikacja `exp`, `iat`, `iss`, `aud`
-- [ ] Test manipulacji `role` w payloadzie tokenu
-- [ ] Test reuse refresh tokenu → unieważnienie rodziny
-- [ ] Weryfikacja atrybutów cookie (`httpOnly`, `Secure`, `SameSite`)
-- [ ] Sprawdzenie unieważnienia sesji po zmianie hasła
-- [ ] Weryfikacja liczby rund bcrypt w bazie produkcyjnej
+- [x] Weryfikacja algorytmu JWT — odrzucenie tokenu z `alg: none` i `alg: HS256` podpisanego innym kluczem
+- [x] Weryfikacja `exp`, `iat`, `iss`, `aud`
+- [x] Test manipulacji `role` w payloadzie tokenu
+- [x] Test reuse refresh tokenu → unieważnienie rodziny
+- [x] Weryfikacja atrybutów cookie (`httpOnly`, `Secure`, `SameSite`)
+- [x] Sprawdzenie unieważnienia sesji po zmianie hasła
+- [ ] Weryfikacja liczby rund bcrypt w bazie produkcyjnej — narzędzie read-only gotowe, brak wykonanego odczytu produkcji
 
 **Kryteria akceptacji:**
-- [ ] Token z `alg: none` → 401
-- [ ] Zmodyfikowany payload → 401
-- [ ] Cookie ma atrybuty z §2.8: Secure=true dla produkcji, lokalny dev/test HTTP dopuszcza false; Path zgadza się przy ustawianiu i usuwaniu
-- [ ] Zestaw testów w `__tests__/security/auth.test.ts`
+- [x] Token z `alg: none` → 401
+- [x] Zmodyfikowany payload → 401
+- [x] Cookie ma atrybuty z §2.8: Secure=true dla produkcji, lokalny dev/test HTTP dopuszcza false; Path zgadza się przy ustawianiu i usuwaniu
+- [x] Zestaw testów w `libs/common/__tests__/security/auth.unit.test.ts`
 
 ---
+
+> I-112 jest częściowe: kod JWT/sesji i testy gotowe; odczyt kosztów bcrypt
+> z właściwej bazy produkcyjnej pozostaje do wykonania. Zob. [audyt](../../security/authentication-audit.md).
 
 ### I-113 — Audyt walidacji danych wejściowych
 

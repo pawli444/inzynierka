@@ -1,8 +1,8 @@
+import { issueAccessToken } from '@nutriplan/common';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import Redis from 'ioredis';
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import { orderMealSlots } from '@nutriplan/contracts';
 import { migrateDelivery } from '../src/database.ts';
 import { applyOrderEvent } from '../src/orders.ts';
@@ -19,7 +19,7 @@ const userId = randomUUID(),
   orderId = randomUUID(),
   secret = 'delivery-test-service-secret',
   jwtSecret = 'delivery-test-jwt-secret-at-least-32';
-const token = jwt.sign({ role: 'CLIENT' }, jwtSecret, { subject: userId });
+const token = issueAccessToken({ id: userId, role: 'CLIENT' }, jwtSecret);
 const now = new Date('2030-01-01T00:00:00Z');
 const dates = Array.from({ length: 7 }, (_, day) =>
   new Date(Date.parse('2030-01-15') + day * 86400000).toISOString(),
@@ -177,7 +177,7 @@ it('exposes own configurable windows and snapshots them only into new deliveries
       .auth(token, { type: 'bearer' })
       .send(body)
       .expect(400);
-  const other = jwt.sign({ role: 'CLIENT' }, jwtSecret, { subject: randomUUID() });
+  const other = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, jwtSecret);
   expect(
     (await request(app).get('/api/v1/delivery/preferences').auth(other, { type: 'bearer' })).body
       .data.timeWindowFrom,

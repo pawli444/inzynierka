@@ -1,9 +1,9 @@
+import { issueAccessToken } from '@nutriplan/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import pg from 'pg';
-import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import Stripe from 'stripe';
 import { Redis } from 'ioredis';
@@ -72,7 +72,7 @@ const makeApp = (overrides: Partial<typeof config> = {}, fetchImpl?: typeof fetc
     logger: logs,
   });
 const token = (id: string, role = 'CLIENT') =>
-  jwt.sign({ role }, config.jwtSecret, { subject: id });
+  issueAccessToken({ id: id, role: role }, config.jwtSecret);
 const pay = (app: ReturnType<typeof makeApp>, order: { id: string; userId: string }) =>
   request(app)
     .post('/api/v1/payments/checkout')

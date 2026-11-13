@@ -1,7 +1,7 @@
+import { issueAccessToken } from '@nutriplan/common';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import Redis from 'ioredis';
-import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { migrateNotifications } from '../src/database.ts';
 import { enqueueDomainEvent } from '../src/event-jobs.ts';
@@ -19,8 +19,8 @@ const secret = 'test-only-email-queue-secret';
 const userId = randomUUID(),
   email = `${randomUUID()}@example.com`;
 const jwtSecret = 'test-only-admin-jwt-secret-at-least-32';
-const adminJwt = jwt.sign({ role: 'ADMIN' }, jwtSecret, { subject: randomUUID() });
-const clientJwt = jwt.sign({ role: 'CLIENT' }, jwtSecret, { subject: randomUUID() });
+const adminJwt = issueAccessToken({ id: randomUUID(), role: 'ADMIN' }, jwtSecret);
+const clientJwt = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, jwtSecret);
 const noop = createMailTransport({ EMAIL_TRANSPORT: 'noop' });
 const offline: MailTransport = {
   async send() {
@@ -204,7 +204,7 @@ it('authorizes admin filters and retries atomically without exposing encrypted b
   await request(api).get(path).expect(401);
   await request(api).get(path).set('X-Service-Token', secret).expect(401);
   await request(api).get(path).auth(clientJwt, { type: 'bearer' }).expect(403);
-  const courierJwt = jwt.sign({ role: 'COURIER' }, jwtSecret, { subject: randomUUID() });
+  const courierJwt = issueAccessToken({ id: randomUUID(), role: 'COURIER' }, jwtSecret);
   await request(api).get(path).auth(courierJwt, { type: 'bearer' }).expect(403);
   await request(api)
     .post(`${path}/${job.id}/retry`)

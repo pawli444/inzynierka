@@ -1,8 +1,8 @@
+import { issueAccessToken } from '@nutriplan/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import { createRedisClient, ServiceUnavailableError } from '@nutriplan/common';
 import { benchmarkDatabaseUrl } from '../../../scripts/benchmark-database.ts';
 import { benchmarkPgPool } from '../src/benchmark/storage.ts';
@@ -63,7 +63,7 @@ afterAll(async () => {
 
 function fixture(aiProvider: AiProvider) {
   const userId = randomUUID();
-  const token = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: userId });
+  const token = issueAccessToken({ id: userId, role: 'CLIENT' }, config.jwtSecret);
   const app = createRecommendationsApp({
     db,
     redis,
@@ -122,14 +122,14 @@ it('requires external-processing acceptance, sends only safe context and stores 
   expect(messages).toHaveLength(2);
   expect(JSON.stringify(messages)).not.toContain('private@example.com');
   await request(app).get('/api/v1/ai/conversations').auth(token, { type: 'bearer' }).expect(200);
-  const other = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: randomUUID() });
+  const other = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, config.jwtSecret);
   await request(app)
     .get(`/api/v1/ai/conversations/${id}`)
     .auth(other, { type: 'bearer' })
     .expect(403);
   const previousRequest = sent;
   for (const role of ['CLIENT', 'COURIER', 'ADMIN']) {
-    const outsider = jwt.sign({ role }, config.jwtSecret, { subject: randomUUID() });
+    const outsider = issueAccessToken({ id: randomUUID(), role: role }, config.jwtSecret);
     await request(app)
       .get(`/api/v1/ai/conversations/${id}`)
       .auth(outsider, { type: 'bearer' })

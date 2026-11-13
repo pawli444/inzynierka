@@ -1,9 +1,9 @@
+import { issueAccessToken } from '@nutriplan/common';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
 import Redis from 'ioredis';
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import { jest } from '@jest/globals';
 import { createSqlAdapter, publishOutbox } from '@nutriplan/common';
 import { orderMealSlots } from '@nutriplan/contracts';
@@ -39,7 +39,7 @@ const courierId = randomUUID(),
   otherCourierId = randomUUID(),
   customerId = randomUUID();
 const access = (role = 'COURIER', id = courierId) =>
-  jwt.sign({ role }, jwtSecret, { subject: id, expiresIn: 900 });
+  issueAccessToken({ id: id, role: role }, jwtSecret);
 const config = {
   port: 3003,
   databaseUrl: 'unused',

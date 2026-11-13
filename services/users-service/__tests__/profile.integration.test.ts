@@ -1,6 +1,6 @@
+import { issueAccessToken } from '@nutriplan/common';
 import request from 'supertest';
 import { Router } from 'express';
-import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
 import { createUsersDatabase } from '../src/database.ts';
 import { createProfileRouter } from '../src/nutrition/routes.ts';
@@ -20,7 +20,7 @@ const userId = randomUUID(),
   otherId = randomUUID(),
   adminId = randomUUID();
 const token = (id: string, role = 'CLIENT') =>
-  jwt.sign({ role }, config.jwtSecret, { subject: id, expiresIn: 900 });
+  issueAccessToken({ id: id, role: role }, config.jwtSecret);
 const profile = {
   sex: 'MALE',
   birthDate: '1995-06-15',

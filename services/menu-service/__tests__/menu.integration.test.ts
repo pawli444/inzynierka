@@ -1,10 +1,10 @@
+import { issueAccessToken } from '@nutriplan/common';
 import { jest } from '@jest/globals';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { eventEnvelopeSchema } from '@nutriplan/contracts';
 import { publishMenuEvents } from '../src/outbox.ts';
-import jwt from 'jsonwebtoken';
 import Redis from 'ioredis';
 import request from 'supertest';
 import { createMenuApp } from '../src/app.ts';
@@ -37,21 +37,13 @@ const app = createMenuApp({
     await redis.ping();
   },
 });
-const adminToken = jwt.sign(
-  { sub: '00000000-0000-4000-8000-000000000001', role: 'ADMIN' },
+const adminToken = issueAccessToken(
+  { id: '00000000-0000-4000-8000-000000000001', role: 'ADMIN' },
   jwtSecret,
-  {
-    algorithm: 'HS256',
-    expiresIn: '15m',
-  },
 );
-const clientToken = jwt.sign(
-  { sub: '00000000-0000-4000-8000-000000000002', role: 'CLIENT' },
+const clientToken = issueAccessToken(
+  { id: '00000000-0000-4000-8000-000000000002', role: 'CLIENT' },
   jwtSecret,
-  {
-    algorithm: 'HS256',
-    expiresIn: '15m',
-  },
 );
 
 const mealBody = {
@@ -209,9 +201,10 @@ describe('menu database and admin API', () => {
     const before = await db.meal.findUniqueOrThrow({ where: { id } });
     const eventsBefore = await db.outboxEvent.count();
     for (const role of ['CLIENT', 'COURIER']) {
-      const access = jwt.sign({ role }, jwtSecret, {
-        subject: '00000000-0000-4000-8000-000000000002',
-      });
+      const access = issueAccessToken(
+        { id: '00000000-0000-4000-8000-000000000002', role: role },
+        jwtSecret,
+      );
       for (const path of ['/api/v1/admin/meals', '/api/v1/admin/meals/dictionaries'])
         await request(app).get(path).auth(access, { type: 'bearer' }).expect(403);
       await request(app)

@@ -1,9 +1,9 @@
+import { issueAccessToken } from '@nutriplan/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import { createRedisClient } from '@nutriplan/common';
 import { eventEnvelopeSchema, orderCreatedPayloadSchema } from '@nutriplan/contracts';
 import { ordersDatabaseUrl } from '../../../scripts/orders-database.ts';
@@ -207,7 +207,7 @@ async function fixture({
     return Response.json(response.body, { status: response.status });
   }) as typeof fetch;
   const app = createOrdersApp({ db, config, fetchImpl });
-  const token = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: userId });
+  const token = issueAccessToken({ id: userId, role: 'CLIENT' }, config.jwtSecret);
   const submit = (key = randomUUID(), payload: object = { mealPlanId: saved.id }, access = token) =>
     request(app)
       .post('/api/v1/orders')
@@ -307,7 +307,7 @@ it('freezes the explicitly selected address, preserves replay, and rejects a cha
 
 it('rejects foreign and unaccepted plans, past dates and less than 48 hours lead time', async () => {
   const f = await fixture();
-  const stranger = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: randomUUID() });
+  const stranger = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, config.jwtSecret);
   await f.submit(randomUUID(), undefined, stranger).expect(403);
   const draft = await fixture({ accepted: false });
   await draft.submit().expect(409);

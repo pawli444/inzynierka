@@ -1,9 +1,9 @@
+import { issueAccessToken } from '@nutriplan/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import { cleanupPublishedOutbox } from '@nutriplan/common';
 import { eventEnvelopeSchema, type OrderStatus } from '@nutriplan/contracts';
 import { ordersDatabaseUrl } from '../../../scripts/orders-database.ts';
@@ -37,7 +37,7 @@ const adminCause = (expectedStatus: OrderStatus) => ({
   expectedStatus,
 });
 const token = (id: string, role = 'CLIENT') =>
-  jwt.sign({ role }, config.jwtSecret, { subject: id });
+  issueAccessToken({ id: id, role: role }, config.jwtSecret);
 
 beforeAll(async () => {
   await admin.query(`CREATE SCHEMA "${schema}"`);

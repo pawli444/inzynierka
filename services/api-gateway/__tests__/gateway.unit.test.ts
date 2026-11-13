@@ -1,7 +1,7 @@
+import { issueAccessToken } from '@nutriplan/common';
 import request from 'supertest';
 import { createServer } from 'node:http';
 import { jest } from '@jest/globals';
-import jwt from 'jsonwebtoken';
 import { createGatewayApp } from '../src/app.ts';
 
 const config = {
@@ -92,7 +92,7 @@ it('authenticates checkout and forwards its JSON body and the verified user to p
     const path = '/api/v1/payments/checkout';
     const body = { orderId: 'order-fixture' };
     await request(app).post(path).send(body).expect(401);
-    const access = jwt.sign({ role: 'CLIENT' }, config.jwtSecret, { subject: 'verified-owner' });
+    const access = issueAccessToken({ id: 'verified-owner', role: 'CLIENT' }, config.jwtSecret);
     const response = await request(app)
       .post(path)
       .auth(access, { type: 'bearer' })
@@ -152,7 +152,7 @@ it.each([
             reason: 'Test forwarding',
           };
       await request(app)[method](path).send(body).expect(401);
-      const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-test' });
+      const access = issueAccessToken({ id: 'admin-test', role: 'ADMIN' }, config.jwtSecret);
       const response = await request(app)
         [method](path)
         .auth(access, { type: 'bearer' })
@@ -264,7 +264,7 @@ it('forwards bounded CSV import bytes without JSON conversion', async () => {
       redis: { eval: jest.fn(async () => [1, 10000]) },
       logger,
     });
-    const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-fixture' });
+    const access = issueAccessToken({ id: 'admin-fixture', role: 'ADMIN' }, config.jwtSecret);
     await request(app)
       .post('/api/v1/admin/meals/import')
       .auth(access, { type: 'bearer' })
@@ -286,7 +286,7 @@ it('forwards bounded CSV import bytes without JSON conversion', async () => {
 it('keeps every internal service route unreachable, including encoded path segments', async () => {
   const evalSpy = jest.fn(async () => [1, 10000]);
   const app = createGatewayApp({ config, redis: { eval: evalSpy }, logger });
-  const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-fixture' });
+  const access = issueAccessToken({ id: 'admin-fixture', role: 'ADMIN' }, config.jwtSecret);
   const paths = [
     '/internal/users/private/contact',
     '/internal/orders/private',

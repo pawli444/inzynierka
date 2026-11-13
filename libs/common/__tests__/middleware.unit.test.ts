@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import { issueAccessToken } from '@nutriplan/common';
 import { jest } from '@jest/globals';
 import { authenticate, requireOwnership, requireRole } from '../src/middleware/auth.ts';
 import { requestIdMiddleware } from '../src/middleware/request-id.ts';
@@ -18,7 +18,7 @@ function responseMock() {
 describe('authentication and authorization middleware', () => {
   it('verifies a signed access token and attaches the user', () => {
     const req = {
-      get: () => `Bearer ${jwt.sign({ role: 'CLIENT' }, secret, { subject: 'user-1' })}`,
+      get: () => `Bearer ${issueAccessToken({ id: 'user-1', role: 'CLIENT' }, secret)}`,
     };
     const next = jest.fn();
     authenticate({ secret })(req, {}, next);

@@ -42,3 +42,11 @@ export { paginationMeta, paginatedResponse } from './pagination.ts';
 export { encryptResetToken, decryptResetToken } from './security/email-secrets.ts';
 
 export { apiSecurityHeaders, apiCors } from './security/http.ts';
+
+export {
+  issueAccessToken,
+  verifyAccessToken,
+  ACCESS_TOKEN_ISSUER,
+  ACCESS_TOKEN_AUDIENCE,
+  ACCESS_TOKEN_TTL_SECONDS,
+} from './security/access-token.ts';

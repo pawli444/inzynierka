@@ -191,3 +191,47 @@ it('logout of a consumed token also revokes its current successor', async () => 
     .expect(204);
   expect((await refresh(successor)).status).toBe(401);
 });
+
+it('sets production cookie attributes and clears the same host-only paths on logout', async () => {
+  const production = { ...config, nodeEnv: 'production' };
+  const secured = createUsersApp({
+    config: production,
+    authRouter: await createAuthRouter(db, production, logger),
+    logger,
+  });
+  const response = await request(secured)
+    .post('/api/v1/auth/login')
+    .send({ email, password })
+    .expect(200);
+  const set = response.headers['set-cookie'] as unknown as string[];
+  const refreshCookie = set.find((value) => value.startsWith('refresh_token='))!;
+  const csrfCookie = set.find((value) => value.startsWith('csrf_token='))!;
+  for (const cookie of [refreshCookie, csrfCookie]) {
+    expect(cookie).toContain('Secure');
+    expect(cookie).toContain('SameSite=Strict');
+    expect(cookie).not.toContain('Domain=');
+  }
+  expect(refreshCookie).toContain('HttpOnly');
+  expect(refreshCookie).toContain('Path=/api/v1/auth');
+  expect(csrfCookie).not.toContain('HttpOnly');
+  expect(csrfCookie).toMatch(/Path=\/(?:;|$)/);
+  const session = sessionCookies(response);
+  const logout = await request(secured)
+    .post('/api/v1/auth/logout')
+    .set('Cookie', session.cookies)
+    .set('X-CSRF-Token', session.csrf)
+    .expect(204);
+  const cleared = logout.headers['set-cookie'] as unknown as string[];
+  expect(cleared.find((value) => value.startsWith('refresh_token='))).toContain(
+    'Path=/api/v1/auth',
+  );
+  expect(cleared.find((value) => value.startsWith('csrf_token='))).toMatch(/Path=\/(?:;|$)/);
+  expect(
+    cleared.every(
+      (value) =>
+        value.includes('Secure') &&
+        value.includes('SameSite=Strict') &&
+        value.includes('Expires=Thu, 01 Jan 1970'),
+    ),
+  ).toBe(true);
+});
