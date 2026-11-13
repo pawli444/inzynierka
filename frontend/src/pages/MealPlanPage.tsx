@@ -259,7 +259,12 @@ export function MealPlanPage() {
               Omów ten jadłospis z doradcą AI
             </Link>
           </p>
-          <div className="plan-week" aria-label="Jadłospis na siedem dni">
+          <div
+            className="plan-week"
+            role="region"
+            tabIndex={0}
+            aria-label="Jadłospis na siedem dni"
+          >
             {[...plan.days]
               .sort((a, b) => a.dayOfWeek - b.dayOfWeek)
               .map((day) => (

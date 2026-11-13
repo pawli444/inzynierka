@@ -256,17 +256,17 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P1` · **Estymata:** 5 h · **Zależności:** I-100, I-103
 
 **Zadania:**
-- [ ] Przegląd wszystkich widoków na szerokościach 375 / 768 / 1440 px
-- [ ] Nawigacja mobilna (hamburger)
-- [ ] Kontrast zgodny z WCAG AA
-- [ ] Nawigacja klawiaturą, widoczny focus
-- [ ] `aria-label` na przyciskach ikonowych, `alt` na obrazach
-- [ ] Audyt Lighthouse
+- [x] Przegląd wszystkich widoków na szerokościach 375 / 768 / 1440 px
+- [x] Nawigacja mobilna (hamburger)
+- [x] Kontrast zgodny z WCAG AA
+- [x] Nawigacja klawiaturą, widoczny focus
+- [x] `aria-label` na przyciskach ikonowych, `alt` na obrazach
+- [x] Audyt Lighthouse
 
 **Kryteria akceptacji:**
-- [ ] Lighthouse Accessibility ≥ 90
-- [ ] Pełna ścieżka zakupowa wykonalna wyłącznie klawiaturą
-- [ ] Brak poziomego przewijania na 375 px
+- [x] Lighthouse Accessibility ≥ 90
+- [x] Pełna ścieżka zakupowa wykonalna wyłącznie klawiaturą
+- [x] Brak poziomego przewijania na 375 px
 
 ---
 

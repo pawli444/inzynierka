@@ -9,7 +9,7 @@ export default {
         leaf: '#ddebce',
         cream: '#f7f8f2',
         ink: '#202d28',
-        muted: '#64716a',
+        muted: '#59675f',
       },
       fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
     },

@@ -15,7 +15,7 @@
     font: inherit;
   }
   :focus-visible {
-    outline: 3px solid #779857;
+    outline: 3px solid #183d32;
     outline-offset: 4px;
   }
   h1,
@@ -49,7 +49,7 @@
     @apply -ml-2 text-[#819c57];
   }
   .site-header nav {
-    @apply flex flex-wrap items-center gap-5 text-sm font-medium sm:gap-8;
+    @apply hidden w-full flex-wrap items-center gap-5 text-sm font-medium sm:gap-8 lg:flex lg:w-auto;
   }
   .site-header nav a {
     @apply inline-flex items-center gap-2 text-muted hover:text-forest;
@@ -243,7 +243,7 @@
     @apply mb-2 block text-sm font-medium;
   }
   .form-field input {
-    @apply w-full rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink outline-none transition-colors focus:border-forest focus:ring-2 focus:ring-forest/10;
+    @apply w-full rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink transition-colors focus:border-forest focus:ring-2 focus:ring-forest/10;
   }
   .form-field input[aria-invalid='true'] {
     @apply border-red-700;
@@ -327,7 +327,7 @@
     @apply mb-5 text-sm;
   }
   .form-field textarea {
-    @apply w-full resize-y rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink outline-none transition-colors focus:border-forest focus:ring-2 focus:ring-forest/10;
+    @apply w-full resize-y rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink transition-colors focus:border-forest focus:ring-2 focus:ring-forest/10;
   }
   .order-timeline {
     @apply mt-6 space-y-6;
@@ -367,7 +367,7 @@
     @apply min-w-0;
   }
   .form-field select {
-    @apply w-full rounded-xl border border-forest/20 bg-white px-3 py-3 text-base text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10;
+    @apply w-full rounded-xl border border-forest/20 bg-white px-3 py-3 text-base text-ink focus:border-forest focus:ring-2 focus:ring-forest/10;
   }
   .profile-actions {
     @apply mt-7 flex flex-wrap gap-3;
@@ -714,7 +714,7 @@
     @apply self-end justify-self-start;
   }
   .admin-table-scroll {
-    @apply my-4 max-w-full overflow-x-auto rounded-xl border border-forest/10;
+    @apply relative my-4 max-w-full overflow-x-auto rounded-xl border border-forest/10;
   }
   .admin-table {
     @apply w-full text-left text-sm;
@@ -855,5 +855,20 @@
   }
   .toast-stack p {
     @apply mb-2 break-words leading-6;
+  }
+}
+
+@layer components {
+  .site-header nav.site-navigation-open {
+    @apply flex;
+  }
+  .mobile-menu-button {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-xl border border-forest/20 px-4 py-2 text-sm text-forest lg:hidden;
+  }
+}
+
+@layer components {
+  .admin-content .pagination {
+    @apply flex flex-wrap items-center gap-3;
   }
 }

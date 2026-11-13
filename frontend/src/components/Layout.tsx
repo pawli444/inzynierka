@@ -1,11 +1,22 @@
-import { ArrowUpRight, Leaf } from 'lucide-react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { ArrowUpRight, Leaf, Menu, X } from 'lucide-react';
+import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
 export function Layout() {
   const { status, user, session } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useNavigate(),
+    location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const previousPath = useRef(location.pathname);
+  useEffect(() => {
+    if (previousPath.current !== location.pathname) {
+      setMenuOpen(false);
+      document.getElementById('main')?.focus({ preventScroll: true });
+      previousPath.current = location.pathname;
+    }
+  }, [location.pathname]);
   const [logoutError, setLogoutError] = useState('');
   const logout = async () => {
     setLogoutError('');
@@ -23,14 +34,38 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Przejdź do treści
       </a>
-      <header className="site-header">
+      <header
+        className="site-header"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && menuOpen) {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+          }
+        }}
+      >
         <Link className="brand" to="/" aria-label="NutriPlan — strona główna">
           <span className="brand-icon">
             <Leaf size={23} aria-hidden="true" />
           </span>
           NutriPlan<span className="brand-dot">.</span>
         </Link>
-        <nav aria-label="Nawigacja główna">
+        <button
+          type="button"
+          ref={menuButton}
+          className="mobile-menu-button"
+          aria-label={menuOpen ? 'Zamknij menu' : 'Otwórz menu'}
+          aria-controls="site-navigation"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}{' '}
+          Menu
+        </button>
+        <nav
+          id="site-navigation"
+          className={menuOpen ? 'site-navigation-open' : ''}
+          aria-label="Nawigacja główna"
+        >
           <NavLink to="/" end>
             Na początek
           </NavLink>
@@ -63,7 +98,7 @@ export function Layout() {
           {logoutError}
         </p>
       )}
-      <main id="main" className="main-container">
+      <main id="main" tabIndex={-1} className="main-container">
         <Outlet />
       </main>
       <footer className="site-footer">

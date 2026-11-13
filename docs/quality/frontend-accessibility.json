@@ -1,0 +1,622 @@
+{
+  "date": "2026-11-13",
+  "scope": "I-107 production Vite build; controlled API responses; no external payment or AI request",
+  "axeVersion": "4.14.0",
+  "axeTags": ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+  "routes": [
+    {
+      "width": 375,
+      "path": "/",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/how-it-works",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/menu",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/login",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/register",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/account",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/profile",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/meal-plan?id=00000000-0000-4000-8000-000000000010",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/checkout?mealPlanId=00000000-0000-4000-8000-000000000010",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/orders",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/orders/00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/orders/success?orderId=00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/orders/cancel?orderId=00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/advisor",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/advisor?conversation=00000000-0000-4000-8000-000000000001",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/admin/menu",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/admin/menu/import",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/admin/orders/status",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/admin/routes",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/courier/route",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/403",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 375,
+      "path": "/missing-page",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/how-it-works",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/menu",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/login",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/register",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/account",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/profile",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/meal-plan?id=00000000-0000-4000-8000-000000000010",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/checkout?mealPlanId=00000000-0000-4000-8000-000000000010",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/orders",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/orders/00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/orders/success?orderId=00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/orders/cancel?orderId=00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/advisor",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/advisor?conversation=00000000-0000-4000-8000-000000000001",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/admin/menu",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/admin/menu/import",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/admin/orders/status",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/admin/routes",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/courier/route",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/403",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 768,
+      "path": "/missing-page",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/how-it-works",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/menu",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/login",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/register",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/account",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/profile",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/meal-plan?id=00000000-0000-4000-8000-000000000010",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/checkout?mealPlanId=00000000-0000-4000-8000-000000000010",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/orders",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/orders/00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/orders/success?orderId=00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/orders/cancel?orderId=00000000-0000-4000-8000-000000000020",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/advisor",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/advisor?conversation=00000000-0000-4000-8000-000000000001",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/menu",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/menu/import",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/orders/status",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/routes",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/courier/route",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/403",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/missing-page",
+      "overflow": false,
+      "errors": [],
+      "violations": []
+    }
+  ],
+  "additionalStates": [
+    {
+      "width": 375,
+      "state": "profile-step-2",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 375,
+      "state": "profile-step-3",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 375,
+      "state": "profile-step-4",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 375,
+      "state": "meal-details-dialog",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 375,
+      "state": "admin-meal-form",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "state": "profile-step-2",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "state": "profile-step-3",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "state": "profile-step-4",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "state": "meal-details-dialog",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "state": "admin-meal-form",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "state": "profile-step-2",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "state": "profile-step-3",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "state": "profile-step-4",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "state": "meal-details-dialog",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "state": "admin-meal-form",
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "lighthouse": [
+    {
+      "screen": "Home",
+      "score": 100,
+      "version": "13.6.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "mode": "snapshot",
+      "viewport": 1440
+    },
+    {
+      "screen": "Menu",
+      "score": 100,
+      "version": "13.6.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "mode": "snapshot",
+      "viewport": 1440
+    },
+    {
+      "screen": "Checkout",
+      "score": 100,
+      "version": "13.6.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "mode": "snapshot",
+      "viewport": 1440
+    },
+    {
+      "screen": "Advisor",
+      "score": 100,
+      "version": "13.6.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "mode": "snapshot",
+      "viewport": 1440
+    },
+    {
+      "screen": "Admin",
+      "score": 100,
+      "version": "13.6.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "mode": "snapshot",
+      "viewport": 1440
+    }
+  ],
+  "keyboard": [
+    {
+      "width": 375,
+      "flow": "login -> generate -> accept -> order -> controlled Stripe redirect",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "flow": "login -> generate -> accept -> order -> controlled Stripe redirect",
+      "passed": true
+    }
+  ],
+  "weekKeyboardScrollPx": 320,
+  "limitations": [
+    "Automated checks do not establish complete WCAG conformance.",
+    "Controlled API fixtures do not replace integration or external-provider tests.",
+    "Lighthouse accessibility snapshots do not measure navigation performance."
+  ]
+}
