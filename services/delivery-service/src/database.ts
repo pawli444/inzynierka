@@ -9,7 +9,12 @@ export async function migrateDelivery(db: Pool) {
     await client.query(
       'CREATE TABLE IF NOT EXISTS "DeliveryMigration" ("version" TEXT PRIMARY KEY,"appliedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)',
     );
-    for (const file of ['001_deliveries', '002_geocoding', '003_nearest_neighbor']) {
+    for (const file of [
+      '001_deliveries',
+      '002_geocoding',
+      '003_nearest_neighbor',
+      '004_courier_api',
+    ]) {
       const version = file.slice(0, 3);
       if (
         (await client.query('SELECT 1 FROM "DeliveryMigration" WHERE "version"=$1', [version]))

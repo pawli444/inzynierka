@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import axios from 'axios';
 import { AuthProvider } from '../contexts/AuthContext';
 import { AuthSession } from '../api/auth-session';
-import { AdminRoute, ProtectedRoute } from './ProtectedRoute';
+import { AdminRoute, CourierRoute, ProtectedRoute } from './ProtectedRoute';
 
 const sessions: AuthSession[] = [];
 afterEach(() => {
@@ -12,7 +12,7 @@ afterEach(() => {
   for (const session of sessions.splice(0)) session.dispose();
 });
 
-async function renderRoute(role?: 'CLIENT' | 'ADMIN') {
+async function renderRoute(role?: 'CLIENT' | 'ADMIN' | 'COURIER', courier = false) {
   const client = axios.create({
     adapter: async (config) => ({
       config,
@@ -44,14 +44,14 @@ async function renderRoute(role?: 'CLIENT' | 'ADMIN') {
   if (role) await session.login({ email: 'test@example.test', password: 'test-password' });
   render(
     <MemoryRouter
-      initialEntries={['/admin']}
+      initialEntries={[courier ? '/courier' : '/admin']}
       future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
     >
       <AuthProvider controller={session}>
         <Routes>
           <Route element={<ProtectedRoute />}>
-            <Route element={<AdminRoute />}>
-              <Route path="admin" element={<h1>Widok administratora</h1>} />
+            <Route element={courier ? <CourierRoute /> : <AdminRoute />}>
+              <Route path={courier ? 'courier' : 'admin'} element={<h1>Widok chroniony</h1>} />
             </Route>
           </Route>
           <Route path="login" element={<h1>Logowanie</h1>} />
@@ -68,9 +68,19 @@ it('redirects an unauthenticated visitor to login', async () => {
 it('rejects a CLIENT from an admin route', async () => {
   await renderRoute('CLIENT');
   expect(await screen.findByRole('heading', { name: 'Brak dostępu' })).toBeInTheDocument();
-  expect(screen.queryByText('Widok administratora')).not.toBeInTheDocument();
+  expect(screen.queryByText('Widok chroniony')).not.toBeInTheDocument();
 });
 it('permits an ADMIN', async () => {
   await renderRoute('ADMIN');
-  expect(await screen.findByRole('heading', { name: 'Widok administratora' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Widok chroniony' })).toBeInTheDocument();
+});
+
+it.each(['CLIENT', 'ADMIN'] as const)('rejects a %s from the courier panel', async (role) => {
+  await renderRoute(role, true);
+  expect(await screen.findByRole('heading', { name: 'Brak dostępu' })).toBeInTheDocument();
+  expect(screen.queryByText('Widok chroniony')).not.toBeInTheDocument();
+});
+it('permits a COURIER in the courier panel', async () => {
+  await renderRoute('COURIER', true);
+  expect(await screen.findByRole('heading', { name: 'Widok chroniony' })).toBeInTheDocument();
 });

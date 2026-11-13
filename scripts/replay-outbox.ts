@@ -15,11 +15,7 @@ if ([...args].some((arg) => !allowed.includes(arg)) || (!apply && args.size))
   throw new Error(
     'Use no flags for dry run, or --apply [--pause-workers] [--start-workers] [--continue-replay]',
   );
-const services = [
-  ...producerNames.map((name) => `${name}-service`),
-  'notifications-service',
-  'delivery-service',
-];
+const services = [...producerNames.map((name) => `${name}-service`), 'notifications-service'];
 const databases = producerNames.map((name) => ({ name, ...recoveryDatabase(name) }));
 let redis: ReturnType<typeof createRedisClient> | undefined;
 function compose(paused: boolean) {

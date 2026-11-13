@@ -43,7 +43,8 @@ order.confirmed. Awaria zależności lub transakcji nie potwierdza zdarzenia.
 Worker odczytuje własne pending i nowe wpisy, odzyskuje osierocone XAUTOCLAIM po
 60 sekundach i używa trwałego retry/DLQ ConsumerFailure. EVENT_CONSUMERS_PAUSED
 zatrzymuje przetwarzanie. Narzędzia events:replay i events:redrive uwzględniają grupę
-i serwis dostaw. Delivery nie jest jeszcze producentem — zdarzenia dostaw to I-089.
+i serwis dostaw. Od I-089 delivery jest także producentem zdarzeń przez lokalny outbox;
+szczegóły API i panelu opisuje [courier-routes.md](courier-routes.md).
 
 ## Okna dostaw
 

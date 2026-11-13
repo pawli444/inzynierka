@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import Redis from 'ioredis';
-import { createLogger } from '@nutriplan/common';
+import { createLogger, createSqlAdapter, publishOutbox } from '@nutriplan/common';
 import { createDeliveryApp } from './app.ts';
 import { migrateDelivery } from './database.ts';
 import { deliveryGroup, deliveryStreams, processDeliveryEntry } from './consumer.ts';
 import { loadOrsConfig } from './ors-config.ts';
-import { OrsClient } from './ors-client.ts';
+import { OrsClient, pointSchema } from './ors-client.ts';
 import { geocodePending } from './geocoding.ts';
 if (
   !process.env.DATABASE_URL ||
@@ -26,18 +26,28 @@ for (const stream of deliveryStreams) {
     if (!(error instanceof Error) || !error.message.includes('BUSYGROUP')) throw error;
   }
 }
-const server = createDeliveryApp({
-  db,
-  jwtSecret: process.env.JWT_SECRET,
-  pingRedis: () => redis.ping(),
-}).listen(3007);
 const config = {
   serviceToken: process.env.SERVICE_TOKEN,
   ordersUrl: process.env.ORDERS_SERVICE_URL ?? 'http://localhost:3003',
 };
+const ors = new OrsClient(loadOrsConfig(), redis);
+const depot = pointSchema.parse([
+  Number(process.env.DEPOT_LNG ?? 21.0122),
+  Number(process.env.DEPOT_LAT ?? 52.2297),
+]);
+const server = createDeliveryApp({
+  db,
+  jwtSecret: process.env.JWT_SECRET,
+  pingRedis: () => redis.ping(),
+  apiDependencies: {
+    ...config,
+    ors,
+    depot,
+    usersUrl: process.env.USERS_SERVICE_URL ?? 'http://localhost:3001',
+  },
+}).listen(3007);
 const consumer = `delivery-${randomUUID()}`;
 let running = true;
-const ors = new OrsClient(loadOrsConfig(), redis);
 let geocoding = false;
 const pumpGeocoding = async () => {
   if (geocoding || !running || process.env.EVENT_CONSUMERS_PAUSED === 'true') return;
@@ -54,13 +64,32 @@ const geocodingTimer = setInterval(() => {
   void pumpGeocoding();
 }, 10000);
 void pumpGeocoding();
+const publicationDb = createSqlAdapter((sql, values) => db.query(sql, values));
+let publishing = false;
+const pumpOutbox = async () => {
+  if (publishing || !running) return;
+  publishing = true;
+  try {
+    await publishOutbox(publicationDb, redis, { logger });
+  } catch {
+    logger.error('Delivery outbox unavailable; retrying later');
+  } finally {
+    publishing = false;
+  }
+};
+const outboxTimer = setInterval(() => {
+  void pumpOutbox();
+}, 2000);
+void pumpOutbox();
 process.once('SIGTERM', () => {
   running = false;
   clearInterval(geocodingTimer);
+  clearInterval(outboxTimer);
 });
 process.once('SIGINT', () => {
   running = false;
   clearInterval(geocodingTimer);
+  clearInterval(outboxTimer);
 });
 async function handle(stream: string, entries: [string, string[]][]) {
   for (const [id, fields] of entries) {
@@ -116,7 +145,8 @@ while (running) {
   }
 }
 clearInterval(geocodingTimer);
-while (geocoding) await new Promise((resolve) => setTimeout(resolve, 50));
+clearInterval(outboxTimer);
+while (geocoding || publishing) await new Promise((resolve) => setTimeout(resolve, 50));
 await new Promise<void>((resolve) => server.close(() => resolve()));
 await redis.quit();
 await db.end();

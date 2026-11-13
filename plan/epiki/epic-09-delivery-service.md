@@ -105,20 +105,20 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** kurier dostaje uporządkowaną listę przystanków na swój dzień.
 
 **Zadania:**
-- [ ] `POST /api/v1/admin/routes/generate` — wygenerowanie trasy na dzień (parametry: data, kurier)
-- [ ] `GET /api/v1/routes/today` — trasa zalogowanego kuriera (rola `COURIER`)
-- [ ] `GET /api/v1/routes/:id` — szczegóły z sekwencją, ETA i adresami
-- [ ] `PATCH /api/v1/routes/:id/stops/:stopId/complete` — oznaczenie dostawy jako zrealizowanej
-- [ ] Prosty widok kuriera w React/TSX: lista przystanków i przycisk zakończenia; mapa pozostaje I-092
-- [ ] Start trasy zmienia jej dostawy ASSIGNED → IN_TRANSIT, zakończenie przystanku → DELIVERED; podstawowy postęp zamówienia obsługuje P0 I-056
-- [ ] Publikacja `delivery.completed` i `delivery.scheduled`
-- [ ] `delivery.completed` zawiera deliveryId, orderId, deliveryDate i deliveredAt; zmiana Delivery i outbox atomowo
-- [ ] Przeliczenie ETA pozostałych przystanków po opóźnieniu
+- [x] `POST /api/v1/admin/routes/generate` — wygenerowanie trasy na dzień (parametry: data, kurier)
+- [x] `GET /api/v1/routes/today` — trasa zalogowanego kuriera (rola `COURIER`)
+- [x] `GET /api/v1/routes/:id` — szczegóły z sekwencją, ETA i adresami
+- [x] `PATCH /api/v1/routes/:id/stops/:stopId/complete` — oznaczenie dostawy jako zrealizowanej
+- [x] Prosty widok kuriera w React/TSX: lista przystanków i przycisk zakończenia; mapa pozostaje I-092
+- [x] Start trasy zmienia jej dostawy ASSIGNED → IN_TRANSIT, zakończenie przystanku → DELIVERED; podstawowy postęp zamówienia obsługuje P0 I-056
+- [x] Publikacja `delivery.completed` i `delivery.scheduled`
+- [x] `delivery.completed` zawiera deliveryId, orderId, deliveryDate i deliveredAt; zmiana Delivery i outbox atomowo
+- [x] Przeliczenie ETA pozostałych przystanków po opóźnieniu
 
 **Kryteria akceptacji:**
-- [ ] Kurier widzi wyłącznie swoją trasę (test autoryzacji)
-- [ ] Oznaczenie przystanku aktualizuje status dostawy i zamówienia
-- [ ] CLIENT próbujący pobrać trasę → 403
+- [x] Kurier widzi wyłącznie swoją trasę (test autoryzacji)
+- [x] Oznaczenie przystanku aktualizuje status dostawy i zamówienia
+- [x] CLIENT próbujący pobrać trasę → 403
 
 ---
 

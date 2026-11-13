@@ -6,7 +6,9 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AccountPage } from './pages/AccountPage';
-import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
+import { ProtectedRoute, AdminRoute, CourierRoute } from './components/ProtectedRoute';
+import { CourierRoutePage } from './pages/CourierRoutePage';
+import { AdminRoutesPage } from './pages/AdminRoutesPage';
 import { AdminOrderStatusPage } from './pages/AdminOrderStatusPage';
 import { MenuPage } from './pages/MenuPage';
 import { MealPlanPage } from './pages/MealPlanPage';
@@ -48,6 +50,10 @@ export function App() {
         </Route>
         <Route element={<AdminRoute />}>
           <Route path="admin/orders/status" element={<AdminOrderStatusPage />} />
+          <Route path="admin/routes" element={<AdminRoutesPage />} />
+        </Route>
+        <Route element={<CourierRoute />}>
+          <Route path="courier/route" element={<CourierRoutePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -297,7 +297,7 @@ export async function createAuthRouter(
     asyncRoute(async (req, res) => {
       const user = await db.user.findUnique({
         where: { id: req.params.id },
-        select: { id: true, email: true, firstName: true },
+        select: { id: true, email: true, firstName: true, role: true, isActive: true },
       });
       if (!user) throw new NotFoundError();
       res.json({ data: user });

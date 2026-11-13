@@ -330,6 +330,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN in .env}
       ORDERS_SERVICE_URL: http://orders-service:3003
+      USERS_SERVICE_URL: http://users-service:3001
+      OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
+      DEPOT_LAT: ${DEPOT_LAT:-52.2297}
+      DEPOT_LNG: ${DEPOT_LNG:-21.0122}
       EVENT_CONSUMERS_PAUSED: ${EVENT_CONSUMERS_PAUSED:-false}
       ORS_API_KEY: ${ORS_API_KEY:-}
       ORS_BASE_URL: ${ORS_BASE_URL:-https://api.heigit.org/openrouteservice}

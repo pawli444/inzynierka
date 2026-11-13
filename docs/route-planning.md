@@ -35,7 +35,8 @@ Zachowane są także matrixSource (ORS/HAVERSINE/MOCK), matrixKey i czas oblicze
 Migawki macierzy nie udają rzeczywistych dróg, gdy źródłem jest HAVERSINE/MOCK.
 
 Migracja 003 dodaje pola czasu i pochodzenia. Ta warstwa jest funkcją serwisową;
-publiczne API planowania, autoryzacja kuriera i obsługa zdarzeń tras należą do I-089.
+publiczne API planowania, autoryzację kuriera i zdarzenia dodaje I-089,
+opisane w [courier-routes.md](courier-routes.md).
 
 ## Weryfikacja
 

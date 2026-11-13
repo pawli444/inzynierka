@@ -651,6 +651,27 @@
   }
 }
 
+@layer components {
+  .courier-stops {
+    @apply my-6 grid gap-4;
+  }
+  .courier-stops h2 {
+    @apply my-3 text-xl font-semibold text-forest;
+  }
+  .courier-stops p {
+    @apply my-3 text-sm leading-6;
+  }
+  .admin-delivery-list {
+    @apply mt-4 divide-y divide-forest/10;
+  }
+  .admin-delivery-list li {
+    @apply flex min-w-0 flex-col gap-2 py-4 text-sm;
+  }
+  .admin-delivery-list small {
+    @apply break-all text-muted;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

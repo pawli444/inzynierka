@@ -5,6 +5,7 @@ import { ConflictError, ValidationError } from '@nutriplan/common';
 import { OrsClient, pointSchema } from './ors-client.ts';
 import { deliveryMatrix, matrixKey } from './matrix.ts';
 import { NearestNeighborOptimizer } from './nearest-neighbor.ts';
+import { appendDeliveryEvent } from './events.ts';
 export const routePlanningInput = z
   .object({
     courierId: z.uuid(),
@@ -26,6 +27,7 @@ export async function planNearestNeighborRoute(
   db: Pool,
   ors: OrsClient,
   raw: z.infer<typeof routePlanningInput>,
+  { correlationId = randomUUID(), now = new Date() }: { correlationId?: string; now?: Date } = {},
 ) {
   const parsed = routePlanningInput.safeParse(raw);
   if (!parsed.success)
@@ -135,6 +137,15 @@ export async function planNearestNeighborRoute(
     await connection.query('UPDATE "Delivery" SET status=\'ASSIGNED\' WHERE id=ANY($1::uuid[])', [
       input.deliveryIds,
     ]);
+    for (const visit of visits)
+      await appendDeliveryEvent(
+        connection,
+        visit.deliveryId,
+        'delivery.scheduled',
+        { routeId, estimatedAt: visit.estimatedAt.toISOString() },
+        correlationId,
+        now,
+      );
     await connection.query('COMMIT');
     return { route: saved.rows[0], stops: visits };
   } catch (error) {

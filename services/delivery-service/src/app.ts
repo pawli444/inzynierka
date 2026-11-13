@@ -9,14 +9,17 @@ import {
   ValidationError,
 } from '@nutriplan/common';
 import { windowSchema } from './orders.ts';
+import { createRoutesApi, type DeliveryApiDependencies } from './routes-api.ts';
 export function createDeliveryApp({
   db,
   jwtSecret,
   pingRedis,
+  apiDependencies,
 }: {
   db: Pool;
   jwtSecret: string;
   pingRedis: () => Promise<unknown>;
+  apiDependencies?: DeliveryApiDependencies;
 }) {
   const app = express();
   app.disable('x-powered-by');
@@ -70,6 +73,7 @@ export function createDeliveryApp({
       res.json({ data: row });
     }),
   );
+  app.use(createRoutesApi(db, jwtSecret, apiDependencies));
   app.use(notFoundHandler);
   app.use(createErrorHandler());
   return app;

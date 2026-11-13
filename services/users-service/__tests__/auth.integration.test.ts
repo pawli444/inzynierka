@@ -123,7 +123,13 @@ it('protects /me and internal contact information', async () => {
   const contact = await request(app)
     .get(`/internal/users/${userId}/contact`)
     .set('X-Service-Token', config.serviceToken);
-  expect(contact.body.data).toEqual({ id: userId, email, firstName: 'Jan' });
+  expect(contact.body.data).toEqual({
+    id: userId,
+    email,
+    firstName: 'Jan',
+    role: 'CLIENT',
+    isActive: true,
+  });
 });
 it('rejects hostile origins and logout without signed session CSRF', async () => {
   expect(

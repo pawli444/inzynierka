@@ -108,6 +108,8 @@ it('authenticates checkout and forwards its JSON body and the verified user to p
 it.each([
   { service: 'orders', path: '/api/v1/admin/orders/test/status', method: 'patch' },
   { service: 'notifications', path: '/api/v1/admin/notifications/test/retry', method: 'post' },
+  { service: 'delivery', path: '/api/v1/admin/routes/generate', method: 'post' },
+  { service: 'delivery', path: '/api/v1/routes/test/stops/stop/complete', method: 'patch' },
 ] as const)(
   'authenticates and proxies the administrator $service route with its JSON body',
   async ({ service, path, method }) => {

@@ -21,6 +21,8 @@ const routes = [
   { prefix: '/api/v1/admin/meals', service: 'menu' },
   { prefix: '/api/v1/admin/orders', service: 'orders' },
   { prefix: '/api/v1/admin/notifications', service: 'notifications' },
+  { prefix: '/api/v1/admin/routes', service: 'delivery' },
+  { prefix: '/api/v1/admin/deliveries', service: 'delivery' },
   { prefix: '/api/v1/auth', service: 'users' },
   { prefix: '/api/v1/users', service: 'users' },
   { prefix: '/api/v1/meals', service: 'menu' },
@@ -31,6 +33,7 @@ const routes = [
   { prefix: '/api/v1/payments', service: 'payments' },
   { prefix: '/api/v1/notifications', service: 'notifications' },
   { prefix: '/api/v1/delivery', service: 'delivery' },
+  { prefix: '/api/v1/routes', service: 'delivery' },
 ] as const;
 
 type GatewayRoute = (typeof routes)[number];

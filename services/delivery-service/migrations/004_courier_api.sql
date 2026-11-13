@@ -1,0 +1,14 @@
+ALTER TABLE "Route" ADD COLUMN status TEXT NOT NULL DEFAULT 'PLANNED' CHECK (status IN ('PLANNED','IN_PROGRESS','COMPLETED'));
+ALTER TABLE "Route" ADD COLUMN "startedAt" TIMESTAMPTZ;
+ALTER TABLE "Route" ADD COLUMN "completedAt" TIMESTAMPTZ;
+ALTER TABLE "Route" ADD COLUMN "delaySeconds" INTEGER NOT NULL DEFAULT 0 CHECK ("delaySeconds">=0);
+ALTER TABLE "Delivery" ADD COLUMN "deliveredAt" TIMESTAMPTZ;
+ALTER TABLE "Delivery" ADD COLUMN "eventSequence" INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE "OutboxEvent" (
+  id UUID PRIMARY KEY, type TEXT NOT NULL, payload JSONB NOT NULL, "aggregateId" UUID NOT NULL,
+  sequence INTEGER NOT NULL CHECK (sequence>0), status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','PUBLISHED','DEAD')),
+  attempts INTEGER NOT NULL DEFAULT 0, "nextAttemptAt" TIMESTAMPTZ, "lastError" TEXT,
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,"publishedAt" TIMESTAMPTZ,
+  UNIQUE ("aggregateId",sequence)
+);
+CREATE INDEX "OutboxEvent_status_next_idx" ON "OutboxEvent"(status,"nextAttemptAt");
