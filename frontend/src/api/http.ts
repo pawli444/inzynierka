@@ -6,6 +6,12 @@ export const api = axios.create({
   timeout: 20000,
 });
 
+export const authApi = axios.create({
+  baseURL: api.defaults.baseURL,
+  withCredentials: true,
+  timeout: 10000,
+});
+
 api.interceptors.request.use((config) => {
   config.headers.set('X-Correlation-Id', globalThis.crypto.randomUUID());
   return config;
@@ -18,10 +24,19 @@ export function apiError(
 ) {
   if (axios.isAxiosError(error)) {
     const code: unknown = error.response?.data?.error?.code;
-    if (code === 'INVALID_CREDENTIALS' || error.response?.status === 401)
-      return 'Nieprawidłowy e-mail lub hasło.';
+    const messages: Record<string, string> = {
+      INVALID_CREDENTIALS: 'Nieprawidłowy e-mail lub hasło.',
+      PLAN_STALE: 'Oferta lub profil zmieniły się. Wygeneruj i zaakceptuj nowy jadłospis.',
+      NUTRITION_PROFILE_REQUIRED: 'Uzupełnij profil żywieniowy, aby skorzystać z tej funkcji.',
+      VALIDATION_ERROR: 'Sprawdź dane formularza i oznaczone pola.',
+      FORBIDDEN: 'Twoje konto nie ma dostępu do tej operacji.',
+    };
+    if (typeof code === 'string' && messages[code]) return messages[code];
+    if (error.response?.status === 401) return 'Zaloguj się ponownie, aby kontynuować.';
+    if (error.response?.status === 403) return 'Twoje konto nie ma dostępu do tej operacji.';
     if (error.response?.status === 429) return 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.';
-    if (error.response?.status === 409) return 'Dane zmieniły się lub taki wpis już istnieje.';
+    if (error.response?.status === 409)
+      return 'Dane zmieniły się. Odśwież widok i sprawdź je przed ponowieniem.';
     if (!error.response || error.response.status >= 500)
       return 'Połączenie z NutriPlan jest chwilowo niedostępne. Spróbuj ponownie.';
   }

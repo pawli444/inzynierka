@@ -830,3 +830,30 @@
     @apply my-4 text-sm text-muted;
   }
 }
+
+@layer components {
+  .loading-list {
+    @apply my-5;
+  }
+  .loading-card {
+    @apply my-3 rounded-xl border border-forest/10 bg-white/60 p-5;
+  }
+  .loading-card span {
+    @apply mb-3 block h-4 w-2/3 animate-pulse rounded bg-forest/10 motion-reduce:animate-none;
+  }
+  .loading-card span:last-child {
+    @apply mb-0 w-1/3;
+  }
+  .connection-banner {
+    @apply mx-auto my-4 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-xl border border-forest/20 bg-leaf p-4 text-sm;
+  }
+  .toast-stack {
+    @apply fixed bottom-4 right-4 z-50 w-96 max-w-[calc(100%-2rem)];
+  }
+  .toast-stack li {
+    @apply mt-3 rounded-xl border border-forest/20 bg-white p-4 text-sm shadow-lg;
+  }
+  .toast-stack p {
+    @apply mb-2 break-words leading-6;
+  }
+}

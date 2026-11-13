@@ -237,17 +237,17 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P0` · **Estymata:** 5 h · **Zależności:** I-095
 
 **Zadania:**
-- [ ] `ErrorBoundary` z ekranem awaryjnym
-- [ ] Toasty dla błędów API z komunikatami po polsku (mapowanie kodów błędów)
-- [ ] Skeletony ładowania dla każdego widoku listowego
-- [ ] Stany puste z podpowiedzią działania („nie masz jeszcze planu — wygeneruj pierwszy”)
-- [ ] Strona 404 i 403
-- [ ] Wykrycie braku połączenia z API + komunikat
+- [x] `ErrorBoundary` z ekranem awaryjnym
+- [x] Toasty dla błędów API z komunikatami po polsku (mapowanie kodów błędów)
+- [x] Skeletony ładowania dla każdego widoku listowego
+- [x] Stany puste z podpowiedzią działania („nie masz jeszcze planu — wygeneruj pierwszy”)
+- [x] Strona 404 i 403
+- [x] Wykrycie braku połączenia z API + komunikat
 
 **Kryteria akceptacji:**
-- [ ] Błąd 500 z API nie powoduje białego ekranu
-- [ ] Każdy widok listowy ma stan ładowania i stan pusty
-- [ ] Komunikaty są zrozumiałe dla użytkownika nietechnicznego
+- [x] Błąd 500 z API nie powoduje białego ekranu
+- [x] Każdy widok listowy ma stan ładowania i stan pusty
+- [x] Komunikaty są zrozumiałe dla użytkownika nietechnicznego
 
 ---
 

@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -138,7 +139,7 @@ function ConversationPanel({ id }: { id: string }) {
           Odśwież historię
         </button>
       </div>
-      {query.isPending && <p role="status">Wczytuję wiadomości…</p>}
+      {query.isPending && <ListSkeleton label="Wczytuję wiadomości…" />}
       {query.isError && (
         <p className="error-message" role="alert">
           {advisorError(query.error)}
@@ -265,7 +266,7 @@ export function AdvisorPage() {
           <button className="button secondary" onClick={() => setParams({})}>
             Nowa rozmowa
           </button>
-          {history.isPending && <p role="status">Wczytuję historię…</p>}
+          {history.isPending && <ListSkeleton label="Wczytuję historię…" rows={2} />}
           {history.isError && (
             <p role="alert" className="error-message">
               {advisorError(history.error)}{' '}

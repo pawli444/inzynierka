@@ -1,13 +1,9 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
-import axios from 'axios';
 import { AuthSession, type AuthState } from '../api/auth-session';
-import { api } from '../api/http';
+import { api, authApi } from '../api/http';
 import { queryClient } from '../lib/query-client';
 
-const session = new AuthSession(
-  api,
-  axios.create({ baseURL: api.defaults.baseURL, withCredentials: true, timeout: 10000 }),
-);
+const session = new AuthSession(api, authApi);
 const AuthContext = createContext<(AuthState & { session: AuthSession }) | null>(null);
 
 export function AuthProvider({

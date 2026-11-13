@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -168,7 +169,7 @@ export function MealPlanPage() {
         </p>
       )}
       {validId && query.isPending && (
-        <p role="status">Wczytuję plan i sprawdzam jego zgodność z regułami…</p>
+        <ListSkeleton label="Wczytuję plan i sprawdzam jego zgodność z regułami…" />
       )}
       {query.isError && (
         <p className="error-message" role="alert">

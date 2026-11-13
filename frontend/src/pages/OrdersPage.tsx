@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -64,7 +65,7 @@ export function OrdersPage() {
           </button>
         </p>
       )}
-      {parsed.success && query.isPending && <p role="status">Wczytuję zamówienia…</p>}
+      {parsed.success && query.isPending && <ListSkeleton label="Wczytuję zamówienia…" />}
       {query.isError && (
         <p className="error-message" role="alert">
           {apiError(query.error)}{' '}
@@ -187,7 +188,7 @@ export function OrderDetailsPage() {
           Nieprawidłowy identyfikator zamówienia.
         </p>
       )}
-      {valid && query.isPending && <p role="status">Wczytuję historię…</p>}
+      {valid && query.isPending && <ListSkeleton label="Wczytuję historię…" />}
       {query.isError && (
         <p className="error-message" role="alert">
           Nie udało się wczytać aktualnych szczegółów. Zamówienie mogło zmienić stan lub nie masz do

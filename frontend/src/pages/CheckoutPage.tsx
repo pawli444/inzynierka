@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -155,7 +156,7 @@ function CheckoutContent() {
         </p>
       )}
       {(bundle.isFetching || addresses.isFetching || order.isFetching) && (
-        <p role="status">Wczytuję podsumowanie…</p>
+        <ListSkeleton label="Wczytuję podsumowanie…" />
       )}
       {(bundle.isError || addresses.isError || order.isError) && (
         <p className="error-message" role="alert">
@@ -193,6 +194,9 @@ function CheckoutContent() {
           ) : (
             <>
               <div className="form-field">
+                {addresses.isSuccess && !addresses.data.length && (
+                  <p>Nie masz jeszcze adresu dostawy. Dodaj go poniżej, aby złożyć zamówienie.</p>
+                )}
                 <label htmlFor="delivery-address">Adres dostawy</label>
                 <select
                   id="delivery-address"

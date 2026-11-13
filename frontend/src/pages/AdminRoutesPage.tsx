@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -20,10 +21,11 @@ export function AdminRoutesPage() {
     queryFn: ({ signal }) => getCouriers(signal),
     retry: false,
   });
+  const dateValid = z.iso.date().safeParse(date).success;
   const deliveries = useQuery({
     queryKey: ['admin-deliveries', user?.id, date],
     queryFn: ({ signal }) => getDailyDeliveries(date, signal),
-    enabled: z.iso.date().safeParse(date).success,
+    enabled: dateValid,
     retry: false,
     refetchInterval: 15000,
   });
@@ -118,8 +120,13 @@ export function AdminRoutesPage() {
           </p>
         )}
       </form>
-      {(couriers.isPending || deliveries.isFetching) && (
-        <p role="status">Wczytuję dane dostaw i kurierów…</p>
+      {!dateValid && (
+        <p className="error-message" role="alert">
+          Wybierz poprawny dzień dostaw.
+        </p>
+      )}
+      {(couriers.isPending || (dateValid && deliveries.isPending)) && (
+        <ListSkeleton label="Wczytuję dane dostaw i kurierów…" />
       )}
       {(couriers.isError || deliveries.isError || generate.isError) && (
         <p className="error-message" role="alert">
@@ -159,6 +166,12 @@ export function AdminRoutesPage() {
           <p className="input-hint">
             Nierozpoznane adresy i adresy w trakcie weryfikacji nie są dodawane do trasy.
           </p>
+          {!deliveries.data.length && (
+            <p>
+              Brak dostaw na wybrany dzień. Wybierz inny dzień lub poczekaj na potwierdzenie
+              zamówień.
+            </p>
+          )}
           <ul className="admin-delivery-list">
             {deliveries.data.map((delivery) => (
               <li key={delivery.id}>

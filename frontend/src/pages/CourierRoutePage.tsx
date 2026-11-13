@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import {
@@ -89,7 +90,7 @@ export function CourierRoutePage() {
       >
         Odśwież trasę
       </button>
-      {query.isPending && <p role="status">Wczytuję dzisiejsze przystanki…</p>}
+      {query.isPending && <ListSkeleton label="Wczytuję dzisiejsze przystanki…" />}
       {query.isError && (
         <p className="error-message" role="alert">
           {apiError(query.error)}

@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -114,7 +115,7 @@ export function AdminMenuPage() {
         </p>
       )}
       {(list.isPending || dictionaries.isPending) && (
-        <p role="status">Wczytuję katalog i składniki…</p>
+        <ListSkeleton label="Wczytuję katalog i składniki…" />
       )}
       {(list.isError || dictionaries.isError) && (
         <p role="alert" className="error-message">

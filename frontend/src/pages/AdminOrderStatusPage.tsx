@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../components/ListSkeleton';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -121,11 +122,7 @@ export function AdminOrderStatusPage() {
           Pokaż zamówienie <ArrowRight size={17} aria-hidden="true" />
         </button>
       </form>
-      {history.isFetching && (
-        <p role="status" className="notice">
-          Pobieramy bieżący status…
-        </p>
-      )}
+      {history.isFetching && <ListSkeleton label="Pobieramy bieżący status…" />}
       {history.isError && (
         <p role="alert" className="error-message">
           {orderError(history.error)}
