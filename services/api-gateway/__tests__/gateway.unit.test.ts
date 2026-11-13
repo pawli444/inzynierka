@@ -236,3 +236,49 @@ it('forwards cookie logout without an access JWT', async () => {
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
   }
 });
+
+it('forwards bounded CSV import bytes without JSON conversion', async () => {
+  const csv = '\uFEFFname,description\n"Żółta zupa","A,B"\n'.repeat(4000);
+  const upstream = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          same: Buffer.concat(chunks).equals(Buffer.from(csv)),
+          type: req.headers['content-type'],
+        }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('Missing port');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, menu: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger,
+    });
+    const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-fixture' });
+    await request(app)
+      .post('/api/v1/admin/meals/import')
+      .auth(access, { type: 'bearer' })
+      .set('Content-Type', 'text/csv')
+      .send(csv)
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual({ same: true, type: 'text/csv' }));
+    await request(app)
+      .post('/api/v1/admin/meals/import')
+      .auth(access, { type: 'bearer' })
+      .set('Content-Type', 'text/csv')
+      .send('x'.repeat(1024 * 1024 + 1))
+      .expect(413);
+  } finally {
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
+});

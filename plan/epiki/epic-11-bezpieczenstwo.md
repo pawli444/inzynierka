@@ -15,19 +15,19 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 **Etykiety:** `security` `P0` · **Estymata:** 5 h · **Zależności:** I-006
 
 **Zadania:**
-- [ ] Helmet z pełną CSP we wszystkich serwisach i na gatewayu
-- [ ] HSTS (`max-age=31536000`, `includeSubDomains`)
-- [ ] `x-powered-by` wyłączone wszędzie
-- [ ] CORS z whitelistą originów — **nigdy `*` przy `credentials: true`**
-- [ ] `express.json({ limit: '100kb' })` — ochrona przed payload DoS
-- [ ] Wyłączenie stack trace przy `NODE_ENV=production`
-- [ ] `trust proxy` skonfigurowane poprawnie (inaczej rate limit po IP nie działa za gatewayem)
+- [x] Helmet z pełną CSP we wszystkich serwisach i na gatewayu
+- [x] HSTS (`max-age=31536000`, `includeSubDomains`)
+- [x] `x-powered-by` wyłączone wszędzie
+- [x] CORS z whitelistą originów — **nigdy `*` przy `credentials: true`**
+- [x] `express.json({ limit: '100kb' })` — ochrona przed payload DoS; delivery/akcje notifications mają ostrzejsze limity, import menu jawny wyjątek 1 MiB
+- [x] Wyłączenie stack trace przy `NODE_ENV=production`
+- [x] `trust proxy` skonfigurowane poprawnie (inaczej rate limit po IP nie działa za gatewayem)
 
 **Kryteria akceptacji:**
-- [ ] `curl -I` pokazuje komplet nagłówków bezpieczeństwa
-- [ ] Żądanie z niedozwolonego originu → zablokowane przez CORS
-- [ ] Payload 1 MB → 413, nie crash
-- [ ] Rate limit poprawnie rozpoznaje IP klienta za gatewayem (test)
+- [x] `curl -I` pokazuje komplet nagłówków bezpieczeństwa
+- [x] Żądanie z niedozwolonego originu → zablokowane przez CORS
+- [x] Payload 1 MB → 413, nie crash
+- [x] Rate limit poprawnie rozpoznaje IP klienta za gatewayem (test)
 
 ---
 

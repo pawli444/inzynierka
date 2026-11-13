@@ -1,7 +1,7 @@
 import express, { type RequestHandler } from 'express';
-import helmet from 'helmet';
-import cors from 'cors';
 import {
+  apiSecurityHeaders,
+  apiCors,
   authenticate,
   createErrorHandler,
   notFoundHandler,
@@ -39,9 +39,10 @@ export function createOrdersApp({
 }) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet());
-  app.use(cors({ origin: config.allowedOrigins, credentials: true }));
+  app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(config.allowedOrigins));
   // Record before parsing/I/O, so retries never extend the first request's lead time.
   const started = new WeakMap<express.Request, Date>();
   app.use((req, _res, next) => {

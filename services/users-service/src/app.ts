@@ -1,9 +1,9 @@
-import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
 import type { Express, Router } from 'express';
 import type { Logger } from 'pino';
 import {
+  apiSecurityHeaders,
+  apiCors,
   createErrorHandler,
   createLogger,
   notFoundHandler,
@@ -26,18 +26,10 @@ export function createUsersApp({
   app.disable('x-powered-by');
   // Only the gateway is exposed; it overwrites X-Forwarded-For.
   app.set('trust proxy', 1);
-  app.use(helmet());
-  app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || config.allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(null, false);
-      },
-      credentials: true,
-    }),
-  );
-  app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
   app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(config.allowedOrigins));
+  app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
   app.use((req, res, next) => {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {

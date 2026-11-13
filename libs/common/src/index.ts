@@ -40,3 +40,5 @@ export { createInternalClient } from './internal-client.ts';
 export { paginationMeta, paginatedResponse } from './pagination.ts';
 
 export { encryptResetToken, decryptResetToken } from './security/email-secrets.ts';
+
+export { apiSecurityHeaders, apiCors } from './security/http.ts';

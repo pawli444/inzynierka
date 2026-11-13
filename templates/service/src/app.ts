@@ -1,9 +1,9 @@
-import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
 import type { Express } from 'express';
 import type { Logger } from 'pino';
 import {
+  apiSecurityHeaders,
+  apiCors,
   createErrorHandler,
   createLogger,
   notFoundHandler,
@@ -22,18 +22,11 @@ export function createServiceApp({
 }): Express {
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet());
-  app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || config.allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(null, false);
-      },
-      credentials: true,
-    }),
-  );
-  app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
+  app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(config.allowedOrigins));
+  app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
 
   app.get('/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });

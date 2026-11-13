@@ -1,5 +1,4 @@
 import express, { type RequestHandler } from 'express';
-import helmet from 'helmet';
 import { timingSafeEqual } from 'node:crypto';
 import type { Pool } from 'pg';
 import type { MailTransport } from './mail.ts';
@@ -7,6 +6,8 @@ import { notificationBody, sendNotification } from './notifications.ts';
 import { z } from 'zod';
 import { renderTemplate, previewTemplate, templateNameSchema } from './templates.ts';
 import {
+  apiSecurityHeaders,
+  apiCors,
   createErrorHandler,
   requestIdMiddleware,
   notFoundHandler,
@@ -24,17 +25,22 @@ export function createNotificationsApp({
   serviceToken,
   pingRedis,
   jwtSecret,
+  allowedOrigins = [],
 }: {
   db: Pool;
   transport: MailTransport;
   serviceToken: string;
   pingRedis: () => Promise<unknown>;
   jwtSecret?: string;
+  allowedOrigins?: string[];
 }) {
   if (!serviceToken) throw new Error('SERVICE_TOKEN is required');
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet(), requestIdMiddleware);
+  app.set('trust proxy', 1);
+  app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(allowedOrigins));
   const route =
     (fn: RequestHandler): RequestHandler =>
     (req, res, next) => {

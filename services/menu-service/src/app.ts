@@ -1,8 +1,8 @@
-import cors from 'cors';
 import express, { type Express, type Router } from 'express';
-import helmet from 'helmet';
 import type { Logger } from 'pino';
 import {
+  apiSecurityHeaders,
+  apiCors,
   createErrorHandler,
   createLogger,
   notFoundHandler,
@@ -24,23 +24,18 @@ export function createMenuApp({
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(helmet());
+  app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(config.allowedOrigins));
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || config.allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(null, false);
-      },
-      credentials: true,
-    }),
+    '/api/v1/admin/meals/import',
+    express.text({ type: ['text/csv', 'application/csv'], limit: '1mb' }),
   );
-  app.use(express.text({ type: ['text/csv', 'application/csv'], limit: '5mb' }));
   app.use(
     ['/api/v1/admin/meals/import', '/api/v1/admin/meals/import/preview'],
     express.json({ limit: '1mb' }),
   );
   app.use(express.json({ limit: config.jsonBodyLimit }));
-  app.use(requestIdMiddleware);
   app.use((req, res, next) => {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {

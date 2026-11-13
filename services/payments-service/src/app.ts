@@ -1,10 +1,10 @@
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
-import helmet from 'helmet';
-import cors from 'cors';
 import { z } from 'zod';
 import { timingSafeEqual } from 'node:crypto';
 import type Redis from 'ioredis';
 import {
+  apiSecurityHeaders,
+  apiCors,
   authenticate,
   createErrorHandler,
   createRedisRateLimiter,
@@ -49,9 +49,10 @@ export function createPaymentsApp({
 }) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet());
-  app.use(cors({ origin: config.allowedOrigins, credentials: true }));
+  app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(config.allowedOrigins));
   app.post(
     '/api/v1/payments/webhook',
     express.raw({ type: 'application/json', limit: '100kb' }),

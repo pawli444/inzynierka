@@ -1,7 +1,8 @@
 import express, { type RequestHandler } from 'express';
-import helmet from 'helmet';
 import type { Pool } from 'pg';
 import {
+  apiSecurityHeaders,
+  apiCors,
   authenticate,
   createErrorHandler,
   notFoundHandler,
@@ -15,15 +16,21 @@ export function createDeliveryApp({
   jwtSecret,
   pingRedis,
   apiDependencies,
+  allowedOrigins = [],
 }: {
   db: Pool;
   jwtSecret: string;
   pingRedis: () => Promise<unknown>;
   apiDependencies?: DeliveryApiDependencies;
+  allowedOrigins?: string[];
 }) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet(), requestIdMiddleware, express.json({ limit: '10kb' }));
+  app.set('trust proxy', 1);
+  app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(allowedOrigins));
+  app.use(express.json({ limit: '10kb' }));
   const route =
     (fn: RequestHandler): RequestHandler =>
     (req, res, next) => {

@@ -35,6 +35,10 @@ const server = createNotificationsApp({
   serviceToken: process.env.SERVICE_TOKEN,
   pingRedis: () => redis.ping(),
   jwtSecret: process.env.JWT_SECRET,
+  allowedOrigins: (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 }).listen(3006);
 let sending = false;
 const pumpQueue = async () => {

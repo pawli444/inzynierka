@@ -38,6 +38,10 @@ const depot = pointSchema.parse([
 const server = createDeliveryApp({
   db,
   jwtSecret: process.env.JWT_SECRET,
+  allowedOrigins: (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   pingRedis: () => redis.ping(),
   apiDependencies: {
     ...config,

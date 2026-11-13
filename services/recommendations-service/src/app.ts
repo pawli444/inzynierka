@@ -1,10 +1,10 @@
 import express, { type RequestHandler, type ErrorRequestHandler } from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type Redis from 'ioredis';
 import {
+  apiSecurityHeaders,
+  apiCors,
   authenticate,
   requireOwnership,
   createRedisRateLimiter,
@@ -47,10 +47,11 @@ export function createRecommendationsApp({
 }) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet());
-  app.use(cors({ origin: config.allowedOrigins, credentials: true }));
-  app.use(express.json({ limit: '100kb' }));
+  app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(config.allowedOrigins));
+  app.use(express.json({ limit: '100kb' }));
   app.use(createAiRouter({ db, config, redis, provider: aiProvider, fetchImpl }));
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });

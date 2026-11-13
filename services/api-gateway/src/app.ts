@@ -1,12 +1,12 @@
-import cors from 'cors';
 import express from 'express';
 import type { Express, Request } from 'express';
-import helmet from 'helmet';
 import { createProxyMiddleware, fixRequestBody } from 'http-proxy-middleware';
 import { ServerResponse } from 'node:http';
 import type Redis from 'ioredis';
 import type { Logger } from 'pino';
 import {
+  apiSecurityHeaders,
+  apiCors,
   authenticate,
   createErrorHandler,
   createLogger,
@@ -94,30 +94,23 @@ export function createGatewayApp({
 }): Express {
   const app = express();
   app.disable('x-powered-by');
-  app.use(
-    helmet({
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          objectSrc: ["'none'"],
-          frameAncestors: ["'none'"],
-        },
-      },
-    }),
-  );
-  app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || config.allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(null, false);
-      },
-      credentials: true,
-    }),
-  );
+  app.set('trust proxy', false);
+  app.use(requestIdMiddleware);
+  app.use(apiSecurityHeaders());
+  app.use(apiCors(config.allowedOrigins));
   const importParser = express.json({ limit: '1mb' });
+  const csvParser = express.raw({ type: ['text/csv', 'application/csv'], limit: '1mb' });
+  const webhookParser = express.raw({ type: () => true, limit: '100kb' });
   const jsonParser = express.json({ limit: config.jsonBodyLimit ?? '100kb' });
   app.use((req, res, next) => {
-    if (req.method === 'POST' && req.path === '/api/v1/payments/webhook') return next();
+    if (req.method === 'POST' && req.path === '/api/v1/payments/webhook')
+      return webhookParser(req, res, next);
+    if (
+      req.method === 'POST' &&
+      req.path === '/api/v1/admin/meals/import' &&
+      req.is(['text/csv', 'application/csv'])
+    )
+      return csvParser(req, res, next);
     if (
       req.method === 'POST' &&
       ['/api/v1/admin/meals/import', '/api/v1/admin/meals/import/preview'].includes(req.path)
@@ -125,7 +118,6 @@ export function createGatewayApp({
       return importParser(req, res, next);
     return jsonParser(req, res, next);
   });
-  app.use(requestIdMiddleware);
   app.use((req, res, next) => {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {
@@ -187,17 +179,27 @@ export function createGatewayApp({
       proxyReq(proxyReq, req) {
         if (req.url?.startsWith('/api/v1/ai/')) proxyReq.setTimeout(20000);
         if (req.url?.startsWith('/api/v1/ai/')) req.setTimeout(20000);
-        const gatewayReq = req as typeof req & {
-          correlationId?: string;
-          user?: Express.User;
-        };
+        const gatewayReq = req as Request;
+        proxyReq.removeHeader('Forwarded');
+        proxyReq.removeHeader('X-Forwarded-Host');
+        proxyReq.removeHeader('X-Real-IP');
+        proxyReq.setHeader('X-Forwarded-Proto', gatewayReq.protocol);
         proxyReq.setHeader('X-Forwarded-For', gatewayReq.socket.remoteAddress ?? 'unknown');
         proxyReq.setHeader('X-Correlation-Id', gatewayReq.correlationId ?? '');
         if (gatewayReq.user) {
           proxyReq.setHeader('X-User-Id', gatewayReq.user.id);
           proxyReq.setHeader('X-User-Role', gatewayReq.user.role);
         }
-        fixRequestBody(proxyReq, gatewayReq);
+        if (Buffer.isBuffer(gatewayReq.body) || typeof gatewayReq.body === 'string') {
+          const bytes = Buffer.isBuffer(gatewayReq.body)
+            ? gatewayReq.body
+            : Buffer.from(gatewayReq.body);
+          proxyReq.removeHeader('Transfer-Encoding');
+          proxyReq.setHeader('Content-Length', bytes.length);
+          proxyReq.write(bytes);
+        } else {
+          fixRequestBody(proxyReq, gatewayReq);
+        }
       },
       error(error, req, res) {
         const correlationId = (req as typeof req & { correlationId?: string }).correlationId;

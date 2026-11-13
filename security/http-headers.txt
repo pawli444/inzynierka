@@ -1,0 +1,22 @@
+HTTP/1.1 200 OK
+X-Correlation-Id: 91e0be32-9c41-4bf7-b208-733b690c3d9b
+Content-Security-Policy: default-src 'none';script-src 'none';style-src 'none';img-src 'none';connect-src 'none';font-src 'none';object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: DENY
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 15
+ETag: W/"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg"
+Date: Fri, 13 Nov 2026 13:35:28 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
