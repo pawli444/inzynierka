@@ -127,6 +127,26 @@ it('requires external-processing acceptance, sends only safe context and stores 
     .get(`/api/v1/ai/conversations/${id}`)
     .auth(other, { type: 'bearer' })
     .expect(403);
+  const previousRequest = sent;
+  for (const role of ['CLIENT', 'COURIER', 'ADMIN']) {
+    const outsider = jwt.sign({ role }, config.jwtSecret, { subject: randomUUID() });
+    await request(app)
+      .get(`/api/v1/ai/conversations/${id}`)
+      .auth(outsider, { type: 'bearer' })
+      .expect(403);
+    await request(app)
+      .post(`/api/v1/ai/conversations/${id}/messages`)
+      .auth(outsider, { type: 'bearer' })
+      .send({ content: 'Dlaczego tyle białka?' })
+      .expect(403);
+    const list = await request(app)
+      .get('/api/v1/ai/conversations')
+      .auth(outsider, { type: 'bearer' })
+      .expect(200);
+    expect(list.body.data).toEqual([]);
+  }
+  expect(sent).toBe(previousRequest);
+  expect(await db.aiMessage.count({ where: { conversationId: id } })).toBe(2);
 });
 
 it('returns 503 on a provider outage and keeps the plan API operational', async () => {

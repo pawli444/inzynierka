@@ -282,3 +282,45 @@ it('forwards bounded CSV import bytes without JSON conversion', async () => {
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
   }
 });
+
+it('keeps every internal service route unreachable, including encoded path segments', async () => {
+  const evalSpy = jest.fn(async () => [1, 10000]);
+  const app = createGatewayApp({ config, redis: { eval: evalSpy }, logger });
+  const access = jwt.sign({ role: 'ADMIN' }, config.jwtSecret, { subject: 'admin-fixture' });
+  const paths = [
+    '/internal/users/private/contact',
+    '/internal/orders/private',
+    '/internal/payments/private',
+    '/internal/meal-plans/private',
+    '/internal/notifications/preview/WELCOME',
+    '/internal/outbox/metrics',
+  ];
+  for (const prefix of [
+    'users',
+    'meals',
+    'orders',
+    'payments',
+    'meal-plans',
+    'ai',
+    'notifications',
+    'delivery',
+    'routes',
+  ]) {
+    for (const segment of [
+      'internal',
+      'INTERNAL',
+      '%69nternal',
+      '%2569nternal',
+      '%2Finternal%2F',
+      '%5Cinternal%5C',
+    ])
+      paths.push(`/api/v1/${prefix}/${segment}/private`);
+  }
+  for (const path of paths)
+    await request(app)
+      .get(path)
+      .auth(access, { type: 'bearer' })
+      .set('X-Service-Token', 'forged')
+      .expect(404);
+  expect(evalSpy).not.toHaveBeenCalled();
+});

@@ -203,6 +203,56 @@ describe('menu database and admin API', () => {
     expect(await db.outboxEvent.count()).toBe(outboxBeforeReads);
   });
 
+  it('denies all menu mutations and administrator reads to CLIENT and COURIER', async () => {
+    const created = await createFixture(),
+      id = created.body.data.id;
+    const before = await db.meal.findUniqueOrThrow({ where: { id } });
+    const eventsBefore = await db.outboxEvent.count();
+    for (const role of ['CLIENT', 'COURIER']) {
+      const access = jwt.sign({ role }, jwtSecret, {
+        subject: '00000000-0000-4000-8000-000000000002',
+      });
+      for (const path of ['/api/v1/admin/meals', '/api/v1/admin/meals/dictionaries'])
+        await request(app).get(path).auth(access, { type: 'bearer' }).expect(403);
+      await request(app)
+        .post('/api/v1/admin/meals')
+        .auth(access, { type: 'bearer' })
+        .send(mealBody)
+        .expect(403);
+      await request(app)
+        .post('/api/v1/admin/meals/import')
+        .auth(access, { type: 'bearer' })
+        .send({ csv: 'name' })
+        .expect(403);
+      await request(app)
+        .post('/api/v1/admin/meals/import/preview')
+        .auth(access, { type: 'bearer' })
+        .send({ csv: 'name' })
+        .expect(403);
+      await request(app)
+        .patch(`/api/v1/admin/meals/${id}`)
+        .auth(access, { type: 'bearer' })
+        .send({ name: 'Forbidden change' })
+        .expect(403);
+      await request(app)
+        .patch(`/api/v1/admin/meals/${id}/availability`)
+        .auth(access, { type: 'bearer' })
+        .send({ isAvailable: false })
+        .expect(403);
+      await request(app)
+        .patch('/api/v1/admin/meals/availability')
+        .auth(access, { type: 'bearer' })
+        .send({ ids: [id], isAvailable: false })
+        .expect(403);
+      await request(app)
+        .delete(`/api/v1/admin/meals/${id}`)
+        .auth(access, { type: 'bearer' })
+        .expect(403);
+    }
+    expect(await db.meal.findUniqueOrThrow({ where: { id } })).toEqual(before);
+    expect(await db.outboxEvent.count()).toBe(eventsBefore);
+    await request(app).get(`/api/v1/meals/${id}`).expect(200);
+  });
   it('imports 150 valid CSV rows and returns a row-level report', async () => {
     const header =
       'slug,name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,fiberG,prepTimeMin,dietTags,allergens,ingredients,source,sourceUrl,isAvailable';

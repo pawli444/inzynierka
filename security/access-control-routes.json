@@ -1,0 +1,324 @@
+{
+  "date": "2026-11-13",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/routes/:id",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 168,
+      "policy": "COURIER_OWNER_OR_ADMIN_READ",
+      "test": {
+        "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+        "title": "restricts generation to admins and route reads to the assigned courier or an admin"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/routes/:id/start",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 177,
+      "policy": "COURIER_OWNER",
+      "test": {
+        "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+        "title": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/routes/:id/stops/:stopId/complete",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 191,
+      "policy": "COURIER_OWNER",
+      "test": {
+        "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+        "title": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/meals/:id",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 253,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/menu-service/__tests__/menu.integration.test.ts",
+        "title": "denies all menu mutations and administrator reads to CLIENT and COURIER"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/:id",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 232,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/menu-service/__tests__/menu.integration.test.ts",
+        "title": "denies all menu mutations and administrator reads to CLIENT and COURIER"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/:id/availability",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 241,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/menu-service/__tests__/menu.integration.test.ts",
+        "title": "denies all menu mutations and administrator reads to CLIENT and COURIER"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meals/:id",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 393,
+      "policy": "PUBLIC_AVAILABLE_CATALOG",
+      "test": {
+        "file": "services/menu-service/__tests__/menu.integration.test.ts",
+        "title": "denies all menu mutations and administrator reads to CLIENT and COURIER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/notifications/:id/retry",
+      "file": "services/notifications-service/src/app.ts",
+      "line": 153,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+        "title": "authorizes admin filters and retries atomically without exposing encrypted bodies"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/notifications/preview/:template",
+      "file": "services/notifications-service/src/app.ts",
+      "line": 56,
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/notifications-service/__tests__/templates.unit.test.ts",
+        "title": "protects preview, returns synthetic data only and rejects unknown template names"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/orders/:id/status",
+      "file": "services/orders-service/src/app.ts",
+      "line": 171,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/orders-service/__tests__/states.integration.test.ts",
+        "title": "protects history ownership and administrator API and validates strict request input"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/:id",
+      "file": "services/orders-service/src/app.ts",
+      "line": 119,
+      "policy": "OWNER_OR_ADMIN",
+      "test": {
+        "file": "services/orders-service/__tests__/states.integration.test.ts",
+        "title": "returns frozen order details grouped into seven delivery days and enforces ownership"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/:id/history",
+      "file": "services/orders-service/src/app.ts",
+      "line": 150,
+      "policy": "OWNER_OR_ADMIN",
+      "test": {
+        "file": "services/orders-service/__tests__/states.integration.test.ts",
+        "title": "protects history ownership and administrator API and validates strict request input"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/orders/:id",
+      "file": "services/orders-service/src/app.ts",
+      "line": 93,
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/orders-service/__tests__/states.integration.test.ts",
+        "title": "exposes the authoritative internal order snapshot only to services"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payments/:orderId",
+      "file": "services/payments-service/src/app.ts",
+      "line": 131,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+        "title": "protects payment details and internal lookups, including canonical UUIDs and missing records"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/payments/:orderId",
+      "file": "services/payments-service/src/app.ts",
+      "line": 103,
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+        "title": "protects payment details and internal lookups, including canonical UUIDs and missing records"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/conversations/:id",
+      "file": "services/recommendations-service/src/ai/routes.ts",
+      "line": 96,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+        "title": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ai/conversations/:id/messages",
+      "file": "services/recommendations-service/src/ai/routes.ts",
+      "line": 108,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+        "title": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/meal-plans/:id",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 168,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "denies every foreign plan operation and linked AI conversation before changing state"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans/:id",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 162,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "denies every foreign plan operation and linked AI conversation before changing state"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/meal-plans/:id/accept",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 175,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "denies every foreign plan operation and linked AI conversation before changing state"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans/:id/explanation",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 188,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "denies every foreign plan operation and linked AI conversation before changing state"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/meal-plans/:id",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 66,
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "denies every foreign plan operation and linked AI conversation before changing state"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/internal/meal-plans/:id/validate-order",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 90,
+      "policy": "SERVICE_TOKEN_AND_OWNER",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "denies every foreign plan operation and linked AI conversation before changing state"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/users/:id/contact",
+      "file": "services/users-service/src/auth/routes.ts",
+      "line": 291,
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/users-service/__tests__/auth.integration.test.ts",
+        "title": "protects /me and internal contact information"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/:id",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 391,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/users-service/__tests__/profile.integration.test.ts",
+        "title": "protects the admin endpoints and never lists secrets"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/me/addresses/:id",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 331,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/users-service/__tests__/profile.integration.test.ts",
+        "title": "keeps exactly one default with concurrent address creation and ignores forged verification"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/addresses/:id",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 276,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/users-service/__tests__/profile.integration.test.ts",
+        "title": "keeps exactly one default with concurrent address creation and ignores forged verification"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/users/:id/address",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 60,
+      "policy": "SERVICE_TOKEN_AND_OWNER",
+      "test": {
+        "file": "services/users-service/__tests__/profile.integration.test.ts",
+        "title": "keeps exactly one default with concurrent address creation and ignores forged verification"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/users/:id/nutrition-profile",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 50,
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/users-service/__tests__/profile.integration.test.ts",
+        "title": "replaces restrictions with shared allergen validation and versioning"
+      }
+    }
+  ]
+}

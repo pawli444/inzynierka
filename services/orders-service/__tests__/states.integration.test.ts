@@ -428,6 +428,11 @@ it('protects history ownership and administrator API and validates strict reques
     .auth(token(order.userId), { type: 'bearer' })
     .send(change)
     .expect(403);
+  await request(app)
+    .patch(path)
+    .auth(token(actorId, 'COURIER'), { type: 'bearer' })
+    .send(change)
+    .expect(403);
   for (const invalid of [
     { ...change, reason: '  ' },
     { ...change, cause: 'payment' },
@@ -447,7 +452,8 @@ it('protects history ownership and administrator API and validates strict reques
       .expect(409);
   const history = `/api/v1/orders/${order.id}/history`;
   await request(app).get(history).expect(401);
-  await request(app).get(history).auth(token(randomUUID()), { type: 'bearer' }).expect(403);
+  for (const role of ['CLIENT', 'COURIER'])
+    await request(app).get(history).auth(token(randomUUID(), role), { type: 'bearer' }).expect(403);
   const own = await request(app)
     .get(history)
     .auth(token(order.userId), { type: 'bearer' })
@@ -550,7 +556,8 @@ it('returns frozen order details grouped into seven delivery days and enforces o
   const order = await fixture();
   const path = `/api/v1/orders/${order.id}`;
   await request(app).get(path).expect(401);
-  await request(app).get(path).auth(token(randomUUID()), { type: 'bearer' }).expect(403);
+  for (const role of ['CLIENT', 'COURIER'])
+    await request(app).get(path).auth(token(randomUUID(), role), { type: 'bearer' }).expect(403);
   const detail = await request(app)
     .get(`/api/v1/orders/${order.id.toUpperCase()}`)
     .auth(token(order.userId), { type: 'bearer' })

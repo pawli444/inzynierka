@@ -204,6 +204,14 @@ it('authorizes admin filters and retries atomically without exposing encrypted b
   await request(api).get(path).expect(401);
   await request(api).get(path).set('X-Service-Token', secret).expect(401);
   await request(api).get(path).auth(clientJwt, { type: 'bearer' }).expect(403);
+  const courierJwt = jwt.sign({ role: 'COURIER' }, jwtSecret, { subject: randomUUID() });
+  await request(api).get(path).auth(courierJwt, { type: 'bearer' }).expect(403);
+  await request(api)
+    .post(`${path}/${job.id}/retry`)
+    .auth(courierJwt, { type: 'bearer' })
+    .expect(403);
+  expect((await row(job.id)).status).toBe('FAILED');
+
   const listed = await request(api)
     .get(`${path}?status=FAILED&limit=1&page=1`)
     .auth(adminJwt, { type: 'bearer' })

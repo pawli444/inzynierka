@@ -44,7 +44,19 @@ function matchRoute(path: string): GatewayRoute | undefined {
 }
 
 function isInternalPath(path: string): boolean {
-  return /(^|\/)internal(?:\/|$)/i.test(path);
+  let decoded = path;
+  for (let pass = 0; pass < 4; pass++) {
+    if (/(^|[\\/])internal(?:[\\/]|$)/i.test(decoded)) return true;
+    try {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) return false;
+      decoded = next;
+    } catch {
+      return true;
+    }
+  }
+  // Ambiguous over-encoded paths are never forwarded to another HTTP parser.
+  return true;
 }
 
 function isPublicRoute(req: Pick<Request, 'path' | 'method'>): boolean {

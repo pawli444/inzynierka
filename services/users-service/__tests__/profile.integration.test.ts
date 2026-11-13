@@ -176,6 +176,19 @@ it('keeps exactly one default with concurrent address creation and ignores forge
     .send({ street: 'Cudza' })
     .expect(404);
   await send('delete', `/users/me/addresses/${second.id}`, otherId).expect(404);
+  for (const [actor, role] of [
+    [otherId, 'COURIER'],
+    [adminId, 'ADMIN'],
+  ]) {
+    await send('patch', `/users/me/addresses/${second.id}`, actor, role)
+      .send({ street: 'Forbidden change', userId: actor })
+      .expect(404);
+    await send('delete', `/users/me/addresses/${second.id}`, actor, role).expect(404);
+  }
+  expect((await db.address.findUniqueOrThrow({ where: { id: second.id } })).street).not.toBe(
+    'Forbidden change',
+  );
+
   await send('delete', `/users/me/addresses/${second.id}`).expect(204);
   expect(await db.address.count({ where: { userId, isDefault: true } })).toBe(1);
   const internal = await request(app)
@@ -188,6 +201,14 @@ it('keeps exactly one default with concurrent address creation and ignores forge
 });
 it('protects the admin endpoints and never lists secrets', async () => {
   await send('get', '/admin/users').expect(403);
+  for (const role of ['CLIENT', 'COURIER']) {
+    await send('get', '/admin/users', userId, role).expect(403);
+    await send('patch', `/admin/users/${otherId}`, userId, role)
+      .send({ isActive: false })
+      .expect(403);
+  }
+  expect((await db.user.findUniqueOrThrow({ where: { id: otherId } })).isActive).toBe(true);
+
   const response = await send(
     'get',
     '/admin/users?role=CLIENT&isActive=true&limit=1',

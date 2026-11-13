@@ -418,7 +418,7 @@ it('requires access JWT and verifies ownership even for ADMIN', async () => {
     .post('/api/v1/payments/checkout')
     .send({ orderId: order.id })
     .expect(401);
-  for (const role of ['CLIENT', 'ADMIN'])
+  for (const role of ['CLIENT', 'COURIER', 'ADMIN'])
     await request(makeApp())
       .post('/api/v1/payments/checkout')
       .auth(token(randomUUID(), role), { type: 'bearer' })
@@ -768,7 +768,7 @@ it('protects payment details and internal lookups, including canonical UUIDs and
   const app = makeApp();
   await request(app).get('/api/v1/payments').expect(401);
   await request(app).get(`/api/v1/payments/${order.id}`).expect(401);
-  for (const role of ['CLIENT', 'ADMIN'])
+  for (const role of ['CLIENT', 'COURIER', 'ADMIN'])
     await request(app)
       .get(`/api/v1/payments/${order.id}`)
       .auth(token(randomUUID(), role), { type: 'bearer' })

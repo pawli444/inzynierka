@@ -39,18 +39,18 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > **jej nie wykrywają** — wymaga ręcznej weryfikacji każdego endpointu.
 
 **Zadania:**
-- [ ] Inwentaryzacja wszystkich endpointów z parametrem identyfikatora zasobu
-- [ ] Weryfikacja `requireOwnership` na każdym z nich
-- [ ] **Test negatywny dla każdego endpointu:** użytkownik A próbuje odczytać/zmodyfikować zasób użytkownika B
-- [ ] Weryfikacja tras administracyjnych (`requireRole('ADMIN')`)
-- [ ] Weryfikacja tras kuriera (`requireRole('COURIER')`)
-- [ ] Sprawdzenie, że `/internal/*` nie są osiągalne przez gateway
-- [ ] Tabela pokrycia w `security/access-control-audit.md`
+- [x] Inwentaryzacja wszystkich endpointów z parametrem identyfikatora zasobu
+- [x] Weryfikacja `requireOwnership` na każdym z nich
+- [x] **Test negatywny dla każdego endpointu:** użytkownik A próbuje odczytać/zmodyfikować zasób użytkownika B
+- [x] Weryfikacja tras administracyjnych (`requireRole('ADMIN')`)
+- [x] Weryfikacja tras kuriera (`requireRole('COURIER')`)
+- [x] Sprawdzenie, że `/internal/*` nie są osiągalne przez gateway
+- [x] Tabela pokrycia w `security/access-control-audit.md`
 
 **Kryteria akceptacji:**
-- [ ] Każdy endpoint z `:id` ma automatyczny test „cudzy zasób → 403/404”
-- [ ] Zero endpointów bez kontroli własności lub roli
-- [ ] Tabela audytu kompletna (endpoint / wymagana rola / kontrola własności / test)
+- [x] Każdy endpoint z `:id` ma automatyczny test „cudzy zasób → 403/404”
+- [x] Zero endpointów bez kontroli własności lub roli
+- [x] Tabela audytu kompletna (endpoint / wymagana rola / kontrola własności / test)
 
 ---
 

@@ -653,3 +653,50 @@ it('enforces ownership and permits deletion only while a plan remains DRAFT', as
   expect(await db.mealPlanDay.count({ where: { planId: plan.id } })).toBe(0);
   await expect(getOwnedPlan(db, plan.id, data.userId)).rejects.toMatchObject({ statusCode: 404 });
 });
+
+it('denies every foreign plan operation and linked AI conversation before changing state', async () => {
+  const { app, data } = httpFixture();
+  const plan = await saveGeneratedPlan(db, data);
+  const eventsBefore = await db.outboxEvent.count({ where: { aggregateId: plan.id } });
+  for (const role of ['CLIENT', 'COURIER', 'ADMIN']) {
+    const outsider = randomUUID();
+    const access = jwt.sign({ role }, config.jwtSecret, { subject: outsider });
+    await request(app)
+      .get(`/api/v1/meal-plans/${plan.id}`)
+      .auth(access, { type: 'bearer' })
+      .expect(403);
+    await request(app)
+      .get(`/api/v1/meal-plans/${plan.id}/explanation`)
+      .auth(access, { type: 'bearer' })
+      .expect(403);
+    await request(app)
+      .patch(`/api/v1/meal-plans/${plan.id}/accept`)
+      .auth(access, { type: 'bearer' })
+      .expect(403);
+    await request(app)
+      .delete(`/api/v1/meal-plans/${plan.id}`)
+      .auth(access, { type: 'bearer' })
+      .expect(403);
+    await request(app)
+      .post('/api/v1/ai/conversations')
+      .auth(access, { type: 'bearer' })
+      .send({ externalProcessingAccepted: true, mealPlanId: plan.id })
+      .expect(403);
+    await request(app)
+      .get(`/internal/meal-plans/${plan.id}`)
+      .auth(access, { type: 'bearer' })
+      .expect(403);
+    await request(app)
+      .post(`/internal/meal-plans/${plan.id}/validate-order`)
+      .auth(access, { type: 'bearer' })
+      .send({ userId: outsider })
+      .expect(403);
+    await request(app)
+      .post(`/internal/meal-plans/${plan.id}/validate-order`)
+      .set('X-Service-Token', config.serviceToken)
+      .send({ userId: outsider })
+      .expect(403);
+  }
+  expect((await db.mealPlan.findUniqueOrThrow({ where: { id: plan.id } })).status).toBe('DRAFT');
+  expect(await db.outboxEvent.count({ where: { aggregateId: plan.id } })).toBe(eventsBefore);
+});

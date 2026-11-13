@@ -366,3 +366,44 @@ it('delivers seven daily routes through the real outbox/Redis/Saga pipeline and 
   expect(await ordersDb.completedDelivery.count({ where: { orderId } })).toBe(7);
   expect(await ordersDb.orderStatusHistory.count({ where: { orderId, to: 'DELIVERED' } })).toBe(1);
 });
+
+it('blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects', async () => {
+  await seedDelivery();
+  const own = await generate(),
+    id = own.route.id;
+  await seedDelivery(2);
+  const second = (
+    await send('post', '/api/v1/admin/routes/generate', 'ADMIN')
+      .send({ date: '2030-01-15', courierId: otherCourierId })
+      .expect(201)
+  ).body.data;
+  await send('post', `/api/v1/routes/${id}/start`, 'COURIER', otherCourierId).expect(403);
+  await send(
+    'patch',
+    `/api/v1/routes/${id}/stops/${own.stops[0].id}/complete`,
+    'COURIER',
+    otherCourierId,
+  ).expect(403);
+  for (const role of ['CLIENT', 'ADMIN']) {
+    await send('post', `/api/v1/routes/${id}/start`, role).expect(403);
+    await send('patch', `/api/v1/routes/${id}/stops/${own.stops[0].id}/complete`, role).expect(403);
+  }
+  for (const role of ['CLIENT', 'COURIER']) {
+    await send('get', '/api/v1/admin/deliveries?date=2030-01-15', role).expect(403);
+    await send('post', '/api/v1/admin/routes/generate', role)
+      .send({ date: '2030-01-15', courierId })
+      .expect(403);
+  }
+  expect((await send('get', `/api/v1/routes/${id}`).expect(200)).body.data.route.status).toBe(
+    'PLANNED',
+  );
+  await send('post', `/api/v1/routes/${id}/start`).expect(200);
+  await send('patch', `/api/v1/routes/${id}/stops/${second.stops[0].id}/complete`).expect(404);
+  expect(
+    (
+      await db.query(
+        'SELECT COUNT(*)::int AS count FROM "OutboxEvent" WHERE type=\'delivery.completed\'',
+      )
+    ).rows[0].count,
+  ).toBe(0);
+});
