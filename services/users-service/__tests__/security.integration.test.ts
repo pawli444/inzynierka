@@ -102,7 +102,7 @@ async function latestReset() {
     payload = envelope.payload as Prisma.JsonObject;
   return { event, token: decryptResetToken(payload.encryptedToken as string, config.serviceToken) };
 }
-it('rejects common passwords and fails closed when login protection loses Redis', async () => {
+it('rejects common passwords and fails closed when login or registration protection loses Redis', async () => {
   await request(app)
     .post('/api/v1/auth/register')
     .send({ email: `weak-${email}`, password: 'Password123', firstName: 'Jan', lastName: 'Test' })
@@ -115,6 +115,12 @@ it('rejects common passwords and fails closed when login protection loses Redis'
   const router = await createAuthRouter(db, config, logger, createLoginProtection(offline));
   const offlineApp = createUsersApp({ config, authRouter: router, logger });
   await request(offlineApp).post('/api/v1/auth/login').send({ email, password }).expect(503);
+  const registrationEmail = `offline-${email}`;
+  await request(offlineApp)
+    .post('/api/v1/auth/register')
+    .send({ email: registrationEmail, password, firstName: 'Jan', lastName: 'Test' })
+    .expect(503);
+  expect(await db.user.findUnique({ where: { email: registrationEmail } })).toBeNull();
 });
 it('limits the sixth login attempt and supplies Retry-After; success resets the window', async () => {
   for (let i = 0; i < 5; i++) await login('WrongPassword!').expect(401);

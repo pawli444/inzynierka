@@ -106,16 +106,21 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 **Etykiety:** `security` `P0` · **Estymata:** 4 h · **Zależności:** I-017, I-049
 
 **Zadania:**
-- [ ] Weryfikacja limitów na wszystkich wrażliwych trasach (wg tabeli w [06-bezpieczenstwo.md](../06-bezpieczenstwo.md))
-- [ ] Licznik w **Redis** (nie w pamięci procesu) — działa przy wielu instancjach
-- [ ] Nagłówki `RateLimit-*` i `Retry-After`
-- [ ] Test: czy limit nie jest omijalny przez zmianę nagłówka `X-Forwarded-For`
-- [ ] Osobne limity dla operacji kosztownych (generowanie planu, czat AI)
+- [x] Weryfikacja limitów na wszystkich wrażliwych trasach (wg tabeli w [06-bezpieczenstwo.md](../06-bezpieczenstwo.md))
+- [x] Licznik w **Redis** (nie w pamięci procesu) — działa przy wielu instancjach
+- [x] Nagłówki `RateLimit-*` i `Retry-After`
+- [x] Test: czy limit nie jest omijalny przez zmianę nagłówka `X-Forwarded-For`
+- [x] Osobne limity dla operacji kosztownych (generowanie planu, czat AI)
 
 **Kryteria akceptacji:**
-- [ ] Test automatyczny dla każdego limitu
-- [ ] Podmiana `X-Forwarded-For` nie omija limitu
-- [ ] Restart serwisu nie resetuje liczników (są w Redis)
+- [x] Test automatyczny dla każdego limitu
+- [x] Podmiana `X-Forwarded-For` nie omija limitu
+- [x] Restart serwisu nie resetuje liczników (są w Redis)
+
+> Wspólne liczniki, nagłówki, podszywanie się pod IP, współbieżność i odtworzenie
+> instancji potwierdzono na rzeczywistym Redisie. Dodano brakujący limit rejestracji.
+> Tryb awaryjny z I-047 i granice gwarancji opisuje
+> [security/rate-limiting-audit.md](../../security/rate-limiting-audit.md).
 
 ---
 

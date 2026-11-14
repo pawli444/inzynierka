@@ -101,7 +101,15 @@ app.disable('x-powered-by');
 | `POST /auth/register` | 3 / godz. na IP |
 | `POST /auth/password-reset/request` | 3 / godz. na e-mail |
 | `POST /meal-plans/generate` | 10 / godz. na użytkownika (kosztowne obliczeniowo!) |
-| `POST /ai/conversations/:id/messages` | 20 / godz. na użytkownika (koszt API + nadużycia) |
+| `POST /ai/conversations/:id/messages` + opis narracyjny planu | Wspólnie 20 / godz. na użytkownika (koszt API + nadużycia) |
+| `POST /payments/checkout` | 10 / godz. na użytkownika |
+
+Przy dostępnym Redisie liczniki są wspólne dla instancji i przeżywają restart
+procesu aplikacji. Wcześniej przyjęty w I-047 fallback gatewaya, generowania
+i AI podczas awarii Redisa działa tylko w pamięci pojedynczej instancji; nie
+zapewnia wtedy wspólnego ani trwałego limitu. Operacje kont i Checkout zwracają
+503, jeśli ich licznik Redis jest niedostępny. Dowody i zakres:
+[rate-limiting-audit.md](../security/rate-limiting-audit.md).
 
 ### Walidacja wejścia
 

@@ -152,6 +152,7 @@ export async function createAuthRouter(
     body('firstName').isString().bail().trim().isLength({ min: 1, max: 100 }),
     body('lastName').isString().bail().trim().isLength({ min: 1, max: 100 }),
     validate,
+    protection?.registrationLimit ?? noLimit,
     asyncRoute(async (req, res) => {
       const passwordHash = await bcrypt.hash(req.body.password, config.bcryptRounds);
       const user = await db.$transaction(async (tx) => {

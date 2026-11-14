@@ -32,7 +32,8 @@ teraz zdarzenie trafia do trwałego outboxu i następnie Redis Streams.
 
 1. `POST /api/v1/auth/register` przyjmuje email, password, firstName, lastName.
    Zwraca 201 z publicznym użytkownikiem, bez zalogowania. Email jest przycinany
-   i sprowadzany do małych liter. Rola z wejścia jest ignorowana (konto CLIENT).
+   i sprowadzany do małych liter. Nieznane pola (np. role) zwracają 400; konto ma
+   rolę CLIENT. Rejestracja ma limit 3 prób/godzinę na IP w Redis (I-114).
 2. Hasło ma minimum 10 znaków i maksimum 72 bajty UTF-8. Bcrypt ma domyślnie
    koszt 12; BCRYPT_ROUNDS dopuszcza 12–16. Błąd walidacji nie zwraca hasła.
 3. Zapis użytkownika i pełnej koperty `user.registered` jest jedną transakcją.

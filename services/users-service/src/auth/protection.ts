@@ -26,6 +26,13 @@ export function loginKey(req: Request): string {
 export function createLoginProtection(redis: Redis) {
   const prefix = 'users-login';
   return {
+    registrationLimit: createRedisRateLimiter({
+      redis,
+      max: 3,
+      windowMs: 3600000,
+      keyPrefix: 'users-register',
+      keyGenerator: (req) => req.ip ?? req.socket.remoteAddress ?? 'unknown',
+    }),
     middleware: createRedisRateLimiter({
       redis,
       max: 5,
