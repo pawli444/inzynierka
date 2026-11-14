@@ -56,7 +56,8 @@
     "audit:passwords": "node --import tsx scripts/audit-password-costs.ts",
     "audit:validation": "node --import tsx scripts/audit-access-routes.ts --mutations",
     "security:zap": "node --import tsx scripts/zap-baseline.ts",
-    "security:zap:smoke": "node --import tsx scripts/zap-smoke.ts"
+    "security:zap:smoke": "node --import tsx scripts/zap-smoke.ts",
+    "audit:openapi": "node --import tsx scripts/audit-openapi.ts"
   },
   "workspaces": [
     "services/*",

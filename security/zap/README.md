@@ -66,6 +66,32 @@ TypeScript, ESLint oraz rzeczywiste uruchomienie obrazu ZAP. Raporty zachowano
 w oryginalnym formacie skanera; etap publikacji usuwa jawne poświadczenia.
 Nie znaleziono w nich wzorca JWT.
 
+## Kontrola kompletności OpenAPI
+
+Spis [api-route-inventory.json](api-route-inventory.json) zawiera 64 jawnie
+zadeklarowane operacje zewnętrznego API, także wymagające JWT. Powstał z AST
+routerów; nie obejmuje tras internal ani health. To inwentarz, nie specyfikacja
+OpenAPI ani dowód wykonania skanu.
+
+Po przygotowaniu specyfikacji uruchom:
+
+```bash
+npm run audit:openapi -- sciezka/do/openapi.json
+```
+
+Narzędzie porównuje metodę i ścieżkę, zamieniając `:id` na `{id}`. Wypisuje
+brakujące i nadmiarowe operacje. Kod 0 oznacza zgodność spisu, 1 rozbieżności,
+2 błędny/niedostępny dokument. Wymaga JSON OpenAPI 3.0/3.1 z rozwiniętymi
+referencjami Path Item i opisanymi odpowiedziami operacji. Nie zastępuje pełnej
+walidacji schematów żądań/odpowiedzi ani nie uruchamia skanowania.
+Logout także musi być udokumentowany; wykluczenie go ze skanu to osobna zasada.
+
+Spis można odtworzyć bez bannerów npm:
+
+```bash
+node --import tsx scripts/audit-openapi.ts --inventory > security/zap/api-route-inventory.json
+```
+
 ## Co pozostaje otwarte w I-115
 
 - Pełna specyfikacja OpenAPI i import wszystkich tras; obecnie brak jej w repo.

@@ -1,0 +1,386 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/v1/delivery/preferences",
+    "file": "services/delivery-service/src/app.ts",
+    "line": 57
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/delivery/preferences",
+    "file": "services/delivery-service/src/app.ts",
+    "line": 69
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/deliveries",
+    "file": "services/delivery-service/src/routes-api.ts",
+    "line": 61
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/routes/generate",
+    "file": "services/delivery-service/src/routes-api.ts",
+    "line": 75
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/routes/{id}",
+    "file": "services/delivery-service/src/routes-api.ts",
+    "line": 168
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/routes/{id}/start",
+    "file": "services/delivery-service/src/routes-api.ts",
+    "line": 177
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/routes/{id}/stops/{stopId}/complete",
+    "file": "services/delivery-service/src/routes-api.ts",
+    "line": 191
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/routes/today",
+    "file": "services/delivery-service/src/routes-api.ts",
+    "line": 135
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/meals",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 115
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/meals",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 233
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/meals/{id}",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 263
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/meals/{id}",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 242
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/meals/{id}/availability",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 251
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/meals/availability",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 209
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/meals/dictionaries",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 145
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/meals/import",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 191
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/meals/import/preview",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 177
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 338
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals/{id}",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 404
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals/allergens",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 280
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals/categories",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 273
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals/search",
+    "file": "services/menu-service/src/menu/routes.ts",
+    "line": 288
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/notifications",
+    "file": "services/notifications-service/src/app.ts",
+    "line": 116
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/notifications/{id}/retry",
+    "file": "services/notifications-service/src/app.ts",
+    "line": 156
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/orders/{id}/status",
+    "file": "services/orders-service/src/app.ts",
+    "line": 173
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "file": "services/orders-service/src/app.ts",
+    "line": 104
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "file": "services/orders-service/src/app.ts",
+    "line": 129
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/orders/{id}",
+    "file": "services/orders-service/src/app.ts",
+    "line": 121
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/orders/{id}/history",
+    "file": "services/orders-service/src/app.ts",
+    "line": 152
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/payments",
+    "file": "services/payments-service/src/app.ts",
+    "line": 116
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/payments/{orderId}",
+    "file": "services/payments-service/src/app.ts",
+    "line": 133
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payments/checkout",
+    "file": "services/payments-service/src/app.ts",
+    "line": 143
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payments/webhook",
+    "file": "services/payments-service/src/app.ts",
+    "line": 57
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/conversations",
+    "file": "services/recommendations-service/src/ai/routes.ts",
+    "line": 78
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ai/conversations",
+    "file": "services/recommendations-service/src/ai/routes.ts",
+    "line": 51
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/conversations/{id}",
+    "file": "services/recommendations-service/src/ai/routes.ts",
+    "line": 96
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ai/conversations/{id}/messages",
+    "file": "services/recommendations-service/src/ai/routes.ts",
+    "line": 108
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/disclosure",
+    "file": "services/recommendations-service/src/ai/routes.ts",
+    "line": 48
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meal-plans",
+    "file": "services/recommendations-service/src/app.ts",
+    "line": 141
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/meal-plans/{id}",
+    "file": "services/recommendations-service/src/app.ts",
+    "line": 171
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meal-plans/{id}",
+    "file": "services/recommendations-service/src/app.ts",
+    "line": 165
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/meal-plans/{id}/accept",
+    "file": "services/recommendations-service/src/app.ts",
+    "line": 179
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meal-plans/{id}/explanation",
+    "file": "services/recommendations-service/src/app.ts",
+    "line": 193
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meal-plans/current",
+    "file": "services/recommendations-service/src/app.ts",
+    "line": 87
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/meal-plans/generate",
+    "file": "services/recommendations-service/src/app.ts",
+    "line": 109
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/password-reset/confirm",
+    "file": "services/users-service/src/auth/passwords.ts",
+    "line": 78
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/password-reset/request",
+    "file": "services/users-service/src/auth/passwords.ts",
+    "line": 35
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/users/me/password",
+    "file": "services/users-service/src/auth/passwords.ts",
+    "line": 119
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "file": "services/users-service/src/auth/routes.ts",
+    "line": 191
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "file": "services/users-service/src/auth/routes.ts",
+    "line": 264
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "file": "services/users-service/src/auth/routes.ts",
+    "line": 107
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "file": "services/users-service/src/auth/routes.ts",
+    "line": 146
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "file": "services/users-service/src/auth/routes.ts",
+    "line": 277
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 389
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/users/{id}",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 420
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/addresses",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 283
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/addresses",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 295
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/users/me/addresses/{id}",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 359
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/users/me/addresses/{id}",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 295
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/profile",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 201
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/users/me/profile",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 123
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/profile",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 123
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/profile/config",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 113
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/users/me/restrictions",
+    "file": "services/users-service/src/nutrition/routes.ts",
+    "line": 207
+  }
+]
