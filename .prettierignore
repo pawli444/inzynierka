@@ -9,3 +9,5 @@ benchmarks/report/
 benchmarks/tuning/runs/
 
 **/generated/**
+
+security/zap/reports/

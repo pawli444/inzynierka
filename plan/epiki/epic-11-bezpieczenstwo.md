@@ -134,17 +134,23 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 - [ ] Skan pasywny (`zap-baseline.py`) w CI przy każdym PR
 - [ ] **Skan aktywny z uwierzytelnieniem** — konfiguracja kontekstu ZAP z tokenem JWT
   (bez tego skan sprawdzi tylko strony publiczne i nic nie znajdzie)
-- [ ] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu
+- [x] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu — lokalny baseline; integracja z aktywnym skanem pozostaje otwarta
 - [ ] Import definicji OpenAPI do ZAP (pełne pokrycie endpointów)
 - [ ] **Raport przed poprawkami** → naprawa → **raport po poprawkach**
 - [ ] Uzasadnienie każdego pozostałego alertu Medium (fałszywy alarm / akceptowane ryzyko)
-- [ ] Zapis raportów HTML w `security/`
+- [x] Zapis raportów HTML w `security/` — pierwszy lokalny smoke scan, nie raport końcowy
 
 **Kryteria akceptacji:**
 - [ ] Skan aktywny obejmuje endpointy chronione (widoczne w drzewie ZAP)
 - [ ] Zero alertów High/Critical w raporcie końcowym
 - [ ] Porównanie przed/po z liczbą alertów per kategoria
 - [ ] Skan pasywny działa w CI i blokuje PR przy nowym alercie High
+
+> I-115 pozostaje częściowe. Działa lokalny baseline z logowaniem, pozytywnym
+> odczytem chronionej trasy i raportami HTML/JSON. Nie wykonano pełnego skanu
+> aktywnego, importu OpenAPI ani porównania przed/po. CI pozostaje wyłączone
+> zgodnie z decyzją użytkownika. Zakres i instrukcja:
+> [security/zap/README.md](../../security/zap/README.md).
 
 ---
 

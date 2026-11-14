@@ -1,0 +1,85 @@
+# I-115 — lokalny OWASP ZAP (częściowe)
+
+Działa lokalny skan pasywny z przypiętym obrazem Dockera i zapisem raportów
+HTML/JSON. Skaner może zalogować konto testowe i wysłać JWT wyłącznie do dokładnie
+tego samego originu. Pozytywny odczyt `/api/v1/users/me` jest sprawdzany przed
+skanem oraz osobno przez ZAP; `discovery.json` przechowuje ścieżki i statusy.
+To potwierdza dostęp do chronionej trasy, bez deklarowania pełnego pokrycia API.
+
+## Uruchomienie powtarzalnego smoke testu
+
+Wymagane Linux, Docker i zależności Node projektu. Pobierz przypięty obraz:
+
+```bash
+docker pull ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+docker compose -f docker-compose.test.yml up -d --wait
+npm run db:generate --workspace=@nutriplan/users-service
+npm run db:migrate:users:test
+npm run security:zap:smoke
+docker compose -f docker-compose.test.yml down
+```
+
+Skrypt tworzy syntetyczne konto, uruchamia rzeczywisty users-service i gateway
+na losowych portach lokalnych, loguje się przez HTTP i skanuje `/health` oraz
+`/api/v1/users/me`. Pozostałe usługi nie są uruchamiane ani badane; ich cele health
+w gatewayu wskazują fixture users-service. Używa wyłącznie lokalnego
+TEST_DATABASE_URL z nazwą bazy kończącą się `_test`, nigdy DATABASE_URL ani `.env`.
+Domyślne zależności to PostgreSQL 5433 i Redis 6380 z Compose testowego.
+Po zakończeniu usuwa konto, sesję, własne klucze Redis i zamyka serwery.
+Ostatnie polecenie Compose zatrzymuje zależności; nie uruchamiaj go na wspólnej,
+aktualnie używanej przez inne testy instancji.
+
+## Własny lokalny cel
+
+Uruchom lokalne API i ustaw NUTRIPLAN_ZAP_TARGET na jego origin HTTP
+(domyślnie `http://127.0.0.1:8080`). `make zap` lub `npm run security:zap`
+wykona skan `/health` bez logowania. Wariant chroniony:
+
+```bash
+npm run security:zap -- --authenticated
+```
+
+W swoim środowisku ustaw NUTRIPLAN_ZAP_EMAIL i NUTRIPLAN_ZAP_PASSWORD dla konta
+**testowego** albo sam NUTRIPLAN_ZAP_TOKEN. Nie zapisuj tych wartości w Git.
+Token nie trafia do argumentów procesu, stdout ani zapisanych raportów.
+NUTRIPLAN_ZAP_OUTPUT wskazuje nowy katalog wynikowy; istniejący nie zostanie
+nadpisany. Domyślnie raporty trafiają do `security/zap/reports/<czas>`.
+Runner przyjmuje tylko lokalny origin, bez credentials, ścieżki ani query.
+
+Hook wysyła tylko GET na jawne ścieżki, blokuje odkrywanie tras auth, wyłącza
+wysyłanie formularzy i nie uruchamia aktywnych reguł atakujących. Obraz ma limit
+2 GiB i 2 CPU; po 5 minutach runner zatrzymuje kontener. Kod zakończenia:
+0 — ukończono bez High, 1 — znaleziono High, 3 — brak kompletnego wyniku/błąd.
+Low/Medium pozostają w raportach do przeglądu. Nie są ignorowane przez konfigurację.
+
+## Pierwszy wykonany skan
+
+Raport z 14 listopada 2026 jest w
+[reports/smoke-2026-11-14T14-33-44.256Z/report.html](reports/smoke-2026-11-14T14-33-44.256Z/report.html),
+a zakres i statusy w towarzyszących summary.json oraz discovery.json.
+Oba GET-y dały 200. ZAP zgłosił zero High, Medium i Low oraz jeden informacyjny
+alert 10049 „Non-Storable Content”, związany z odpowiedziami, których nie należy
+cache'ować. Nie wymaga usuwania ochrony danych konta.
+
+Weryfikacja runnera: 19 testów ograniczania celu/ścieżek i bramki raportu,
+TypeScript, ESLint oraz rzeczywiste uruchomienie obrazu ZAP. Raporty zachowano
+w oryginalnym formacie skanera; etap publikacji usuwa jawne poświadczenia.
+Nie znaleziono w nich wzorca JWT.
+
+## Co pozostaje otwarte w I-115
+
+- Pełna specyfikacja OpenAPI i import wszystkich tras; obecnie brak jej w repo.
+  Nie oznaczono I-133 jako zrealizowanego.
+- Izolowane środowisko całej aplikacji z danymi dla CLIENT, ADMIN i COURIER
+  oraz kontrolowanymi integracjami Stripe/AI/ORS.
+- Skan aktywny chronionych operacji, uwzględniający limity żądań, czas ważności
+  tokenów i rzeczywiste efekty modyfikacji danych.
+- Raport przed poprawkami i po poprawkach, porównanie oraz przegląd wszystkich
+  pozostałych Medium. Pierwszy smoke test nie zastępuje takich raportów.
+- Automatyczny skan PR i blokowanie merge. Workflow GitHub pozostają wyłączone
+  zgodnie z decyzją użytkownika; ten kod ich nie reaktywuje.
+
+Źródła konfiguracji: oficjalny
+[ZAP Baseline Scan](https://www.zaproxy.org/docs/docker/baseline-scan/),
+[Scan Hooks](https://www.zaproxy.org/docs/docker/scan-hooks/) i
+[API Scan](https://www.zaproxy.org/docs/docker/api-scan/).

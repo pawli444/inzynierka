@@ -33,8 +33,8 @@ bench: ## Run optimizer benchmarks (implemented with EPIC-04)
 load: ## Run k6 load scenarios (implemented with EPIC-12)
 	@echo "Load scenarios are added in EPIC-12."
 
-zap: ## Run the security scan (implemented with EPIC-11)
-	@echo "The ZAP runner is added in EPIC-11."
+zap: ## Run a local passive ZAP baseline (start the local API first)
+	npm run security:zap
 
 wait: ## Wait for the local gateway health endpoint
 	./scripts/wait-for-healthy.sh http://localhost:$${GATEWAY_PORT:-8080}/health
