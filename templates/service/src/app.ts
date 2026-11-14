@@ -3,6 +3,7 @@ import type { Express } from 'express';
 import type { Logger } from 'pino';
 import {
   apiSecurityHeaders,
+  validateRequestData,
   apiCors,
   createErrorHandler,
   createLogger,
@@ -27,6 +28,7 @@ export function createServiceApp({
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
   app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
+  app.use(validateRequestData);
 
   app.get('/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });

@@ -4,6 +4,7 @@ import { timingSafeEqual } from 'node:crypto';
 import type Redis from 'ioredis';
 import {
   apiSecurityHeaders,
+  validateRequestData,
   apiCors,
   authenticate,
   createErrorHandler,
@@ -71,6 +72,7 @@ export function createPaymentsApp({
     }),
   );
   app.use(express.json({ limit: '100kb' }));
+  app.use(validateRequestData);
   const requireService: RequestHandler = (req, _res, next) => {
     const token = req.get('X-Service-Token') ?? '';
     if (

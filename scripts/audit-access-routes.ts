@@ -50,7 +50,7 @@ async function sources(directory: string): Promise<string[]> {
   }
   return files;
 }
-export async function inventoryResourceRoutes(root = rootDirectory): Promise<ResourceRoute[]> {
+export async function inventoryHttpRoutes(root = rootDirectory): Promise<ResourceRoute[]> {
   const routes: ResourceRoute[] = [];
   for (const file of (await sources(join(root, 'services'))).sort()) {
     const source = ts.createSourceFile(
@@ -97,8 +97,7 @@ export async function inventoryResourceRoutes(root = rootDirectory): Promise<Res
           if (
             typeof method === 'string' &&
             ['get', 'post', 'patch', 'put', 'delete'].includes(method) &&
-            typeof path === 'string' &&
-            path.includes('/:')
+            typeof path === 'string'
           ) {
             routes.push({
               method: method.toUpperCase(),
@@ -117,5 +116,15 @@ export async function inventoryResourceRoutes(root = rootDirectory): Promise<Res
     `${a.file}:${a.path}:${a.method}`.localeCompare(`${b.file}:${b.path}:${b.method}`),
   );
 }
+export async function inventoryResourceRoutes(root = rootDirectory) {
+  return (await inventoryHttpRoutes(root)).filter((route) => route.path.includes('/:'));
+}
+export async function inventoryModifyingRoutes(root = rootDirectory) {
+  return (await inventoryHttpRoutes(root)).filter((route) =>
+    ['POST', 'PATCH', 'PUT', 'DELETE'].includes(route.method),
+  );
+}
+if (process.argv.includes('--mutations'))
+  console.log(JSON.stringify(await inventoryModifyingRoutes(), null, 2));
 if (process.argv.includes('--print'))
   console.log(JSON.stringify(await inventoryResourceRoutes(), null, 2));

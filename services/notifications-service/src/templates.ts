@@ -2,7 +2,13 @@ import Handlebars from 'handlebars';
 import { z } from 'zod';
 
 const name = z.string().min(1).max(200);
-const link = z.url().refine((value) => ['http:', 'https:'].includes(new URL(value).protocol));
+const link = z.url().refine((value) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+});
 const base = z.object({ firstName: name.default('Użytkowniku') }).strict();
 const order = base.extend({ orderId: z.uuid() });
 const paid = order.extend({ amount: z.number().int().nonnegative(), currency: z.literal('PLN') });

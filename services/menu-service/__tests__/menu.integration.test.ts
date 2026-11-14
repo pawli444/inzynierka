@@ -477,3 +477,61 @@ describe('public and internal menu API', () => {
     expect(after.body.meals).toEqual([]);
   });
 });
+
+it('stores hostile-looking text as inert values and rejects invalid writes without partial effects', async () => {
+  await createFixture();
+  const name = "' OR 1=1-- <script>alert(1)</script> 🥗";
+  const created = await request(app)
+    .post('/api/v1/admin/meals')
+    .auth(adminToken, { type: 'bearer' })
+    .send({ ...mealBody, slug: 'audit-literal-text', name })
+    .expect(201);
+  const id = created.body.data.id;
+  expect(created.body.data.name).toBe(name);
+  const search = await request(app).get('/api/v1/meals').query({ q: "' OR 1=1--" }).expect(200);
+  expect(search.body.data.map((meal: { id: string }) => meal.id)).toEqual([id]);
+  const before = await db.meal.findUniqueOrThrow({ where: { id } }),
+    events = await db.outboxEvent.count();
+  for (const change of [
+    { role: 'ADMIN' },
+    { pricePln: -1 },
+    { pricePln: 1.5 },
+    { imageUrl: 'not-a-url' },
+    { imageUrl: 'javascript:alert(1)' },
+    { sourceUrl: 'file:///etc/passwd' },
+    { name: 'nul\0name' },
+  ])
+    await request(app)
+      .patch(`/api/v1/admin/meals/${id}`)
+      .auth(adminToken, { type: 'bearer' })
+      .send(change)
+      .expect(400);
+  expect(await db.meal.findUniqueOrThrow({ where: { id } })).toEqual(before);
+  expect(await db.outboxEvent.count()).toBe(events);
+  expect(await db.meal.count()).toBe(2);
+});
+
+it('rejects ambiguous CSV headers and reports invalid row values without inserting meals', async () => {
+  const post = (csv: string) =>
+    request(app)
+      .post('/api/v1/admin/meals/import')
+      .auth(adminToken, { type: 'bearer' })
+      .send({ csv });
+  const header =
+    'name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients,isAvailable';
+  const row =
+    'Audited meal,A complete valid meal description,LUNCH,1500,250,200,25,25,0,integration-base:250,true';
+  await post(header + ',name\n' + row + ',duplicate').expect(400);
+  await post(header + ',unknown\n' + row + ',value').expect(400);
+  await post(header + '\n' + Array(501).fill(row).join('\n')).expect(400);
+  for (const invalid of [
+    row.replace('1500', '1e999'),
+    row.replace('1500', ''),
+    row.replace(',true', ',banana'),
+  ]) {
+    const response = await post(header + '\n' + invalid).expect(200);
+    expect(response.body).toMatchObject({ imported: 0, failed: 1 });
+  }
+  expect(await db.meal.count()).toBe(0);
+  expect(await db.outboxEvent.count()).toBe(0);
+});

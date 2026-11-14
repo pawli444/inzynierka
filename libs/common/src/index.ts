@@ -50,3 +50,5 @@ export {
   ACCESS_TOKEN_AUDIENCE,
   ACCESS_TOKEN_TTL_SECONDS,
 } from './security/access-token.ts';
+
+export { allowBodyFields, validateRequestData, verifyUtf8 } from './security/input.ts';

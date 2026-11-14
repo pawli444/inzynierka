@@ -4,6 +4,7 @@ import { Router, type CookieOptions, type Request, type RequestHandler } from 'e
 import { body, validationResult } from 'express-validator';
 import {
   authenticate,
+  allowBodyFields,
   issueAccessToken,
   createLogger,
   ForbiddenError,
@@ -105,6 +106,7 @@ export async function createAuthRouter(
   };
   router.post(
     '/api/v1/auth/refresh',
+    allowBodyFields(),
     originGuard,
     asyncRoute(async (req, res) => {
       const rawToken = cookie(req, 'refresh_token');
@@ -143,6 +145,7 @@ export async function createAuthRouter(
   );
   router.post(
     '/api/v1/auth/register',
+    allowBodyFields('email', 'password', 'firstName', 'lastName'),
     originGuard,
     body('email').isString().bail().trim().isLength({ max: 254 }).isEmail().toLowerCase(),
     body('password').isString().bail().isLength({ min: 10 }).custom(isAcceptablePassword),
@@ -186,6 +189,7 @@ export async function createAuthRouter(
   );
   router.post(
     '/api/v1/auth/login',
+    allowBodyFields('email', 'password'),
     originGuard,
     body('email').isString().bail().trim().isLength({ max: 254 }).isEmail().toLowerCase(),
     body('password')
@@ -258,6 +262,7 @@ export async function createAuthRouter(
   );
   router.post(
     '/api/v1/auth/logout',
+    allowBodyFields(),
     originGuard,
     asyncRoute(async (req, res) => {
       const rawToken = cookie(req, 'refresh_token');

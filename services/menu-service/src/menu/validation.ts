@@ -18,7 +18,7 @@ const nutritionShape = {
   fiberG: z.number().finite().min(0).max(999.99).nullable().optional(),
 };
 
-const ingredientAmountSchema = z.object({
+const ingredientAmountSchema = z.strictObject({
   code: z
     .string()
     .trim()
@@ -28,7 +28,19 @@ const ingredientAmountSchema = z.object({
   amountG: z.number().finite().positive().max(10_000),
 });
 
-const baseMealSchema = z.object({
+const httpUrl = z
+  .url()
+  .max(2000)
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  }, 'Use an HTTP(S) URL without credentials');
+
+const baseMealSchema = z.strictObject({
   slug: z
     .string()
     .trim()
@@ -42,7 +54,7 @@ const baseMealSchema = z.object({
   pricePln: z.number().int().positive().max(1_000_000),
   weightG: z.number().int().positive().max(10_000),
   ...nutritionShape,
-  imageUrl: z.url().max(2_000).nullable().optional(),
+  imageUrl: httpUrl.nullable().optional(),
   prepTimeMin: z
     .number()
     .int()
@@ -54,7 +66,7 @@ const baseMealSchema = z.object({
   allergenCodes: z.array(z.enum(ALLERGENS)).max(ALLERGENS.length).default([]),
   ingredients: z.array(ingredientAmountSchema).min(1).max(100),
   source: z.string().trim().max(200).nullable().optional(),
-  sourceUrl: z.url().max(2_000).nullable().optional(),
+  sourceUrl: httpUrl.nullable().optional(),
   isAvailable: z.boolean().optional(),
 });
 

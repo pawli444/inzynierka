@@ -1,0 +1,302 @@
+{
+  "date": "2026-11-14",
+  "routes": [
+    {
+      "method": "PATCH",
+      "path": "/api/v1/delivery/preferences",
+      "file": "services/delivery-service/src/app.ts",
+      "line": 69,
+      "validation": "strict window/generation DTO or empty route action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/routes/generate",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 75,
+      "validation": "strict window/generation DTO or empty route action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/routes/:id/start",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 177,
+      "validation": "strict window/generation DTO or empty route action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/routes/:id/stops/:stopId/complete",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 191,
+      "validation": "strict window/generation DTO or empty route action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/meals",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 233,
+      "validation": "strict Zod DTO (including ingredients) or strict CSV wrapper/header/row validation",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/meals/:id",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 263,
+      "validation": "strict Zod DTO (including ingredients) or strict CSV wrapper/header/row validation",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/:id",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 242,
+      "validation": "strict Zod DTO (including ingredients) or strict CSV wrapper/header/row validation",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/:id/availability",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 251,
+      "validation": "strict Zod DTO (including ingredients) or strict CSV wrapper/header/row validation",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/availability",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 209,
+      "validation": "strict Zod DTO (including ingredients) or strict CSV wrapper/header/row validation",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/meals/import",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 191,
+      "validation": "strict Zod DTO (including ingredients) or strict CSV wrapper/header/row validation",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/meals/import/preview",
+      "file": "services/menu-service/src/menu/routes.ts",
+      "line": 177,
+      "validation": "strict Zod DTO (including ingredients) or strict CSV wrapper/header/row validation",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/notifications/:id/retry",
+      "file": "services/notifications-service/src/app.ts",
+      "line": 156,
+      "validation": "strict notification/template DTO or empty retry body",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/internal/notifications",
+      "file": "services/notifications-service/src/app.ts",
+      "line": 82,
+      "validation": "strict notification/template DTO or empty retry body",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/orders/:id/status",
+      "file": "services/orders-service/src/app.ts",
+      "line": 173,
+      "validation": "strict Zod checkout/status DTO",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "file": "services/orders-service/src/app.ts",
+      "line": 129,
+      "validation": "strict Zod checkout/status DTO",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/checkout",
+      "file": "services/payments-service/src/app.ts",
+      "line": 143,
+      "validation": "strict Zod checkout/status DTO",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/webhook",
+      "file": "services/payments-service/src/app.ts",
+      "line": 57,
+      "validation": "verifyWebhook: raw body, Stripe signature, supported event reconciliation",
+      "exception": "Authenticated external protocol; provider fields are not a user DTO whitelist",
+      "evidence": "services/payments-service/__tests__/checkout.integration.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ai/conversations",
+      "file": "services/recommendations-service/src/ai/routes.ts",
+      "line": 51,
+      "validation": "strict plan/chat DTO or empty accept/delete action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ai/conversations/:id/messages",
+      "file": "services/recommendations-service/src/ai/routes.ts",
+      "line": 108,
+      "validation": "strict plan/chat DTO or empty accept/delete action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/meal-plans/:id",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 171,
+      "validation": "strict plan/chat DTO or empty accept/delete action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/meal-plans/:id/accept",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 179,
+      "validation": "strict plan/chat DTO or empty accept/delete action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/meal-plans/generate",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 109,
+      "validation": "strict plan/chat DTO or empty accept/delete action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/internal/meal-plans/:id/validate-order",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 93,
+      "validation": "strict plan/chat DTO or empty accept/delete action",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password-reset/confirm",
+      "file": "services/users-service/src/auth/passwords.ts",
+      "line": 78,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password-reset/request",
+      "file": "services/users-service/src/auth/passwords.ts",
+      "line": 35,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/password",
+      "file": "services/users-service/src/auth/passwords.ts",
+      "line": 119,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "file": "services/users-service/src/auth/routes.ts",
+      "line": 190,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "file": "services/users-service/src/auth/routes.ts",
+      "line": 263,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "file": "services/users-service/src/auth/routes.ts",
+      "line": 107,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "file": "services/users-service/src/auth/routes.ts",
+      "line": 146,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/:id",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 420,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/me/addresses",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 295,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/me/addresses/:id",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 359,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/addresses/:id",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 295,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/profile",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 123,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/me/profile",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 123,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/me/restrictions",
+      "file": "services/users-service/src/nutrition/routes.ts",
+      "line": 207,
+      "validation": "allowBodyFields + express-validator; nested restriction keys checked",
+      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    }
+  ]
+}

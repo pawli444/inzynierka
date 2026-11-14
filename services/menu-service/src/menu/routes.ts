@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { timingSafeEqual } from 'node:crypto';
 import { Router, type Request, type RequestHandler, type Response } from 'express';
 import type Redis from 'ioredis';
@@ -7,6 +8,7 @@ import {
   UnauthorizedError,
   ValidationError,
   authenticate,
+  allowBodyFields,
   requireRole,
 } from '@nutriplan/common';
 import { ALLERGENS, DIET_TYPES } from '@nutriplan/contracts';
@@ -175,7 +177,12 @@ export function createMenuRouter({
   router.post(
     '/api/v1/admin/meals/import/preview',
     asyncHandler(async (req, res) => {
-      const csv = req.body?.csv;
+      const input = z
+        .object({ csv: z.string().trim().min(1) })
+        .strict()
+        .safeParse(req.body);
+      if (!input.success) throw new ValidationError('Podaj wyłącznie treść CSV.');
+      const csv = input.data.csv;
       if (typeof csv !== 'string' || !csv.trim()) throw new ValidationError('Podaj plik CSV.');
       res.json(await previewMealsCsv(db, csv));
     }),
@@ -184,7 +191,12 @@ export function createMenuRouter({
   router.post(
     '/api/v1/admin/meals/import',
     asyncHandler(async (req, res) => {
-      const csv = typeof req.body === 'string' ? req.body : (req.body as { csv?: unknown })?.csv;
+      const input = z
+        .union([z.string().min(1), z.object({ csv: z.string().min(1) }).strict()])
+        .safeParse(req.body);
+      if (!input.success)
+        throw new ValidationError('Podaj CSV jako text/csv lub obiekt zawierający wyłącznie csv.');
+      const csv = typeof input.data === 'string' ? input.data : input.data.csv;
       if (typeof csv !== 'string' || !csv.trim()) {
         throw new ValidationError('Send CSV as text/csv or as a JSON { csv } string');
       }
@@ -197,16 +209,14 @@ export function createMenuRouter({
   router.patch(
     '/api/v1/admin/meals/availability',
     asyncHandler(async (req, res) => {
-      const body = req.body as { ids?: unknown; isAvailable?: unknown };
-      if (
-        !Array.isArray(body.ids) ||
-        body.ids.length === 0 ||
-        body.ids.some((id) => typeof id !== 'string') ||
-        typeof body.isAvailable !== 'boolean'
-      ) {
-        throw new ValidationError('ids must be a non-empty string array and isAvailable a boolean');
-      }
-      const ids = [...new Set(body.ids as string[])];
+      const parsed = z
+        .object({ ids: z.array(z.uuid()).min(1).max(500), isAvailable: z.boolean() })
+        .strict()
+        .safeParse(req.body);
+      if (!parsed.success)
+        throw new ValidationError('Podaj 1–500 identyfikatorów UUID i isAvailable.');
+      const body = parsed.data,
+        ids = [...new Set(body.ids)];
       const result = await db.$transaction(async (tx) => {
         const found = await tx.meal.count({ where: { id: { in: ids } } });
         if (found !== ids.length) throw new NotFoundError('At least one meal was not found');
@@ -241,7 +251,7 @@ export function createMenuRouter({
   router.patch(
     '/api/v1/admin/meals/:id/availability',
     asyncHandler(async (req, res) => {
-      if (typeof req.body?.isAvailable !== 'boolean') {
+      if (!z.object({ isAvailable: z.boolean() }).strict().safeParse(req.body).success) {
         throw new ValidationError('isAvailable must be a boolean');
       }
       const meal = await setMealAvailability(db, req.params.id, req.body.isAvailable);
@@ -252,6 +262,7 @@ export function createMenuRouter({
 
   router.delete(
     '/api/v1/admin/meals/:id',
+    allowBodyFields(),
     asyncHandler(async (req, res) => {
       await softDeleteMeal(db, req.params.id);
       await invalidate(redis, logger);

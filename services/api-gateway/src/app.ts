@@ -6,6 +6,8 @@ import type Redis from 'ioredis';
 import type { Logger } from 'pino';
 import {
   apiSecurityHeaders,
+  validateRequestData,
+  verifyUtf8,
   apiCors,
   authenticate,
   createErrorHandler,
@@ -111,7 +113,11 @@ export function createGatewayApp({
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
   const importParser = express.json({ limit: '1mb' });
-  const csvParser = express.raw({ type: ['text/csv', 'application/csv'], limit: '1mb' });
+  const csvParser = express.raw({
+    type: ['text/csv', 'application/csv'],
+    limit: '1mb',
+    verify: verifyUtf8,
+  });
   const webhookParser = express.raw({ type: () => true, limit: '100kb' });
   const jsonParser = express.json({ limit: config.jsonBodyLimit ?? '100kb' });
   app.use((req, res, next) => {
@@ -130,6 +136,7 @@ export function createGatewayApp({
       return importParser(req, res, next);
     return jsonParser(req, res, next);
   });
+  app.use(validateRequestData);
   app.use((req, res, next) => {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {

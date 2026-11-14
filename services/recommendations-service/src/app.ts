@@ -4,8 +4,10 @@ import { z } from 'zod';
 import type Redis from 'ioredis';
 import {
   apiSecurityHeaders,
+  validateRequestData,
   apiCors,
   authenticate,
+  allowBodyFields,
   requireOwnership,
   createRedisRateLimiter,
   requestIdMiddleware,
@@ -52,6 +54,7 @@ export function createRecommendationsApp({
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
   app.use(express.json({ limit: '100kb' }));
+  app.use(validateRequestData);
   app.use(createAiRouter({ db, config, redis, provider: aiProvider, fetchImpl }));
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -167,6 +170,7 @@ export function createRecommendationsApp({
   );
   app.delete(
     '/api/v1/meal-plans/:id',
+    allowBodyFields(),
     route(async (req, res) => {
       await deleteDraftPlan(db, req.params.id, req.user!.id);
       res.sendStatus(204);
@@ -174,6 +178,7 @@ export function createRecommendationsApp({
   );
   app.patch(
     '/api/v1/meal-plans/:id/accept',
+    allowBodyFields(),
     route(async (req, res) => {
       res.json({ data: await acceptPlan(db, config, req.params.id, req.user!.id, fetchImpl) });
     }),

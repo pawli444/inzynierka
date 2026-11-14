@@ -139,13 +139,15 @@ it('replaces restrictions with shared allergen validation and versioning', async
   await send('put', '/users/me/restrictions').send({ restrictions: [] }).expect(200);
   expect(await db.userRestriction.count({ where: { userId } })).toBe(0);
 });
-it('keeps exactly one default with concurrent address creation and ignores forged verification', async () => {
+it('keeps exactly one default with concurrent address creation and rejects forged verification', async () => {
   const body = {
     street: 'Testowa 1',
     city: 'Warszawa',
     postalCode: '00-001',
-    verificationStatus: 'VERIFIED',
   };
+  await send('post', '/users/me/addresses')
+    .send({ ...body, verificationStatus: 'VERIFIED' })
+    .expect(400);
   const responses = await Promise.all([
     send('post', '/users/me/addresses').send(body),
     send('post', '/users/me/addresses').send(body),
@@ -181,7 +183,7 @@ it('keeps exactly one default with concurrent address creation and ignores forge
     [adminId, 'ADMIN'],
   ]) {
     await send('patch', `/users/me/addresses/${second.id}`, actor, role)
-      .send({ street: 'Forbidden change', userId: actor })
+      .send({ street: 'Forbidden change' })
       .expect(404);
     await send('delete', `/users/me/addresses/${second.id}`, actor, role).expect(404);
   }

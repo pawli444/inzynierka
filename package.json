@@ -53,7 +53,8 @@
     "db:migrate:payments": "node --import tsx scripts/migrate-payments.ts",
     "db:migrate:payments:test": "node --import tsx scripts/migrate-payments.ts --test",
     "audit:access": "node --import tsx scripts/audit-access-routes.ts --print",
-    "audit:passwords": "node --import tsx scripts/audit-password-costs.ts"
+    "audit:passwords": "node --import tsx scripts/audit-password-costs.ts",
+    "audit:validation": "node --import tsx scripts/audit-access-routes.ts --mutations"
   },
   "workspaces": [
     "services/*",

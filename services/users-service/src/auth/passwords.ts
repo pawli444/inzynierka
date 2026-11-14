@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { body } from 'express-validator';
 import {
   authenticate,
+  allowBodyFields,
   ForbiddenError,
   UnauthorizedError,
   ValidationError,
@@ -33,6 +34,7 @@ export function createPasswordRouter(
   });
   router.post(
     '/api/v1/auth/password-reset/request',
+    allowBodyFields('email'),
     body('email').isString().bail().trim().isLength({ max: 254 }).isEmail().toLowerCase(),
     validate,
     protection?.resetLimit ?? noLimit,
@@ -75,6 +77,7 @@ export function createPasswordRouter(
   );
   router.post(
     '/api/v1/auth/password-reset/confirm',
+    allowBodyFields('token', 'password'),
     body('token').isString().bail().isHexadecimal().isLength({ min: 64, max: 64 }),
     body('password').custom(isAcceptablePassword),
     validate,
@@ -116,6 +119,7 @@ export function createPasswordRouter(
   router.patch(
     '/api/v1/users/me/password',
     authenticate({ secret: config.jwtSecret }),
+    allowBodyFields('oldPassword', 'password'),
     body('oldPassword').isString().bail().isLength({ min: 1, max: 100 }),
     body('password').custom(isAcceptablePassword),
     validate,

@@ -48,9 +48,14 @@ afterAll(async () => {
 });
 
 it('registers a CLIENT and an outbox envelope atomically without logging in', async () => {
-  const result = await request(app)
+  const forgedEmail = `forged-${email}`;
+  await request(app)
     .post('/api/v1/auth/register')
-    .send({ ...credentials, role: 'ADMIN' });
+    .send({ ...credentials, email: forgedEmail, role: 'ADMIN' })
+    .expect(400);
+  expect(await db.user.findUnique({ where: { email: forgedEmail } })).toBeNull();
+
+  const result = await request(app).post('/api/v1/auth/register').send(credentials);
   expect(result.status).toBe(201);
   expect(result.headers['set-cookie']).toBeUndefined();
   expect(Object.keys(result.body.data.user).sort()).toEqual(
@@ -99,7 +104,9 @@ it('returns identical errors for wrong password and missing account', async () =
   expect(a.body.error.message).toBe(b.body.error.message);
 });
 it('logs in with scoped cookies and stores only the refresh hash', async () => {
-  const result = await request(app).post('/api/v1/auth/login').send(credentials);
+  const result = await request(app)
+    .post('/api/v1/auth/login')
+    .send({ email, password: credentials.password });
   expect(result.status).toBe(200);
   expect(result.body.data.expiresIn).toBe(900);
   accessToken = result.body.data.accessToken;
@@ -137,7 +144,7 @@ it('rejects hostile origins and logout without signed session CSRF', async () =>
       await request(app)
         .post('/api/v1/auth/login')
         .set('Origin', 'https://evil.example')
-        .send(credentials)
+        .send({ email, password: credentials.password })
     ).status,
   ).toBe(403);
   expect((await request(app).post('/api/v1/auth/logout').set('Cookie', cookies)).status).toBe(403);

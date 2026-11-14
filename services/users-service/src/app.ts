@@ -3,6 +3,7 @@ import type { Express, Router } from 'express';
 import type { Logger } from 'pino';
 import {
   apiSecurityHeaders,
+  validateRequestData,
   apiCors,
   createErrorHandler,
   createLogger,
@@ -30,6 +31,7 @@ export function createUsersApp({
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
   app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
+  app.use(validateRequestData);
   app.use((req, res, next) => {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {

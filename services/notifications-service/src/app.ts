@@ -9,6 +9,8 @@ import {
   apiSecurityHeaders,
   apiCors,
   createErrorHandler,
+  allowBodyFields,
+  validateRequestData,
   requestIdMiddleware,
   notFoundHandler,
   ForbiddenError,
@@ -81,6 +83,7 @@ export function createNotificationsApp({
     '/internal/notifications',
     requireService,
     express.json({ limit: '100kb' }),
+    validateRequestData,
     route(async (req, res) => {
       const templated = z
         .object({
@@ -152,6 +155,9 @@ export function createNotificationsApp({
   );
   app.post(
     '/api/v1/admin/notifications/:id/retry',
+    express.json({ limit: '1kb' }),
+    validateRequestData,
+    allowBodyFields(),
     route(async (req, res) => {
       const parsed = z.uuid().safeParse(req.params.id);
       if (!parsed.success) throw new ValidationError('Nieprawidłowy identyfikator powiadomienia');

@@ -9,6 +9,7 @@ type CsvRow = Record<string, string>;
 function numberField(row: CsvRow, field: string, { optional = false } = {}) {
   const raw = row[field]?.trim();
   if (!raw && optional) return undefined;
+  if (!raw) throw new Error(`${field} is required`);
   const value = Number(raw);
   if (!Number.isFinite(value)) throw new Error(`${field} must be a number`);
   return value;
@@ -22,6 +23,9 @@ function list(value: string | undefined, separator = ';') {
 }
 
 export function mealInputFromCsvRow(row: CsvRow) {
+  const available = row.isAvailable?.trim().toLowerCase();
+  if (available && !['true', 'false', '1', '0', 'yes', 'no'].includes(available))
+    throw new Error('isAvailable must be true or false');
   const ingredients = list(row.ingredients, '|').map((entry) => {
     const separator = entry.lastIndexOf(':');
     if (separator <= 0) throw new Error(`Invalid ingredient entry: ${entry}`);
@@ -66,7 +70,39 @@ export interface ImportReport {
 function csvRows(csv: string): CsvRow[] {
   try {
     const rows = parse(csv, {
-      columns: true,
+      columns(headers: string[]) {
+        const required = [
+          'name',
+          'description',
+          'category',
+          'pricePln',
+          'weightG',
+          'calories',
+          'proteinG',
+          'carbsG',
+          'fatG',
+          'ingredients',
+        ];
+        const allowed = [
+          ...required,
+          'slug',
+          'fiberG',
+          'prepTimeMin',
+          'imageUrl',
+          'dietTags',
+          'allergens',
+          'source',
+          'sourceUrl',
+          'isAvailable',
+        ];
+        if (
+          new Set(headers).size !== headers.length ||
+          headers.some((header) => !allowed.includes(header)) ||
+          required.some((header) => !headers.includes(header))
+        )
+          throw new Error('Invalid CSV headers');
+        return headers;
+      },
       skip_empty_lines: true,
       trim: true,
       bom: true,

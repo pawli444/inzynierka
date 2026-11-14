@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { body, param, query } from 'express-validator';
 import {
   authenticate,
+  allowBodyFields,
   ConflictError,
   NotFoundError,
   requireRole,
@@ -121,6 +122,16 @@ export function createProfileRouter(
   for (const method of ['post', 'patch'] as const)
     router[method](
       '/api/v1/users/me/profile',
+      allowBodyFields(
+        'sex',
+        'birthDate',
+        'heightCm',
+        'weightKg',
+        'activityLevel',
+        'goal',
+        'mealsPerDay',
+        'weeklyBudgetPln',
+      ),
       ...profileFields(method === 'patch'),
       validate,
       asyncRoute(async (req, res) => {
@@ -195,7 +206,15 @@ export function createProfileRouter(
   );
   router.put(
     '/api/v1/users/me/restrictions',
+    allowBodyFields('restrictions'),
     body('restrictions').isArray({ max: 200 }),
+    body('restrictions.*').custom(
+      (value) =>
+        !!value &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        Object.keys(value).every((key) => ['type', 'value'].includes(key)),
+    ),
     body('restrictions.*.type').isIn(['ALLERGEN', 'DIET_TYPE', 'DISLIKED_INGREDIENT']),
     body('restrictions.*.value').isString().bail().trim().isLength({ min: 1, max: 100 }),
     body('restrictions').custom((values) => {
@@ -275,6 +294,15 @@ export function createProfileRouter(
   for (const method of ['post', 'patch'] as const)
     router[method](
       `/api/v1/users/me/addresses${method === 'patch' ? '/:id' : ''}`,
+      allowBodyFields(
+        'label',
+        'street',
+        'city',
+        'postalCode',
+        'latitude',
+        'longitude',
+        'isDefault',
+      ),
       ...(method === 'patch' ? [param('id').isUUID()] : []),
       ...addressFields(method === 'patch'),
       validate,
@@ -330,6 +358,7 @@ export function createProfileRouter(
     );
   router.delete(
     '/api/v1/users/me/addresses/:id',
+    allowBodyFields(),
     param('id').isUUID(),
     validate,
     asyncRoute(async (req, res) => {
@@ -390,6 +419,7 @@ export function createProfileRouter(
   );
   router.patch(
     '/api/v1/admin/users/:id',
+    allowBodyFields('isActive'),
     param('id').isUUID(),
     body('isActive').isBoolean({ strict: true }),
     validate,

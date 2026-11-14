@@ -284,7 +284,7 @@
       "policy": "OWNER_ALL_ROLES",
       "test": {
         "file": "services/users-service/__tests__/profile.integration.test.ts",
-        "title": "keeps exactly one default with concurrent address creation and ignores forged verification"
+        "title": "keeps exactly one default with concurrent address creation and rejects forged verification"
       }
     },
     {
@@ -295,7 +295,7 @@
       "policy": "OWNER_ALL_ROLES",
       "test": {
         "file": "services/users-service/__tests__/profile.integration.test.ts",
-        "title": "keeps exactly one default with concurrent address creation and ignores forged verification"
+        "title": "keeps exactly one default with concurrent address creation and rejects forged verification"
       }
     },
     {
@@ -306,7 +306,7 @@
       "policy": "SERVICE_TOKEN_AND_OWNER",
       "test": {
         "file": "services/users-service/__tests__/profile.integration.test.ts",
-        "title": "keeps exactly one default with concurrent address creation and ignores forged verification"
+        "title": "keeps exactly one default with concurrent address creation and rejects forged verification"
       }
     },
     {

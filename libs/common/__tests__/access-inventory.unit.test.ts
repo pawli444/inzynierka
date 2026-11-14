@@ -33,3 +33,24 @@ it('requires an audited policy and existing negative test for every parameterize
     expect(route.test.file).toMatch(/\.(?:integration|unit)\.test\.ts$/);
   }
 });
+
+it('requires a reviewed validator for every implemented mutating endpoint', async () => {
+  const { inventoryModifyingRoutes } = await import('../../../scripts/audit-access-routes.ts');
+  const manifest = JSON.parse(
+    await readFile(
+      new URL('../../../security/input-validation-routes.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const key = (route: { file: string; method: string; path: string }) =>
+    `${route.file}:${route.method}:${route.path}`;
+  expect((await inventoryModifyingRoutes()).map(key).sort()).toEqual(
+    manifest.routes.map(key).sort(),
+  );
+  for (const route of manifest.routes) {
+    expect(route.validation.length).toBeGreaterThan(10);
+    await expect(
+      readFile(new URL('../../../' + route.evidence, import.meta.url), 'utf8'),
+    ).resolves.toContain('expect(400)');
+  }
+});

@@ -2,6 +2,8 @@ import express, { type Express, type Router } from 'express';
 import type { Logger } from 'pino';
 import {
   apiSecurityHeaders,
+  validateRequestData,
+  verifyUtf8,
   apiCors,
   createErrorHandler,
   createLogger,
@@ -29,13 +31,14 @@ export function createMenuApp({
   app.use(apiCors(config.allowedOrigins));
   app.use(
     '/api/v1/admin/meals/import',
-    express.text({ type: ['text/csv', 'application/csv'], limit: '1mb' }),
+    express.text({ type: ['text/csv', 'application/csv'], limit: '1mb', verify: verifyUtf8 }),
   );
   app.use(
     ['/api/v1/admin/meals/import', '/api/v1/admin/meals/import/preview'],
     express.json({ limit: '1mb' }),
   );
   app.use(express.json({ limit: config.jsonBodyLimit }));
+  app.use(validateRequestData);
   app.use((req, res, next) => {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {

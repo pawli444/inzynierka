@@ -2,6 +2,7 @@ import express, { type RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import {
   apiSecurityHeaders,
+  validateRequestData,
   apiCors,
   authenticate,
   createErrorHandler,
@@ -31,6 +32,7 @@ export function createDeliveryApp({
   app.use(apiSecurityHeaders());
   app.use(apiCors(allowedOrigins));
   app.use(express.json({ limit: '10kb' }));
+  app.use(validateRequestData);
   const route =
     (fn: RequestHandler): RequestHandler =>
     (req, res, next) => {

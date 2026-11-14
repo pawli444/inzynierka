@@ -83,17 +83,21 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 **Etykiety:** `security` `P0` · **Estymata:** 6 h · **Zależności:** I-010, I-024, I-045, I-055, I-066, I-075, I-089
 
 **Zadania:**
-- [ ] Przegląd wszystkich endpointów `POST`/`PATCH`/`PUT` pod kątem walidatorów
-- [ ] Podejście whitelist: odrzucanie nieznanych pól w body
-- [ ] Weryfikacja braku `$queryRawUnsafe` / `$executeRawUnsafe` w kodzie (grep)
-- [ ] Testy z ładunkami: SQLi (`' OR 1=1--`), XSS (`<script>`), NoSQLi, path traversal, bardzo długie ciągi, wartości ujemne, przepełnienie liczbowe
-- [ ] Walidacja typów plików i rozmiaru przy imporcie CSV
-- [ ] Sanityzacja danych wyświetlanych w e-mailach (HTML injection)
+- [x] Przegląd wszystkich endpointów `POST`/`PATCH`/`PUT` pod kątem walidatorów
+- [x] Podejście whitelist: odrzucanie nieznanych pól w body
+- [x] Weryfikacja braku `$queryRawUnsafe` / `$executeRawUnsafe` w kodzie (grep)
+- [x] Testy z ładunkami: SQLi (`' OR 1=1--`), XSS (`<script>`), NoSQLi, path traversal, bardzo długie ciągi, wartości ujemne, przepełnienie liczbowe
+- [x] Walidacja typów plików i rozmiaru przy imporcie CSV
+- [x] Sanityzacja danych wyświetlanych w e-mailach (HTML injection)
 
 **Kryteria akceptacji:**
-- [ ] Każdy endpoint modyfikujący dane ma walidator
-- [ ] Zero użyć surowego SQL z interpolacją
-- [ ] Zestaw testów fuzzingowych przechodzi bez błędów 500
+- [x] Każdy endpoint modyfikujący dane ma walidator
+- [x] Zero użyć surowego SQL z interpolacją
+- [x] Zestaw testów fuzzingowych przechodzi bez błędów 500
+
+> Audyt obejmuje 37 tras modyfikujących dane (także DELETE), testy HTTP
+> oraz zapis i wyszukiwanie w PostgreSQL. Spis i dowody:
+> [security/input-validation-audit.md](../../security/input-validation-audit.md).
 
 ---
 
