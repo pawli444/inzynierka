@@ -92,10 +92,26 @@ Spis można odtworzyć bez bannerów npm:
 node --import tsx scripts/audit-openapi.ts --inventory > security/zap/api-route-inventory.json
 ```
 
+## Gotowy moduł logowania i sesji
+
+[docs/openapi/auth.json](../../docs/openapi/auth.json) opisuje wszystkie osiem
+zewnętrznych operacji z routerów auth/routes.ts i auth/passwords.ts: rejestrację,
+logowanie, refresh, logout, reset hasła (request/confirm), zmianę hasła i własne
+konto. Zawiera DTO z odrzucaniem dodatkowych pól, schematy odpowiedzi, błędy,
+limity, cookies i wymaganą kombinację cookies/nagłówka CSRF. Opisano także
+ograniczenie hasła do 72 bajtów UTF-8, którego sam maxLength nie wyraża.
+
+Specyfikacja przeszła walidację OpenAPI 3.0.3 (`swagger-cli validate`). Test
+porównuje ją z obydwoma rzeczywistymi routerami, żeby wykrywać rozjazd tras.
+[openapi-auth-coverage.json](openapi-auth-coverage.json) pokazuje stan całości:
+8 udokumentowanych operacji z 64, bez nadmiarowych; pozostałych 56 brakuje.
+Dlatego sprawdzenie tego modułu względem całego API zwraca obecnie kod 1.
+Nie jest to jeszcze plik do pełnego skanu aktywnego; nie importowano go do ZAP.
+
 ## Co pozostaje otwarte w I-115
 
-- Pełna specyfikacja OpenAPI i import wszystkich tras; obecnie brak jej w repo.
-  Nie oznaczono I-133 jako zrealizowanego.
+- Pozostałe 56 operacji OpenAPI i import całej specyfikacji do ZAP. Gotowy
+  moduł auth obejmuje 8/64 operacji. Nie oznaczono I-133 jako zrealizowanego.
 - Izolowane środowisko całej aplikacji z danymi dla CLIENT, ADMIN i COURIER
   oraz kontrolowanymi integracjami Stripe/AI/ORS.
 - Skan aktywny chronionych operacji, uwzględniający limity żądań, czas ważności

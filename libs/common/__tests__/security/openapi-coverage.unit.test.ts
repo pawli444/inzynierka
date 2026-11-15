@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { inventoryHttpRoutes } from '../../../../scripts/audit-access-routes.ts';
 import { checkOpenApiCoverage, publicApiRoutes } from '../../../../scripts/audit-openapi.ts';
 const routes = [
   { method: 'GET', path: '/api/v1/orders/:id', file: 'orders.ts', line: 1 },
@@ -47,4 +49,18 @@ it.each([
   { openapi: '3.0.3', paths: { '/api/v1/orders': { post: {} } } },
 ])('fails closed on malformed or unresolved documents', (spec) => {
   expect(() => checkOpenApiCoverage(spec, routes)).toThrow();
+});
+
+it('keeps the auth OpenAPI module complete against both implemented authentication routers', async () => {
+  const spec = JSON.parse(
+    await readFile(new URL('../../../../docs/openapi/auth.json', import.meta.url), 'utf8'),
+  );
+  const authRoutes = (await inventoryHttpRoutes()).filter(
+    (route) => route.file.endsWith('/auth/routes.ts') || route.file.endsWith('/auth/passwords.ts'),
+  );
+  const report = checkOpenApiCoverage(spec, authRoutes);
+  expect(report.total).toBeGreaterThan(0);
+  expect(report.documented).toBe(report.total);
+  expect(report.missing).toEqual([]);
+  expect(report.extra).toEqual([]);
 });

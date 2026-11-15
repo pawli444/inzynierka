@@ -149,7 +149,8 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > I-115 pozostaje częściowe. Działa lokalny baseline z logowaniem, pozytywnym
 > odczytem chronionej trasy i raportami HTML/JSON. Nie wykonano pełnego skanu
 > aktywnego, importu OpenAPI ani porównania przed/po. Jest spis 64 zewnętrznych
-> operacji i `audit:openapi` do sprawdzania kompletności przyszłej specyfikacji.
+> operacji i `audit:openapi` do sprawdzania kompletności specyfikacji. Moduł auth
+> ma kompletne OpenAPI dla swoich 8 operacji; pozostałe 56 są nadal otwarte.
 > CI pozostaje wyłączone
 > zgodnie z decyzją użytkownika. Zakres i instrukcja:
 > [security/zap/README.md](../../security/zap/README.md).
