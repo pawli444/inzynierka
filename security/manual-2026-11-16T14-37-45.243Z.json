@@ -1,0 +1,164 @@
+{
+  "date": "2026-11-16T14:37:45.247Z",
+  "scope": "Manual HTTP security scenarios on disposable seven-service fixture, standard rate limits, controlled providers. Production error handling tested in an isolated production-mode probe.",
+  "passed": 10,
+  "scenarios": [
+    {
+      "name": "price-manipulation",
+      "result": {
+        "status": 400,
+        "amountBefore": 35000,
+        "amountAfter": 35000,
+        "additionalOrders": 0
+      }
+    },
+    {
+      "name": "forged-webhook",
+      "result": {
+        "missingSignature": 400,
+        "forgedSignature": 400,
+        "paymentBefore": "CREATED",
+        "paymentAfter": "CREATED",
+        "orderBefore": "PENDING_PAYMENT",
+        "orderAfter": "PENDING_PAYMENT"
+      }
+    },
+    {
+      "name": "privilege-escalation",
+      "result": {
+        "registrationRole": 400,
+        "forgedAccountLogin": 401,
+        "clientAdminRouteAndSpoofedHeaders": 403,
+        "changedJwtRole": 401,
+        "jwtAlgNone": 401
+      }
+    },
+    {
+      "name": "idor",
+      "result": {
+        "attempts": [
+          {
+            "resource": "order",
+            "status": 403
+          },
+          {
+            "resource": "order-history",
+            "status": 403
+          },
+          {
+            "resource": "payment",
+            "status": 403
+          },
+          {
+            "resource": "payment-checkout",
+            "status": 403
+          },
+          {
+            "resource": "plan",
+            "status": 403
+          },
+          {
+            "resource": "plan-explanation",
+            "status": 403
+          },
+          {
+            "resource": "plan-accept",
+            "status": 403
+          },
+          {
+            "resource": "plan-delete",
+            "status": 403
+          },
+          {
+            "resource": "address-patch",
+            "status": 404
+          },
+          {
+            "resource": "address-delete",
+            "status": 404
+          },
+          {
+            "resource": "notification-list",
+            "status": 403
+          },
+          {
+            "resource": "notification-retry",
+            "status": 403
+          },
+          {
+            "resource": "conversation",
+            "status": 403
+          },
+          {
+            "resource": "conversation-message",
+            "status": 403
+          },
+          {
+            "resource": "route",
+            "status": 403
+          },
+          {
+            "resource": "route-start",
+            "status": 403
+          },
+          {
+            "resource": "route-stop",
+            "status": 403
+          }
+        ],
+        "routeUnchanged": true
+      }
+    },
+    {
+      "name": "concurrent-orders",
+      "result": {
+        "statuses": [201, 409],
+        "additionalOrders": 1,
+        "replayStatus": 200,
+        "replayHeader": "true"
+      }
+    },
+    {
+      "name": "prompt-injection",
+      "result": {
+        "status": 201,
+        "attempts": 3,
+        "model": "local-policy",
+        "refused": true,
+        "providerCalls": 0
+      }
+    },
+    {
+      "name": "refresh-reuse",
+      "result": {
+        "firstRefresh": 200,
+        "reuse": 401,
+        "newestTokenAfterFamilyRevocation": 401
+      }
+    },
+    {
+      "name": "brute-force",
+      "result": {
+        "statuses": [401, 401, 401, 401, 401, 429, 429, 429, 429, 429],
+        "changingForwardedHeadersDidNotBypass": true
+      }
+    },
+    {
+      "name": "generation-abuse",
+      "result": {
+        "successfulGenerations": 10,
+        "lastAttempt": 429,
+        "limit": 10,
+        "additionalPlans": 10
+      }
+    },
+    {
+      "name": "production-error-redaction",
+      "result": {
+        "status": 500,
+        "markerExposed": false,
+        "stackExposed": false
+      }
+    }
+  ]
+}

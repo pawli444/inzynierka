@@ -163,20 +163,25 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 **Cel:** wykrycie podatności logiki biznesowej, których skanery nie znajdują.
 
 **Zadania:**
-- [ ] Wykonanie scenariuszy z tabeli w [07-testy-i-wydajnosc.md §7.6](../07-testy-i-wydajnosc.md)
-- [ ] **Manipulacja ceną** — zamówienie ze zmienioną kwotą w body
-- [ ] **Sfałszowany webhook Stripe** — próba potwierdzenia zamówienia bez płatności
-- [ ] Eskalacja uprawnień (CLIENT → ADMIN)
-- [ ] IDOR na wszystkich typach zasobów
-- [ ] Race condition: dwa równoległe zamówienia z tego samego planu
-- [ ] Prompt injection w czacie AI
-- [ ] Nadużycie kosztowe: masowe generowanie planów
-- [ ] Dokumentacja: podatność / wpływ / dowód / poprawka
+- [x] Wykonanie scenariuszy z tabeli w [07-testy-i-wydajnosc.md §7.6](../07-testy-i-wydajnosc.md)
+- [x] **Manipulacja ceną** — zamówienie ze zmienioną kwotą w body
+- [x] **Sfałszowany webhook Stripe** — próba potwierdzenia zamówienia bez płatności
+- [x] Eskalacja uprawnień (CLIENT → ADMIN)
+- [x] IDOR na wszystkich typach zasobów
+- [x] Race condition: dwa równoległe zamówienia z tego samego planu
+- [x] Prompt injection w czacie AI
+- [x] Nadużycie kosztowe: masowe generowanie planów
+- [x] Dokumentacja: podatność / wpływ / dowód / poprawka
 
 **Kryteria akceptacji:**
-- [ ] Wszystkie scenariusze wykonane i udokumentowane
-- [ ] Każda znaleziona podatność naprawiona i pokryta testem regresyjnym
-- [ ] Raport `security/manual-pentest.md` gotowy do włączenia do pracy
+- [x] Wszystkie scenariusze wykonane i udokumentowane
+- [x] Każda znaleziona podatność naprawiona i pokryta testem regresyjnym
+- [x] Raport `security/manual-pentest.md` gotowy do włączenia do pracy
+
+> Wykonano 2026-11-16: dziesięć grup prób przez HTTP na izolowanym środowisku
+> siedmiu serwisów, ze standardowymi limitami. Nowych podatności w tych próbach
+> nie stwierdzono; dodano regresję. [Raport i ograniczenia](../../security/manual-pentest.md).
+> I-115 nadal częściowe (CI wyłączone); ten status nie został zmieniony.
 
 ---
 

@@ -61,7 +61,8 @@
     "openapi:build": "node --import tsx scripts/bundle-openapi.ts",
     "security:zap:import:smoke": "node --import tsx scripts/zap-openapi-smoke.ts",
     "security:fixture:smoke": "node --import tsx scripts/security-fixture-smoke.ts",
-    "security:zap:active": "node --import tsx scripts/security-active-scan.ts"
+    "security:zap:active": "node --import tsx scripts/security-active-scan.ts",
+    "security:manual": "node --import tsx scripts/manual-pentest.ts"
   },
   "workspaces": [
     "services/*",

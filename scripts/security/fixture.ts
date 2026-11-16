@@ -252,6 +252,7 @@ export async function createSecurityFixture({
       }),
     );
     targets.add(menu);
+    let aiProviderCalls = 0;
     const recommendations = await serve(
       createRecommendationsApp({
         db: recsDb,
@@ -261,6 +262,7 @@ export async function createSecurityFixture({
         rateLimiterFactory,
         aiProvider: {
           async complete() {
+            aiProviderCalls++;
             return {
               text: 'Kontrolowana odpowiedź środowiska testowego.',
               model: 'security-fixture',
@@ -404,7 +406,7 @@ export async function createSecurityFixture({
           }),
         );
     const future = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
-    const plan = await saveGeneratedPlan(recsDb, {
+    const planInput: Parameters<typeof saveGeneratedPlan>[1] = {
       userId: ids.client,
       weekStart: future,
       profileVersion: 1,
@@ -435,7 +437,8 @@ export async function createSecurityFixture({
           })),
         })),
       },
-    });
+    };
+    const plan = await saveGeneratedPlan(recsDb, planInput);
     await recsDb.mealPlan.update({
       where: { id: plan.id },
       data: { status: 'ACCEPTED', acceptedAt: new Date() },
@@ -529,6 +532,32 @@ export async function createSecurityFixture({
       tokens,
       ids,
       databaseSchemas: Object.values(schemas),
+      get aiProviderCalls() {
+        return aiProviderCalls;
+      },
+      async newActor(role: 'CLIENT' | 'ADMIN' | 'COURIER') {
+        const id = randomUUID(),
+          password = randomBytes(24).toString('hex'),
+          email = `${id}@manual.example.test`;
+        await usersDb.user.create({
+          data: {
+            id,
+            email,
+            passwordHash: await bcrypt.hash(password, 12),
+            firstName: 'Manual',
+            lastName: role,
+            role,
+          },
+        });
+        return { id, email, password, token: issueAccessToken({ id, role }, jwtSecret) };
+      },
+      async newAcceptedPlan() {
+        const saved = await saveGeneratedPlan(recsDb, structuredClone(planInput));
+        return recsDb.mealPlan.update({
+          where: { id: saved.id },
+          data: { status: 'ACCEPTED', acceptedAt: new Date() },
+        });
+      },
       resources: {
         addressId: address.id,
         mealId: meals[0].id,
