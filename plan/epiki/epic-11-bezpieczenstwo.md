@@ -200,15 +200,16 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 **Kryteria akceptacji:**
 - [x] `gitleaks detect --source . --log-opts="--all"` → zero znalezisk
-- [ ] Zero podatności High/Critical w zależnościach i obrazach
+- [x] Zero podatności High/Critical w zależnościach i obrazach
 - [x] `.env` nie występuje w żadnym commicie w historii
 
 > Częściowo wykonane 2026-11-16. Dodano lokalne skany npm/Gitleaks/Trivy,
 > instalator narzędzi, konfigurację Dependabot i regresję błędów skanera.
 > Gitleaks: 0 nierozstrzygniętych znalezisk po pięciu dokładnych wyjątkach
 > dla danych syntetycznych; szablony `.env.example` są dozwolone.
-> Osiem obrazów aplikacji po poprawce: 0 High/Critical. PostgreSQL, Adminer
-> i MailHog nadal mają zgłoszenia, więc bramka audytu zwraca błąd.
+> Końcowy skan wszystkich 12 obrazów i npm: 0 High/Critical; bramka lokalna przechodzi.
+> Poprawiono helper PostgreSQL i libpq Adminera; MailHog zastąpiono Mailpit,
+> z zachowaniem zgodności lokalnego `.env`. Wszystkie 224 integracje przechodzą.
 > CI, GitHub secret scanning i rotacja kluczy pozostają otwarte.
 > [Wyniki, dowody i ograniczenia](../../security/dependency-audit.md).
 

@@ -235,7 +235,7 @@ services/users-service/
 | PostgreSQL | 5432 |
 | Redis | 6379 |
 | Adminer (dev) | 8081 |
-| MailHog (dev, podgląd e-maili) | 8025 |
+| Mailpit (dev, podgląd e-maili) | 8025 |
 
 ## 2.8. Standard API
 

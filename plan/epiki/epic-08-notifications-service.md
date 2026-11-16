@@ -3,7 +3,11 @@
 **Faza:** 3 (tydzień 24–32) · **Kamień milowy:** M3 · **Estymata:** ~28 h · **Port:** 3006
 
 **Cel epiku:** niezawodna wysyłka powiadomień e-mail sterowana zdarzeniami, z kolejką,
-ponawianiem i podglądem w środowisku developerskim (MailHog zamiast SendGrid).
+ponawianiem i podglądem w środowisku developerskim (lokalny SMTP zamiast SendGrid).
+
+> Aktualizacja I-117: podgląd obsługuje Mailpit zamiast starego obrazu MailHog.
+> Nazwa transportu `mailhog`, usługi i zmiennych portów pozostaje dla zgodności
+> istniejącego `.env`; historyczne wpisy niżej opisują pierwotną implementację.
 
 ---
 

@@ -1,17 +1,18 @@
 # I-117 — zależności, historia Git i obrazy
 
-Data: 2026-11-16. **Zadanie pozostaje częściowe.** Lokalny audyt wykonał się
-poprawnie, ale jego bramka zakończyła się kodem 1 z powodu podatności obrazów
-pomocniczych. Nie oznaczamy tego przebiegu jako zaliczonego.
+Data: 2026-11-16. **Zadanie pozostaje częściowe.** Końcowy lokalny audyt przeszedł: **0 High/Critical we wszystkich 12 obrazach**
+i w zależnościach npm, bez nierozstrzygniętych znalezisk sekretów. Otwarte są
+ustawienia GitHuba, rotacja kluczy i wyłączona bramka CI.
 
 Dowody:
 
-- [Wynik audytu](dependencies/audit-2026-11-16.json): wersje narzędzi i bazy CVE,
+- [Końcowy wynik audytu](dependencies/audit-patched-2026-11-16.json): wersje narzędzi i bazy CVE,
   identyfikatory obrazów, znaleziska, status Git/npm i wynik bramki.
+- [Wcześniejszy niezaliczony audyt](dependencies/audit-2026-11-16.json) zachowano jako dowód przed naprawą obrazów pomocniczych.
 - [Obrazy przed zmianą](dependencies/images-before.json).
-- [Próby uruchomienia ośmiu obrazów aplikacji](dependencies/runtime-2026-11-16.json).
+- [Próby uruchomienia ośmiu obrazów aplikacji](dependencies/runtime-patched-2026-11-16.json).
 - [Przegląd pięciu fałszywych alarmów Gitleaks](dependencies/gitleaks-review.json).
-- [Próba Adminera 6.3.0](dependencies/adminer-smoke.json).
+- [Próby poprawionego Adminera i helpera PostgreSQL](dependencies/infrastructure-smoke-2026-11-16.json).
 
 ## Wyniki
 
@@ -20,7 +21,7 @@ Niższe poziomy pozostają widoczne w raporcie; nie uruchamiano automatycznego
 `npm audit fix --force` ani sugerowanych przez npm zmian głównych wersji.
 
 Gitleaks 8.30.1 przeskanował pełną dostępną historię `--all` w niespłyconym
-repozytorium (71 dostępnych commitów). Wynik po przeglądzie: **0 nierozstrzygniętych
+repozytorium (72 dostępne commity). Wynik po przeglądzie: **0 nierozstrzygniętych
 znalezisk**. Surowy przebieg zgłosił pięć wartości syntetycznych: trzy frazy JWT
 w testach, atrapę klucza Stripe używaną lokalnie do podpisywania webhooków oraz
 historyczny przykład żądania logowania. Wyjątki w `.gitleaksignore` obejmują
@@ -37,10 +38,10 @@ Trivy 0.76.2, baza z 2026-11-16 13:03 UTC, skaner `vuln`, próg High/Critical:
 | Zakres                          | High przed | Critical przed | High po | Critical po |
 | ------------------------------- | ---------: | -------------: | ------: | ----------: |
 | Osiem obrazów aplikacji łącznie |         48 |              0 |   **0** |       **0** |
-| PostgreSQL 16 Alpine            |         44 |              1 |      25 |           1 |
+| PostgreSQL 16 Alpine            |         44 |              1 |       0 |           0 |
 | Redis 7 Alpine                  |          0 |              0 |       0 |           0 |
-| Adminer 4 → 6.3.0               |         64 |              1 |      38 |           0 |
-| MailHog 1.0.1                   |       1481 |            109 |    1481 |         109 |
+| Adminer 4 → 6.3.0               |         64 |              1 |       0 |           0 |
+| MailHog → Mailpit               |       1481 |            109 |       0 |           0 |
 
 Liczby oznaczają wystąpienia podatności w pakietach/binariach. MailHog ma
 94 unikalne identyfikatory CVE; biblioteka standardowa Go występuje w wielu
@@ -64,23 +65,32 @@ ponowny skan High/Critical. Próby wykonano bez sieci. Nie są one pełnym teste
 uruchomienia wszystkich kontenerów ze skonfigurowanymi dostawcami.
 Polecenia administracyjne npm wykonuje się z repozytorium na hoście.
 
-Zaktualizowano Adminera do 6.3.0: strona HTTP zwraca 200, sterownik `pdo_pgsql`
-jest dostępny. Pobrano aktualny obraz PostgreSQL w tej samej linii 16; zmniejszyło
-to liczbę zgłoszeń, ale nie usunęło wszystkich. Identyfikatory faktycznie
-przeskanowanych obrazów są zapisane w obu raportach. Raport ma
-`workspaceDirty: true`, ponieważ wykonano go przed commitem tych zmian.
+Zaktualizowano Adminera do 6.3.0, a w obrazie `nutriplan-adminer:6.3.0-patched`
+zaktualizowano `libpq` do 18.7-r0. Po instalacji pakietu obraz wraca do użytkownika
+`adminer`. Strona HTTP zwraca 200, sterownik `pdo_pgsql` jest dostępny.
+
+W obrazie `nutriplan-postgres:16-patched` pozostaje oficjalny PostgreSQL 16.
+Podmieniono wyłącznie helper `gosu` na tę samą wersję 1.19, skompilowaną Go 1.27.4.
+Zachowano oryginalny entrypoint i sposób inicjalizacji bazy. Zweryfikowano wersję
+helpera i zmianę użytkownika na UID 70, następnie start pustej bazy, migracje
+oraz pełny zestaw integracji. Oba Dockerfile są w `docker/`, a obrazy bazowe
+przypięto do digestów.
+
+MailHog 1.0.1 zastąpiono obrazem Mailpit 1.33.1 przypiętym do digestu. SMTP nadal
+korzysta z portu 1025, podgląd z 8025. Zachowano nazwy usług `mailhog`/`mailhog-test`,
+zmienne portów i `EMAIL_TRANSPORT=mailhog`, aby istniejące lokalne `.env` działały
+bez zmian. Wartość `mailhog` pozostaje zgodnościową nazwą transportu SMTP w API
+oraz zapisanych rekordach. Nowe testy odczytują wiadomości przez rzeczywiste API
+Mailpit; sprawdzają odbiorcę, reset hasła, Message-ID i multipart tekst/HTML.
+SendGrid nie jest wymagany.
+
+Identyfikatory faktycznie przeskanowanych obrazów są zapisane w raportach.
+Końcowy raport ma `workspaceDirty: true`, ponieważ wykonano go przed commitem
+poprawek infrastruktury. Raporty wcześniejszych niezaliczonych przebiegów pozostają
+niezmienionymi dowodami; końcowy wynik należy odczytywać z `audit-patched-2026-11-16.json`.
 
 ## Otwarte problemy i dalsze działania
 
-- PostgreSQL: pozostałe 26 zgłoszeń dotyczy biblioteki Go w `usr/local/bin/gosu`,
-  w tym Critical CVE-2025-68121. Aktualizacja samego taga `16-alpine` nie wystarczyła.
-  Potrzebna jest poprawiona wersja obrazu/helpera i ponowny skan.
-- Adminer 6.3.0: 38 High dotyczy `libpq` 18.6-r0; raport wskazuje poprawioną
-  wersję 18.7-r0. Pozostaje aktualizacja pakietu/obrazu i ponowna weryfikacja.
-- MailHog 1.0.1: stary Alpine i Go; ponowne pobranie tego taga nie zmieniło obrazu.
-  Pozostaje zastąpienie go utrzymywanym narzędziem SMTP lub przebudowa z aktualnymi
-  zależnościami. Zmiana narzędzia wymaga też dostosowania testów odczytujących API
-  MailHoga; nie wyciszono zgłoszeń wyjątkami.
 - Moderate/Low npm wymagają osobnego przeglądu, w tym bibliotek CSV i routera.
 - Przygotowano `.github/dependabot.yml`: cotygodniowe aktualizacje npm, limit
   pięciu PR, grupowanie drobnych aktualizacji zależności deweloperskich, bez auto-merge.
@@ -89,7 +99,8 @@ przeskanowanych obrazów są zapisane w obu raportach. Raport ma
 - CI i bramka blokująca merge pozostają wyłączone zgodnie z decyzją użytkownika.
   Nie utworzono ani nie włączono workflowa GitHub Actions.
 
-I-117 nie spełnia jeszcze kryterium zera High/Critical w całym zestawie obrazów.
+Lokalne kryterium zera High/Critical w całym zestawie obrazów i zależności jest spełnione.
+Cały I-117 pozostaje częściowy ze względu na wymienione punkty zewnętrzne.
 Nie oznaczono też wykonania I-118 na podstawie tego audytu.
 
 ## Powtórzenie
@@ -98,7 +109,7 @@ Nie oznaczono też wykonania I-118 na podstawie tego audytu.
 npm run security:tools
 npm run security:dependencies
 docker compose build
-docker compose pull postgres redis adminer mailhog
+docker compose pull redis mailhog
 npm run security:images:smoke
 npm run security:dependencies -- --images
 ```

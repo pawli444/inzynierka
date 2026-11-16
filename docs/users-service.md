@@ -149,7 +149,7 @@ npm test
 npm run test:integration
 ```
 
-Testy używają PostgreSQL/Redis i osobnego MailHog (SMTP 1026, UI 8026).
+Testy używają PostgreSQL/Redis i osobnego Mailpit (SMTP 1026, UI 8026).
 Podczas tych testów nie uruchamiaj dodatkowego users-service na tej samej bazie
 testowej: jego worker outboxu zmieniałby zdarzenia przygotowane przez testy.
 Jest tworzy aplikację samodzielnie. W CI sprawdzenie uruchomienia serwisu następuje

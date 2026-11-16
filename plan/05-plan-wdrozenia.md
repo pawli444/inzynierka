@@ -75,7 +75,7 @@ scenariuszy pod oczekiwanego zwycięzcę.
 - I-055/I-056/I-057: świeżo zweryfikowany plan, idempotentne zamówienie, podstawowe statusy admina, outbox i replay.
 - I-065/I-066/I-067/I-071: jedna sesja Stripe na zamówienie, podpis webhooka, atomowy zapis i uzgadnianie nierozstrzygniętych sesji.
 - I-058: obsługa zdarzeń płatności przez Streams, idempotentne przejścia zamówienia.
-- I-075…I-078: transport, szablony i trwała kolejka e-mail; lokalnie MailHog.
+- I-075…I-078: transport, szablony i trwała kolejka e-mail; lokalnie Mailpit.
 - I-016 po I-075: reset hasła. I-069: mock płatności do CI/k6.
 - I-103/I-104: akceptacja planu, adres, płatność, wynik i podstawowa historia zamówień.
 - Testy odbiorcy offline, crash przed XACK, pełnego replay Redis, dwóch zamówień na plan i nieudanej próby płatności zakończonej sukcesem.

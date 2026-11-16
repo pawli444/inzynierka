@@ -1,3 +1,4 @@
+import { inboxMessages, inboxMessage } from '../../../scripts/testing/mailpit.ts';
 import request from 'supertest';
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
@@ -166,7 +167,7 @@ it('returns the same reset response for missing accounts and limits email to thr
   await resetRequest().expect(202);
   await resetRequest().expect(429);
 });
-it('sends encrypted reset events to real MailHog, deduplicates, and consumes the reset once', async () => {
+it('sends encrypted reset events to real Mailpit, deduplicates, and consumes the reset once', async () => {
   await login().expect(200);
   await resetRequest().expect(202);
   const { event, token } = await latestReset();
@@ -203,15 +204,12 @@ it('sends encrypted reset events to real MailHog, deduplicates, and consumes the
   const duplicate = { send: jest.fn(async () => {}) };
   await dispatchQueuedNotifications(mailDb, duplicate, config.serviceToken, redis);
   expect(duplicate.send).not.toHaveBeenCalled();
-  const response = await fetch(
-    `http://localhost:${process.env.TEST_MAILHOG_PORT ?? '8026'}/api/v2/messages?limit=100`,
+  const messages = await inboxMessages();
+  const recipientMessages = messages.filter((message) =>
+    message.To.some((recipient) => recipient.Address === email),
   );
-  const messages = await response.json();
-  expect(
-    messages.items.some((message: { Content: { Body: string } }) =>
-      message.Content.Body.replace(/=\r?\n/g, '').includes(token),
-    ),
-  ).toBe(true);
+  const bodies = await Promise.all(recipientMessages.map((message) => inboxMessage(message.ID)));
+  expect(bodies.some((message) => message.Text.includes(token))).toBe(true);
   const newPassword = 'NoweBezpieczneHaslo456!';
   const results = await Promise.all([
     request(app).post('/api/v1/auth/password-reset/confirm').send({ token, password: newPassword }),

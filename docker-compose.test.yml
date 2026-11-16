@@ -2,7 +2,9 @@ name: nutriplan-test
 
 services:
   postgres-test:
-    image: postgres:16-alpine
+    image: nutriplan-postgres:16-patched
+    build:
+      context: ./docker/postgres
     environment:
       POSTGRES_USER: nutriplan
       POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-test-only-password}
@@ -42,7 +44,8 @@ services:
       - /data
 
   mailhog-test:
-    image: mailhog/mailhog:v1.0.1
+    # Compatibility name; the maintained SMTP inbox is Mailpit.
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
     ports:
       - '${TEST_SMTP_PORT:-1026}:1025'
       - '${TEST_MAILHOG_PORT:-8026}:8025'

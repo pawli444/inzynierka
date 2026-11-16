@@ -1,7 +1,7 @@
 # Powiadomienia — I-075
 
 Serwis działa na porcie 3006. W Docker Compose jest dostępny w sieci wewnętrznej,
-bez publicznego portu. Wysyłka lokalna korzysta z MailHog: SMTP `mailhog:1025`,
+bez publicznego portu. Wysyłka lokalna korzysta z Mailpit: SMTP `mailhog:1025`,
 skrzynka w przeglądarce `http://localhost:8025`. Klucz SendGrid nie jest potrzebny.
 
 ## Transport
@@ -81,10 +81,10 @@ i Redis; niedostępny SMTP nie wyłącza tych endpointów.
 ## Weryfikacja
 
 Testy integracyjne I-075 obejmują równoległe zastosowanie migracji, kontrolę tokenu,
-odrzucenie błędnych odbiorców/nagłówków, rzeczywistą wysyłkę do testowego MailHog,
+odrzucenie błędnych odbiorców/nagłówków, rzeczywistą wysyłkę do testowego Mailpit,
 zapis potwierdzenia SMTP, rzeczywistą odmowę połączenia SMTP i dalszą dostępność
 serwisu oraz tryb `noop`. Istniejący test bezpieczeństwa konta sprawdza reset hasła
-przez MailHog i deduplikację zdarzenia po wprowadzeniu rejestru wysyłek.
+przez Mailpit i deduplikację zdarzenia po wprowadzeniu rejestru wysyłek.
 Wysyłka przez rzeczywiste konto SendGrid pozostaje niesprawdzona — zgodnie z decyzją
 o odłożeniu aktywacji tego dostawcy.
 
@@ -146,7 +146,7 @@ i ponowienia opisane poniżej. Wysłany e-mail nadal może zostać
 powtórzony po awarii między akceptacją SMTP a zatwierdzeniem wyniku w PostgreSQL.
 
 Testy integracyjne sprawdzają rzeczywisty Redis, PostgreSQL, lokalne HTTP kontaktów
-i MailHog: zapis przed ACK, jedną wiadomość po duplikacie, wszystkie mapowania,
+i Mailpit: zapis przed ACK, jedną wiadomość po duplikacie, wszystkie mapowania,
 równoległe dostarczenia, rollback, awarie zależności, brak kontaktu,
 awarię transportu i wygasły reset. Obsługa zdarzeń dostaw jest przygotowana;
 producent dostaw pozostaje osobnym zadaniem EPIC-09.
@@ -187,9 +187,14 @@ udostępnione przez gateway:
 Lista zawiera adres, tytuł, transport, status, providerId, stały kod błędu, licznik
 i daty. Nie zwraca treści wiadomości, szyfrogramu ani tokenów resetowania.
 SERVICE_TOKEN nie daje dostępu do API administratora. JWT_SECRET jest wymagany
-przy starcie serwisu. SendGrid nadal nie jest wymagany w trybie MailHog.
+przy starcie serwisu. SendGrid nadal nie jest wymagany w trybie Mailpit.
 
 Testy integracyjne sprawdzają harmonogram bez czekania w czasie rzeczywistym,
 limit prób, odzyskanie dostawcy, dwa równoległe workery, własność blokady Redis,
 awarię Redis, odzyskiwanie SENDING, ochronę wygasłych resetów oraz autoryzację,
 filtry i ręczne ponowienia. Gateway ma osobny test przekazania trasy retry.
+
+Po aktualizacji bezpieczeństwa I-117 lokalną skrzynką jest Mailpit. Nazwa usługi
+`mailhog`, zmienne `MAILHOG_*`/`TEST_MAILHOG_PORT` i wartość transportu `mailhog`
+pozostają zgodnościowymi nazwami lokalnego SMTP; istniejący `.env` nie wymaga zmian.
+API podglądu to teraz `/api/v1/messages` (lista) i `/api/v1/message/{ID}` (treść).

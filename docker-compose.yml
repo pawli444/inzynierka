@@ -2,7 +2,9 @@ name: nutriplan
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: nutriplan-postgres:16-patched
+    build:
+      context: ./docker/postgres
     environment:
       POSTGRES_USER: nutriplan
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and generate secrets}
@@ -48,19 +50,22 @@ services:
     restart: unless-stopped
 
   mailhog:
-    image: mailhog/mailhog:v1.0.1
+    # Keep the existing service/port variable names for local .env compatibility.
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
     ports:
       - '${MAILHOG_UI_PORT:-8025}:8025'
       - '${MAILHOG_SMTP_PORT:-1025}:1025'
     healthcheck:
-      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8025/ || exit 1']
+      test: ['CMD', '/mailpit', 'readyz']
       interval: 10s
       timeout: 3s
       retries: 5
     restart: unless-stopped
 
   adminer:
-    image: adminer:6.3.0
+    image: nutriplan-adminer:6.3.0-patched
+    build:
+      context: ./docker/adminer
     environment:
       ADMINER_DEFAULT_SERVER: postgres
     ports:

@@ -30,7 +30,7 @@ git --version
 | SendGrid | przed testem transportu e-mail | zweryfikowany nadawca i co najmniej jeden rzeczywisty e-mail |
 | OpenRouteService | przed dostawami | geokodowanie i macierz z prawdziwego API |
 
-Lokalnie używaj MailHog, a w CI i k6 mocków. Nie nazywaj integracji skończoną wyłącznie
+Lokalnie używaj Mailpit, a w CI i k6 mocków. Nie nazywaj integracji skończoną wyłącznie
 na podstawie mocka. SendGrid oferuje okres próbny 60 dni ze 100 wiadomościami dziennie,
 więc nie uruchamiaj go bez potrzeby wiele miesięcy wcześniej. Dostępność modeli Groq
 oraz limity ORS sprawdź w dniu integracji i zapisz z datą w dokumentacji.

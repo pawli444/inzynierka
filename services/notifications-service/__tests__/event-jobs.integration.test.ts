@@ -1,3 +1,4 @@
+import { inboxMessages } from '../../../scripts/testing/mailpit.ts';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -113,7 +114,7 @@ afterAll(async () => {
   await redis.quit();
 });
 
-it('commits one welcome job and ledger before XACK, then sends one real MailHog email', async () => {
+it('commits one welcome job and ledger before XACK, then sends one real Mailpit email', async () => {
   const envelope = event('user.registered'),
     raw = JSON.stringify(envelope),
     stream = 'events:user.registered';
@@ -154,14 +155,10 @@ it('commits one welcome job and ledger before XACK, then sends one real MailHog 
   ).rows;
   expect(result).toHaveLength(1);
   expect(result[0]).toMatchObject({ status: 'SENT', encryptedMessage: null });
-  const messages = await (
-    await fetch(
-      `http://localhost:${process.env.TEST_MAILHOG_PORT ?? '8026'}/api/v2/messages?limit=100`,
-    )
-  ).json();
+  const messages = await inboxMessages();
   expect(
-    messages.items.filter((item: { Content: { Headers: Record<string, string[]> } }) =>
-      item.Content.Headers['Message-ID']?.includes(`<${envelope.eventId}@nutriplan.local>`),
+    messages.filter(
+      (item) => item.MessageID.replace(/^<|>$/g, '') === `${envelope.eventId}@nutriplan.local`,
     ),
   ).toHaveLength(1);
 });

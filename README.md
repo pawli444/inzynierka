@@ -27,7 +27,7 @@ docker compose ps
 ```
 
 The gateway is available at <http://localhost:8080/health>. Adminer is at
-<http://localhost:8081> and MailHog is at <http://localhost:8025>.
+<http://localhost:8081> and Mailpit is at <http://localhost:8025>.
 
 Payments now require a Stripe **test** secret (`STRIPE_SECRET_KEY=sk_test_…`)
 in `.env`. Before starting payments against a new database, generate its Prisma
@@ -72,3 +72,7 @@ npm install
 
 See [`plan/README.md`](plan/README.md) for the product plan and [`plan/epiki/README.md`](plan/epiki/README.md)
 for the backlog.
+
+Lokalna skrzynka to Mailpit (nazwy usług i zmiennych `mailhog`/`MAILHOG_*` pozostają
+dla zgodności istniejącego `.env`). Obrazy PostgreSQL i Adminera budują się z
+`docker/`, z poprawkami zależności. [Audyt i polecenia bezpieczeństwa](security/dependency-audit.md).

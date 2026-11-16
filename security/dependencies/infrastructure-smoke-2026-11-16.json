@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-16",
+  "adminer": {
+    "image": "nutriplan-adminer:6.3.0-patched",
+    "httpStatus": 200,
+    "pdoPgsql": true,
+    "pdoPostgresQuery": {
+      "selectOne": 1,
+      "clientVersion": "18.7"
+    }
+  },
+  "postgres": {
+    "image": "nutriplan-postgres:16-patched",
+    "gosuVersion": "1.19 (go1.27.4 on linux/amd64; gc)",
+    "postgresUid": 70
+  }
+}

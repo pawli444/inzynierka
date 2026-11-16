@@ -189,3 +189,7 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 **Kryteria akceptacji:**
 - [ ] `make reset && make seed` odtwarza pełne środowisko z danymi w < 5 min
 - [x] `make help` wypisuje wszystkie dostępne cele
+
+> Aktualizacja infrastruktury I-117: PostgreSQL 16 i Adminer mają lokalne obrazy
+> z poprawionymi zależnościami (`docker/`), a usługę `mailhog` obsługuje Mailpit.
+> Nie zmienia to statusów powyższych zadań. [Raport](../../security/dependency-audit.md).

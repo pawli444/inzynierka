@@ -6,7 +6,9 @@ const targets: string[] = JSON.parse(
   await readFile('security/dependencies/container-targets.json', 'utf8'),
 );
 const results = [];
-for (const image of targets.filter((target) => target.startsWith('nutriplan-'))) {
+for (const image of targets.filter((target) =>
+  /^nutriplan-(api-gateway|[a-z]+-service):/.test(target),
+)) {
   const service = image.slice('nutriplan-'.length).split(':')[0];
   const imageId = spawnSync('docker', ['image', 'inspect', image, '--format', '{{.Id}}'], {
     encoding: 'utf8',

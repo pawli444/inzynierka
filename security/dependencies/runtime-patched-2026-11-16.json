@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-16T15:05:55.537Z",
+  "results": [
+    {
+      "image": "nutriplan-api-gateway:latest",
+      "imageId": "sha256:17f4bc0aa2c6fa2661e105234ef9a828826b184c24d89c663be1c7c51d6fc586",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    },
+    {
+      "image": "nutriplan-users-service:latest",
+      "imageId": "sha256:63762c92c220bac8f7d156a1a01c632b40994c92b39645c31ed64a4bcdd74a3b",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    },
+    {
+      "image": "nutriplan-menu-service:latest",
+      "imageId": "sha256:c66740118b2e77f8e68425d85a9400207ffe60dfe70b96671d96b5a3ffd32d0b",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    },
+    {
+      "image": "nutriplan-recommendations-service:latest",
+      "imageId": "sha256:dd588b68eed0dcdd9052fbb6e504f4b24ffff18bb1f1337a8f53ce191b52e912",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    },
+    {
+      "image": "nutriplan-orders-service:latest",
+      "imageId": "sha256:de7f9dd89b15866c85d3845707248e0cf6e5c8b8c83e140faf5b09f4e19cdce7",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    },
+    {
+      "image": "nutriplan-payments-service:latest",
+      "imageId": "sha256:6ff4039f38e047f705bbc8b559f9397d5c81d378531e057802f275283f123f46",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    },
+    {
+      "image": "nutriplan-notifications-service:latest",
+      "imageId": "sha256:ea76f2cd2c0c3b8b75762231f818c414fd208875bff071dfd5177180888e5189",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    },
+    {
+      "image": "nutriplan-delivery-service:latest",
+      "imageId": "sha256:0cc079441dfb7798a619c00af2147dcdfffda29c7d423636b82f142b10f6bc12",
+      "uid": 1000,
+      "moduleImported": true,
+      "tsxExecutable": true,
+      "globalNpmAbsent": true
+    }
+  ]
+}

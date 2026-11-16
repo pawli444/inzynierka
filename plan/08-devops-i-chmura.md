@@ -50,7 +50,7 @@ services:
       users-service: { condition: service_healthy }
 
   mailhog:                       # podgląd e-maili w dev, zamiast realnego SendGrid
-    image: mailhog/mailhog
+    image: axllent/mailpit:v1.33.1
     ports: ["8025:8025"]
 
 volumes:

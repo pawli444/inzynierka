@@ -7,8 +7,8 @@
   "nutriplan-payments-service:latest",
   "nutriplan-notifications-service:latest",
   "nutriplan-delivery-service:latest",
-  "postgres:16-alpine",
+  "nutriplan-postgres:16-patched",
   "redis:7-alpine",
-  "adminer:6.3.0",
-  "mailhog/mailhog:v1.0.1"
+  "nutriplan-adminer:6.3.0-patched",
+  "axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce"
 ]

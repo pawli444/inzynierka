@@ -1,3 +1,4 @@
+import { inboxMessages, inboxRaw } from '../../../scripts/testing/mailpit.ts';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
@@ -64,7 +65,7 @@ it('requires the service token, validates input and does not send invalid messag
   await request(app()).get('/not-a-route').expect(404);
 });
 
-it('sends to real MailHog without a SendGrid key and saves the SMTP acknowledgement', async () => {
+it('sends to real Mailpit without a SendGrid key and saves the SMTP acknowledgement', async () => {
   const response = await request(app())
     .post('/internal/notifications')
     .set('X-Service-Token', token)
@@ -82,16 +83,8 @@ it('sends to real MailHog without a SendGrid key and saves the SMTP acknowledgem
   });
   // Bodies/reset tokens are deliberately absent from the audit record.
   expect(saved).not.toHaveProperty('text');
-  const messages = await (
-    await fetch(
-      `http://localhost:${process.env.TEST_MAILHOG_PORT ?? '8026'}/api/v2/messages?limit=100`,
-    )
-  ).json();
-  expect(
-    messages.items.some((item: { Content: { Headers: Record<string, string[]> } }) =>
-      item.Content.Headers.To?.includes(recipient),
-    ),
-  ).toBe(true);
+  const messages = await inboxMessages();
+  expect(messages.some((item) => item.To.some((to) => to.Address === recipient))).toBe(true);
 });
 
 it('records a real SMTP outage as FAILED and stays available for subsequent requests', async () => {
@@ -130,7 +123,7 @@ it('marks noop as SKIPPED rather than claiming delivery', async () => {
   expect(() => createMailTransport({ EMAIL_TRANSPORT: 'typo' })).toThrow('Invalid EMAIL_TRANSPORT');
 });
 
-it('sends a rendered template as a multipart message to MailHog', async () => {
+it('sends a rendered template as a multipart message to Mailpit', async () => {
   const to = `${randomUUID()}@example.com`;
   await request(app())
     .post('/internal/notifications')
@@ -141,23 +134,11 @@ it('sends a rendered template as a multipart message to MailHog', async () => {
       data: { firstName: '<script>test</script>' },
     })
     .expect(201);
-  const messages = await (
-    await fetch(
-      `http://localhost:${process.env.TEST_MAILHOG_PORT ?? '8026'}/api/v2/messages?limit=100`,
-    )
-  ).json();
-  const sent = messages.items.find((item: { Content: { Headers: Record<string, string[]> } }) =>
-    item.Content.Headers.To?.includes(to),
-  );
-  expect(sent.Content.Headers['Content-Type'][0]).toContain('multipart/alternative');
-  expect(
-    sent.MIME.Parts.map(
-      (part: { Headers: Record<string, string[]> }) => part.Headers['Content-Type']?.[0],
-    ),
-  ).toEqual(
-    expect.arrayContaining([
-      expect.stringContaining('text/plain'),
-      expect.stringContaining('text/html'),
-    ]),
-  );
+  const messages = await inboxMessages();
+  const sent = messages.find((item) => item.To.some((recipient) => recipient.Address === to));
+  expect(sent).toBeDefined();
+  const raw = await inboxRaw(sent!.ID);
+  expect(raw).toMatch(/Content-Type: multipart\/alternative/i);
+  expect(raw).toMatch(/Content-Type: text\/plain/i);
+  expect(raw).toMatch(/Content-Type: text\/html/i);
 });

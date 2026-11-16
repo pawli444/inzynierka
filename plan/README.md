@@ -79,7 +79,7 @@ Node.js 24 jest wybraną linią LTS; [status wydań](https://nodejs.org/en/about
 sprawdzamy przed aktualizacją stosu. Kategorie alergenów pochodzą z
 [listy 14 kategorii UE](https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en).
 SendGrid nie jest bezterminowo darmowym transportem: [okres próbny](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/upgrading-your-plan)
-trwa 60 dni, lokalny rozwój korzysta z MailHog. Ceny chmury, limity ORS i dostępność
+trwa 60 dni, lokalny rozwój korzysta z Mailpit. Ceny chmury, limity ORS i dostępność
 modeli Groq zapisujemy z datą przy integracji, zamiast traktować je jako stałe wymagania.
 
 Końcowy przegląd architektury doprecyzował strojenie wag, zróżnicowaną pulę posiłków,
