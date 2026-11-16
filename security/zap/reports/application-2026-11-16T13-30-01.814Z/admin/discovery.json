@@ -1,0 +1,37 @@
+[
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/meals",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/meals/dictionaries",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/notifications",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/routes/97a0af15-7cf8-4ee7-9399-eb02e22bc122",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "status": 200
+  }
+]

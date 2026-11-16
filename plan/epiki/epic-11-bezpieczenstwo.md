@@ -152,7 +152,9 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > operacji i `audit:openapi` do sprawdzania kompletności specyfikacji.
 > OpenAPI wszystkich 64 operacji przechodzi walidację i kontrolę zgodności
 > z routerami. Działa agregacja `openapi:build` i test importera ZAP (63/63
-> operacje, logout wykluczony). Import/skan działającej aplikacji pozostaje otwarty.
+> operacje, logout wykluczony). Izolowane siedem usług i trzy role przeszły
+> 33 sprawdzenia HTTP oraz trzy pasywne baselines bez High/Medium/Low.
+> Pełny import i aktywny skan działającej aplikacji pozostają otwarte.
 > CI pozostaje wyłączone
 > zgodnie z decyzją użytkownika. Zakres i instrukcja:
 > [security/zap/README.md](../../security/zap/README.md).

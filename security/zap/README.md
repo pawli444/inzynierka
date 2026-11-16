@@ -172,13 +172,33 @@ hash specyfikacji i digest obrazu. To test kompatybilności importera,
 
 Pełny zestaw testów jednostkowych po zmianie: 385; TypeScript i ESLint przechodzą.
 
+## Działająca aplikacja: siedem usług i trzy role
+
+Gotowe środowisko jest opisane w [application-fixture.md](application-fixture.md).
+`npm run security:fixture:smoke` uruchamia usługi na prywatnych schematach,
+przygotowuje dane i wykonuje 33 sprawdzenia HTTP. `-- --zap` dodaje osobne skany
+pasywne CLIENT, ADMIN i COURIER; żadne klucze płatnych integracji nie są używane.
+
+Wyniki z 16 listopada 2026:
+
+- [CLIENT](reports/application-2026-11-16T13-30-01.814Z/client/report.html)
+- [ADMIN](reports/application-2026-11-16T13-30-01.814Z/admin/report.html)
+- [COURIER](reports/application-2026-11-16T13-30-01.814Z/courier/report.html)
+
+Każdy baseline ma zero High/Medium/Low i jeden informacyjny alert 10049.
+`probes.json` i `discovery.json` pokazują rzeczywisty zakres — są to wybrane
+odczyty GET, nie kompletne 64 operacje ani aktywny fuzzing. JWT nie występują
+w zapisanych raportach. Schematy i serwery usunięto po testach.
+
+Weryfikacja: pełne make test — 390 jednostkowych, 82 frontendu i 222 integracyjne,
+build frontendu, TypeScript i ESLint. Po rozdzieleniu przyszłego zamówienia od
+historycznej trasy powtórzono test integracyjny fixture i trzy baselines.
+
 ## Co pozostaje otwarte w I-115
 
 - Import do środowiska działającej aplikacji z poprawnymi danymi zasobów.
   Kompatybilność importera potwierdzono na syntetycznym celu; agregacja 64/64.
   Nie oznaczono I-133 jako zrealizowanego (m.in. brak Swagger UI/kolekcji).
-- Izolowane środowisko całej aplikacji z danymi dla CLIENT, ADMIN i COURIER
-  oraz kontrolowanymi integracjami Stripe/AI/ORS.
 - Skan aktywny chronionych operacji, uwzględniający limity żądań, czas ważności
   tokenów i rzeczywiste efekty modyfikacji danych.
 - Raport przed poprawkami i po poprawkach, porównanie oraz przegląd wszystkich

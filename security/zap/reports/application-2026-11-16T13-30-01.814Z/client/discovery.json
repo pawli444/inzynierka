@@ -1,0 +1,107 @@
+[
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/profile/config",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/profile",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/addresses",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals/categories",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals/allergens",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meals/3ad3793f-ca79-4c91-aaf8-857345396ab0",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/orders/dd897da3-0afc-4f83-a993-e7c62a5993dd",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/orders/dd897da3-0afc-4f83-a993-e7c62a5993dd/history",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/payments",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/payments/dd897da3-0afc-4f83-a993-e7c62a5993dd",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meal-plans",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meal-plans/e0018a11-b9f9-4c58-a3f4-b53c832b2c1c",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/meal-plans/e0018a11-b9f9-4c58-a3f4-b53c832b2c1c/explanation",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/disclosure",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/conversations",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai/conversations/d3a5a797-c409-425b-847b-3fd58a219301",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/delivery/preferences",
+    "status": 200
+  }
+]
