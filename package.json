@@ -58,7 +58,8 @@
     "security:zap": "node --import tsx scripts/zap-baseline.ts",
     "security:zap:smoke": "node --import tsx scripts/zap-smoke.ts",
     "audit:openapi": "node --import tsx scripts/audit-openapi.ts",
-    "openapi:build": "node --import tsx scripts/bundle-openapi.ts"
+    "openapi:build": "node --import tsx scripts/bundle-openapi.ts",
+    "security:zap:import:smoke": "node --import tsx scripts/zap-openapi-smoke.ts"
   },
   "workspaces": [
     "services/*",

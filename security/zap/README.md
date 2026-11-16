@@ -143,10 +143,39 @@ node --import tsx scripts/audit-openapi.ts docs/openapi/openapi.json > security/
 Dla pełnej agregacji kontrola pokrycia zwraca już kod 0. Samo pokrycie tras
 nie zastępuje sprawdzenia danych testowych i wykonania skanu.
 
+## Wykonany test importera OpenAPI
+
+```bash
+npm run openapi:build
+npm run security:zap:import:smoke
+```
+
+Wymaga tylko obrazu ZAP z poprzedniej instrukcji. Skrypt uruchamia własny serwer
+HTTP, który rejestruje metodę i ścieżkę, odpowiada syntetycznym JSON-em i nie
+wykonuje kodu aplikacji, SQL ani połączeń z dostawcami. Cel jest wybierany przez
+skrypt na losowym porcie loopback; użytkownik nie podaje adresu skanowanej aplikacji.
+Referencje do zewnętrznych schematów i serwery na poziomie path/operation są
+odrzucane przed importem. Standardowy baseline aplikacji pozostaje bez zmian.
+
+ZAP importuje specyfikację w osobnym kontekście z wykluczonym logout. Skrypt
+porównuje oczekiwane metody i szablony ścieżek zarówno z historią ZAP, jak i
+żądaniami odebranymi przez serwer. Nie wystarczy samo zadeklarowanie tras w pliku.
+Brak trasy albo faktycznie wysłany logout przerywają test. Kontener ma limit
+2 GiB/2 CPU, czas 5 minut; kontener, serwer i katalog roboczy są sprzątane.
+
+Wynik z 16 listopada 2026:
+[import-2026-11-16T13-10-18.856Z.json](reports/import-2026-11-16T13-10-18.856Z.json).
+ZAP zaimportował 63/63 oczekiwane operacje, serwer potwierdził te same 63,
+POST logout nie został wysłany, importer nie zgłosił ostrzeżeń. Raport zawiera
+hash specyfikacji i digest obrazu. To test kompatybilności importera,
+**nie wynik skanu bezpieczeństwa działającej aplikacji**.
+
+Pełny zestaw testów jednostkowych po zmianie: 385; TypeScript i ESLint przechodzą.
+
 ## Co pozostaje otwarte w I-115
 
-- Import całej specyfikacji do ZAP. Agregacja obejmuje 64/64 operacje, ale
-  sam import i poprawne przykłady danych dla skanera wymagają weryfikacji.
+- Import do środowiska działającej aplikacji z poprawnymi danymi zasobów.
+  Kompatybilność importera potwierdzono na syntetycznym celu; agregacja 64/64.
   Nie oznaczono I-133 jako zrealizowanego (m.in. brak Swagger UI/kolekcji).
 - Izolowane środowisko całej aplikacji z danymi dla CLIENT, ADMIN i COURIER
   oraz kontrolowanymi integracjami Stripe/AI/ORS.

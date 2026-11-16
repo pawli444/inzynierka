@@ -135,7 +135,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 - [ ] **Skan aktywny z uwierzytelnieniem** — konfiguracja kontekstu ZAP z tokenem JWT
   (bez tego skan sprawdzi tylko strony publiczne i nic nie znajdzie)
 - [x] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu — lokalny baseline; integracja z aktywnym skanem pozostaje otwarta
-- [ ] Import definicji OpenAPI do ZAP (pełne pokrycie endpointów)
+- [ ] Import definicji OpenAPI do ZAP (pełne pokrycie endpointów) — kompatybilność 63 operacji z wykluczonym logout potwierdzona na syntetycznym celu; import do działającej aplikacji pozostaje otwarty
 - [ ] **Raport przed poprawkami** → naprawa → **raport po poprawkach**
 - [ ] Uzasadnienie każdego pozostałego alertu Medium (fałszywy alarm / akceptowane ryzyko)
 - [x] Zapis raportów HTML w `security/` — pierwszy lokalny smoke scan, nie raport końcowy
@@ -151,7 +151,8 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > aktywnego, importu OpenAPI ani porównania przed/po. Jest spis 64 zewnętrznych
 > operacji i `audit:openapi` do sprawdzania kompletności specyfikacji.
 > OpenAPI wszystkich 64 operacji przechodzi walidację i kontrolę zgodności
-> z routerami. Działa agregacja `openapi:build`; wykonanie importu/skanu pozostaje otwarte.
+> z routerami. Działa agregacja `openapi:build` i test importera ZAP (63/63
+> operacje, logout wykluczony). Import/skan działającej aplikacji pozostaje otwarty.
 > CI pozostaje wyłączone
 > zgodnie z decyzją użytkownika. Zakres i instrukcja:
 > [security/zap/README.md](../../security/zap/README.md).
