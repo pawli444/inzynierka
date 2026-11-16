@@ -150,8 +150,8 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > odczytem chronionej trasy i raportami HTML/JSON. Nie wykonano pełnego skanu
 > aktywnego, importu OpenAPI ani porównania przed/po. Jest spis 64 zewnętrznych
 > operacji i `audit:openapi` do sprawdzania kompletności specyfikacji. Moduł auth
-> oraz profil/adresy/administracja kont mają OpenAPI dla 19 operacji łącznie;
-> pozostałe 45 są nadal otwarte. Działa agregacja `openapi:build`.
+> oraz profil/adresy/administracja kont mają OpenAPI oraz katalog mają OpenAPI dla 33 operacji łącznie;
+> pozostałe 31 są nadal otwarte. Działa agregacja `openapi:build`.
 > CI pozostaje wyłączone
 > zgodnie z decyzją użytkownika. Zakres i instrukcja:
 > [security/zap/README.md](../../security/zap/README.md).

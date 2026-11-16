@@ -120,8 +120,13 @@ profil zwraca weightKg jako liczbę. Kwoty budżetu to grosze.
 każdego modułu i wyjątki publiczne. Konflikty komponentów, operacji i operationId
 przerywają agregację. Test sprawdza też aktualność wygenerowanego pliku.
 
+[menu.json](../../docs/openapi/menu.json) obejmuje wszystkie 14 operacji katalogu:
+publiczne listy/szczegóły/wyszukiwanie, panel ADMIN, słowniki, dostępność i import.
+Opisano różnicę meta listy administratora, UUID lub slug na trasie szczegółów,
+filtry rozdzielane przecinkami oraz surowy CSV/JSON i częściowe raporty importu.
+
 Bieżący stan agregacji zapisuje [openapi-coverage.json](openapi-coverage.json):
-19/64 operacji, pozostało 45. Odświeżenie raportu:
+33/64 operacje, pozostało 31. Odświeżenie raportu:
 
 ```bash
 node --import tsx scripts/audit-openapi.ts docs/openapi/openapi.json > security/zap/openapi-coverage.json
@@ -131,8 +136,8 @@ Kod 1 nadal oznacza niekompletne pokrycie całego API.
 
 ## Co pozostaje otwarte w I-115
 
-- Pozostałe 45 operacji OpenAPI i import całej specyfikacji do ZAP. Agregacja
-  obejmuje 19/64 operacji. Nie oznaczono I-133 jako zrealizowanego.
+- Pozostałe 31 operacji OpenAPI i import całej specyfikacji do ZAP. Agregacja
+  obejmuje 33/64 operacje. Nie oznaczono I-133 jako zrealizowanego.
 - Izolowane środowisko całej aplikacji z danymi dla CLIENT, ADMIN i COURIER
   oraz kontrolowanymi integracjami Stripe/AI/ORS.
 - Skan aktywny chronionych operacji, uwzględniający limity żądań, czas ważności

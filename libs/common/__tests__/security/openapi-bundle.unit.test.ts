@@ -59,6 +59,15 @@ it('keeps every supplied module complete against its implemented service routes'
   expect(coverage.documented).toBe(coverage.total);
   expect(coverage.missing).toEqual([]);
   expect(coverage.extra).toEqual([]);
+  const menu = modules.find((module) => module.name === 'menu.json');
+  if (menu) {
+    const report = checkOpenApiCoverage(
+      menu.document,
+      routes.filter((route) => route.file.startsWith('services/menu-service/')),
+    );
+    expect(report.missing).toEqual([]);
+    expect(report.extra).toEqual([]);
+  }
   const saved = JSON.parse(
     await readFile(new URL('../../../../docs/openapi/openapi.json', import.meta.url), 'utf8'),
   );
