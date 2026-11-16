@@ -17,6 +17,8 @@ COPY services/recommendations-service/prisma.config.ts ./services/recommendation
 RUN npm ci --ignore-scripts && npm run db:generate --workspace=@nutriplan/recommendations-service && npm prune --omit=dev --ignore-scripts
 
 FROM node:24-alpine AS runtime
+# Runtime starts with node/tsx; npm is only needed in the dependency build stage.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules

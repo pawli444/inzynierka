@@ -60,7 +60,7 @@ services:
     restart: unless-stopped
 
   adminer:
-    image: adminer:4
+    image: adminer:6.3.0
     environment:
       ADMINER_DEFAULT_SERVER: postgres
     ports:

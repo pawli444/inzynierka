@@ -12,7 +12,8 @@ COPY services/recommendations-service/package.json ./services/recommendations-se
 COPY services/orders-service/package.json ./services/orders-service/package.json
 COPY services/delivery-service/package.json ./services/delivery-service/package.json
 COPY services/payments-service/package.json ./services/payments-service/package.json
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm ci --omit=dev --ignore-scripts \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --chown=node:node libs ./libs
 COPY --chown=node:node services/notifications-service ./services/notifications-service
 USER node

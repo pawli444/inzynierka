@@ -16,6 +16,8 @@ COPY services/payments-service/package.json ./services/payments-service/package.
 RUN npm ci --omit=dev --ignore-scripts
 
 FROM node:24-alpine AS runtime
+# Runtime starts with node/tsx; npm is only needed in the dependency build stage.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
 WORKDIR /app
 

@@ -1,0 +1,11 @@
+# Reviewed false positives only. No path-wide or rule-wide exclusions.
+# Synthetic JWT signing phrase for isolated hardening unit tests; no provider key.
+49c41bc030c58c38016e79aaa3e88cb683519423:libs/common/__tests__/http-hardening.unit.test.ts:generic-api-key:25
+# Synthetic JWT signing phrase for isolated courier integration tests.
+f872dc0bdb2bd53d07007a50a1b0a14cba373623:services/delivery-service/__tests__/courier.integration.test.ts:generic-api-key:36
+# Synthetic JWT signing phrase for isolated delivery integration tests.
+17405ee42c3a714394bd6b2b48b636aea97b2c66:services/delivery-service/__tests__/orders.integration.test.ts:generic-api-key:21
+# Synthetic Stripe SDK key for local webhook signature tests, no remote calls.
+987a28c6de6be514e61c69b74f0fee227defc605:services/payments-service/__tests__/checkout.integration.test.ts:stripe-access-token:549
+# Historical getting-started curl example with an example account password; no provider key.
+a2fdfca8bcdf618027ef94f8f3a6de56725cfe42:09-jak-zaczac.md:generic-api-key:100

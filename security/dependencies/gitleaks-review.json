@@ -1,0 +1,52 @@
+{
+  "scannerVersion": "8.30.1",
+  "rawFindings": 5,
+  "reviewedFalsePositives": [
+    {
+      "RuleID": "generic-api-key",
+      "File": "libs/common/__tests__/http-hardening.unit.test.ts",
+      "StartLine": 25,
+      "Commit": "49c41bc030c58c38016e79aaa3e88cb683519423",
+      "Fingerprint": "49c41bc030c58c38016e79aaa3e88cb683519423:libs/common/__tests__/http-hardening.unit.test.ts:generic-api-key:25",
+      "classification": "synthetic-test-or-documentation-value",
+      "reason": "Synthetic JWT signing phrase for isolated hardening unit tests; no provider key."
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "services/delivery-service/__tests__/courier.integration.test.ts",
+      "StartLine": 36,
+      "Commit": "f872dc0bdb2bd53d07007a50a1b0a14cba373623",
+      "Fingerprint": "f872dc0bdb2bd53d07007a50a1b0a14cba373623:services/delivery-service/__tests__/courier.integration.test.ts:generic-api-key:36",
+      "classification": "synthetic-test-or-documentation-value",
+      "reason": "Synthetic JWT signing phrase for isolated courier integration tests."
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "services/delivery-service/__tests__/orders.integration.test.ts",
+      "StartLine": 21,
+      "Commit": "17405ee42c3a714394bd6b2b48b636aea97b2c66",
+      "Fingerprint": "17405ee42c3a714394bd6b2b48b636aea97b2c66:services/delivery-service/__tests__/orders.integration.test.ts:generic-api-key:21",
+      "classification": "synthetic-test-or-documentation-value",
+      "reason": "Synthetic JWT signing phrase for isolated delivery integration tests."
+    },
+    {
+      "RuleID": "stripe-access-token",
+      "File": "services/payments-service/__tests__/checkout.integration.test.ts",
+      "StartLine": 549,
+      "Commit": "987a28c6de6be514e61c69b74f0fee227defc605",
+      "Fingerprint": "987a28c6de6be514e61c69b74f0fee227defc605:services/payments-service/__tests__/checkout.integration.test.ts:stripe-access-token:549",
+      "classification": "synthetic-test-or-documentation-value",
+      "reason": "Synthetic Stripe SDK key for local webhook signature tests, no remote calls."
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "09-jak-zaczac.md",
+      "StartLine": 100,
+      "Commit": "a2fdfca8bcdf618027ef94f8f3a6de56725cfe42",
+      "Fingerprint": "a2fdfca8bcdf618027ef94f8f3a6de56725cfe42:09-jak-zaczac.md:generic-api-key:100",
+      "classification": "synthetic-test-or-documentation-value",
+      "reason": "Historical getting-started curl example with an example account password; no provider key."
+    }
+  ],
+  "unresolved": 0
+}

@@ -112,16 +112,21 @@ reset:     ## Wyczyść dane i postaw od zera
 logs:      ## Logi wszystkich serwisów
 	docker compose logs -f --tail=100
 seed:      ## Załaduj dane testowe
-	docker compose exec menu-service npx prisma db seed
+	npm run seed:menu
 test:      ## Testy jednostkowe i integracyjne
 	docker compose -f docker-compose.test.yml run --rm test
 bench:     ## Badanie porównawcze algorytmów
-	docker compose exec recommendations-service npm run benchmark -- --runs 30
+	npm run benchmark -- --runs 30
 load:      ## Testy obciążeniowe
 	k6 run load-tests/load.ts
 zap:       ## Skan bezpieczeństwa
 	./security/run-zap.sh
 ```
+
+Polecenia npm administrujące danymi i uruchamiające badania wykonujemy na hoście
+z katalogu repozytorium. Obrazy uruchomieniowe serwisów zawierają Node/tsx, bez
+globalnego npm/npx; npm pozostaje w etapie budowania zależności. Powyższy fragment
+jest szkicem; bieżące skróty i ich status opisuje rootowy `Makefile`.
 
 ## 8.3. CI/CD (GitHub Actions)
 

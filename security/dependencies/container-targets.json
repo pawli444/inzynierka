@@ -1,0 +1,14 @@
+[
+  "nutriplan-api-gateway:latest",
+  "nutriplan-users-service:latest",
+  "nutriplan-menu-service:latest",
+  "nutriplan-recommendations-service:latest",
+  "nutriplan-orders-service:latest",
+  "nutriplan-payments-service:latest",
+  "nutriplan-notifications-service:latest",
+  "nutriplan-delivery-service:latest",
+  "postgres:16-alpine",
+  "redis:7-alpine",
+  "adminer:6.3.0",
+  "mailhog/mailhog:v1.0.1"
+]

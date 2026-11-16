@@ -18,6 +18,8 @@ COPY services/menu-service/prisma.config.ts ./services/menu-service/prisma.confi
 RUN npm ci --ignore-scripts && npm run db:generate --workspace=@nutriplan/menu-service && npm prune --omit=dev --ignore-scripts
 
 FROM node:24-alpine AS runtime
+# Runtime starts with node/tsx; npm is only needed in the dependency build stage.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
 WORKDIR /app
 

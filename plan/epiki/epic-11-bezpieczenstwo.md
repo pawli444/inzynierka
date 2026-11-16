@@ -191,17 +191,26 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 **Zadania:**
 - [ ] `npm audit --audit-level=high` w CI (blokuje merge)
-- [ ] Dependabot lub Renovate dla aktualizacji zależności
-- [ ] `gitleaks` — skan **całej historii gita**, nie tylko HEAD
+- [x] Dependabot lub Renovate dla aktualizacji zależności
+- [x] `gitleaks` — skan **całej historii gita**, nie tylko HEAD
 - [ ] GitHub secret scanning włączony
-- [ ] Weryfikacja: żaden klucz API nie występuje w repo
-- [ ] Skan obrazów Docker (Trivy lub `docker scout cves`)
+- [x] Weryfikacja: żaden klucz API nie występuje w repo
+- [x] Skan obrazów Docker (Trivy lub `docker scout cves`)
 - [ ] Rotacja wszystkich kluczy przed upublicznieniem repozytorium
 
 **Kryteria akceptacji:**
-- [ ] `gitleaks detect --source . --log-opts="--all"` → zero znalezisk
+- [x] `gitleaks detect --source . --log-opts="--all"` → zero znalezisk
 - [ ] Zero podatności High/Critical w zależnościach i obrazach
-- [ ] `.env` nie występuje w żadnym commicie w historii
+- [x] `.env` nie występuje w żadnym commicie w historii
+
+> Częściowo wykonane 2026-11-16. Dodano lokalne skany npm/Gitleaks/Trivy,
+> instalator narzędzi, konfigurację Dependabot i regresję błędów skanera.
+> Gitleaks: 0 nierozstrzygniętych znalezisk po pięciu dokładnych wyjątkach
+> dla danych syntetycznych; szablony `.env.example` są dozwolone.
+> Osiem obrazów aplikacji po poprawce: 0 High/Critical. PostgreSQL, Adminer
+> i MailHog nadal mają zgłoszenia, więc bramka audytu zwraca błąd.
+> CI, GitHub secret scanning i rotacja kluczy pozostają otwarte.
+> [Wyniki, dowody i ograniczenia](../../security/dependency-audit.md).
 
 ---
 
