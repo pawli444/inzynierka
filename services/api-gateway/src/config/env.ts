@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { parseTrustedProxyIps } from '../trusted-proxy.ts';
 
 export interface GatewayConfig {
   port: number;
@@ -12,6 +13,7 @@ export interface GatewayConfig {
   jsonBodyLimit: string;
   healthTimeoutMs: number;
   services: Record<string, string>;
+  trustedProxyIps?: string[];
 }
 
 function required(env: NodeJS.ProcessEnv, key: string, minLength = 1): string {
@@ -42,6 +44,7 @@ export function loadGatewayConfig(env: NodeJS.ProcessEnv = process.env): Gateway
       .filter(Boolean),
     jsonBodyLimit: env.JSON_BODY_LIMIT ?? '100kb',
     healthTimeoutMs: Number(env.HEALTH_TIMEOUT_MS ?? 1500),
+    trustedProxyIps: parseTrustedProxyIps(env.TRUSTED_PROXY_IPS),
     services: {
       users: env.USERS_SERVICE_URL ?? 'http://users-service:3001',
       menu: env.MENU_SERVICE_URL ?? 'http://menu-service:3002',

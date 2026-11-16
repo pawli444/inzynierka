@@ -20,3 +20,4 @@ services/orders-service/src/generated/
 services/payments-service/src/generated/
 
 .env.production
+/.tls/

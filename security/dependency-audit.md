@@ -29,7 +29,7 @@ wyłącznie konkretne fingerprinty: commit, plik, regułę i linię. Nie wyłąc
 całych katalogów ani reguł. Raport przeglądu nie zawiera wartości sekretów.
 
 Przegląd nazw plików we wszystkich commitach nie wykazał `.env` ani jego wariantów
-konfiguracyjnych; dozwolone są wyłącznie szablony `.env.example`.
+konfiguracyjnych; dozwolone są wyłącznie zatwierdzone szablony `.env.example` i `.env.production.example`.
 To weryfikacja historii dostępnej przez lokalne refs, nie usuniętych obiektów,
 zewnętrznych kopii ani sekretów wklejonych poza repozytorium.
 

@@ -17,6 +17,7 @@ import {
   requestIdMiddleware,
 } from '@nutriplan/common';
 import type { GatewayConfig } from './config/env.ts';
+import { trustedProxy } from './trusted-proxy.ts';
 
 const routes = [
   { prefix: '/api/v1/admin/users', service: 'users' },
@@ -110,7 +111,7 @@ export function createGatewayApp({
 }): Express {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', false);
+  app.set('trust proxy', trustedProxy(config.trustedProxyIps));
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
@@ -205,7 +206,10 @@ export function createGatewayApp({
         proxyReq.removeHeader('X-Forwarded-Host');
         proxyReq.removeHeader('X-Real-IP');
         proxyReq.setHeader('X-Forwarded-Proto', gatewayReq.protocol);
-        proxyReq.setHeader('X-Forwarded-For', gatewayReq.socket.remoteAddress ?? 'unknown');
+        proxyReq.setHeader(
+          'X-Forwarded-For',
+          gatewayReq.ip ?? gatewayReq.socket.remoteAddress ?? 'unknown',
+        );
         proxyReq.setHeader('X-Correlation-Id', gatewayReq.correlationId ?? '');
         if (gatewayReq.user) {
           proxyReq.setHeader('X-User-Id', gatewayReq.user.id);

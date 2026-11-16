@@ -1,6 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { validateProductionCompose } from './security/production-compose.ts';
 
+if (process.argv.slice(2).some((arg) => arg !== '--tls'))
+  throw new Error('Usage: node --import tsx scripts/validate-production-compose.ts [--tls]');
+const tls = process.argv.includes('--tls');
 const result = spawnSync(
   'docker',
   [
@@ -11,6 +14,7 @@ const result = spawnSync(
     'docker-compose.yml',
     '-f',
     'docker-compose.prod.yml',
+    ...(tls ? ['-f', 'docker-compose.tls.yml'] : []),
     'config',
     '--format',
     'json',
@@ -23,12 +27,12 @@ if (result.error || result.status !== 0) {
   );
   process.exitCode = 1;
 } else {
-  const issues = validateProductionCompose(JSON.parse(result.stdout));
+  const issues = validateProductionCompose(JSON.parse(result.stdout), { tls });
   if (issues.length) {
     console.error(issues.join('\n'));
     process.exitCode = 1;
   } else
     console.log(
-      'Production configuration checks passed (networking, limits, image tags, environment). TLS and live-system tests remain pending.',
+      'Production configuration checks passed. Certificate validity and complete live-system tests require separate verification.',
     );
 }

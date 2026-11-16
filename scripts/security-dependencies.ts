@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { isPrivateEnvPath } from './security/private-env.ts';
 
 if (process.argv.slice(2).some((arg) => arg !== '--images'))
   throw new Error('Usage: npm run security:dependencies -- [--images]');
@@ -43,13 +44,7 @@ try {
   const historicalFiles = run('git', ['log', '--all', '--format=', '--name-only']).stdout.split(
     '\n',
   );
-  const envFiles = [
-    ...new Set(
-      historicalFiles.filter(
-        (path) => /(^|\/)\.env(?:\..+)?$/.test(path) && !path.endsWith('.env.example'),
-      ),
-    ),
-  ].sort();
+  const envFiles = [...new Set(historicalFiles.filter(isPrivateEnvPath))].sort();
   const leaksFile = join(temporary, 'gitleaks.json');
   const gitleaks = run(
     tool('gitleaks'),

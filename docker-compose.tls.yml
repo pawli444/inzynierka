@@ -1,0 +1,47 @@
+# Merge after docker-compose.yml and docker-compose.prod.yml.
+services:
+  api-gateway:
+    ports: !reset []
+    environment:
+      TRUSTED_PROXY_IPS: ${TLS_PROXY_IP:-172.30.252.2}
+    networks:
+      default: {}
+      tls-edge: {}
+  tls-proxy:
+    image: nutriplan-tls-proxy:1.30.6-${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    build:
+      context: ./docker/nginx
+    user: '101:101'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m,mode=1777']
+    mem_limit: 128m
+    cpus: 1.0
+    environment:
+      TLS_SERVER_NAME: ${TLS_SERVER_NAME:?Set the certificate hostname}
+    volumes:
+      - type: bind
+        source: ${TLS_CERTS_DIR:?Set the directory containing fullchain.pem and privkey.pem}
+        target: /run/tls
+        read_only: true
+        bind: { create_host_path: false }
+    ports:
+      - '${TLS_HTTP_PORT:-80}:8080'
+      - '${TLS_HTTPS_PORT:-443}:8443'
+    networks:
+      tls-edge:
+        ipv4_address: ${TLS_PROXY_IP:-172.30.252.2}
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/proxy-health']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+networks:
+  tls-edge:
+    ipam:
+      config:
+        - subnet: ${TLS_EDGE_SUBNET:-172.30.252.0/24}

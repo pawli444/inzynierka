@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isIP } from 'node:net';
 
 export const productionApps = [
   'api-gateway',
@@ -26,6 +27,20 @@ const composeSchema = z.object({
       mem_limit: z.coerce.number().optional(),
       cpus: z.coerce.number().optional(),
       depends_on: z.record(z.string(), z.unknown()).default({}),
+      user: z.string().optional(),
+      networks: z
+        .record(z.string(), z.object({ ipv4_address: z.string().optional() }).nullable())
+        .default({}),
+      volumes: z
+        .array(
+          z.object({
+            type: z.string().optional(),
+            target: z.string(),
+            read_only: z.boolean().optional(),
+            bind: z.object({ create_host_path: z.boolean().optional() }).optional(),
+          }),
+        )
+        .default([]),
     }),
   ),
 });
@@ -39,7 +54,7 @@ const httpsOrigin = (value: string) => {
 };
 
 /** Validate rendered Compose only; errors never include environment values. */
-export function validateProductionCompose(input: unknown): string[] {
+export function validateProductionCompose(input: unknown, { tls = false } = {}): string[] {
   const parsed = composeSchema.safeParse(input);
   if (!parsed.success) return ['Invalid rendered Compose structure'];
   const { services } = parsed.data;
@@ -49,7 +64,7 @@ export function validateProductionCompose(input: unknown): string[] {
   for (const name of ['postgres', 'redis', ...productionApps])
     if (!services[name]) issues.push(`${name}: missing required service`);
   for (const [name, service] of Object.entries(services)) {
-    if (name !== 'api-gateway' && service.ports.length)
+    if (name !== 'api-gateway' && !(tls && name === 'tls-proxy') && service.ports.length)
       issues.push(`${name}: published ports are forbidden`);
     if (!/@sha256:[a-f0-9]{64}$/.test(service.image) && !/:(?:v?\d)[\w.-]*$/.test(service.image))
       issues.push(`${name}: concrete image version or digest required`);
@@ -92,8 +107,58 @@ export function validateProductionCompose(input: unknown): string[] {
       issues.push(`${name}: HTTPS origins required`);
   }
   const ports = services['api-gateway']?.ports ?? [];
-  if (ports.length !== 1 || ports[0].host_ip !== '127.0.0.1' || ports[0].target !== 8080)
+  if (!tls && (ports.length !== 1 || ports[0].host_ip !== '127.0.0.1' || ports[0].target !== 8080))
     issues.push('api-gateway: exactly one loopback HTTP listener required until TLS is configured');
+  if (tls) {
+    if (ports.length) issues.push('api-gateway: published ports must be removed behind TLS');
+    const proxy = services['tls-proxy'];
+    if (!proxy) issues.push('tls-proxy: required for TLS mode');
+    else {
+      if (
+        proxy.ports.length !== 2 ||
+        ![8080, 8443].every((port) => proxy.ports.some((entry) => entry.target === port))
+      )
+        issues.push('tls-proxy: HTTP redirect and HTTPS listeners required');
+      if (
+        proxy.user !== '101:101' ||
+        proxy.read_only !== true ||
+        !proxy.cap_drop.includes('ALL') ||
+        !proxy.security_opt.includes('no-new-privileges:true')
+      )
+        issues.push('tls-proxy: unprivileged restricted runtime required');
+      if (!(Number(proxy.mem_limit) > 0 && Number(proxy.cpus) > 0))
+        issues.push('tls-proxy: resource limits required');
+      if (
+        !proxy.volumes.some(
+          (volume) =>
+            volume.type === 'bind' &&
+            volume.target === '/run/tls' &&
+            volume.read_only === true &&
+            volume.bind !== undefined &&
+            volume.bind.create_host_path !== true,
+        )
+      )
+        issues.push('tls-proxy: existing read-only certificate directory required');
+      const ip = proxy.networks['tls-edge']?.ipv4_address;
+      if (
+        !ip ||
+        isIP(ip) !== 4 ||
+        services['api-gateway']?.environment.TRUSTED_PROXY_IPS !== ip ||
+        Object.keys(proxy.networks).join() !== 'tls-edge' ||
+        !services['api-gateway']?.networks['tls-edge']
+      )
+        issues.push('tls-proxy: isolated edge network and exact gateway trust address required');
+      const hostname = proxy.environment.TLS_SERVER_NAME ?? '';
+      if (
+        hostname.length > 253 ||
+        /[^a-z0-9.-]/i.test(hostname) ||
+        !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i.test(
+          hostname,
+        )
+      )
+        issues.push('tls-proxy: valid certificate hostname required');
+    }
+  } else if (services['tls-proxy']) issues.push('TLS proxy requires explicit TLS validation mode');
   const notifications = services['notifications-service'];
   if (
     notifications &&

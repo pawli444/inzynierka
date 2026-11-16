@@ -224,6 +224,9 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > Dodano `docker-compose.prod.yml`: odrębny projekt, prywatne bazy, ograniczenia
 > aplikacji i walidator konfiguracji. Pełny system, obrazy bazowe i TLS pozostają otwarte.
 > [Konfiguracja produkcyjna i dowody](../../security/production/README.md).
+> Dodano i przetestowano lokalnie Nginx/TLS, prywatną sieć proxy i dokładne zaufanie
+> do IP nadawcy. Certyfikat wdrożeniowy oraz test całego systemu nadal są otwarte.
+> [Zakres testu HTTPS](../../security/production/tls.md).
 > [Zakres i dowody](../../security/container-hardening.md).
 
 **Zadania:**

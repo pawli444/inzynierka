@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-16T20:16:12.428Z",
+  "scope": "Rendered TLS Compose; synthetic credentials, no deployment.",
+  "services": [
+    "api-gateway",
+    "delivery-service",
+    "menu-service",
+    "notifications-service",
+    "orders-service",
+    "payments-service",
+    "postgres",
+    "recommendations-service",
+    "redis",
+    "tls-proxy",
+    "users-service"
+  ],
+  "gatewayPublishedPorts": [],
+  "proxyPorts": [
+    {
+      "mode": "ingress",
+      "target": 8080,
+      "published": "80",
+      "protocol": "tcp"
+    },
+    {
+      "mode": "ingress",
+      "target": 8443,
+      "published": "443",
+      "protocol": "tcp"
+    }
+  ],
+  "databasesPublishedPorts": 0,
+  "exactProxyTrust": true,
+  "passed": true
+}

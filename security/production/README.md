@@ -6,8 +6,9 @@ danych z projektem deweloperskim. Nie używaj `-p nutriplan` dla tego wariantu.
 
 Konfiguracja usuwa publikowanie portów PostgreSQL/Redis. Adminer i Mailpit wymagają
 profilu `development-tools`, a nawet z tym profilem nie publikują portów.
-Gateway wystawia HTTP wyłącznie na `127.0.0.1:8080`; publiczny reverse proxy z TLS
-pozostaje następnym krokiem. Nie jest to jeszcze gotowe wdrożenie internetowe.
+Wariant z dwoma plikami wystawia gateway HTTP wyłącznie na `127.0.0.1:8080`.
+Dodano osobny wariant z Nginx i certyfikatem — [HTTPS, polecenia i dowody](tls.md).
+Nie jest to jeszcze zweryfikowane wdrożenie internetowe.
 
 Osiem aplikacji dziedziczy readonly, tmpfs, capabilities i limity z
 `docker-compose.hardening.yml`. PostgreSQL i Redis mają własne limity pamięci/CPU.
@@ -29,6 +30,10 @@ cp .env.production.example .env.production
 node --import tsx scripts/validate-production-compose.ts
 ```
 
+Przed pełnym startem uzupełnij też klucze i adresy integracji używanych przez
+aplikację (np. Stripe, ORS i Groq; nazwy pól są w `.env.example`). Szablon
+produkcyjny nie kopiuje danych kont z deweloperskiego `.env`.
+
 `.env.production` jest ignorowany przez Git. Walidator czyta wyłącznie strukturę
 wyrenderowanej konfiguracji i nie wypisuje wartości env. Zmienna
 `NUTRIPLAN_PRODUCTION_ENV_FILE` pozwala wskazać inny plik. Walidacja nie sprawdza
@@ -42,7 +47,7 @@ docker compose --env-file .env.production -f docker-compose.yml -f docker-compos
 ```
 
 Nie uruchomiono konfiguracji produkcyjnej ani nie zmieniono danych użytkownika.
-Przed uruchomieniem potrzebne są migracje na docelowej bazie, TLS i pełny test
+Przed uruchomieniem potrzebne są migracje na docelowej bazie, rzeczywisty certyfikat TLS i pełny test
 przepływów aplikacji z ograniczeniami. Nie ma jeszcze potwierdzenia dostępności
 wdrożenia, certyfikatu ani runtime'owego testu portów.
 
@@ -53,6 +58,6 @@ domyślny i z `development-tools`. Użyto wyłącznie syntetycznego env, pomini�
 wartości środowiskowe w raporcie. Oba warianty przeszły kontrolę portów, ograniczeń,
 limitów, tagów i środowiska. Nie uruchamiano kontenerów.
 
-Siedem testów jednostkowych sprawdza m.in. odziedziczony port bazy, publiczny HTTP,
+Testy jednostkowe sprawdzają m.in. odziedziczony port bazy, publiczny HTTP,
 readonly, `latest`, błędne originy, zależność od wyłączonej skrzynki, brak limitów
 i przypadkowe współdzielenie nazwy projektu z developmentem. Przeszły lint i TypeScript.
