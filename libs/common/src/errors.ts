@@ -79,11 +79,28 @@ function getErrorCode(error: unknown): string | undefined {
 export function normalizeError(error: unknown): AppError {
   if (error instanceof AppError) return error;
   if (typeof error === 'object' && error !== null && 'type' in error) {
+    if (error.type === 'charset.unsupported' || error.type === 'encoding.unsupported')
+      return new AppError('Unsupported request encoding', {
+        statusCode: 415,
+        code: 'UNSUPPORTED_MEDIA_TYPE',
+      });
+    if (error.type === 'request.aborted' || error.type === 'request.size.invalid')
+      return new ValidationError('Invalid request body');
     if (error.type === 'entity.verify.failed') return new ValidationError('Invalid text encoding');
     if (error.type === 'entity.parse.failed') return new ValidationError('Invalid JSON body');
     if (error.type === 'entity.too.large')
       return new AppError('Request body too large', { statusCode: 413, code: 'PAYLOAD_TOO_LARGE' });
   }
+
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    error.status === 400 &&
+    'code' in error &&
+    (error.code === 'Z_DATA_ERROR' || error.code === 'Z_BUF_ERROR')
+  )
+    return new ValidationError('Invalid compressed request body');
 
   const code = getErrorCode(error);
   if (code === 'P2002' || code === '23505') {

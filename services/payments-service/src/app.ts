@@ -37,6 +37,7 @@ export function createPaymentsApp({
   config,
   stripe,
   fetchImpl,
+  rateLimiterFactory = createRedisRateLimiter,
   now,
   logger = defaultLogger,
 }: {
@@ -45,6 +46,7 @@ export function createPaymentsApp({
   config: PaymentsConfig;
   stripe: CheckoutClient;
   fetchImpl?: typeof fetch;
+  rateLimiterFactory?: typeof createRedisRateLimiter;
   now?: () => Date;
   logger?: CheckoutLogger;
 }) {
@@ -143,7 +145,7 @@ export function createPaymentsApp({
   app.post(
     '/api/v1/payments/checkout',
     authenticate({ secret: config.jwtSecret }),
-    createRedisRateLimiter({ redis, windowMs: 3600000, max: 10, keyPrefix: 'payments:checkout' }),
+    rateLimiterFactory({ redis, windowMs: 3600000, max: 10, keyPrefix: 'payments:checkout' }),
     route(async (req, res) => {
       const body = checkoutBody.safeParse(req.body);
       if (!body.success) throw new ValidationError('Podaj wyłącznie orderId');

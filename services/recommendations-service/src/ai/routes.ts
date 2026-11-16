@@ -36,12 +36,14 @@ export function createAiRouter({
   redis,
   provider = createGroqProvider(),
   fetchImpl = fetch,
+  rateLimiterFactory = createRedisRateLimiter,
 }: {
   db: PrismaClient;
   config: RecommendationsConfig;
   redis: Redis;
   provider?: AiProvider;
   fetchImpl?: typeof fetch;
+  rateLimiterFactory?: typeof createRedisRateLimiter;
 }) {
   const router = Router();
   router.use('/api/v1/ai', authenticate({ secret: config.jwtSecret }));
@@ -107,7 +109,7 @@ export function createAiRouter({
   );
   router.post(
     '/api/v1/ai/conversations/:id/messages',
-    createRedisRateLimiter({
+    rateLimiterFactory({
       redis,
       max: 20,
       windowMs: 3600000,

@@ -39,6 +39,7 @@ export function createRecommendationsApp({
   config,
   redis,
   fetchImpl,
+  rateLimiterFactory = createRedisRateLimiter,
   optimize,
   cacheMetric,
   aiProvider,
@@ -46,6 +47,7 @@ export function createRecommendationsApp({
   config: RecommendationsConfig;
   redis: Redis;
   aiProvider?: AiProvider;
+  rateLimiterFactory?: typeof createRedisRateLimiter;
 }) {
   const app = express();
   app.disable('x-powered-by');
@@ -55,7 +57,9 @@ export function createRecommendationsApp({
   app.use(apiCors(config.allowedOrigins));
   app.use(express.json({ limit: '100kb' }));
   app.use(validateRequestData);
-  app.use(createAiRouter({ db, config, redis, provider: aiProvider, fetchImpl }));
+  app.use(
+    createAiRouter({ db, config, redis, provider: aiProvider, fetchImpl, rateLimiterFactory }),
+  );
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
@@ -108,7 +112,7 @@ export function createRecommendationsApp({
   );
   app.post(
     '/api/v1/meal-plans/generate',
-    createRedisRateLimiter({
+    rateLimiterFactory({
       redis,
       max: 10,
       windowMs: 3600000,
@@ -183,7 +187,7 @@ export function createRecommendationsApp({
       res.json({ data: await acceptPlan(db, config, req.params.id, req.user!.id, fetchImpl) });
     }),
   );
-  const explanationLimiter = createRedisRateLimiter({
+  const explanationLimiter = rateLimiterFactory({
     redis,
     max: 20,
     windowMs: 3600000,

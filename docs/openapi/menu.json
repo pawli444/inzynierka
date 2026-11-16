@@ -705,6 +705,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
           }
         },
         "requestBody": {
@@ -886,6 +889,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
           }
         },
         "requestBody": {
@@ -952,6 +958,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
           }
         },
         "parameters": [
@@ -1024,6 +1033,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
           }
         },
         "requestBody": {
@@ -1113,6 +1125,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
           }
         },
         "requestBody": {
@@ -1193,6 +1208,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
           }
         },
         "requestBody": {
@@ -1265,6 +1283,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
           }
         },
         "requestBody": {
@@ -1992,6 +2013,16 @@
       },
       "Error500": {
         "description": "Nieoczekiwany błąd wewnętrzny.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
         "content": {
           "application/json": {
             "schema": {

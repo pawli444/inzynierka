@@ -194,17 +194,21 @@ Weryfikacja: pełne make test — 390 jednostkowych, 82 frontendu i 222 integrac
 build frontendu, TypeScript i ESLint. Po rozdzieleniu przyszłego zamówienia od
 historycznej trasy powtórzono test integracyjny fixture i trzy baselines.
 
+## Aktywny skan i poprawki
+
+[active-scan.md](active-scan.md) opisuje wykonane skany z JWT, limity i wyłączenia,
+raport przed/po oraz naprawioną obsługę kodowania żądań. Po poprawkach trzy role
+wysłały łącznie 22 900 oznaczonych żądań, bez High/Medium/Low. Każda rola miała
+świeży stan fixture, import 63 operacji i pozytywną kontrolę uwierzytelnienia.
+
 ## Co pozostaje otwarte w I-115
 
-- Import do środowiska działającej aplikacji z poprawnymi danymi zasobów.
-  Kompatybilność importera potwierdzono na syntetycznym celu; agregacja 64/64.
-  Nie oznaczono I-133 jako zrealizowanego (m.in. brak Swagger UI/kolekcji).
-- Skan aktywny chronionych operacji, uwzględniający limity żądań, czas ważności
-  tokenów i rzeczywiste efekty modyfikacji danych.
-- Raport przed poprawkami i po poprawkach, porównanie oraz przegląd wszystkich
-  pozostałych Medium. Pierwszy smoke test nie zastępuje takich raportów.
 - Automatyczny skan PR i blokowanie merge. Workflow GitHub pozostają wyłączone
-  zgodnie z decyzją użytkownika; ten kod ich nie reaktywuje.
+  zgodnie z decyzją użytkownika; kod ich nie reaktywuje. I-115 pozostaje częściowe.
+- Produkcyjny odczyt kosztów bcrypt z zależnego I-112 nadal jest niewykonany.
+
+Dokumentacja API I-133 również pozostaje częściowa (np. Swagger UI i kolekcja
+klienta nie są dostarczone przez samo przygotowanie specyfikacji).
 
 Źródła konfiguracji: oficjalny
 [ZAP Baseline Scan](https://www.zaproxy.org/docs/docker/baseline-scan/),

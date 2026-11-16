@@ -132,32 +132,27 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 **Zadania:**
 - [ ] Skan pasywny (`zap-baseline.py`) w CI przy każdym PR
-- [ ] **Skan aktywny z uwierzytelnieniem** — konfiguracja kontekstu ZAP z tokenem JWT
+- [x] **Skan aktywny z uwierzytelnieniem** — konfiguracja kontekstu ZAP z tokenem JWT
   (bez tego skan sprawdzi tylko strony publiczne i nic nie znajdzie)
-- [x] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu — lokalny baseline; integracja z aktywnym skanem pozostaje otwarta
-- [ ] Import definicji OpenAPI do ZAP (pełne pokrycie endpointów) — kompatybilność 63 operacji z wykluczonym logout potwierdzona na syntetycznym celu; import do działającej aplikacji pozostaje otwarty
-- [ ] **Raport przed poprawkami** → naprawa → **raport po poprawkach**
-- [ ] Uzasadnienie każdego pozostałego alertu Medium (fałszywy alarm / akceptowane ryzyko)
-- [x] Zapis raportów HTML w `security/` — pierwszy lokalny smoke scan, nie raport końcowy
+- [x] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu — lokalny baseline i aktywny skan z JWT
+- [x] Import definicji OpenAPI do ZAP — 63/63 operacje działającej aplikacji, logout jawnie wykluczony; zakres aktywnej fazy opisany w raporcie
+- [x] **Raport przed poprawkami** → naprawa → **raport po poprawkach**
+- [x] Uzasadnienie każdego pozostałego alertu Medium (fałszywy alarm / akceptowane ryzyko)
+- [x] Zapis raportów HTML w `security/` — pilot i końcowe raporty trzech ról
 
 **Kryteria akceptacji:**
-- [ ] Skan aktywny obejmuje endpointy chronione (widoczne w drzewie ZAP)
-- [ ] Zero alertów High/Critical w raporcie końcowym
-- [ ] Porównanie przed/po z liczbą alertów per kategoria
+- [x] Skan aktywny obejmuje endpointy chronione (widoczne w drzewie ZAP)
+- [x] Zero alertów High/Critical w raporcie końcowym
+- [x] Porównanie przed/po z liczbą alertów per kategoria
 - [ ] Skan pasywny działa w CI i blokuje PR przy nowym alercie High
 
-> I-115 pozostaje częściowe. Działa lokalny baseline z logowaniem, pozytywnym
-> odczytem chronionej trasy i raportami HTML/JSON. Nie wykonano pełnego skanu
-> aktywnego, importu OpenAPI ani porównania przed/po. Jest spis 64 zewnętrznych
-> operacji i `audit:openapi` do sprawdzania kompletności specyfikacji.
-> OpenAPI wszystkich 64 operacji przechodzi walidację i kontrolę zgodności
-> z routerami. Działa agregacja `openapi:build` i test importera ZAP (63/63
-> operacje, logout wykluczony). Izolowane siedem usług i trzy role przeszły
-> 33 sprawdzenia HTTP oraz trzy pasywne baselines bez High/Medium/Low.
-> Pełny import i aktywny skan działającej aplikacji pozostają otwarte.
-> CI pozostaje wyłączone
-> zgodnie z decyzją użytkownika. Zakres i instrukcja:
-> [security/zap/README.md](../../security/zap/README.md).
+> I-115 pozostaje częściowe: workflow CI są wyłączone zgodnie z decyzją użytkownika.
+> Lokalnie wykonano aktywny skan JWT dla trzech ról na siedmiu usługach,
+> import 63 operacji (logout wykluczony) i 22 900 oznaczonych żądań po poprawkach,
+> bez High/Medium/Low. Naprawiono klasyfikację błędów kodowania żądań (500 → 415/400).
+> Raport precyzuje podniesiony budżet limiterów, wyłączenia aktywnej fazy,
+> kontrolowane integracje i oddzielne dowody HTTP. Odczyt produkcyjnego bcrypt
+> z I-112 nadal otwarty. [Raport](../../security/zap/active-scan.md).
 
 ---
 

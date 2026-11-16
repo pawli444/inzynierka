@@ -1,0 +1,593 @@
+{
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 201,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 401,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password-reset/request",
+      "status": 202,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/password-reset",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password-reset/confirm",
+      "status": 400,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/password",
+      "status": 401,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/delivery/preferences",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/delivery",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/delivery/preferences",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/deliveries",
+      "status": 400,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/routes/generate",
+      "status": 400,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/routes",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routes/today",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routes",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routes/9a85d8f8-697d-425e-90f7-e57f382cc33b",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/routes/9a85d8f8-697d-425e-90f7-e57f382cc33b/start",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routes/9a85d8f8-697d-425e-90f7-e57f382cc33b",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/routes/9a85d8f8-697d-425e-90f7-e57f382cc33b/stops/ae7ad651-744d-4b2e-8712-e72821d8be2a/complete",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routes/9a85d8f8-697d-425e-90f7-e57f382cc33b/stops",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routes/9a85d8f8-697d-425e-90f7-e57f382cc33b/stops/ae7ad651-744d-4b2e-8712-e72821d8be2a",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meals",
+      "status": 400,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meals/search",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meals",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meals/categories",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meals/allergens",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meals/1372a83a-1b02-4c4f-9041-d620d029bf95",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/meals",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/meals",
+      "status": 201,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/meals/dictionaries",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/meals",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/meals/1372a83a-1b02-4c4f-9041-d620d029bf95",
+      "status": 204,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/1372a83a-1b02-4c4f-9041-d620d029bf95",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/1372a83a-1b02-4c4f-9041-d620d029bf95/availability",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/meals/1372a83a-1b02-4c4f-9041-d620d029bf95",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/meals/availability",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/meals/import/preview",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/meals/import",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/meals/import",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/notifications",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/notifications/64fbe36f-5b62-4ab4-b9da-635d0488a985/retry",
+      "status": 409,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/notifications",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/notifications/64fbe36f-5b62-4ab4-b9da-635d0488a985",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/98a68250-275c-4286-b552-6e7825523db4",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/98a68250-275c-4286-b552-6e7825523db4/history",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/98a68250-275c-4286-b552-6e7825523db4",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/orders/98a68250-275c-4286-b552-6e7825523db4/status",
+      "status": 409,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/orders",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/orders/98a68250-275c-4286-b552-6e7825523db4",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payments",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payments/98a68250-275c-4286-b552-6e7825523db4",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payments",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/checkout",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/webhook",
+      "status": 400,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/meal-plans/generate",
+      "status": 422,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans/current",
+      "status": 404,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans/a72d902a-5b7a-4dc0-975b-44cb6bbd74f1",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/meal-plans/a72d902a-5b7a-4dc0-975b-44cb6bbd74f1",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/meal-plans/a72d902a-5b7a-4dc0-975b-44cb6bbd74f1/accept",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans/a72d902a-5b7a-4dc0-975b-44cb6bbd74f1",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meal-plans/a72d902a-5b7a-4dc0-975b-44cb6bbd74f1/explanation",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/disclosure",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/conversations",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ai/conversations",
+      "status": 201,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/conversations/93dece20-a181-49b9-9a61-00db1af9f3cf",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/conversations",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ai/conversations/93dece20-a181-49b9-9a61-00db1af9f3cf/messages",
+      "status": 403,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/conversations/93dece20-a181-49b9-9a61-00db1af9f3cf",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/profile/config",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/profile",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/profile",
+      "status": 404,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/me/profile",
+      "status": 201,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/profile",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/me/restrictions",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/addresses",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/me/addresses",
+      "status": 201,
+      "activeRule": null
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/me/addresses/b8d99eb3-18d1-4345-8a93-47fde2eecc5e",
+      "status": 404,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/addresses",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/addresses/b8d99eb3-18d1-4345-8a93-47fde2eecc5e",
+      "status": 404,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/ebebb55b-120e-448e-88c4-ce4b63f61cc9",
+      "status": 200,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 0,
+      "activeRule": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 0,
+      "activeRule": null
+    }
+  ],
+  "authenticatedProbe": 200
+}

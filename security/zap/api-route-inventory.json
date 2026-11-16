@@ -177,97 +177,97 @@
     "method": "GET",
     "path": "/api/v1/payments",
     "file": "services/payments-service/src/app.ts",
-    "line": 116
+    "line": 118
   },
   {
     "method": "GET",
     "path": "/api/v1/payments/{orderId}",
     "file": "services/payments-service/src/app.ts",
-    "line": 133
+    "line": 135
   },
   {
     "method": "POST",
     "path": "/api/v1/payments/checkout",
     "file": "services/payments-service/src/app.ts",
-    "line": 143
+    "line": 145
   },
   {
     "method": "POST",
     "path": "/api/v1/payments/webhook",
     "file": "services/payments-service/src/app.ts",
-    "line": 57
+    "line": 59
   },
   {
     "method": "GET",
     "path": "/api/v1/ai/conversations",
     "file": "services/recommendations-service/src/ai/routes.ts",
-    "line": 78
+    "line": 80
   },
   {
     "method": "POST",
     "path": "/api/v1/ai/conversations",
     "file": "services/recommendations-service/src/ai/routes.ts",
-    "line": 51
+    "line": 53
   },
   {
     "method": "GET",
     "path": "/api/v1/ai/conversations/{id}",
     "file": "services/recommendations-service/src/ai/routes.ts",
-    "line": 96
+    "line": 98
   },
   {
     "method": "POST",
     "path": "/api/v1/ai/conversations/{id}/messages",
     "file": "services/recommendations-service/src/ai/routes.ts",
-    "line": 108
+    "line": 110
   },
   {
     "method": "GET",
     "path": "/api/v1/ai/disclosure",
     "file": "services/recommendations-service/src/ai/routes.ts",
-    "line": 48
+    "line": 50
   },
   {
     "method": "GET",
     "path": "/api/v1/meal-plans",
     "file": "services/recommendations-service/src/app.ts",
-    "line": 141
+    "line": 145
   },
   {
     "method": "DELETE",
     "path": "/api/v1/meal-plans/{id}",
     "file": "services/recommendations-service/src/app.ts",
-    "line": 171
+    "line": 175
   },
   {
     "method": "GET",
     "path": "/api/v1/meal-plans/{id}",
     "file": "services/recommendations-service/src/app.ts",
-    "line": 165
+    "line": 169
   },
   {
     "method": "PATCH",
     "path": "/api/v1/meal-plans/{id}/accept",
     "file": "services/recommendations-service/src/app.ts",
-    "line": 179
+    "line": 183
   },
   {
     "method": "GET",
     "path": "/api/v1/meal-plans/{id}/explanation",
     "file": "services/recommendations-service/src/app.ts",
-    "line": 193
+    "line": 197
   },
   {
     "method": "GET",
     "path": "/api/v1/meal-plans/current",
     "file": "services/recommendations-service/src/app.ts",
-    "line": 87
+    "line": 91
   },
   {
     "method": "POST",
     "path": "/api/v1/meal-plans/generate",
     "file": "services/recommendations-service/src/app.ts",
-    "line": 109
+    "line": 113
   },
   {
     "method": "POST",

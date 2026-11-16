@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-16T14:02:31.588Z",
+  "scope": "Direct HTTP probes of the real users-service JSON parser and common error handler; independent of automated ZAP rule results.",
+  "before": [
+    {
+      "name": "unsupported-charset",
+      "status": 500,
+      "code": "INTERNAL_ERROR"
+    },
+    {
+      "name": "unsupported-content-encoding",
+      "status": 500,
+      "code": "INTERNAL_ERROR"
+    },
+    {
+      "name": "corrupt-gzip",
+      "status": 500,
+      "code": "INTERNAL_ERROR"
+    }
+  ],
+  "after": [
+    {
+      "name": "unsupported-charset",
+      "status": 415,
+      "code": "UNSUPPORTED_MEDIA_TYPE"
+    },
+    {
+      "name": "unsupported-content-encoding",
+      "status": 415,
+      "code": "UNSUPPORTED_MEDIA_TYPE"
+    },
+    {
+      "name": "corrupt-gzip",
+      "status": 400,
+      "code": "VALIDATION_ERROR"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-16T14:18:30.358354+00:00",
+  "scope": "Before pilot CLIENT versus fresh after fixtures for three roles. API-Minimal LOW. This is an alert/protocol comparison, not a performance comparison.",
+  "before": {
+    "role": "client",
+    "summary": "reports/active-2026-11-16T13-52-57.376Z/client/summary.json",
+    "counts": {
+      "informational": 2,
+      "low": 1,
+      "medium": 0,
+      "high": 0
+    },
+    "activeRequests": 7674,
+    "complete": true
+  },
+  "after": [
+    {
+      "role": "client",
+      "summary": "reports/active-2026-11-16T14-02-37.188Z/client/summary.json",
+      "counts": {
+        "informational": 2,
+        "low": 0,
+        "medium": 0,
+        "high": 0
+      },
+      "activeRequests": 7660,
+      "complete": true
+    },
+    {
+      "role": "admin",
+      "summary": "reports/active-2026-11-16T14-02-37.188Z/admin/summary.json",
+      "counts": {
+        "informational": 2,
+        "low": 0,
+        "medium": 0,
+        "high": 0
+      },
+      "activeRequests": 7646,
+      "complete": true
+    },
+    {
+      "role": "courier",
+      "summary": "reports/active-2026-11-16T14-02-37.188Z/courier/summary.json",
+      "counts": {
+        "informational": 2,
+        "low": 0,
+        "medium": 0,
+        "high": 0
+      },
+      "activeRequests": 7594,
+      "complete": true
+    }
+  ],
+  "changes": [
+    {
+      "kind": "fixture configuration",
+      "change": "Added a random local Stripe webhook secret; unsigned events now return 400 instead of the deliberate 503 for missing configuration. No production key was used."
+    },
+    {
+      "kind": "application HTTP error classification",
+      "evidence": "request-encoding-comparison.json",
+      "change": "Unsupported charset/encoding and damaged gzip no longer produce 500; verified using direct HTTP probes and regression tests, independently of automated ZAP rules."
+    }
+  ],
+  "unresolvedMediumAlerts": 0,
+  "limitations": [
+    "Rate limit budget raised to 1000000 only in disposable fixture instances; production defaults verified independently.",
+    "Active login, logout and plan generation excluded; login and plan generation remain imported, logout absent from scan spec.",
+    "Controlled Groq/Stripe/ORS/mail transports and HTTP loopback environment.",
+    "CI remains disabled by user decision."
+  ]
+}

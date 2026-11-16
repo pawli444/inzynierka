@@ -6,7 +6,11 @@ import Redis from 'ioredis';
 import { Pool } from 'pg';
 import { Router, type Express } from 'express';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { issueAccessToken, ServiceUnavailableError } from '@nutriplan/common';
+import {
+  issueAccessToken,
+  ServiceUnavailableError,
+  createRedisRateLimiter,
+} from '@nutriplan/common';
 import { PrismaClient as UsersDatabase } from '../../services/users-service/src/generated/prisma/client.ts';
 import { createAuthRouter } from '../../services/users-service/src/auth/routes.ts';
 import { createPasswordRouter } from '../../services/users-service/src/auth/passwords.ts';
@@ -50,7 +54,21 @@ export function testDatabaseUrl(raw: string) {
     throw new Error('Security fixture requires a local test database without options');
   return url;
 }
-export async function createSecurityFixture() {
+export async function createSecurityFixture({
+  scanRequestBudget,
+}: { scanRequestBudget?: number } = {}) {
+  if (
+    scanRequestBudget !== undefined &&
+    (!Number.isSafeInteger(scanRequestBudget) ||
+      scanRequestBudget < 100 ||
+      scanRequestBudget > 1000000)
+  )
+    throw new Error('Invalid isolated scanner request budget');
+  const rateLimiterFactory: typeof createRedisRateLimiter = (options) =>
+    createRedisRateLimiter({
+      ...options,
+      ...(scanRequestBudget === undefined ? {} : { max: scanRequestBudget }),
+    });
   const url = testDatabaseUrl(
     process.env.TEST_DATABASE_URL ??
       'postgresql://nutriplan:test-only-password@localhost:5433/nutriplan_test',
@@ -219,7 +237,7 @@ export async function createSecurityFixture() {
         throw new Error('External network access is disabled in the security fixture');
       return fetch(input, { ...init, redirect: 'error' });
     };
-    const protection = createLoginProtection(redis),
+    const protection = createLoginProtection(redis, rateLimiterFactory),
       router = Router();
     router.use(await createAuthRouter(usersDb, config, logger, protection));
     router.use(createPasswordRouter(usersDb, config, protection));
@@ -240,6 +258,7 @@ export async function createSecurityFixture() {
         redis,
         config: { ...config, usersUrl: users, menuUrl: menu },
         fetchImpl: localFetch,
+        rateLimiterFactory,
         aiProvider: {
           async complete() {
             return {
@@ -272,9 +291,11 @@ export async function createSecurityFixture() {
           ...config,
           ordersUrl: orders,
           stripeSecretKey: 'unused',
+          webhookSecret: `whsec_${randomBytes(32).toString('hex')}`,
           successUrl: 'http://fixture.test/success',
           cancelUrl: 'http://fixture.test/cancel',
         },
+        rateLimiterFactory,
         stripe: { create: unavailable, retrieve: unavailable },
         fetchImpl: localFetch,
         logger,
@@ -312,6 +333,7 @@ export async function createSecurityFixture() {
     targets.add(delivery);
     const gateway = await serve(
       createGatewayApp({
+        rateLimiterFactory,
         redis,
         logger,
         config: {
@@ -496,6 +518,12 @@ export async function createSecurityFixture() {
       depot: [21, 52],
       deliveryIds: [deliveryId],
     });
+    const stop = (
+      await deliveryDb.query(
+        'SELECT id FROM "RouteStop" WHERE "routeId"=$1 ORDER BY sequence LIMIT 1',
+        [planned.route.id],
+      )
+    ).rows[0];
     return {
       gateway,
       tokens,
@@ -510,7 +538,9 @@ export async function createSecurityFixture() {
         conversationId: conversation.id,
         notificationId,
         routeId: planned.route.id,
+        stopId: stop.id as string,
         date: today,
+        futureDate: future,
       },
       close,
     };

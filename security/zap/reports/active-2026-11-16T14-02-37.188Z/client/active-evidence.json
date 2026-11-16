@@ -1,0 +1,336 @@
+{
+  "activeRequests": 7660,
+  "activeRuleCounts": {
+    "7": 520,
+    "20019": 313,
+    "40009": 416,
+    "40018": 784,
+    "90019": 832,
+    "90020": 936,
+    "90021": 312,
+    "90034": 25,
+    "90035": 480,
+    "90036": 1248,
+    "0": 105,
+    "30001": 104,
+    "30002": 312,
+    "40003": 728,
+    "40008": 272,
+    "40042": 3,
+    "90017": 270
+  },
+  "statusCounts": {
+    "200": 368,
+    "0": 77,
+    "201": 253,
+    "401": 116,
+    "202": 6,
+    "400": 3008,
+    "403": 3276,
+    "409": 225,
+    "404": 915,
+    "204": 1
+  },
+  "activeOperationCounts": {
+    "PATCH /api/v1/admin/meals/{id}": 224,
+    "POST /api/v1/admin/meals/import/preview": 72,
+    "POST /api/v1/admin/meals/import": 72,
+    "DELETE /api/v1/admin/meals/{id}": 86,
+    "PATCH /api/v1/admin/meals/{id}/availability": 86,
+    "POST /api/v1/admin/meals": 746,
+    "POST /api/v1/admin/notifications/{id}/retry": 86,
+    "PATCH /api/v1/admin/orders/{id}/status": 284,
+    "POST /api/v1/admin/routes/generate": 204,
+    "PATCH /api/v1/admin/users/{id}": 86,
+    "POST /api/v1/ai/conversations/{id}/messages": 148,
+    "POST /api/v1/auth/password-reset/confirm": 140,
+    "POST /api/v1/auth/password-reset/request": 78,
+    "POST /api/v1/auth/register": 270,
+    "PATCH /api/v1/delivery/preferences": 150,
+    "DELETE /api/v1/meal-plans/{id}": 72,
+    "PATCH /api/v1/meal-plans/{id}/accept": 72,
+    "POST /api/v1/orders": 138,
+    "POST /api/v1/payments/checkout": 72,
+    "POST /api/v1/routes/{id}/start": 86,
+    "PATCH /api/v1/routes/{id}/stops/{stopId}/complete": 166,
+    "DELETE /api/v1/users/me/addresses/{id}": 72,
+    "PATCH /api/v1/users/me/addresses/{id}": 138,
+    "POST /api/v1/users/me/addresses": 250,
+    "PATCH /api/v1/users/me/password": 138,
+    "POST /api/v1/users/me/profile": 406,
+    "PATCH /api/v1/users/me/profile": 80,
+    "GET /api/v1/admin/deliveries": 73,
+    "GET /api/v1/admin/meals": 274,
+    "GET /api/v1/admin/notifications": 208,
+    "GET /api/v1/admin/users": 274,
+    "GET /api/v1/ai/conversations/{id}": 76,
+    "GET /api/v1/meal-plans/{id}": 76,
+    "GET /api/v1/meal-plans": 154,
+    "GET /api/v1/meal-plans/{id}/explanation": 220,
+    "GET /api/v1/meals/search": 153,
+    "GET /api/v1/meals/{id}": 76,
+    "GET /api/v1/meals": 741,
+    "GET /api/v1/orders/{id}": 76,
+    "GET /api/v1/orders/{id}/history": 76,
+    "GET /api/v1/orders": 226,
+    "GET /api/v1/payments/{orderId}": 78,
+    "GET /api/v1/payments": 226,
+    "GET /api/v1/routes/{id}": 86,
+    "(unmatched)": 142,
+    "GET /api/v1/admin/meals/dictionaries": 1,
+    "GET /api/v1/meal-plans/current": 1,
+    "GET /api/v1/routes/today": 1
+  },
+  "serverErrorSamples": [],
+  "scans": [
+    {
+      "reqCount": "8072",
+      "alertCount": "0",
+      "progress": "100",
+      "newAlertCount": "0",
+      "id": "0",
+      "state": "FINISHED"
+    }
+  ],
+  "progress": [
+    "http://127.0.0.1:42425",
+    {
+      "HostProcess": [
+        {
+          "Plugin": [
+            "Remote File Inclusion",
+            "7",
+            "release",
+            "Complete",
+            "11132",
+            "520",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "External Redirect",
+            "20019",
+            "release",
+            "Complete",
+            "7486",
+            "312",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Server Side Include",
+            "40009",
+            "release",
+            "Complete",
+            "8435",
+            "416",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "SQL Injection",
+            "40018",
+            "release",
+            "Complete",
+            "10855",
+            "784",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Server Side Code Injection",
+            "90019",
+            "release",
+            "Complete",
+            "11972",
+            "832",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Remote OS Command Injection",
+            "90020",
+            "release",
+            "Complete",
+            "14078",
+            "936",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "XPath Injection",
+            "90021",
+            "release",
+            "Complete",
+            "7020",
+            "312",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "XML External Entity Attack",
+            "90023",
+            "release",
+            "Complete",
+            "172",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Cloud Metadata Potentially Exposed",
+            "90034",
+            "release",
+            "Complete",
+            "47",
+            "13",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Server Side Template Injection",
+            "90035",
+            "release",
+            "Complete",
+            "10333",
+            "480",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Server Side Template Injection (Blind)",
+            "90036",
+            "release",
+            "Complete",
+            "13888",
+            "1248",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Directory Browsing",
+            "0",
+            "release",
+            "Complete",
+            "7223",
+            "83",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Buffer Overflow",
+            "30001",
+            "release",
+            "Complete",
+            "5385",
+            "104",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Format String Error",
+            "30002",
+            "release",
+            "Complete",
+            "5836",
+            "312",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "CRLF Injection",
+            "40003",
+            "release",
+            "Complete",
+            "11707",
+            "728",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Parameter Tampering",
+            "40008",
+            "release",
+            "Complete",
+            "6242",
+            "272",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Spring Actuator Information Leak",
+            "40042",
+            "release",
+            "Complete",
+            "15",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "Exponential Entity Expansion (Billion Laughs Attack)",
+            "40044",
+            "release",
+            "Complete",
+            "151",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "XSLT Injection",
+            "90017",
+            "release",
+            "Complete",
+            "6471",
+            "270",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "SOAP Action Spoofing",
+            "90026",
+            "beta",
+            "Complete",
+            "257",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "Plugin": [
+            "SOAP XML Injection",
+            "90029",
+            "beta",
+            "Complete",
+            "1771",
+            "0",
+            "0"
+          ]
+        }
+      ]
+    }
+  ],
+  "elapsedSeconds": 148.5517951469992,
+  "postScanAuthenticatedProbe": 200,
+  "possiblyTimeLimited": false
+}

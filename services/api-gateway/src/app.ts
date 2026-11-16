@@ -100,11 +100,13 @@ export function createGatewayApp({
   redis,
   logger = createLogger({ service: config.serviceName, level: config.logLevel }),
   fetchImpl = fetch,
+  rateLimiterFactory = createRedisRateLimiter,
 }: {
   config: GatewayConfig;
   redis: Redis;
   logger?: Pick<Logger, 'error' | 'info' | 'warn'>;
   fetchImpl?: typeof fetch;
+  rateLimiterFactory?: typeof createRedisRateLimiter;
 }): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -164,7 +166,7 @@ export function createGatewayApp({
     res.status(200).json({ status: degraded ? 'degraded' : 'ok', services });
   });
 
-  const globalRateLimiter = createRedisRateLimiter({
+  const globalRateLimiter = rateLimiterFactory({
     redis,
     windowMs: 15 * 60 * 1000,
     max: 100,

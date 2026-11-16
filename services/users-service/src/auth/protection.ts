@@ -23,17 +23,17 @@ export function loginKey(req: Request): string {
     .trim()
     .toLowerCase()}`;
 }
-export function createLoginProtection(redis: Redis) {
+export function createLoginProtection(redis: Redis, rateLimiterFactory = createRedisRateLimiter) {
   const prefix = 'users-login';
   return {
-    registrationLimit: createRedisRateLimiter({
+    registrationLimit: rateLimiterFactory({
       redis,
       max: 3,
       windowMs: 3600000,
       keyPrefix: 'users-register',
       keyGenerator: (req) => req.ip ?? req.socket.remoteAddress ?? 'unknown',
     }),
-    middleware: createRedisRateLimiter({
+    middleware: rateLimiterFactory({
       redis,
       max: 5,
       windowMs: 900000,
@@ -49,7 +49,7 @@ export function createLoginProtection(redis: Redis) {
         throw new ServiceUnavailableError('Login protection is temporarily unavailable');
       }
     },
-    resetLimit: createRedisRateLimiter({
+    resetLimit: rateLimiterFactory({
       redis,
       max: 3,
       windowMs: 3600000,

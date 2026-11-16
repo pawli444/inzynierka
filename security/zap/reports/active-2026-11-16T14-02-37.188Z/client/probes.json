@@ -1,0 +1,167 @@
+[
+  {
+    "role": "client",
+    "path": "/health",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/users/me",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/users/me/profile/config",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/users/me/profile",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/users/me/addresses",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meals",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meals/categories",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meals/allergens",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meals/f0a38f15-c0e2-4a3c-84e6-b5f4f2552601",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/orders",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/orders/d1532273-8827-47df-8aeb-26e82f3377d9",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/orders/d1532273-8827-47df-8aeb-26e82f3377d9/history",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/payments",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/payments/d1532273-8827-47df-8aeb-26e82f3377d9",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meal-plans",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meal-plans/17507ce9-1145-43a1-86d5-a0fb1829fb43",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meal-plans/17507ce9-1145-43a1-86d5-a0fb1829fb43/explanation",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/meal-plans/current",
+    "status": 404
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/ai/disclosure",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/ai/conversations",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/ai/conversations/6390a3e9-3d4c-46b4-aae3-2376571d1498",
+    "status": 200
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/delivery/preferences",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "path": "/api/v1/admin/users",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "path": "/api/v1/admin/meals",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "path": "/api/v1/admin/meals/dictionaries",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "path": "/api/v1/admin/notifications",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "path": "/api/v1/admin/deliveries?date=2026-11-16",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "path": "/api/v1/routes/e1913851-3b40-4dd2-b5b2-36b45b4cadb9",
+    "status": 200
+  },
+  {
+    "role": "courier",
+    "path": "/api/v1/routes/today",
+    "status": 200
+  },
+  {
+    "role": "courier",
+    "path": "/api/v1/routes/e1913851-3b40-4dd2-b5b2-36b45b4cadb9",
+    "status": 200
+  },
+  {
+    "role": "anonymous",
+    "path": "/api/v1/orders",
+    "status": 401
+  },
+  {
+    "role": "client",
+    "path": "/api/v1/admin/users",
+    "status": 403
+  },
+  {
+    "role": "admin",
+    "path": "/api/v1/meal-plans/17507ce9-1145-43a1-86d5-a0fb1829fb43",
+    "status": 403
+  }
+]
