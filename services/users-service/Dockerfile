@@ -1,4 +1,4 @@
-FROM node:24-alpine AS dependencies
+FROM node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS dependencies
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -17,7 +17,7 @@ COPY services/users-service/prisma ./services/users-service/prisma
 COPY services/users-service/prisma.config.ts ./services/users-service/prisma.config.ts
 RUN npm ci --ignore-scripts && npm run db:generate --workspace=@nutriplan/users-service && npm prune --omit=dev --ignore-scripts
 
-FROM node:24-alpine AS runtime
+FROM node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
 # Runtime starts with node/tsx; npm is only needed in the dependency build stage.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production

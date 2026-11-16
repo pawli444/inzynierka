@@ -1,0 +1,305 @@
+{
+  "date": "2026-11-16T21:20:18.953Z",
+  "head": "276fbe99e686ffbb7f833808c8d747a2982eb2ce",
+  "workspaceDirty": true,
+  "commits": 76,
+  "tools": {
+    "gitleaks": "8.30.1",
+    "trivy": "Version: 0.76.2\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-16 13:03:44.830426244 +0000 UTC\n  NextUpdate: 2026-11-17 13:03:44.830426014 +0000 UTC\n  DownloadedAt: 2026-11-16 14:40:43.525991135 +0000 UTC"
+  },
+  "history": {
+    "shallow": false,
+    "envFiles": [],
+    "gitleaksExitCode": 0,
+    "unresolvedFindings": []
+  },
+  "npm": {
+    "exitCode": 0,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 29,
+      "high": 0,
+      "critical": 0,
+      "total": 29
+    },
+    "findings": [
+      {
+        "package": "@eslint/config-array",
+        "severity": "moderate",
+        "range": "0.23.0 - 0.23.5"
+      },
+      {
+        "package": "@jest/core",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "@jest/expect",
+        "severity": "moderate",
+        "range": ">=30.5.0"
+      },
+      {
+        "package": "@jest/globals",
+        "severity": "moderate",
+        "range": ">=30.5.0"
+      },
+      {
+        "package": "@jest/reporters",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "@jest/transform",
+        "severity": "moderate",
+        "range": ">=30.5.0"
+      },
+      {
+        "package": "@typescript-eslint/eslint-plugin",
+        "severity": "moderate",
+        "range": "6.16.0 - 8.72.2"
+      },
+      {
+        "package": "@typescript-eslint/parser",
+        "severity": "moderate",
+        "range": "6.16.0 - 8.72.2"
+      },
+      {
+        "package": "@typescript-eslint/type-utils",
+        "severity": "moderate",
+        "range": "6.16.0 - 8.72.2"
+      },
+      {
+        "package": "@typescript-eslint/typescript-estree",
+        "severity": "moderate",
+        "range": "6.16.0 - 8.72.2"
+      },
+      {
+        "package": "@typescript-eslint/utils",
+        "severity": "moderate",
+        "range": "6.16.0 - 8.72.2"
+      },
+      {
+        "package": "babel-jest",
+        "severity": "moderate",
+        "range": ">=30.5.0"
+      },
+      {
+        "package": "babel-plugin-istanbul",
+        "severity": "moderate",
+        "range": ">=8.0.0"
+      },
+      {
+        "package": "csv-parse",
+        "severity": "moderate",
+        "range": "<7.0.2"
+      },
+      {
+        "package": "eslint",
+        "severity": "moderate",
+        "range": "10.0.0-alpha.0 - 10.14.0"
+      },
+      {
+        "package": "glob",
+        "severity": "moderate",
+        "range": "9.0.0 - 14.0.1"
+      },
+      {
+        "package": "jest",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "jest-circus",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "jest-cli",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "jest-config",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "jest-resolve-dependencies",
+        "severity": "moderate",
+        "range": ">=30.5.0"
+      },
+      {
+        "package": "jest-runner",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "jest-runtime",
+        "severity": "moderate",
+        "range": ">=30.0.0-alpha.1"
+      },
+      {
+        "package": "jest-snapshot",
+        "severity": "moderate",
+        "range": ">=30.5.0"
+      },
+      {
+        "package": "minimatch",
+        "severity": "moderate",
+        "range": "7.0.0 - 11.0.0"
+      },
+      {
+        "package": "react-router",
+        "severity": "moderate",
+        "range": "6.0.0 - 7.17.0"
+      },
+      {
+        "package": "react-router-dom",
+        "severity": "moderate",
+        "range": "6.0.0-alpha.0 - 7.17.0"
+      },
+      {
+        "package": "test-exclude",
+        "severity": "moderate",
+        "range": ">=7.0.0"
+      },
+      {
+        "package": "typescript-eslint",
+        "severity": "moderate",
+        "range": "<=8.72.2"
+      }
+    ]
+  },
+  "imageScope": "All targets in container-targets.json, HIGH/CRITICAL only",
+  "images": [
+    {
+      "image": "nutriplan-api-gateway:latest",
+      "imageId": "sha256:14b278db7822d42fde47d77c9efc2cf59cb1ef45271f9de9d207bb6511406dd0",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-users-service:latest",
+      "imageId": "sha256:994eeb5d6c9f652d94b7024271d0eb28cb65ab9a21ce8a3012bc62e92a9d4230",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-menu-service:latest",
+      "imageId": "sha256:38159e91143850a683c66b084db2ec60a099a9456552562290818f2ee7749ee2",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-recommendations-service:latest",
+      "imageId": "sha256:3d1ed80cefb86cedd1e55db825c08ea31a74f09b43975c02c6dc436dcee3029c",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-orders-service:latest",
+      "imageId": "sha256:3cc2f425feb028e1fde47ca38027e499dccb9440efbf6102ed74528702a4c435",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-payments-service:latest",
+      "imageId": "sha256:82d3de754a3ce49b594b991487d67d10b8bfe6d4c3b1a5608b1283765c46a4fb",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-notifications-service:latest",
+      "imageId": "sha256:ccd5919c87e5f2b43e793f381b9e7f282fb7ee0aee67590b72650de1552f29ee",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-delivery-service:latest",
+      "imageId": "sha256:6e4a00ce23d37c4a05226551405732cafe032721df8dfa128450e413830f4c4f",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-postgres:16-patched",
+      "imageId": "sha256:6d510921554a677635c99a0715c1e2be2ee075509c7f5485892d13c811f5d560",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "redis:7-alpine",
+      "imageId": "sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.21.9",
+        "EOSL": true
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-adminer:6.3.0-patched",
+      "imageId": "sha256:395c7a0eb08e8582dca89a8cd5fcaa1f0ee5e28adeae5d6bcc25f7032197cb97",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce",
+      "imageId": "sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-tls-proxy:1.30.6-patched",
+      "imageId": "sha256:10d405eefa69a568cc8269dadc3772730d500a1501b7338f77c9cb83827fd648",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    },
+    {
+      "image": "nutriplan-migrations:local",
+      "imageId": "sha256:077e5cad460665f8fb405a2028c018bafc72db3c221411922189493dbb9fc8e8",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "findings": []
+    }
+  ],
+  "passed": true
+}

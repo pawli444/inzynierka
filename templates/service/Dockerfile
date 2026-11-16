@@ -1,4 +1,4 @@
-FROM node:24-alpine AS dependencies
+FROM node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS dependencies
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -11,11 +11,13 @@ COPY services/notifications-service/package.json ./services/notifications-servic
 COPY services/menu-service/package.json ./services/menu-service/package.json
 COPY services/recommendations-service/package.json ./services/recommendations-service/package.json
 COPY services/orders-service/package.json ./services/orders-service/package.json
+COPY services/payments-service/package.json ./services/payments-service/package.json
 COPY services/delivery-service/package.json ./services/delivery-service/package.json
 COPY services/{{SERVICE_DIRECTORY}}/package.json ./services/{{SERVICE_DIRECTORY}}/package.json
 RUN npm ci --omit=dev --ignore-scripts
 
-FROM node:24-alpine AS runtime
+FROM node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules

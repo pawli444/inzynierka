@@ -1,63 +1,104 @@
-# I-118 — przygotowanie konfiguracji produkcyjnej (częściowo)
+# I-118 — konfiguracja produkcyjna i hardening
 
-`docker-compose.prod.yml` jest nakładką na główny Compose. Nadaje oddzielną nazwę
-projektu `nutriplan-prod`, dzięki czemu domyślne wolumeny i sieć nie współdzielą
-danych z projektem deweloperskim. Nie używaj `-p nutriplan` dla tego wariantu.
+I-118 ukończono i zweryfikowano lokalnie 2026-11-16. Obowiązkowy wariant planu
+obejmuje lokalny certyfikat developerski; publiczna domena i wdrożenie chmurowe
+należą do opcjonalnego I-131. [Kryteria, przepływy i dowody](system-verification.md).
+Nie odhaczono na tej podstawie późniejszych zadań wdrożeniowych I-130/I-131.
 
-Konfiguracja usuwa publikowanie portów PostgreSQL/Redis. Adminer i Mailpit wymagają
-profilu `development-tools`, a nawet z tym profilem nie publikują portów.
-Wariant z dwoma plikami wystawia gateway HTTP wyłącznie na `127.0.0.1:8080`.
-Dodano osobny wariant z Nginx i certyfikatem — [HTTPS, polecenia i dowody](tls.md).
-Nie jest to jeszcze zweryfikowane wdrożenie internetowe.
+`docker-compose.prod.yml` nakłada się na główny Compose. Odrębny projekt
+`nutriplan-prod` ma własne wolumeny i sieć; nie używaj dla niego `-p nutriplan`.
+PostgreSQL i Redis nie publikują portów hosta. Adminer i Mailpit wymagają profilu
+`development-tools` i również nie publikują portów. Wariant z dwoma plikami
+udostępnia HTTP gatewaya tylko na loopback. Docelowy wariant HTTPS dodaje trzeci
+plik, `docker-compose.tls.yml`, i usuwa port gatewaya.
 
-Osiem aplikacji dziedziczy readonly, tmpfs, capabilities i limity z
-`docker-compose.hardening.yml`. PostgreSQL i Redis mają własne limity pamięci/CPU.
-Ustawiono `NODE_ENV=production`, logowanie `info`, wymagane originy HTTPS oraz
-wersjonowane tagi własnych obrazów przez `NUTRIPLAN_RELEASE`. Redis i Mailpit są
-przypięte do digestów. Obrazy bazowe Node w Dockerfile wymagają jeszcze przeglądu.
+Osiem aplikacji działa jako `node`, z readonly, tmpfs, `cap_drop: ALL`,
+`no-new-privileges` i limitami pamięci/CPU. PostgreSQL i Redis mają osobne limity.
+Własne obrazy otrzymują konkretny tag `NUTRIPLAN_RELEASE`; bazowe obrazy Node oraz
+obrazy infrastruktury przypięto do digestów. Używany Node to 24.22.3/Alpine 3.24.
+Weryfikacja runtime porównuje również warstwy obrazów z przypiętą bazą.
 
-Powiadomienia domyślnie korzystają z `noop`, zapisując status SKIPPED. Nie wysyłają
-wtedy e-maili i nie wymagają SendGrid. Po jego konfiguracji można ustawić
-`PRODUCTION_EMAIL_TRANSPORT=sendgrid`; odpowiedni klucz i nadawca nadal są wymagane
-przez implementację transportu.
+Jednorazowy kontener `migrations` wykonuje migracje siedmiu baz: pięciu przez
+`prisma migrate deploy`, powiadomień i dostaw przez ich wersjonowane migratory.
+Wszystkie aplikacje czekają na jego pomyślne zakończenie. Migrator także działa
+jako `node`, z readonly i ograniczeniami; silnik Prisma jest pobierany przy
+budowie obrazu. Ponowne uruchomienie migracji nie zmienia liczby zastosowanych
+migracji, co sprawdzono na działającym systemie.
 
-## Przygotowanie i walidacja
+Powiadomienia domyślnie używają transportu `noop`: zdarzenia są obsługiwane,
+a wiadomości otrzymują `SKIPPED`. SendGrid nie jest potrzebny do tego wariantu.
+Po jego skonfigurowaniu można ustawić `PRODUCTION_EMAIL_TRANSPORT=sendgrid`.
+
+## Przygotowanie i uruchomienie
+
+Wymagane są Docker z Compose obsługującym `!reset`/`!override`, Node oraz
+zależności repozytorium (`npm ci`).
 
 ```sh
 cp .env.production.example .env.production
-# Wygeneruj cztery niezależne sekrety, np. openssl rand -hex 32 dla każdego.
-# Ustaw rzeczywiste PRODUCTION_ALLOWED_ORIGINS i konkretny NUTRIPLAN_RELEASE.
-node --import tsx scripts/validate-production-compose.ts
+# Zastąp cztery placeholdery niezależnymi sekretami: openssl rand -hex 32.
+# Ustaw konkretny NUTRIPLAN_RELEASE i origin frontendu HTTPS.
+docker build -t nutriplan-tls-proxy:1.30.6-patched docker/nginx
+node --import tsx scripts/create-local-tls.ts
 ```
 
-Przed pełnym startem uzupełnij też klucze i adresy integracji używanych przez
-aplikację (np. Stripe, ORS i Groq; nazwy pól są w `.env.example`). Szablon
-produkcyjny nie kopiuje danych kont z deweloperskiego `.env`.
+Dla lokalnego HTTPS ustaw w prywatnym `.env.production`:
 
-`.env.production` jest ignorowany przez Git. Walidator czyta wyłącznie strukturę
-wyrenderowanej konfiguracji i nie wypisuje wartości env. Zmienna
-`NUTRIPLAN_PRODUCTION_ENV_FILE` pozwala wskazać inny plik. Walidacja nie sprawdza
-ważności kluczy u dostawców ani siły sekretów; przykładowe placeholdery trzeba
-zastąpić przed jakąkolwiek próbą uruchomienia.
+```dotenv
+TLS_SERVER_NAME=localhost
+TLS_CERTS_DIR=/home/pawli/projects/inzynierka/.tls/local
+PRODUCTION_ALLOWED_ORIGINS=https://localhost
+```
 
-Do budowy obrazów tego wariantu używa się obu plików i osobnego env:
+Origin musi odpowiadać rzeczywistemu adresowi frontendu. Ten zestaw konfiguruje
+API; hosting frontendu będzie osobną częścią I-130. Uzupełnij też pola integracji
+używanych przy zwykłym uruchomieniu (np. klucz testowy Stripe, sekret webhooka,
+adresy powrotu i ORS; nazwy w `.env.example`). `.env.production` nie dziedziczy
+wartości z deweloperskiego `.env`.
 
 ```sh
-docker compose --env-file .env.production -f docker-compose.yml -f docker-compose.prod.yml build
+node --import tsx scripts/validate-production-compose.ts --tls
+docker compose --env-file .env.production -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.tls.yml build
+docker compose --env-file .env.production -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.tls.yml up -d --wait
+curl --cacert .tls/local/fullchain.pem https://localhost/health
 ```
 
-Nie uruchomiono konfiguracji produkcyjnej ani nie zmieniono danych użytkownika.
-Przed uruchomieniem potrzebne są migracje na docelowej bazie, rzeczywisty certyfikat TLS i pełny test
-przepływów aplikacji z ograniczeniami. Nie ma jeszcze potwierdzenia dostępności
-wdrożenia, certyfikatu ani runtime'owego testu portów.
+Migracje wykonują się automatycznie przed startem aplikacji. Błąd migracji blokuje
+ich uruchomienie. Polecenie `up` pozostawia usługi uruchomione; zatrzymanie bez
+usuwania danych:
 
-## Weryfikacja
+```sh
+docker compose --env-file .env.production -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.tls.yml down
+```
 
-[Dowód](config-check-2026-11-16.json) obejmuje faktycznie wyrenderowane warianty
-domyślny i z `development-tools`. Użyto wyłącznie syntetycznego env, pominięto
-wartości środowiskowe w raporcie. Oba warianty przeszły kontrolę portów, ograniczeń,
-limitów, tagów i środowiska. Nie uruchamiano kontenerów.
+`.env.production` i `.tls/` są ignorowane przez Git oraz wyłączone z kontekstu
+budowania. Walidator kontroluje strukturę konfiguracji bez wypisywania env;
+nie potwierdza ważności kluczy u dostawców. Inny plik można wskazać przez
+`NUTRIPLAN_PRODUCTION_ENV_FILE`. [Certyfikat, odnowienie i proxy](tls.md).
 
-Testy jednostkowe sprawdzają m.in. odziedziczony port bazy, publiczny HTTP,
-readonly, `latest`, błędne originy, zależność od wyłączonej skrzynki, brak limitów
-i przypadkowe współdzielenie nazwy projektu z developmentem. Przeszły lint i TypeScript.
+## Powtarzalny test całego stosu
+
+Test nie potrzebuje `.env.production`, prawdziwych kluczy ani SendGrid:
+
+```sh
+node --import tsx scripts/security-system-smoke.ts --build
+```
+
+Buduje własne wersjonowane obrazy i uruchamia osiem rzeczywistych aplikacji,
+ich workery, prywatny PostgreSQL/Redis i Nginx. Tworzy odrębny projekt, wolumeny,
+syntetyczne sekrety oraz certyfikaty. Domyślnie, bez `--build`, korzysta z lokalnych
+obrazów aplikacji `:latest`, `nutriplan-postgres:16-patched`,
+`nutriplan-migrations:local` i `nutriplan-tls-proxy:1.30.6-patched`; nadaje im
+odrębne tagi testowego wydania. Te lokalne aliasy nie są tagami produkcyjnego Compose.
+
+Zewnętrzny Stripe zastępuje izolowany serwer HTTPS używany przez rzeczywisty SDK;
+ORS korzysta z istniejącego trybu mock, e-mail z noop. Prywatna sieć backendu
+nie ma wyjścia do Internetu. Po teście, również po błędzie, skrypt sprząta własne
+kontenery, sieci, wolumeny i pliki tymczasowe. Nie usuwa danych użytkownika.
+Raport sukcesu zapisuje dopiero po pomyślnym sprzątaniu; błąd sprzątania oznacza
+błąd testu. Bufor budowania i obraz pomocniczy Nginx mogą pozostać w Dockerze.
+
+Raport trafia do `security/production/system-<timestamp>.json`; inną nową ścieżkę
+ustawia `NUTRIPLAN_SYSTEM_OUTPUT`. Skrypt odmawia nadpisania istniejącego raportu.
+[Pełny wynik](system-verified-2026-11-16.json),
+[skan 14 obrazów i npm](system-dependency-check-2026-11-16.json).

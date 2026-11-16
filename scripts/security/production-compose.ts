@@ -61,7 +61,7 @@ export function validateProductionCompose(input: unknown, { tls = false } = {}):
   const issues: string[] = [];
   if (parsed.data.name === 'nutriplan')
     issues.push('Production must use a different Compose project from development');
-  for (const name of ['postgres', 'redis', ...productionApps])
+  for (const name of ['postgres', 'redis', 'migrations', ...productionApps])
     if (!services[name]) issues.push(`${name}: missing required service`);
   for (const [name, service] of Object.entries(services)) {
     if (name !== 'api-gateway' && !(tls && name === 'tls-proxy') && service.ports.length)
@@ -79,6 +79,11 @@ export function validateProductionCompose(input: unknown, { tls = false } = {}):
   for (const name of productionApps) {
     const service = services[name];
     if (!service) continue;
+    if (
+      (service.depends_on.migrations as { condition?: unknown } | undefined)?.condition !==
+      'service_completed_successfully'
+    )
+      issues.push(`${name}: successful migrations must precede startup`);
     if (
       service.read_only !== true ||
       !service.cap_drop.includes('ALL') ||
@@ -106,6 +111,15 @@ export function validateProductionCompose(input: unknown, { tls = false } = {}):
     )
       issues.push(`${name}: HTTPS origins required`);
   }
+  const migrations = services.migrations;
+  if (
+    migrations &&
+    (migrations.read_only !== true ||
+      !migrations.cap_drop.includes('ALL') ||
+      !migrations.security_opt.includes('no-new-privileges:true') ||
+      !(Number(migrations.mem_limit) > 0 && Number(migrations.cpus) > 0))
+  )
+    issues.push('migrations: restricted non-serving runtime required');
   const ports = services['api-gateway']?.ports ?? [];
   if (!tls && (ports.length !== 1 || ports[0].host_ip !== '127.0.0.1' || ports[0].target !== 8080))
     issues.push('api-gateway: exactly one loopback HTTP listener required until TLS is configured');
@@ -140,12 +154,15 @@ export function validateProductionCompose(input: unknown, { tls = false } = {}):
       )
         issues.push('tls-proxy: existing read-only certificate directory required');
       const ip = proxy.networks['tls-edge']?.ipv4_address;
+      const gatewayIp = services['api-gateway']?.networks['tls-edge']?.ipv4_address;
       if (
         !ip ||
         isIP(ip) !== 4 ||
         services['api-gateway']?.environment.TRUSTED_PROXY_IPS !== ip ||
         Object.keys(proxy.networks).join() !== 'tls-edge' ||
-        !services['api-gateway']?.networks['tls-edge']
+        !gatewayIp ||
+        isIP(gatewayIp) !== 4 ||
+        gatewayIp === ip
       )
         issues.push('tls-proxy: isolated edge network and exact gateway trust address required');
       const hostname = proxy.environment.TLS_SERVER_NAME ?? '';

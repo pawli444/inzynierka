@@ -219,26 +219,29 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 **Etykiety:** `security` `infra` `P1` · **Estymata:** 4 h · **Zależności:** I-002
 
-> Częściowa implementacja 2026-11-16: opcjonalny overlay ograniczeń kontenerów,
-> limity pamięci/CPU i próby ośmiu obrazów z readonly/tmpfs/capabilities.
-> Dodano `docker-compose.prod.yml`: odrębny projekt, prywatne bazy, ograniczenia
-> aplikacji i walidator konfiguracji. Pełny system, obrazy bazowe i TLS pozostają otwarte.
-> [Konfiguracja produkcyjna i dowody](../../security/production/README.md).
-> Dodano i przetestowano lokalnie Nginx/TLS, prywatną sieć proxy i dokładne zaufanie
-> do IP nadawcy. Certyfikat wdrożeniowy oraz test całego systemu nadal są otwarte.
-> [Zakres testu HTTPS](../../security/production/tls.md).
-> [Zakres i dowody](../../security/container-hardening.md).
+> Ukończono 2026-11-16 w obowiązkowym wariancie lokalnym z certyfikatem
+> developerskim (§8.5 planu). Pełny stos ośmiu aplikacji i workerów przeszedł
+> przepływy HTTPS z readonly: konto, profil, optymalizacja, zamówienie,
+> płatność i dostawa. Migracje siedmiu baz wykonują się przed startem aplikacji.
+> Potwierdzono `whoami=node`, prywatne porty baz, limity i przypiętą bazę Node.
+> Dostawcy w teście są kontrolowani: Stripe przez rzeczywisty SDK z lokalnym
+> HTTPS, ORS mock, e-mail noop. Publiczna domena pozostaje opcjonalnym I-131;
+> nie odhaczono późniejszych zadań I-130/I-131.
+> [Kryteria i dowody](../../security/production/system-verification.md).
+> [Uruchomienie](../../security/production/README.md),
+> [TLS](../../security/production/tls.md),
+> [ograniczenia kontenerów](../../security/container-hardening.md).
 
 **Zadania:**
-- [ ] `USER node` we wszystkich Dockerfile'ach (brak root)
+- [x] `USER node` we wszystkich aplikacyjnych Dockerfile'ach, migratorze i szablonie (infrastruktura używa własnych kont systemowych)
 - [x] `read_only: true` + `cap_drop: [ALL]` dla serwisów aplikacyjnych
 - [x] Brak wystawiania portów baz danych w konfiguracji produkcyjnej
 - [x] Limity zasobów (`mem_limit`, `cpus`) — ochrona przed wyczerpaniem zasobów przez jeden serwis
-- [ ] Obrazy przypięte do konkretnych wersji (nie `latest`)
+- [x] Obrazy przypięte do konkretnych wersji (nie `latest`)
 - [x] `docker-compose.prod.yml` z hardeningiem
-- [ ] Konfiguracja TLS (nginx + certyfikat) dla wdrożenia
+- [x] Konfiguracja TLS (nginx + certyfikat) dla wdrożenia
 
 **Kryteria akceptacji:**
-- [ ] `docker exec <serwis> whoami` → `node`, nie `root`
-- [ ] Port 5432 niedostępny z zewnątrz w konfiguracji produkcyjnej
-- [ ] System działa poprawnie z systemem plików tylko do odczytu
+- [x] `docker exec <serwis> whoami` → `node`, nie `root`
+- [x] Port 5432 niedostępny z zewnątrz w konfiguracji produkcyjnej
+- [x] System działa poprawnie z systemem plików tylko do odczytu

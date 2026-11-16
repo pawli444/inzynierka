@@ -6,7 +6,8 @@ services:
       TRUSTED_PROXY_IPS: ${TLS_PROXY_IP:-172.30.252.2}
     networks:
       default: {}
-      tls-edge: {}
+      tls-edge:
+        ipv4_address: ${TLS_GATEWAY_IP:-172.30.252.3}
   tls-proxy:
     image: nutriplan-tls-proxy:1.30.6-${NUTRIPLAN_RELEASE:?Set a concrete release tag}
     build:

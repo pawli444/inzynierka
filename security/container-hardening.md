@@ -1,32 +1,34 @@
-# I-118 — podstawy ograniczeń kontenerów (częściowo)
+# I-118 — ograniczenia kontenerów
 
-Opcjonalny `docker-compose.hardening.yml` ustawia dla ośmiu serwisów aplikacji:
-system plików tylko do odczytu, `cap_drop: ALL`, `no-new-privileges`, zapisywalny
-`/tmp` w pamięci (64 MiB, `noexec`, `nosuid`) oraz limit 512 MiB i 1 CPU.
-Recommendations-service ma w konfiguracji 1 GiB i 2 CPU jako wartości początkowe,
-wymagające późniejszych pomiarów.
+I-118 ukończono lokalnie 2026-11-16. [Kryteria i pełny test systemu](production/system-verification.md)
+uzupełniają wcześniejszy test samych obrazów.
 
-Weryfikacja 2026-11-16: sprawdzono scaloną konfigurację wszystkich ośmiu serwisów
-bez wypisywania env oraz uruchomiono `npm run security:images:smoke -- --hardened`.
-[Dowody](dependencies/runtime-hardened-2026-11-16.json) potwierdzają UID inny niż
-root, działanie tsx, import modułu aplikacji, odmowę zapisu `EROFS` w katalogu
-serwisu, zapisywalny `/tmp`, zerowy `CapEff` i aktywne `NoNewPrivs`.
-Przeszły także lint i TypeScript.
+`docker-compose.hardening.yml` ustawia dla ośmiu aplikacji readonly,
+`cap_drop: ALL`, `no-new-privileges`, zapisywalny `/tmp` w pamięci
+(64 MiB, `noexec`, `nosuid`) oraz 512 MiB/1 CPU. Recommendations-service otrzymuje
+1 GiB/2 CPU. Są to limity początkowe, nie wyniki benchmarku obciążeniowego.
+Produkcja dziedziczy te ustawienia i dodaje prywatne bazy, limity infrastruktury,
+migrator oraz wersjonowane obrazy. [Uruchomienie i HTTPS](production/README.md).
 
-Próba używa 512 MiB i 1 CPU dla każdego obrazu, bez sieci i uruchamiania serwera.
-Nie sprawdza pełnych przepływów HTTP, optymalizatora, baz ani dostawców.
+Wszystkie osiem aplikacyjnych Dockerfile, migrator oraz szablon nowego serwisu
+mają `USER node`. Baza Node 24.22.3/Alpine 3.24 jest przypięta do digestu zarówno
+w etapie budowania, jak i runtime. PostgreSQL, Redis i Nginx korzystają z własnych
+kont systemowych; wymóg konta `node` dotyczy procesów aplikacji Node.
 
-Po przygotowaniu środowiska można zastosować ograniczenia lokalnie:
+[Pierwsza próba obrazów](dependencies/runtime-hardened-2026-11-16.json)
+sprawdzała importy, `EROFS`, zapisywalne `/tmp`, zerowe `CapEff` i `NoNewPrivs`
+bez uruchamiania serwerów. [Pełna późniejsza próba](production/system-verified-2026-11-16.json)
+uruchomiła rzeczywiste entrypointy i workery całego backendu: wszystkie osiem
+usług było healthy, `whoami` zwróciło `node`, zapis do katalogu serwisu zakończył
+się `EROFS`, a przepływy logowania, optymalizacji, zamówień i dostaw przeszły.
+Raport potwierdza również limity oraz brak opublikowanych portów obu baz.
+
+Sam overlay można zastosować lokalnie:
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.hardening.yml up -d --build
 ```
 
-Nie uruchomiono tego polecenia na środowisku użytkownika. Zwykły Compose nadal
-korzysta z konfiguracji deweloperskiej.
-
-**I-118 pozostaje otwarte.** Dodano osobną konfigurację produkcyjną z izolacją
-portów baz, rozdzieleniem projektu i tagami obrazów — [zakres i weryfikacja](production/README.md).
-Nadal potrzebne są pełny test systemu z ograniczeniami, przegląd wersji obrazów
-bazowych i TLS z certyfikatem wdrożeniowym. Nie zmieniono checkboxów akceptacji
-na podstawie audytu istniejących Dockerfile ani samego importu modułów.
+To wariant developerski z ograniczeniami procesów; prywatne porty baz i HTTPS
+wymagają opisanych osobno nakładek produkcyjnej i TLS. Testy uruchamiano na
+odrębnych, usuwanych projektach, bez zmiany danych środowiska użytkownika.

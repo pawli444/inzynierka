@@ -1,4 +1,4 @@
-# I-118 — HTTPS dla API (częściowo)
+# I-118 — HTTPS dla API
 
 Dodano `docker-compose.tls.yml`, nakładany **po** głównym i produkcyjnym Compose.
 W tym wariancie gateway nie publikuje żadnego portu. Nginx publikuje HTTP/HTTPS
@@ -21,8 +21,24 @@ TLS_SERVER_NAME=api.twoja-domena.pl
 TLS_CERTS_DIR=/etc/nutriplan/tls
 ```
 
-Katalog musi zawierać **istniejące** `fullchain.pem` oraz `privkey.pem` od zaufanego
-wystawcy, ważne dla tej nazwy. Są montowane tylko do odczytu. Proces z grupą 101
+Dla lokalnego wariantu obowiązkowego można utworzyć certyfikat developerski:
+
+```sh
+docker build -t nutriplan-tls-proxy:1.30.6-patched docker/nginx
+node --import tsx scripts/create-local-tls.ts
+```
+
+Wtedy ustaw `TLS_SERVER_NAME=localhost`, a `TLS_CERTS_DIR` na absolutną ścieżkę
+`.tls/local`. Certyfikat ma SAN localhost/127.0.0.1 i ważność 7 dni; klient ufa mu
+przez jawne wskazanie CA, np. `curl --cacert .tls/local/fullchain.pem`.
+Przeglądarka bez dodania go do lokalnego magazynu zaufania zgłosi brak zaufania.
+Generator odmawia nadpisania istniejącego katalogu. Nowy certyfikat można
+wygenerować do innego katalogu, sprawdzić i przełączyć ścieżkę w prywatnym env.
+[Weryfikacja generatora](local-certificate-check-2026-11-16.json).
+
+Dla publicznej domeny katalog musi zawierać **istniejące** `fullchain.pem` oraz
+`privkey.pem` od zaufanego wystawcy, ważne dla tej nazwy. Są montowane tylko
+do odczytu. Proces z grupą 101
 musi móc przejść przez katalog i odczytać klucz, np. katalog `root:101` z trybem
 0750, klucz `root:101` 0640, publiczny certyfikat 0644. Nie ustawiaj klucza jako
 czytelnego dla wszystkich. Lokalny katalog `.tls/` wykluczono z Git i kontekstu
@@ -43,16 +59,18 @@ Walidator sprawdza strukturę konfiguracji, nie ważność certyfikatu. `--check
 sprawdza odczyt i składnię konfiguracji Nginx, bez publikowania portów; nie
 potwierdza zaufania przeglądarki ani aktualności certyfikatu. Sprawdź daty i nazwę
 np. `openssl x509 -in /etc/nutriplan/tls/fullchain.pem -noout -dates -checkhost api.twoja-domena.pl`.
-Pełne uruchomienie wymaga również migracji i dalszej weryfikacji całej aplikacji.
+Migracje przy pełnym uruchomieniu wykonuje kontener `migrations` przed startem aplikacji.
 Po odnowieniu plików certyfikatu przeładuj Nginx (`docker compose` z tymi samymi
 trzema plikami i env, `kill -s HUP tls-proxy`).
 
 ## Adres klienta i zaufanie do proxy
 
 Sieć `tls-edge` łączy Nginx z gatewayem; Nginx nie jest podłączony do sieci baz.
-Adres Nginx jest stały (`172.30.252.2`), a gateway ufa nagłówkom wyłącznie od tego
-bezpośredniego nadawcy. `TLS_PROXY_IP` i `TLS_EDGE_SUBNET` można zmienić razem,
-jeśli podsieć koliduje z inną siecią hosta.
+Adres Nginx jest stały (`172.30.252.2`), podobnie adres gatewaya (`172.30.252.3`);
+zapobiega to zajęciu adresu proxy przez dynamiczne przydzielanie IP. Gateway ufa
+nagłówkom wyłącznie od bezpośredniego adresu Nginx. `TLS_PROXY_IP`,
+`TLS_GATEWAY_IP` i `TLS_EDGE_SUBNET` można zmienić razem, jeśli podsieć koliduje
+z inną siecią hosta. Oba adresy muszą być różne i należeć do wybranej podsieci.
 
 Gateway domyślnie nadal nie ufa żadnemu proxy. `TRUSTED_PROXY_IPS` przyjmuje
 konkretne adresy IP; odrzuca CIDR, nazwy DNS i wildcardy. Nginx nadpisuje
@@ -92,15 +110,17 @@ Sprawdzono też limit body (413), readonly gatewaya i ograniczenia Nginx.
 13 obrazów, z nowym proxy. Skanowanie sekretów nadal obejmuje treść szablonów;
 kontrola nazw dopuszcza dwa zatwierdzone szablony `.env.example` i `.env.production.example`.
 
-To lokalny test transportu i gatewaya, **nie pełne wdrożenie ani pełny test
-logowania, płatności i siedmiu mikroserwisów**. Upstream i cookie są kontrolowane;
-rzeczywistą obsługę tych funkcji sprawdzają osobne testy. Nadal nie potwierdzono
-publicznego certyfikatu, DNS, przepływów całego systemu z readonly ani wszystkich
-wersji bazowych obrazów. I-118 pozostaje częściowe.
+To wcześniejszy test samego transportu i gatewaya z kontrolowanym upstreamem.
+Późniejszy [test całego systemu](system-verified-2026-11-16.json) uruchomił wszystkie
+osiem rzeczywistych aplikacji i workery z readonly oraz przeszedł logowanie,
+optymalizację, zamówienie, płatność i dostawę. Obrazy bazowe zostały przypięte
+oraz zweryfikowane runtime. [Zamknięcie kryteriów I-118](system-verification.md)
+dotyczy lokalnego certyfikatu, zgodnie z obowiązkowym zakresem planu. Publiczna
+domena i certyfikat internetowy pozostają opcjonalnym I-131.
 
 Dokumentacja: [Nginx TLS](https://nginx.org/en/docs/http/ngx_http_ssl_module.html),
 [proxy headers](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header).
 
-Po zmianach przeszły: 428 testów jednostkowych, 8 integracyjnych testów limitów,
+Przy wcześniejszym teście transportu przeszły: 428 testów jednostkowych, 8 integracyjnych testów limitów,
 lint i TypeScript. [Próba sprzątania po wymuszonym błędzie](tls-cleanup-check-2026-11-16.json)
 potwierdza brak pozostawionych kontenerów i sieci.

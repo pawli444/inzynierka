@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-16",
+  "hostname": "localhost",
+  "ip": "127.0.0.1",
+  "validMoreThanSixDays": true,
+  "keyMode": "0640",
+  "proxyCanReadKey": true,
+  "overwriteRejected": true,
+  "selfSigned": true,
+  "passed": true
+}
