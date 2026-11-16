@@ -1,0 +1,1465 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NutriPlan — profil, ograniczenia, adresy i administracja kont",
+    "version": "1.0.0",
+    "description": "Kontrakt zaimplementowanego modułu API. Kwoty PLN to całkowite grosze. Trasy zewnętrzne podlegają limitowi gatewaya 100/15 min/IP."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/users/me/profile/config": {
+      "get": {
+        "operationId": "profileConfiguration",
+        "summary": "Pobierz konfigurację obliczeń",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Pobierz konfigurację obliczeń",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "bmrFormula": {
+                          "type": "string",
+                          "enum": ["MIFFLIN_ST_JEOR", "HARRIS_BENEDICT"]
+                        },
+                        "mealsPerDay": {
+                          "type": "integer",
+                          "enum": [5]
+                        },
+                        "defaultWeeklyBudgetPln": {
+                          "type": "integer",
+                          "enum": [70000]
+                        }
+                      },
+                      "required": ["bmrFormula", "mealsPerDay", "defaultWeeklyBudgetPln"]
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "summary": "Profil żywieniowy użytkownika",
+        "description": "Wymaga aktywnego konta. POST odrzuca istniejący profil (409), PATCH wymaga istniejącego (404). Serwer oblicza BMR, TDEE i cele makro; zmiany zwiększają version. Pusty PATCH jest dopuszczalny. Parametry liczbowe są normalizowane przez walidator.",
+        "responses": {
+          "200": {
+            "description": "Profil żywieniowy użytkownika",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NutritionProfile"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProfile",
+        "summary": "Profil żywieniowy użytkownika",
+        "description": "Wymaga aktywnego konta. POST odrzuca istniejący profil (409), PATCH wymaga istniejącego (404). Serwer oblicza BMR, TDEE i cele makro; zmiany zwiększają version. Pusty PATCH jest dopuszczalny. Parametry liczbowe są normalizowane przez walidator.",
+        "responses": {
+          "201": {
+            "description": "Profil żywieniowy użytkownika",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NutritionProfile"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileCreate"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateProfile",
+        "summary": "Profil żywieniowy użytkownika",
+        "description": "Wymaga aktywnego konta. POST odrzuca istniejący profil (409), PATCH wymaga istniejącego (404). Serwer oblicza BMR, TDEE i cele makro; zmiany zwiększają version. Pusty PATCH jest dopuszczalny. Parametry liczbowe są normalizowane przez walidator.",
+        "responses": {
+          "200": {
+            "description": "Profil żywieniowy użytkownika",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NutritionProfile"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePatch"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/restrictions": {
+      "put": {
+        "operationId": "replaceRestrictions",
+        "summary": "Zastąp całą listę ograniczeń",
+        "description": "Wymaga profilu. Pusta lista czyści ograniczenia. Duplikaty są pomijane. Zwiększa version profilu.",
+        "responses": {
+          "200": {
+            "description": "Zastąp całą listę ograniczeń",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NutritionProfile"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "restrictions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Restriction"
+                    },
+                    "maxItems": 200
+                  }
+                },
+                "required": ["restrictions"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/addresses": {
+      "get": {
+        "operationId": "listAddresses",
+        "summary": "Pobierz własne adresy",
+        "description": "Domyślny adres pierwszy, następnie sortowanie po id.",
+        "responses": {
+          "200": {
+            "description": "Pobierz własne adresy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Address"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAddress",
+        "summary": "Dodaj adres",
+        "description": "Pierwszy adres automatycznie domyślny. Status weryfikacji zawsze zarządza serwer.",
+        "responses": {
+          "201": {
+            "description": "Dodaj adres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Address"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/addresses/{id}": {
+      "patch": {
+        "operationId": "updateAddress",
+        "summary": "Zmień własny adres",
+        "description": "Obcy adres daje 404 także dla ADMIN. Zmiana lokalizacji resetuje verificationStatus do PENDING i usuwa niepodane współrzędne. Istniejący domyślny pozostaje domyślny; zastępuje go ustawienie innego adresu jako domyślnego.",
+        "responses": {
+          "200": {
+            "description": "Zmień własny adres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Address"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressPatch"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteAddress",
+        "summary": "Usuń własny adres",
+        "description": "Obcy adres daje 404. Jeśli usuwany adres był domyślny, kolejny po id staje się domyślny. Body puste lub pominięte.",
+        "responses": {
+          "204": {
+            "description": "Usuń własny adres"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "adminListUsers",
+        "summary": "Pobierz listę użytkowników",
+        "description": "Wymagana rola: ADMIN. ",
+        "responses": {
+          "200": {
+            "description": "Pobierz listę użytkowników",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminUser"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": ["page", "limit", "total", "totalPages"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["CLIENT", "ADMIN", "COURIER"]
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          }
+        ],
+        "x-required-roles": ["ADMIN"]
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "patch": {
+        "operationId": "adminSetUserActive",
+        "summary": "Zmień aktywność konta",
+        "description": "Wymagana rola: ADMIN. Dezaktywacja unieważnia aktywne sesje odświeżania. Endpoint nie zmienia roli użytkownika.",
+        "responses": {
+          "200": {
+            "description": "Zmień aktywność konta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminUser"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["isActive"]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-required-roles": ["ADMIN"]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "correlationId"],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string",
+                "nullable": true
+              },
+              "details": {}
+            }
+          }
+        }
+      },
+      "PublicUser": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "email", "firstName", "lastName", "role", "emailVerified"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["CLIENT", "ADMIN", "COURIER"]
+          },
+          "emailVerified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminUser": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["CLIENT", "ADMIN", "COURIER"]
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "email", "firstName", "lastName", "role", "emailVerified", "isActive"]
+      },
+      "ProfileCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sex": {
+            "type": "string",
+            "enum": ["MALE", "FEMALE"]
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Data urodzenia; wiek 18–120 lat w dniu żądania."
+          },
+          "heightCm": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 250
+          },
+          "weightKg": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 300
+          },
+          "activityLevel": {
+            "type": "string",
+            "enum": ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"]
+          },
+          "goal": {
+            "type": "string",
+            "enum": ["WEIGHT_LOSS", "MAINTENANCE", "MUSCLE_GAIN"]
+          },
+          "mealsPerDay": {
+            "type": "integer",
+            "enum": [5],
+            "default": 5
+          },
+          "weeklyBudgetPln": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "default": 70000
+          }
+        },
+        "required": ["sex", "birthDate", "heightCm", "weightKg", "activityLevel", "goal"]
+      },
+      "ProfilePatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sex": {
+            "type": "string",
+            "enum": ["MALE", "FEMALE"]
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Data urodzenia; wiek 18–120 lat w dniu żądania."
+          },
+          "heightCm": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 250
+          },
+          "weightKg": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 300
+          },
+          "activityLevel": {
+            "type": "string",
+            "enum": ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"]
+          },
+          "goal": {
+            "type": "string",
+            "enum": ["WEIGHT_LOSS", "MAINTENANCE", "MUSCLE_GAIN"]
+          },
+          "mealsPerDay": {
+            "type": "integer",
+            "enum": [5],
+            "default": 5
+          },
+          "weeklyBudgetPln": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "default": 70000
+          }
+        }
+      },
+      "Restriction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["ALLERGEN"]
+              },
+              "value": {
+                "type": "string",
+                "enum": [
+                  "GLUTEN",
+                  "CRUSTACEANS",
+                  "EGGS",
+                  "FISH",
+                  "PEANUTS",
+                  "SOY",
+                  "MILK",
+                  "NUTS",
+                  "CELERY",
+                  "MUSTARD",
+                  "SESAME",
+                  "SULPHITES",
+                  "LUPIN",
+                  "MOLLUSCS"
+                ]
+              }
+            },
+            "required": ["type", "value"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["DIET_TYPE"]
+              },
+              "value": {
+                "type": "string",
+                "enum": ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "LACTOSE_FREE", "KETO"]
+              }
+            },
+            "required": ["type", "value"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["DISLIKED_INGREDIENT"]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "description": "Po trim zapis małymi literami według locale pl."
+              }
+            },
+            "required": ["type", "value"]
+          }
+        ]
+      },
+      "NutritionProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sex": {
+            "type": "string",
+            "enum": ["MALE", "FEMALE"]
+          },
+          "heightCm": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 250
+          },
+          "weightKg": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 300
+          },
+          "activityLevel": {
+            "type": "string",
+            "enum": ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"]
+          },
+          "goal": {
+            "type": "string",
+            "enum": ["WEIGHT_LOSS", "MAINTENANCE", "MUSCLE_GAIN"]
+          },
+          "mealsPerDay": {
+            "type": "integer",
+            "enum": [5],
+            "default": 5
+          },
+          "weeklyBudgetPln": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "default": 70000
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bmr": {
+            "type": "integer"
+          },
+          "tdee": {
+            "type": "integer"
+          },
+          "targetCalories": {
+            "type": "integer"
+          },
+          "targetProteinG": {
+            "type": "integer"
+          },
+          "targetCarbsG": {
+            "type": "integer"
+          },
+          "targetFatG": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "restrictions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Restriction"
+            }
+          }
+        },
+        "required": [
+          "sex",
+          "heightCm",
+          "weightKg",
+          "activityLevel",
+          "goal",
+          "mealsPerDay",
+          "weeklyBudgetPln",
+          "id",
+          "userId",
+          "version",
+          "birthDate",
+          "bmr",
+          "tdee",
+          "targetCalories",
+          "targetProteinG",
+          "targetCarbsG",
+          "targetFatG",
+          "updatedAt",
+          "restrictions"
+        ]
+      },
+      "AddressCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "street": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "^\\d{2}-\\d{3}$"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": ["street", "city", "postalCode"]
+      },
+      "AddressPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "street": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "^\\d{2}-\\d{3}$"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "street": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "^\\d{2}-\\d{3}$"
+          },
+          "latitude": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst.",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst.",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "verificationStatus": {
+            "type": "string",
+            "description": "Status zarządzany przez serwer, początkowo PENDING."
+          }
+        },
+        "required": [
+          "label",
+          "street",
+          "city",
+          "postalCode",
+          "latitude",
+          "longitude",
+          "isDefault",
+          "id",
+          "userId",
+          "verificationStatus"
+        ]
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Konflikt, np. zajęty e-mail.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Przekroczony rozmiar body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Limit prób został przekroczony.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "RateLimit-Limit": {
+            "description": "Maksymalna liczba prób w oknie.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Remaining": {
+            "description": "Liczba pozostałych prób.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Sekundy do końca okna.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "Retry-After": {
+            "description": "Sekundy do ponowienia próby.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Usługa lub ochrona Redis jest niedostępna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Nieoczekiwany błąd wewnętrzny.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

@@ -108,10 +108,31 @@ porównuje ją z obydwoma rzeczywistymi routerami, żeby wykrywać rozjazd tras.
 Dlatego sprawdzenie tego modułu względem całego API zwraca obecnie kod 1.
 Nie jest to jeszcze plik do pełnego skanu aktywnego; nie importowano go do ZAP.
 
+## Profile, adresy i agregacja
+
+[users-profile.json](../../docs/openapi/users-profile.json) obejmuje 11 operacji:
+profil/config, wyliczone cele i ograniczenia, własne adresy oraz administrację
+aktywnością kont. Odpowiedź adresu zachowuje współrzędne jako tekst Decimal;
+profil zwraca weightKg jako liczbę. Kwoty budżetu to grosze.
+
+`npm run openapi:build` łączy moduły w
+[openapi.json](../../docs/openapi/openapi.json), zachowując wymagania autoryzacji
+każdego modułu i wyjątki publiczne. Konflikty komponentów, operacji i operationId
+przerywają agregację. Test sprawdza też aktualność wygenerowanego pliku.
+
+Bieżący stan agregacji zapisuje [openapi-coverage.json](openapi-coverage.json):
+19/64 operacji, pozostało 45. Odświeżenie raportu:
+
+```bash
+node --import tsx scripts/audit-openapi.ts docs/openapi/openapi.json > security/zap/openapi-coverage.json
+```
+
+Kod 1 nadal oznacza niekompletne pokrycie całego API.
+
 ## Co pozostaje otwarte w I-115
 
-- Pozostałe 56 operacji OpenAPI i import całej specyfikacji do ZAP. Gotowy
-  moduł auth obejmuje 8/64 operacji. Nie oznaczono I-133 jako zrealizowanego.
+- Pozostałe 45 operacji OpenAPI i import całej specyfikacji do ZAP. Agregacja
+  obejmuje 19/64 operacji. Nie oznaczono I-133 jako zrealizowanego.
 - Izolowane środowisko całej aplikacji z danymi dla CLIENT, ADMIN i COURIER
   oraz kontrolowanymi integracjami Stripe/AI/ORS.
 - Skan aktywny chronionych operacji, uwzględniający limity żądań, czas ważności
