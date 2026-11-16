@@ -1,0 +1,643 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NutriPlan — płatności Stripe",
+    "version": "1.0.0",
+    "description": "Kontrakt zaimplementowanego modułu API. Kwoty PLN to całkowite grosze. Trasy zewnętrzne podlegają limitowi gatewaya 100/15 min/IP."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/payments": {
+      "get": {
+        "operationId": "listPayments",
+        "summary": "Lista własnych płatności",
+        "description": "Bez danych żądania SDK Stripe. Cache-Control: no-store. Nieznane query odrzucane.",
+        "responses": {
+          "200": {
+            "description": "Lista własnych płatności",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentSummary"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": ["page", "limit", "total", "totalPages"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["CREATED", "PROCESSING", "SUCCEEDED", "EXPIRED", "FAILED", "REFUNDED"]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/{orderId}": {
+      "get": {
+        "operationId": "getPayment",
+        "summary": "Płatność dla własnego zamówienia",
+        "description": "Dostęp wyłącznie właściciela, także ADMIN nie omija kontroli. Cache-Control: no-store.",
+        "responses": {
+          "200": {
+            "description": "Płatność dla własnego zamówienia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentSummary"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/checkout": {
+      "post": {
+        "operationId": "createStripeCheckout",
+        "summary": "Utwórz lub odtwórz sesję Checkout",
+        "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.",
+        "responses": {
+          "201": {
+            "description": "Utwórz lub odtwórz sesję Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CheckoutResult"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "Czy odtworzono istniejący wynik.",
+                "schema": {
+                  "type": "string",
+                  "enum": ["true", "false"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "200": {
+            "description": "Utwórz lub odtwórz sesję Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CheckoutResult"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "Czy odtworzono istniejący wynik.",
+                "schema": {
+                  "type": "string",
+                  "enum": ["true", "false"]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": ["orderId"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/webhook": {
+      "post": {
+        "operationId": "stripeWebhook",
+        "summary": "Przyjmij podpisane zdarzenie Stripe",
+        "description": "Protokół Stripe; podpis sprawdzany na oryginalnych bajtach body (do 100 KiB). JWT nie jest wymagany. Obsługiwane zdarzenia są uzgadniane z danymi operatora; nieznane poprawnie podpisane zdarzenia mogą być potwierdzone bez efektu. Powtórzenia są deduplikowane. Nie buduj payloadu przez JSON.stringify po podpisaniu.",
+        "responses": {
+          "200": {
+            "description": "Przyjmij podpisane zdarzenie Stripe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "received": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  },
+                  "required": ["received"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Stripe-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Oryginalna koperta zdarzenia Stripe; body musi odpowiadać podpisowi."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "correlationId"],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string",
+                "nullable": true
+              },
+              "details": {}
+            }
+          }
+        }
+      },
+      "PaymentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["CREATED", "PROCESSING", "SUCCEEDED", "EXPIRED", "FAILED", "REFUNDED"]
+          },
+          "amountPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["PLN"]
+          },
+          "requiresReview": {
+            "type": "boolean"
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "card": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false,
+            "required": ["last4", "brand"],
+            "properties": {
+              "last4": {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              "brand": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "status",
+          "amountPln",
+          "currency",
+          "requiresReview",
+          "sessionExpiresAt",
+          "createdAt",
+          "updatedAt",
+          "card"
+        ]
+      },
+      "CheckoutResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Zweryfikowany adres Checkout Stripe."
+          },
+          "amountPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["PLN"]
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "paymentId",
+          "orderId",
+          "sessionId",
+          "url",
+          "amountPln",
+          "currency",
+          "sessionExpiresAt"
+        ]
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Konflikt, np. zajęty e-mail.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Przekroczony rozmiar body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Limit prób został przekroczony.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "RateLimit-Limit": {
+            "description": "Maksymalna liczba prób w oknie.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Remaining": {
+            "description": "Liczba pozostałych prób.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Sekundy do końca okna.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "Retry-After": {
+            "description": "Sekundy do ponowienia próby.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Usługa lub ochrona Redis jest niedostępna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Nieoczekiwany błąd wewnętrzny.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

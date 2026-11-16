@@ -623,6 +623,657 @@
         }
       }
     },
+    "/api/v1/delivery/preferences": {
+      "get": {
+        "operationId": "deliveryPreferences",
+        "summary": "Własne preferencje godzin dostawy",
+        "description": "Domyślne 06:00–10:00, gdy brak zapisu.",
+        "responses": {
+          "200": {
+            "description": "Własne preferencje godzin dostawy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeliveryWindow"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateDeliveryPreferences",
+        "summary": "Zapisz preferencje godzin dostawy",
+        "description": "Body do 10 KiB; okno nie może przechodzić przez północ.",
+        "responses": {
+          "200": {
+            "description": "Zapisz preferencje godzin dostawy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeliveryWindow"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryWindow"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/deliveries": {
+      "get": {
+        "operationId": "adminDailyDeliveries",
+        "summary": "Lista dostaw na wskazany dzień",
+        "description": "Wymagana rola: ADMIN. Nieznane query są odrzucane.",
+        "responses": {
+          "200": {
+            "description": "Lista dostaw na wskazany dzień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DailyDelivery"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/routes/generate": {
+      "post": {
+        "operationId": "generateCourierRoute",
+        "summary": "Zaplanuj trasę kuriera",
+        "description": "Wymagana rola: ADMIN. Dzisiejsza lub przyszła data UTC, aktywny COURIER. Bierze SCHEDULED z VERIFIED geocoding. Nearest Neighbor i macierz ORS; source dokumentuje fallback. Brak dostaw daje 400; konflikt przypisania 409; awaria konfiguracji lub zależności 503. Godzina wyjazdu jest UTC.",
+        "responses": {
+          "201": {
+            "description": "Zaplanuj trasę kuriera",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "courierId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "departureTime": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                    "minLength": 5,
+                    "maxLength": 5,
+                    "default": "06:00"
+                  }
+                },
+                "required": [
+                  "date",
+                  "courierId"
+                ]
+              }
+            }
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/today": {
+      "get": {
+        "operationId": "todayCourierRoute",
+        "summary": "Dzisiejsza własna trasa kuriera",
+        "description": "Wymagana rola: COURIER. Dzień określany w UTC. Brak trasy daje data=null.",
+        "responses": {
+          "200": {
+            "description": "Dzisiejsza własna trasa kuriera",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NullableRouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/{id}": {
+      "get": {
+        "operationId": "getCourierRoute",
+        "summary": "Szczegóły trasy i przystanków",
+        "description": "Wymagana rola: ADMIN, COURIER. COURIER tylko własna trasa; ADMIN może odczytać dowolną.",
+        "responses": {
+          "200": {
+            "description": "Szczegóły trasy i przystanków",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN",
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/{id}/start": {
+      "post": {
+        "operationId": "startCourierRoute",
+        "summary": "Rozpocznij własną trasę",
+        "description": "Wymagana rola: COURIER. Tylko dzisiejsza trasa UTC. Najpierw potwierdza stany zamówień OUT_FOR_DELIVERY/DELIVERED. Ponowienie rozpoczętej trasy bez nowego efektu; zakończona trasa daje 409. Body puste lub pominięte.",
+        "responses": {
+          "200": {
+            "description": "Rozpocznij własną trasę",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-required-roles": [
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/{id}/stops/{stopId}/complete": {
+      "patch": {
+        "operationId": "completeCourierStop",
+        "summary": "Potwierdź dostarczenie przystanku",
+        "description": "Wymagana rola: COURIER. Tylko własna rozpoczęta trasa, przystanki po kolei. Zapis dostarczenia i outbox w jednej transakcji. Powtórzenie tego samego ukończonego przystanku jest idempotentne także później; nowe dostarczenie tylko w dniu trasy. Body puste lub pominięte.",
+        "responses": {
+          "200": {
+            "description": "Potwierdź dostarczenie przystanku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stopId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-required-roles": [
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/meals": {
       "get": {
         "operationId": "listMeals",
@@ -2041,6 +2692,2425 @@
         ]
       }
     },
+    "/api/v1/admin/notifications": {
+      "get": {
+        "operationId": "adminListNotifications",
+        "summary": "Lista metadanych powiadomień",
+        "description": "Wymagana rola: ADMIN. Bez treści wiadomości i sekretów. Cache-Control: no-store. Meta nie zawiera totalPages.",
+        "responses": {
+          "200": {
+            "description": "Lista metadanych powiadomień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NotificationSummary"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "total"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "QUEUED",
+                "SENDING",
+                "SENT",
+                "FAILED",
+                "SKIPPED",
+                "DEAD_LETTER"
+              ]
+            }
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/{id}/retry": {
+      "post": {
+        "operationId": "adminRetryNotification",
+        "summary": "Ponów dostarczenie wiadomości",
+        "description": "Wymagana rola: ADMIN. Tylko FAILED lub DEAD_LETTER z zachowaną zaszyfrowaną treścią i niewygasłym expiresAt. 404 dla brakującego wpisu, 409 gdy nie można ponowić. Body puste lub pominięte, limit 1 KiB.",
+        "responses": {
+          "202": {
+            "description": "Ponów dostarczenie wiadomości",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "QUEUED"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "status"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "summary": "Lista wyłącznie własnych zamówień",
+        "description": "Także ADMIN widzi tutaj wyłącznie własne zamówienia. Nieznane parametry query są odrzucane.",
+        "responses": {
+          "200": {
+            "description": "Lista wyłącznie własnych zamówień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderSummary"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "PAID",
+                "CONFIRMED",
+                "IN_PREPARATION",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED",
+                "CANCELLED",
+                "REFUNDED"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Złóż zamówienie z zaakceptowanego planu",
+        "description": "Ceny wylicza serwer z bieżącej oferty; nie przyjmuje kwoty klienta. Wymaga ACCEPTED, zweryfikowanego własnego adresu i pierwszej dostawy co najmniej 48h od rozpoczęcia checkoutu. Ten sam klucz i request daje zapisany wynik (200); zmieniony request z tym samym kluczem daje 409. Nowy klucz nie pozwala drugi raz zamówić tego samego planu. Błędy zależności zwracają 503.",
+        "responses": {
+          "200": {
+            "description": "Złóż zamówienie z zaakceptowanego planu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CreatedOrder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true dla odtworzonego wyniku, false dla nowego zapisu.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Złóż zamówienie z zaakceptowanego planu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CreatedOrder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true dla odtworzonego wyniku, false dla nowego zapisu.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mealPlanId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "addressId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "mealPlanId"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "Snapshot zamówienia w podziale na dni",
+        "description": "Właściciel lub ADMIN. Ceny i adres są historycznym snapshotem.",
+        "responses": {
+          "200": {
+            "description": "Snapshot zamówienia w podziale na dni",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDetails"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/history": {
+      "get": {
+        "operationId": "getOrderHistory",
+        "summary": "Historia i dozwolone zmiany statusu",
+        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN.",
+        "responses": {
+          "200": {
+            "description": "Historia i dozwolone zmiany statusu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderHistoryItem"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "orderId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "orderNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING_PAYMENT",
+                            "PAID",
+                            "CONFIRMED",
+                            "IN_PREPARATION",
+                            "OUT_FOR_DELIVERY",
+                            "DELIVERED",
+                            "CANCELLED",
+                            "REFUNDED"
+                          ]
+                        },
+                        "allowedNextStatuses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING_PAYMENT",
+                              "PAID",
+                              "CONFIRMED",
+                              "IN_PREPARATION",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED",
+                              "REFUNDED"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "orderId",
+                        "orderNumber",
+                        "status",
+                        "allowedNextStatuses"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/status": {
+      "patch": {
+        "operationId": "adminTransitionOrder",
+        "summary": "Zmień status operacyjny zamówienia",
+        "description": "Wymagana rola: ADMIN. Dozwolone tylko CONFIRMED→IN_PREPARATION→OUT_FOR_DELIVERY. expectedStatus zapewnia kontrolę współbieżności. ADMIN nie potwierdza ręcznie płatności ani ukończenia dostaw.",
+        "responses": {
+          "200": {
+            "description": "Zmień status operacyjny zamówienia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "orderNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING_PAYMENT",
+                            "PAID",
+                            "CONFIRMED",
+                            "IN_PREPARATION",
+                            "OUT_FOR_DELIVERY",
+                            "DELIVERED",
+                            "CANCELLED",
+                            "REFUNDED"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "orderNumber",
+                        "status"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING_PAYMENT",
+                      "PAID",
+                      "CONFIRMED",
+                      "IN_PREPARATION",
+                      "OUT_FOR_DELIVERY",
+                      "DELIVERED",
+                      "CANCELLED",
+                      "REFUNDED"
+                    ]
+                  },
+                  "expectedStatus": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING_PAYMENT",
+                      "PAID",
+                      "CONFIRMED",
+                      "IN_PREPARATION",
+                      "OUT_FOR_DELIVERY",
+                      "DELIVERED",
+                      "CANCELLED",
+                      "REFUNDED"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "status",
+                  "expectedStatus",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments": {
+      "get": {
+        "operationId": "listPayments",
+        "summary": "Lista własnych płatności",
+        "description": "Bez danych żądania SDK Stripe. Cache-Control: no-store. Nieznane query odrzucane.",
+        "responses": {
+          "200": {
+            "description": "Lista własnych płatności",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentSummary"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CREATED",
+                "PROCESSING",
+                "SUCCEEDED",
+                "EXPIRED",
+                "FAILED",
+                "REFUNDED"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/{orderId}": {
+      "get": {
+        "operationId": "getPayment",
+        "summary": "Płatność dla własnego zamówienia",
+        "description": "Dostęp wyłącznie właściciela, także ADMIN nie omija kontroli. Cache-Control: no-store.",
+        "responses": {
+          "200": {
+            "description": "Płatność dla własnego zamówienia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentSummary"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/checkout": {
+      "post": {
+        "operationId": "createStripeCheckout",
+        "summary": "Utwórz lub odtwórz sesję Checkout",
+        "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.",
+        "responses": {
+          "200": {
+            "description": "Utwórz lub odtwórz sesję Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CheckoutResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "Czy odtworzono istniejący wynik.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Utwórz lub odtwórz sesję Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CheckoutResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "Czy odtworzono istniejący wynik.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "orderId"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/webhook": {
+      "post": {
+        "operationId": "stripeWebhook",
+        "summary": "Przyjmij podpisane zdarzenie Stripe",
+        "description": "Protokół Stripe; podpis sprawdzany na oryginalnych bajtach body (do 100 KiB). JWT nie jest wymagany. Obsługiwane zdarzenia są uzgadniane z danymi operatora; nieznane poprawnie podpisane zdarzenia mogą być potwierdzone bez efektu. Powtórzenia są deduplikowane. Nie buduj payloadu przez JSON.stringify po podpisaniu.",
+        "responses": {
+          "200": {
+            "description": "Przyjmij podpisane zdarzenie Stripe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "received": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "received"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Stripe-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Oryginalna koperta zdarzenia Stripe; body musi odpowiadać podpisowi."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meal-plans/generate": {
+      "post": {
+        "operationId": "generateMealPlan",
+        "summary": "Wygeneruj i zapisz dopuszczalny jadłospis",
+        "description": "10 prób/godzinę/użytkownika. Override algorithm tylko dla ADMIN; inni pomijają pole. Wymaga profilu żywieniowego i bieżącego menu. 422 dla brakującego profilu lub nierozwiązywalnego scenariusza; 503 dla niedostępnych zależności; 504 po limicie 8 sekund. Niezależna walidacja C1–C9 poprzedza zapis.",
+        "responses": {
+          "201": {
+            "description": "Wygeneruj i zapisz dopuszczalny jadłospis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "weekStart": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "algorithm": {
+                    "type": "string",
+                    "enum": [
+                      "milp",
+                      "genetic",
+                      "greedy"
+                    ]
+                  }
+                },
+                "required": [
+                  "weekStart"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans": {
+      "get": {
+        "operationId": "listMealPlans",
+        "summary": "Lista własnych jadłospisów",
+        "description": "Ta trasa używa data.items/total/page/limit, bez zewnętrznego meta.",
+        "responses": {
+          "200": {
+            "description": "Lista własnych jadłospisów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PlanSummary"
+                          }
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "total",
+                        "page",
+                        "limit"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans/current": {
+      "get": {
+        "operationId": "currentMealPlan",
+        "summary": "Aktywny jadłospis na bieżący tydzień",
+        "description": "ACCEPTED lub ORDERED obejmujący dzisiejszą datę UTC; brak daje 404.",
+        "responses": {
+          "200": {
+            "description": "Aktywny jadłospis na bieżący tydzień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans/{id}": {
+      "get": {
+        "operationId": "getMealPlan",
+        "summary": "Pobierz własny jadłospis",
+        "description": "Właściciel także dla ADMIN; obcy plan daje 403.",
+        "responses": {
+          "200": {
+            "description": "Pobierz własny jadłospis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteDraftMealPlan",
+        "summary": "Usuń własny szkic DRAFT",
+        "description": "Inny status daje 409. Body puste lub pominięte.",
+        "responses": {
+          "204": {
+            "description": "Usuń własny szkic DRAFT"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans/{id}/accept": {
+      "patch": {
+        "operationId": "acceptMealPlan",
+        "summary": "Zaakceptuj własny szkic jadłospisu",
+        "description": "Tylko DRAFT. Ponowna walidacja aktualnego profilu, oferty, cen, dostępności i alergenów. Nieaktualna oferta lub zmieniony stan daje 409. Body puste lub pominięte.",
+        "responses": {
+          "200": {
+            "description": "Zaakceptuj własny szkic jadłospisu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans/{id}/explanation": {
+      "get": {
+        "operationId": "explainMealPlan",
+        "summary": "Wyjaśnienie liczbowe i opcjonalnie narracyjne",
+        "description": "Właściciel. Domyślnie bez wywołania AI (narrative=null). narrative=true wymaga externalProcessingAccepted=true i współdzieli limit 20/godzinę z czatem. Kontekst trafia do Groq; odpowiedź nie zastępuje porady lekarskiej.",
+        "responses": {
+          "200": {
+            "description": "Wyjaśnienie liczbowe i opcjonalnie narracyjne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "deterministic": {
+                          "$ref": "#/components/schemas/PlanExplanation"
+                        },
+                        "narrative": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "deterministic",
+                        "narrative"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "narrative",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "externalProcessingAccepted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/disclosure": {
+      "get": {
+        "operationId": "aiDisclosure",
+        "summary": "Informacja o zewnętrznym przetwarzaniu danych",
+        "description": "Wymaga JWT, także odczyt klauzuli.",
+        "responses": {
+          "200": {
+            "description": "Informacja o zewnętrznym przetwarzaniu danych",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "version": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "text"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/conversations": {
+      "post": {
+        "operationId": "createAiConversation",
+        "summary": "Utwórz rozmowę po zaakceptowaniu klauzuli",
+        "description": "Zapisuje wersję i czas zgody. Opcjonalny mealPlanId musi należeć do użytkownika.",
+        "responses": {
+          "201": {
+            "description": "Utwórz rozmowę po zaakceptowaniu klauzuli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiConversation"
+                    },
+                    "disclosure": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "disclosure"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "externalProcessingAccepted": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "mealPlanId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "externalProcessingAccepted"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listAiConversations",
+        "summary": "Lista własnych rozmów",
+        "description": "Do 50 najnowszych rozmów. Bez parametrów paginacji.",
+        "responses": {
+          "200": {
+            "description": "Lista własnych rozmów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AiConversation"
+                      },
+                      "maxItems": 50
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/conversations/{id}": {
+      "get": {
+        "operationId": "getAiConversation",
+        "summary": "Rozmowa i ostatnie wiadomości",
+        "description": "Tylko właściciel także dla ADMIN. Do 100 ostatnich wiadomości w kolejności rosnącej ordinal.",
+        "responses": {
+          "200": {
+            "description": "Rozmowa i ostatnie wiadomości",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiConversationDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/conversations/{id}/messages": {
+      "post": {
+        "operationId": "sendAiMessage",
+        "summary": "Wyślij wiadomość do doradcy",
+        "description": "Właściciel. Trim content; 20 prób/godzinę/użytkownika wspólne z narracją. Odpowiedź to zapisana wiadomość ASSISTANT. Lokalne odmowy mogą nie wywołać Groq. 409 przy równoległej zmianie rozmowy; nie ponawiaj automatycznie po awarii. Maksymalny czas odpowiedzi 15 sekund.",
+        "responses": {
+          "201": {
+            "description": "Wyślij wiadomość do doradcy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiMessage"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/users/me/profile/config": {
       "get": {
         "operationId": "profileConfiguration",
@@ -3290,6 +6360,318 @@
           }
         }
       },
+      "DeliveryWindow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "timeWindowFrom": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5,
+            "default": "06:00"
+          },
+          "timeWindowTo": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5,
+            "default": "10:00"
+          }
+        },
+        "description": "Początek musi być przed końcem, porównanie godzin HH:MM.",
+        "required": [
+          "timeWindowFrom",
+          "timeWindowTo"
+        ]
+      },
+      "CourierRoute": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "IN_PROGRESS",
+              "COMPLETED"
+            ]
+          },
+          "totalDistanceM": {
+            "type": "integer"
+          },
+          "totalDurationS": {
+            "type": "integer"
+          },
+          "drivingDurationS": {
+            "type": "integer",
+            "nullable": true
+          },
+          "serviceDurationS": {
+            "type": "integer",
+            "nullable": true
+          },
+          "delaySeconds": {
+            "type": "integer"
+          },
+          "stopCount": {
+            "type": "integer"
+          },
+          "departureAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "estimatedReturnAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "matrixSource": {
+            "type": "string",
+            "enum": [
+              "ORS",
+              "HAVERSINE",
+              "MOCK"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "courierId",
+          "date",
+          "algorithm",
+          "status",
+          "totalDistanceM",
+          "totalDurationS",
+          "drivingDurationS",
+          "serviceDurationS",
+          "delaySeconds",
+          "stopCount",
+          "departureAt",
+          "estimatedReturnAt",
+          "startedAt",
+          "completedAt",
+          "matrixSource"
+        ]
+      },
+      "RouteStop": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "legDistanceM": {
+            "type": "integer"
+          },
+          "legDurationS": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "ASSIGNED",
+              "IN_TRANSIT",
+              "DELIVERED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "street": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeWindowFrom": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5
+          },
+          "timeWindowTo": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "deliveryId",
+          "estimatedAt",
+          "completedAt",
+          "legDistanceM",
+          "legDurationS",
+          "status",
+          "orderId",
+          "deliveryDate",
+          "street",
+          "city",
+          "postalCode",
+          "timeWindowFrom",
+          "timeWindowTo"
+        ]
+      },
+      "RouteView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "$ref": "#/components/schemas/CourierRoute"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStop"
+            }
+          }
+        },
+        "required": [
+          "route",
+          "stops"
+        ]
+      },
+      "DailyDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "ASSIGNED",
+              "IN_TRANSIT",
+              "DELIVERED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "geocodingStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "VERIFIED",
+              "FAILED"
+            ]
+          },
+          "geocodingFailureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "street": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "deliveryDate",
+          "status",
+          "geocodingStatus",
+          "geocodingFailureCode",
+          "street",
+          "city"
+        ]
+      },
+      "NullableRouteView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "$ref": "#/components/schemas/CourierRoute"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStop"
+            }
+          }
+        },
+        "required": [
+          "route",
+          "stops"
+        ],
+        "nullable": true
+      },
       "MealCreate": {
         "type": "object",
         "additionalProperties": false,
@@ -3920,6 +7302,1393 @@
           "failed",
           "items",
           "errors"
+        ]
+      },
+      "NotificationSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "mailhog",
+              "sendgrid",
+              "noop"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "SENDING",
+              "SENT",
+              "FAILED",
+              "SKIPPED",
+              "DEAD_LETTER"
+            ]
+          },
+          "providerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "recipient",
+          "subject",
+          "transport",
+          "status",
+          "providerId",
+          "failureCode",
+          "attempts",
+          "nextAttemptAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "OrderSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotalPln": {
+            "type": "integer"
+          },
+          "deliveryFeePln": {
+            "type": "integer"
+          },
+          "discountPln": {
+            "type": "integer"
+          },
+          "totalPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "subtotalPln",
+          "deliveryFeePln",
+          "discountPln",
+          "totalPln",
+          "currency",
+          "startDate",
+          "endDate",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "OrderItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
+          },
+          "mealId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "unitPricePln": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "deliveryDate",
+          "slot",
+          "mealId",
+          "mealName",
+          "quantity",
+          "unitPricePln"
+        ]
+      },
+      "OrderHistoryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ],
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "actorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceEventId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "from",
+          "to",
+          "reason",
+          "sequence",
+          "actorId",
+          "sourceEventId",
+          "createdAt"
+        ]
+      },
+      "OrderDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotalPln": {
+            "type": "integer"
+          },
+          "deliveryFeePln": {
+            "type": "integer"
+          },
+          "discountPln": {
+            "type": "integer"
+          },
+          "totalPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "addressSnapshot": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "totalPln": {
+                  "type": "integer"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderItem"
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "totalPln",
+                "items"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "subtotalPln",
+          "deliveryFeePln",
+          "discountPln",
+          "totalPln",
+          "currency",
+          "startDate",
+          "endDate",
+          "createdAt",
+          "updatedAt",
+          "mealPlanId",
+          "addressSnapshot",
+          "days"
+        ]
+      },
+      "CreatedOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotalPln": {
+            "type": "integer"
+          },
+          "deliveryFeePln": {
+            "type": "integer"
+          },
+          "discountPln": {
+            "type": "integer"
+          },
+          "totalPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "requestHash": {
+            "type": "string"
+          },
+          "addressSnapshot": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "offerSnapshot": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "checkoutStartedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItem"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "subtotalPln",
+          "deliveryFeePln",
+          "discountPln",
+          "totalPln",
+          "currency",
+          "startDate",
+          "endDate",
+          "createdAt",
+          "updatedAt",
+          "userId",
+          "mealPlanId",
+          "idempotencyKey",
+          "requestHash",
+          "addressSnapshot",
+          "offerSnapshot",
+          "checkoutStartedAt",
+          "items",
+          "history"
+        ]
+      },
+      "PaymentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PROCESSING",
+              "SUCCEEDED",
+              "EXPIRED",
+              "FAILED",
+              "REFUNDED"
+            ]
+          },
+          "amountPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "requiresReview": {
+            "type": "boolean"
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "card": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false,
+            "required": [
+              "last4",
+              "brand"
+            ],
+            "properties": {
+              "last4": {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              "brand": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "status",
+          "amountPln",
+          "currency",
+          "requiresReview",
+          "sessionExpiresAt",
+          "createdAt",
+          "updatedAt",
+          "card"
+        ]
+      },
+      "CheckoutResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Zweryfikowany adres Checkout Stripe."
+          },
+          "amountPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "paymentId",
+          "orderId",
+          "sessionId",
+          "url",
+          "amountPln",
+          "currency",
+          "sessionExpiresAt"
+        ]
+      },
+      "PlanSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACCEPTED",
+              "ORDERED",
+              "ARCHIVED"
+            ]
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "MILP",
+              "GENETIC",
+              "GREEDY"
+            ]
+          },
+          "targetCalories": {
+            "type": "integer"
+          },
+          "actualCalories": {
+            "type": "integer"
+          },
+          "totalCostPln": {
+            "type": "integer"
+          },
+          "inputSnapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Niezmienny snapshot wejścia, reguł, profilu i diagnostyki selekcji."
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "calorieDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "macroDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "diversityScore": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "objectiveValue": {
+            "type": "number"
+          },
+          "solveTimeMs": {
+            "type": "integer"
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "weekStart",
+          "status",
+          "algorithm",
+          "targetCalories",
+          "actualCalories",
+          "totalCostPln",
+          "inputSnapshot",
+          "acceptedAt",
+          "calorieDeviationPct",
+          "macroDeviationPct",
+          "diversityScore",
+          "objectiveValue",
+          "solveTimeMs",
+          "feasible",
+          "createdAt"
+        ]
+      },
+      "PlanItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
+          },
+          "mealId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealName": {
+            "type": "string"
+          },
+          "calories": {
+            "type": "integer"
+          },
+          "proteinG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "carbsG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "fatG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "pricePln": {
+            "type": "integer"
+          },
+          "allergenCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dietTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ingredientCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mealVersion": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "dayId",
+          "slot",
+          "mealId",
+          "mealName",
+          "calories",
+          "proteinG",
+          "carbsG",
+          "fatG",
+          "pricePln",
+          "allergenCodes",
+          "dietTags",
+          "ingredientCodes",
+          "mealVersion"
+        ]
+      },
+      "PlanDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayOfWeek": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calories": {
+            "type": "integer"
+          },
+          "proteinG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "carbsG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "fatG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            },
+            "minItems": 5,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "dayOfWeek",
+          "date",
+          "calories",
+          "proteinG",
+          "carbsG",
+          "fatG",
+          "items"
+        ]
+      },
+      "MealPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACCEPTED",
+              "ORDERED",
+              "ARCHIVED"
+            ]
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "MILP",
+              "GENETIC",
+              "GREEDY"
+            ]
+          },
+          "targetCalories": {
+            "type": "integer"
+          },
+          "actualCalories": {
+            "type": "integer"
+          },
+          "totalCostPln": {
+            "type": "integer"
+          },
+          "inputSnapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Niezmienny snapshot wejścia, reguł, profilu i diagnostyki selekcji."
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "calorieDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "macroDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "diversityScore": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "objectiveValue": {
+            "type": "number"
+          },
+          "solveTimeMs": {
+            "type": "integer"
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanDay"
+            },
+            "minItems": 7,
+            "maxItems": 7
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "weekStart",
+          "status",
+          "algorithm",
+          "targetCalories",
+          "actualCalories",
+          "totalCostPln",
+          "inputSnapshot",
+          "acceptedAt",
+          "calorieDeviationPct",
+          "macroDeviationPct",
+          "diversityScore",
+          "objectiveValue",
+          "solveTimeMs",
+          "feasible",
+          "createdAt",
+          "days"
+        ]
+      },
+      "PlanExplanation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "targets": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "calories": {
+                "type": "number"
+              },
+              "proteinG": {
+                "type": "number"
+              },
+              "carbsG": {
+                "type": "number"
+              },
+              "fatG": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "calories",
+              "proteinG",
+              "carbsG",
+              "fatG"
+            ]
+          },
+          "calorieCorridor": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "minimum": {
+                "type": "number"
+              },
+              "maximum": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "minimum",
+              "maximum"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "day": {
+                  "type": "integer"
+                },
+                "costPln": {
+                  "type": "integer"
+                },
+                "calories": {
+                  "type": "number"
+                },
+                "proteinG": {
+                  "type": "number"
+                },
+                "carbsG": {
+                  "type": "number"
+                },
+                "fatG": {
+                  "type": "number"
+                },
+                "calorieTargetPct": {
+                  "type": "number"
+                },
+                "proteinTargetPct": {
+                  "type": "number"
+                },
+                "carbsTargetPct": {
+                  "type": "number"
+                },
+                "fatTargetPct": {
+                  "type": "number"
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "slot": {
+                        "type": "string",
+                        "enum": [
+                          "BREAKFAST",
+                          "SECOND_BREAKFAST",
+                          "LUNCH",
+                          "SNACK",
+                          "DINNER"
+                        ]
+                      },
+                      "calories": {
+                        "type": "integer"
+                      },
+                      "dailyCaloriesPct": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "slot",
+                      "calories",
+                      "dailyCaloriesPct"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "day",
+                "costPln",
+                "calories",
+                "proteinG",
+                "carbsG",
+                "fatG",
+                "calorieTargetPct",
+                "proteinTargetPct",
+                "carbsTargetPct",
+                "fatTargetPct",
+                "slots"
+              ]
+            }
+          },
+          "totalCostPln": {
+            "type": "integer"
+          },
+          "totalCostZloty": {
+            "type": "number"
+          },
+          "weeklyBudgetPln": {
+            "type": "integer"
+          },
+          "weeklyBudgetZloty": {
+            "type": "number"
+          },
+          "budgetUsedPct": {
+            "type": "number"
+          },
+          "uniqueMeals": {
+            "type": "integer"
+          },
+          "diversityScore": {
+            "type": "number"
+          },
+          "diversityEntropy": {
+            "type": "number"
+          },
+          "calorieMape": {
+            "type": "number"
+          },
+          "macroMape": {
+            "type": "number"
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "constraintViolations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "constraint": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "magnitude": {
+                  "type": "number"
+                },
+                "day": {
+                  "type": "integer"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": [
+                    "BREAKFAST",
+                    "SECOND_BREAKFAST",
+                    "LUNCH",
+                    "SNACK",
+                    "DINNER"
+                  ]
+                },
+                "mealId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "actual": {
+                  "type": "number"
+                },
+                "limit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "constraint",
+                "code",
+                "message",
+                "magnitude"
+              ]
+            }
+          },
+          "rejectedMeals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mealId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mealName": {
+                  "type": "string"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "mealId",
+                "mealName",
+                "reasons"
+              ]
+            },
+            "nullable": true
+          },
+          "calorieFilteringNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "targets",
+          "calorieCorridor",
+          "days",
+          "totalCostPln",
+          "totalCostZloty",
+          "weeklyBudgetPln",
+          "weeklyBudgetZloty",
+          "budgetUsedPct",
+          "uniqueMeals",
+          "diversityScore",
+          "diversityEntropy",
+          "calorieMape",
+          "macroMape",
+          "feasible",
+          "constraintViolations",
+          "rejectedMeals",
+          "calorieFilteringNote"
+        ]
+      },
+      "AiConversation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "disclosureVersion": {
+            "type": "string"
+          },
+          "externalAcceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "mealPlanId",
+          "disclosureVersion",
+          "externalAcceptedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AiMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ASSISTANT"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "tokensUsed": {
+            "type": "integer"
+          },
+          "latencyMs": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          },
+          "ordinal": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "role",
+          "content",
+          "tokensUsed",
+          "latencyMs",
+          "model",
+          "ordinal",
+          "createdAt"
+        ]
+      },
+      "AiConversationDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "disclosureVersion": {
+            "type": "string"
+          },
+          "externalAcceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiMessage"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "mealPlanId",
+          "disclosureVersion",
+          "externalAcceptedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "messages"
         ]
       },
       "AdminUser": {
@@ -4582,7 +9351,12 @@
   },
   "x-nutriplan-modules": [
     "auth.json",
+    "delivery.json",
     "menu.json",
+    "notifications.json",
+    "orders.json",
+    "payments.json",
+    "recommendations.json",
     "users-profile.json"
   ]
 }

@@ -68,6 +68,20 @@ it('keeps every supplied module complete against its implemented service routes'
     expect(report.missing).toEqual([]);
     expect(report.extra).toEqual([]);
   }
+  for (const service of ['orders', 'payments', 'notifications', 'delivery', 'recommendations']) {
+    const module = modules.find((module) => module.name === `${service}.json`)!;
+    const report = checkOpenApiCoverage(
+      module.document,
+      routes.filter((route) => route.file.startsWith(`services/${service}-service/`)),
+    );
+    expect(report.total).toBeGreaterThan(0);
+    expect(report.documented).toBe(report.total);
+    expect(report.missing).toEqual([]);
+    expect(report.extra).toEqual([]);
+  }
+  const complete = checkOpenApiCoverage(bundleOpenApi(modules), routes);
+  expect(complete.missing).toEqual([]);
+  expect(complete.extra).toEqual([]);
   const saved = JSON.parse(
     await readFile(new URL('../../../../docs/openapi/openapi.json', import.meta.url), 'utf8'),
   );

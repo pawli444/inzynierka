@@ -1,0 +1,1868 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NutriPlan — jadłospisy i doradca AI",
+    "version": "1.0.0",
+    "description": "Kontrakt zaimplementowanego modułu API. Kwoty PLN to całkowite grosze. Trasy zewnętrzne podlegają limitowi gatewaya 100/15 min/IP."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/meal-plans/generate": {
+      "post": {
+        "operationId": "generateMealPlan",
+        "summary": "Wygeneruj i zapisz dopuszczalny jadłospis",
+        "description": "10 prób/godzinę/użytkownika. Override algorithm tylko dla ADMIN; inni pomijają pole. Wymaga profilu żywieniowego i bieżącego menu. 422 dla brakującego profilu lub nierozwiązywalnego scenariusza; 503 dla niedostępnych zależności; 504 po limicie 8 sekund. Niezależna walidacja C1–C9 poprzedza zapis.",
+        "responses": {
+          "201": {
+            "description": "Wygeneruj i zapisz dopuszczalny jadłospis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "weekStart": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "algorithm": {
+                    "type": "string",
+                    "enum": ["milp", "genetic", "greedy"]
+                  }
+                },
+                "required": ["weekStart"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meal-plans": {
+      "get": {
+        "operationId": "listMealPlans",
+        "summary": "Lista własnych jadłospisów",
+        "description": "Ta trasa używa data.items/total/page/limit, bez zewnętrznego meta.",
+        "responses": {
+          "200": {
+            "description": "Lista własnych jadłospisów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PlanSummary"
+                          }
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["items", "total", "page", "limit"]
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans/current": {
+      "get": {
+        "operationId": "currentMealPlan",
+        "summary": "Aktywny jadłospis na bieżący tydzień",
+        "description": "ACCEPTED lub ORDERED obejmujący dzisiejszą datę UTC; brak daje 404.",
+        "responses": {
+          "200": {
+            "description": "Aktywny jadłospis na bieżący tydzień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/v1/meal-plans/{id}": {
+      "get": {
+        "operationId": "getMealPlan",
+        "summary": "Pobierz własny jadłospis",
+        "description": "Właściciel także dla ADMIN; obcy plan daje 403.",
+        "responses": {
+          "200": {
+            "description": "Pobierz własny jadłospis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteDraftMealPlan",
+        "summary": "Usuń własny szkic DRAFT",
+        "description": "Inny status daje 409. Body puste lub pominięte.",
+        "responses": {
+          "204": {
+            "description": "Usuń własny szkic DRAFT"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans/{id}/accept": {
+      "patch": {
+        "operationId": "acceptMealPlan",
+        "summary": "Zaakceptuj własny szkic jadłospisu",
+        "description": "Tylko DRAFT. Ponowna walidacja aktualnego profilu, oferty, cen, dostępności i alergenów. Nieaktualna oferta lub zmieniony stan daje 409. Body puste lub pominięte.",
+        "responses": {
+          "200": {
+            "description": "Zaakceptuj własny szkic jadłospisu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MealPlan"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/meal-plans/{id}/explanation": {
+      "get": {
+        "operationId": "explainMealPlan",
+        "summary": "Wyjaśnienie liczbowe i opcjonalnie narracyjne",
+        "description": "Właściciel. Domyślnie bez wywołania AI (narrative=null). narrative=true wymaga externalProcessingAccepted=true i współdzieli limit 20/godzinę z czatem. Kontekst trafia do Groq; odpowiedź nie zastępuje porady lekarskiej.",
+        "responses": {
+          "200": {
+            "description": "Wyjaśnienie liczbowe i opcjonalnie narracyjne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "deterministic": {
+                          "$ref": "#/components/schemas/PlanExplanation"
+                        },
+                        "narrative": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": ["deterministic", "narrative"]
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "narrative",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          },
+          {
+            "name": "externalProcessingAccepted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/disclosure": {
+      "get": {
+        "operationId": "aiDisclosure",
+        "summary": "Informacja o zewnętrznym przetwarzaniu danych",
+        "description": "Wymaga JWT, także odczyt klauzuli.",
+        "responses": {
+          "200": {
+            "description": "Informacja o zewnętrznym przetwarzaniu danych",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "version": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["version", "text"]
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/conversations": {
+      "post": {
+        "operationId": "createAiConversation",
+        "summary": "Utwórz rozmowę po zaakceptowaniu klauzuli",
+        "description": "Zapisuje wersję i czas zgody. Opcjonalny mealPlanId musi należeć do użytkownika.",
+        "responses": {
+          "201": {
+            "description": "Utwórz rozmowę po zaakceptowaniu klauzuli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiConversation"
+                    },
+                    "disclosure": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["data", "disclosure"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "externalProcessingAccepted": {
+                    "type": "boolean",
+                    "enum": [true]
+                  },
+                  "mealPlanId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": ["externalProcessingAccepted"]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listAiConversations",
+        "summary": "Lista własnych rozmów",
+        "description": "Do 50 najnowszych rozmów. Bez parametrów paginacji.",
+        "responses": {
+          "200": {
+            "description": "Lista własnych rozmów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AiConversation"
+                      },
+                      "maxItems": 50
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/conversations/{id}": {
+      "get": {
+        "operationId": "getAiConversation",
+        "summary": "Rozmowa i ostatnie wiadomości",
+        "description": "Tylko właściciel także dla ADMIN. Do 100 ostatnich wiadomości w kolejności rosnącej ordinal.",
+        "responses": {
+          "200": {
+            "description": "Rozmowa i ostatnie wiadomości",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiConversationDetail"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/conversations/{id}/messages": {
+      "post": {
+        "operationId": "sendAiMessage",
+        "summary": "Wyślij wiadomość do doradcy",
+        "description": "Właściciel. Trim content; 20 prób/godzinę/użytkownika wspólne z narracją. Odpowiedź to zapisana wiadomość ASSISTANT. Lokalne odmowy mogą nie wywołać Groq. 409 przy równoległej zmianie rozmowy; nie ponawiaj automatycznie po awarii. Maksymalny czas odpowiedzi 15 sekund.",
+        "responses": {
+          "201": {
+            "description": "Wyślij wiadomość do doradcy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiMessage"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "504": {
+            "description": "Błąd 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["content"]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "correlationId"],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string",
+                "nullable": true
+              },
+              "details": {}
+            }
+          }
+        }
+      },
+      "PlanSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "ACCEPTED", "ORDERED", "ARCHIVED"]
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": ["MILP", "GENETIC", "GREEDY"]
+          },
+          "targetCalories": {
+            "type": "integer"
+          },
+          "actualCalories": {
+            "type": "integer"
+          },
+          "totalCostPln": {
+            "type": "integer"
+          },
+          "inputSnapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Niezmienny snapshot wejścia, reguł, profilu i diagnostyki selekcji."
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "calorieDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "macroDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "diversityScore": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "objectiveValue": {
+            "type": "number"
+          },
+          "solveTimeMs": {
+            "type": "integer"
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "weekStart",
+          "status",
+          "algorithm",
+          "targetCalories",
+          "actualCalories",
+          "totalCostPln",
+          "inputSnapshot",
+          "acceptedAt",
+          "calorieDeviationPct",
+          "macroDeviationPct",
+          "diversityScore",
+          "objectiveValue",
+          "solveTimeMs",
+          "feasible",
+          "createdAt"
+        ]
+      },
+      "PlanItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slot": {
+            "type": "string",
+            "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
+          },
+          "mealId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealName": {
+            "type": "string"
+          },
+          "calories": {
+            "type": "integer"
+          },
+          "proteinG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "carbsG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "fatG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "pricePln": {
+            "type": "integer"
+          },
+          "allergenCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dietTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ingredientCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mealVersion": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "dayId",
+          "slot",
+          "mealId",
+          "mealName",
+          "calories",
+          "proteinG",
+          "carbsG",
+          "fatG",
+          "pricePln",
+          "allergenCodes",
+          "dietTags",
+          "ingredientCodes",
+          "mealVersion"
+        ]
+      },
+      "PlanDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayOfWeek": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calories": {
+            "type": "integer"
+          },
+          "proteinG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "carbsG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "fatG": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            },
+            "minItems": 5,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "dayOfWeek",
+          "date",
+          "calories",
+          "proteinG",
+          "carbsG",
+          "fatG",
+          "items"
+        ]
+      },
+      "MealPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "ACCEPTED", "ORDERED", "ARCHIVED"]
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": ["MILP", "GENETIC", "GREEDY"]
+          },
+          "targetCalories": {
+            "type": "integer"
+          },
+          "actualCalories": {
+            "type": "integer"
+          },
+          "totalCostPln": {
+            "type": "integer"
+          },
+          "inputSnapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Niezmienny snapshot wejścia, reguł, profilu i diagnostyki selekcji."
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "calorieDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "macroDeviationPct": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "diversityScore": {
+            "type": "string",
+            "description": "Prisma Decimal serializowany jako tekst liczbowy."
+          },
+          "objectiveValue": {
+            "type": "number"
+          },
+          "solveTimeMs": {
+            "type": "integer"
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanDay"
+            },
+            "minItems": 7,
+            "maxItems": 7
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "weekStart",
+          "status",
+          "algorithm",
+          "targetCalories",
+          "actualCalories",
+          "totalCostPln",
+          "inputSnapshot",
+          "acceptedAt",
+          "calorieDeviationPct",
+          "macroDeviationPct",
+          "diversityScore",
+          "objectiveValue",
+          "solveTimeMs",
+          "feasible",
+          "createdAt",
+          "days"
+        ]
+      },
+      "PlanExplanation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "targets": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "calories": {
+                "type": "number"
+              },
+              "proteinG": {
+                "type": "number"
+              },
+              "carbsG": {
+                "type": "number"
+              },
+              "fatG": {
+                "type": "number"
+              }
+            },
+            "required": ["calories", "proteinG", "carbsG", "fatG"]
+          },
+          "calorieCorridor": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "minimum": {
+                "type": "number"
+              },
+              "maximum": {
+                "type": "number"
+              }
+            },
+            "required": ["minimum", "maximum"]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "day": {
+                  "type": "integer"
+                },
+                "costPln": {
+                  "type": "integer"
+                },
+                "calories": {
+                  "type": "number"
+                },
+                "proteinG": {
+                  "type": "number"
+                },
+                "carbsG": {
+                  "type": "number"
+                },
+                "fatG": {
+                  "type": "number"
+                },
+                "calorieTargetPct": {
+                  "type": "number"
+                },
+                "proteinTargetPct": {
+                  "type": "number"
+                },
+                "carbsTargetPct": {
+                  "type": "number"
+                },
+                "fatTargetPct": {
+                  "type": "number"
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "slot": {
+                        "type": "string",
+                        "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
+                      },
+                      "calories": {
+                        "type": "integer"
+                      },
+                      "dailyCaloriesPct": {
+                        "type": "number"
+                      }
+                    },
+                    "required": ["slot", "calories", "dailyCaloriesPct"]
+                  }
+                }
+              },
+              "required": [
+                "day",
+                "costPln",
+                "calories",
+                "proteinG",
+                "carbsG",
+                "fatG",
+                "calorieTargetPct",
+                "proteinTargetPct",
+                "carbsTargetPct",
+                "fatTargetPct",
+                "slots"
+              ]
+            }
+          },
+          "totalCostPln": {
+            "type": "integer"
+          },
+          "totalCostZloty": {
+            "type": "number"
+          },
+          "weeklyBudgetPln": {
+            "type": "integer"
+          },
+          "weeklyBudgetZloty": {
+            "type": "number"
+          },
+          "budgetUsedPct": {
+            "type": "number"
+          },
+          "uniqueMeals": {
+            "type": "integer"
+          },
+          "diversityScore": {
+            "type": "number"
+          },
+          "diversityEntropy": {
+            "type": "number"
+          },
+          "calorieMape": {
+            "type": "number"
+          },
+          "macroMape": {
+            "type": "number"
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "constraintViolations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "constraint": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "magnitude": {
+                  "type": "number"
+                },
+                "day": {
+                  "type": "integer"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
+                },
+                "mealId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "actual": {
+                  "type": "number"
+                },
+                "limit": {
+                  "type": "number"
+                }
+              },
+              "required": ["constraint", "code", "message", "magnitude"]
+            }
+          },
+          "rejectedMeals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mealId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mealName": {
+                  "type": "string"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["mealId", "mealName", "reasons"]
+            },
+            "nullable": true
+          },
+          "calorieFilteringNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "targets",
+          "calorieCorridor",
+          "days",
+          "totalCostPln",
+          "totalCostZloty",
+          "weeklyBudgetPln",
+          "weeklyBudgetZloty",
+          "budgetUsedPct",
+          "uniqueMeals",
+          "diversityScore",
+          "diversityEntropy",
+          "calorieMape",
+          "macroMape",
+          "feasible",
+          "constraintViolations",
+          "rejectedMeals",
+          "calorieFilteringNote"
+        ]
+      },
+      "AiConversation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "disclosureVersion": {
+            "type": "string"
+          },
+          "externalAcceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "mealPlanId",
+          "disclosureVersion",
+          "externalAcceptedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AiMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["USER", "ASSISTANT"]
+          },
+          "content": {
+            "type": "string"
+          },
+          "tokensUsed": {
+            "type": "integer"
+          },
+          "latencyMs": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          },
+          "ordinal": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "role",
+          "content",
+          "tokensUsed",
+          "latencyMs",
+          "model",
+          "ordinal",
+          "createdAt"
+        ]
+      },
+      "AiConversationDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "disclosureVersion": {
+            "type": "string"
+          },
+          "externalAcceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiMessage"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "mealPlanId",
+          "disclosureVersion",
+          "externalAcceptedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "messages"
+        ]
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Konflikt, np. zajęty e-mail.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Przekroczony rozmiar body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Limit prób został przekroczony.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "RateLimit-Limit": {
+            "description": "Maksymalna liczba prób w oknie.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Remaining": {
+            "description": "Liczba pozostałych prób.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Sekundy do końca okna.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "Retry-After": {
+            "description": "Sekundy do ponowienia próby.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Usługa lub ochrona Redis jest niedostępna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Nieoczekiwany błąd wewnętrzny.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

@@ -125,19 +125,29 @@ publiczne listy/szczegóły/wyszukiwanie, panel ADMIN, słowniki, dostępność 
 Opisano różnicę meta listy administratora, UUID lub slug na trasie szczegółów,
 filtry rozdzielane przecinkami oraz surowy CSV/JSON i częściowe raporty importu.
 
+Pozostałe moduły obejmują zamówienia i ich idempotencję, Stripe Checkout oraz
+podpisany webhook, administrację powiadomieniami, jadłospisy i doradcę AI,
+preferencje dostaw i działania kuriera. Schematy zachowują rzeczywiste różnice:
+plan zwraca Decimal jako tekst, lista planów używa data.items, płatności mają
+card=null lub last4/brand, a dzisiejsza trasa może dać data=null. Role są opisane
+przy operacjach, a ograniczenia właściciela w ich opisach. Wygenerowana agregacja
+przeszła walidację OpenAPI 3.0.3; test porównuje każdy moduł z routerami usługi.
+
 Bieżący stan agregacji zapisuje [openapi-coverage.json](openapi-coverage.json):
-33/64 operacje, pozostało 31. Odświeżenie raportu:
+64/64 operacje, bez braków i nadmiarowych tras. Odświeżenie raportu:
 
 ```bash
 node --import tsx scripts/audit-openapi.ts docs/openapi/openapi.json > security/zap/openapi-coverage.json
 ```
 
-Kod 1 nadal oznacza niekompletne pokrycie całego API.
+Dla pełnej agregacji kontrola pokrycia zwraca już kod 0. Samo pokrycie tras
+nie zastępuje sprawdzenia danych testowych i wykonania skanu.
 
 ## Co pozostaje otwarte w I-115
 
-- Pozostałe 31 operacji OpenAPI i import całej specyfikacji do ZAP. Agregacja
-  obejmuje 33/64 operacje. Nie oznaczono I-133 jako zrealizowanego.
+- Import całej specyfikacji do ZAP. Agregacja obejmuje 64/64 operacje, ale
+  sam import i poprawne przykłady danych dla skanera wymagają weryfikacji.
+  Nie oznaczono I-133 jako zrealizowanego (m.in. brak Swagger UI/kolekcji).
 - Izolowane środowisko całej aplikacji z danymi dla CLIENT, ADMIN i COURIER
   oraz kontrolowanymi integracjami Stripe/AI/ORS.
 - Skan aktywny chronionych operacji, uwzględniający limity żądań, czas ważności
