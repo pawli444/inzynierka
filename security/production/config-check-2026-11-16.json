@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-16T18:28:44.660Z",
+  "scope": "Rendered configuration only; no containers started. Synthetic secrets; environment omitted.",
+  "results": [
+    {
+      "profile": "default",
+      "project": "nutriplan-prod",
+      "services": [
+        "api-gateway",
+        "delivery-service",
+        "menu-service",
+        "notifications-service",
+        "orders-service",
+        "payments-service",
+        "postgres",
+        "recommendations-service",
+        "redis",
+        "users-service"
+      ],
+      "postgresPublishedPorts": [],
+      "redisPublishedPorts": [],
+      "gatewayPorts": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8080,
+          "published": "8080",
+          "protocol": "tcp"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "profile": "tools",
+      "project": "nutriplan-prod",
+      "services": [
+        "adminer",
+        "api-gateway",
+        "delivery-service",
+        "mailhog",
+        "menu-service",
+        "notifications-service",
+        "orders-service",
+        "payments-service",
+        "postgres",
+        "recommendations-service",
+        "redis",
+        "users-service"
+      ],
+      "postgresPublishedPorts": [],
+      "redisPublishedPorts": [],
+      "gatewayPorts": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8080,
+          "published": "8080",
+          "protocol": "tcp"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

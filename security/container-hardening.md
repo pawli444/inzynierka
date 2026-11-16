@@ -25,7 +25,8 @@ docker compose -f docker-compose.yml -f docker-compose.hardening.yml up -d --bui
 Nie uruchomiono tego polecenia na środowisku użytkownika. Zwykły Compose nadal
 korzysta z konfiguracji deweloperskiej.
 
-**I-118 pozostaje otwarte.** Potrzebne są pełny test systemu z ograniczeniami,
-izolacja portów bazy, wersjonowanie pozostałych obrazów, `docker-compose.prod.yml`
-i TLS z certyfikatem wdrożeniowym. Nie zmieniono checkboxów akceptacji na podstawie
-audytu istniejących Dockerfile ani samego importu modułów.
+**I-118 pozostaje otwarte.** Dodano osobną konfigurację produkcyjną z izolacją
+portów baz, rozdzieleniem projektu i tagami obrazów — [zakres i weryfikacja](production/README.md).
+Nadal potrzebne są pełny test systemu z ograniczeniami, przegląd wersji obrazów
+bazowych i TLS z certyfikatem wdrożeniowym. Nie zmieniono checkboxów akceptacji
+na podstawie audytu istniejących Dockerfile ani samego importu modułów.

@@ -221,16 +221,18 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 > Częściowa implementacja 2026-11-16: opcjonalny overlay ograniczeń kontenerów,
 > limity pamięci/CPU i próby ośmiu obrazów z readonly/tmpfs/capabilities.
-> Pełny system i wdrożenie nadal wymagają weryfikacji; checkboxy pozostają otwarte.
+> Dodano `docker-compose.prod.yml`: odrębny projekt, prywatne bazy, ograniczenia
+> aplikacji i walidator konfiguracji. Pełny system, obrazy bazowe i TLS pozostają otwarte.
+> [Konfiguracja produkcyjna i dowody](../../security/production/README.md).
 > [Zakres i dowody](../../security/container-hardening.md).
 
 **Zadania:**
 - [ ] `USER node` we wszystkich Dockerfile'ach (brak root)
-- [ ] `read_only: true` + `cap_drop: [ALL]` dla serwisów aplikacyjnych
-- [ ] Brak wystawiania portów baz danych w konfiguracji produkcyjnej
-- [ ] Limity zasobów (`mem_limit`, `cpus`) — ochrona przed wyczerpaniem zasobów przez jeden serwis
+- [x] `read_only: true` + `cap_drop: [ALL]` dla serwisów aplikacyjnych
+- [x] Brak wystawiania portów baz danych w konfiguracji produkcyjnej
+- [x] Limity zasobów (`mem_limit`, `cpus`) — ochrona przed wyczerpaniem zasobów przez jeden serwis
 - [ ] Obrazy przypięte do konkretnych wersji (nie `latest`)
-- [ ] `docker-compose.prod.yml` z hardeningiem
+- [x] `docker-compose.prod.yml` z hardeningiem
 - [ ] Konfiguracja TLS (nginx + certyfikat) dla wdrożenia
 
 **Kryteria akceptacji:**

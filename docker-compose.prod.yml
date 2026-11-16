@@ -1,0 +1,65 @@
+# Merge with docker-compose.yml. TLS reverse proxy is pending I-118 work.
+name: nutriplan-prod
+
+x-production-env: &production-env
+  NODE_ENV: production
+  LOG_LEVEL: info
+  ALLOWED_ORIGINS: ${PRODUCTION_ALLOWED_ORIGINS:?Set HTTPS frontend origins}
+
+services:
+  postgres:
+    image: nutriplan-postgres:16-${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    ports: !reset []
+    mem_limit: 1g
+    cpus: 2.0
+  redis:
+    image: redis:7-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541
+    ports: !reset []
+    mem_limit: 256m
+    cpus: 1.0
+  mailhog:
+    profiles: [development-tools]
+    ports: !reset []
+  adminer:
+    image: nutriplan-adminer:6.3.0-${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    profiles: [development-tools]
+    ports: !reset []
+  api-gateway:
+    extends: { file: docker-compose.hardening.yml, service: api-gateway }
+    image: nutriplan-api-gateway:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment: *production-env
+    # Temporary loopback entry point for a future TLS reverse proxy.
+    ports: !override ['127.0.0.1:${GATEWAY_PORT:-8080}:8080']
+  users-service:
+    extends: { file: docker-compose.hardening.yml, service: users-service }
+    image: nutriplan-users-service:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment: *production-env
+  menu-service:
+    extends: { file: docker-compose.hardening.yml, service: menu-service }
+    image: nutriplan-menu-service:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment: *production-env
+  recommendations-service:
+    extends: { file: docker-compose.hardening.yml, service: recommendations-service }
+    image: nutriplan-recommendations-service:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment: *production-env
+  orders-service:
+    extends: { file: docker-compose.hardening.yml, service: orders-service }
+    image: nutriplan-orders-service:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment: *production-env
+  payments-service:
+    extends: { file: docker-compose.hardening.yml, service: payments-service }
+    image: nutriplan-payments-service:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment: *production-env
+  notifications-service:
+    extends: { file: docker-compose.hardening.yml, service: notifications-service }
+    image: nutriplan-notifications-service:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment:
+      <<: *production-env
+      EMAIL_TRANSPORT: ${PRODUCTION_EMAIL_TRANSPORT:-noop}
+    depends_on: !override
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  delivery-service:
+    extends: { file: docker-compose.hardening.yml, service: delivery-service }
+    image: nutriplan-delivery-service:${NUTRIPLAN_RELEASE:?Set a concrete release tag}
+    environment: *production-env
