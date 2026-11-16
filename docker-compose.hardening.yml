@@ -1,0 +1,30 @@
+# Optional application restrictions. Use with docker-compose.yml.
+# Production networking and TLS are separate pending I-118 work.
+x-app-restrictions: &app-restrictions
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+  mem_limit: 512m
+  cpus: 1.0
+
+services:
+  api-gateway:
+    <<: *app-restrictions
+  users-service:
+    <<: *app-restrictions
+  menu-service:
+    <<: *app-restrictions
+  recommendations-service:
+    <<: *app-restrictions
+    mem_limit: 1g
+    cpus: 2.0
+  orders-service:
+    <<: *app-restrictions
+  payments-service:
+    <<: *app-restrictions
+  notifications-service:
+    <<: *app-restrictions
+  delivery-service:
+    <<: *app-restrictions

@@ -219,6 +219,11 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 **Etykiety:** `security` `infra` `P1` · **Estymata:** 4 h · **Zależności:** I-002
 
+> Częściowa implementacja 2026-11-16: opcjonalny overlay ograniczeń kontenerów,
+> limity pamięci/CPU i próby ośmiu obrazów z readonly/tmpfs/capabilities.
+> Pełny system i wdrożenie nadal wymagają weryfikacji; checkboxy pozostają otwarte.
+> [Zakres i dowody](../../security/container-hardening.md).
+
 **Zadania:**
 - [ ] `USER node` we wszystkich Dockerfile'ach (brak root)
 - [ ] `read_only: true` + `cap_drop: [ALL]` dla serwisów aplikacyjnych
