@@ -6,9 +6,15 @@ import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { productionApps, validateProductionCompose } from './security/production-compose.ts';
 import { runSystemScenarios, type SystemHarness } from './security/system-scenarios.ts';
+import { runBrowserScenarios } from './e2e/scenarios.ts';
+import { sessionImages } from './e2e/images.ts';
 
-if (process.argv.slice(2).some((arg) => arg !== '--build'))
-  throw new Error('Usage: node --import tsx scripts/security-system-smoke.ts [--build]');
+if (process.argv.slice(2).some((arg) => !['--build', '--e2e'].includes(arg)))
+  throw new Error('Usage: node --import tsx scripts/security-system-smoke.ts [--build] [--e2e]');
+const e2e = process.argv.includes('--e2e');
+const imageRelease = e2e ? process.env.NUTRIPLAN_E2E_IMAGE_RELEASE : undefined;
+if (imageRelease && !/^\d{4}\.\d{2}\.\d{2}-e2e-[a-f0-9]{8}$/.test(imageRelease))
+  throw new Error('Unsafe E2E image release');
 const id = randomUUID().slice(0, 8),
   project = `nutriplan-system-smoke-${id}`;
 const release = `2026.11.16-smoke-${id}`,
@@ -42,6 +48,11 @@ const fixtureEnv: Record<string, string> = {
   ORS_API_KEY: '',
   SENDGRID_API_KEY: '',
 };
+if (e2e) {
+  fixtureEnv.PRODUCTION_ALLOWED_ORIGINS = 'https://localhost:8443';
+  fixtureEnv.STRIPE_SUCCESS_URL = 'https://localhost:8443/orders/success';
+  fixtureEnv.STRIPE_CANCEL_URL = 'https://localhost:8443/orders/cancel';
+}
 fixtureEnv.TLS_PROXY_IP = fixtureEnv.TLS_EDGE_SUBNET.split('/')[0].replace(/\.0$/, '.2');
 fixtureEnv.TLS_GATEWAY_IP = fixtureEnv.TLS_EDGE_SUBNET.split('/')[0].replace(/\.0$/, '.3');
 const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: process.env.HOME };
@@ -57,8 +68,15 @@ const failures: unknown[] = [],
   tagged: string[] = [],
   requests: { method: string; path: string; status: number }[] = [];
 let stackCreated = false,
+  cleaningUp = false,
+  interrupted = false,
   agent: Agent | undefined;
+for (const signal of ['SIGINT', 'SIGTERM'] as const)
+  process.on(signal, () => {
+    interrupted = true;
+  });
 function run(command: string, args: string[], input?: string, timeout = 240000) {
+  if (interrupted && !cleaningUp) throw new Error('System test interrupted');
   const result = spawnSync(command, args, {
     encoding: 'utf8',
     env: { ...env, ...fixtureEnv },
@@ -193,13 +211,60 @@ try {
     { mode: 0o600 },
   );
   const q = (value: unknown) => JSON.stringify(value);
+  if (e2e) {
+    if (!process.env.NUTRIPLAN_E2E_BROWSER_IMAGE || !process.env.NUTRIPLAN_E2E_OUTPUT)
+      throw new Error('Use npm run test:e2e');
+    const template = await readFile('docker/nginx/nginx.conf.template', 'utf8');
+    await writeFile(
+      join(temporary, 'nginx-e2e.conf.template'),
+      template.replace(
+        'set $api_backend http://api-gateway:8080;',
+        'set $api_backend http://127.0.0.1:8081;\n            if ($uri ~ "^/(api/|health$)") { set $api_backend http://api-gateway:8080; }',
+      ),
+    );
+  }
   await writeFile(
     files[3],
     `services:
-  tls-proxy:
-    ports: !override ['127.0.0.1::8080', '127.0.0.1::8443']
-  payments-service:
+${e2e ? [...productionApps.filter((name) => name !== 'payments-service'), 'postgres', 'redis'].map((name) => `  ${name}:\n    healthcheck:\n      interval: 2s\n      start_period: 10s\n      start_interval: 1s\n`).join('') : ''}  tls-proxy:
+    ports: !override ['127.0.0.1::8080', '127.0.0.1::8443'${e2e ? ", '127.0.0.1::3000'" : ''}]
+${
+  e2e
+    ? `    volumes:
+      - ${q(join(temporary, 'nginx-e2e.conf.template') + ':/opt/nutriplan/nginx.conf.template:ro')}
+    healthcheck:
+      interval: 2s
+      start_period: 10s
+      start_interval: 1s
+  fixture-browser:
+    image: ${q(process.env.NUTRIPLAN_E2E_BROWSER_IMAGE)}
+    user: '1000:1000'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:rw,exec,nosuid,size=1g,mode=1777']
+    shm_size: 256m
+    mem_limit: 1g
+    cpus: 2.0
     environment:
+      HOME: /tmp
+    network_mode: service:tls-proxy
+    depends_on:
+      tls-proxy: { condition: service_healthy }
+    volumes:
+      - ${q(resolve('node_modules') + ':/workspace/node_modules:ro')}
+      - ${q(resolve('frontend/dist') + ':/site:ro')}
+      - ${q(resolve('scripts/e2e/browser-server.ts') + ':/fixture/browser-server.ts:ro')}
+    command: ['node', '/fixture/browser-server.ts']
+    healthcheck:
+      test: ['CMD', 'node', '-e', "Promise.all([fetch('http://127.0.0.1:8081'),fetch('http://127.0.0.1:3000')]).then(()=>{}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+`
+    : ''
+}  payments-service:
+${e2e ? '    healthcheck:\n      interval: 2s\n      start_period: 10s\n      start_interval: 1s\n' : ''}    environment:
       NODE_EXTRA_CA_CERTS: /run/provider-ca.pem
     volumes:
       - type: bind
@@ -240,28 +305,60 @@ networks:
 `,
   );
   const rendered = JSON.parse(compose(['config', '--format', 'json']));
-  const issues = validateProductionCompose(rendered, { tls: true });
+  const validationConfig = structuredClone(rendered);
+  if (e2e) {
+    const browserPorts = rendered.services['tls-proxy'].ports.filter(
+      (port: { target: number }) => port.target === 3000,
+    );
+    if (browserPorts.length !== 1 || browserPorts[0].host_ip !== '127.0.0.1')
+      throw new Error('Browser control must bind only to loopback');
+    validationConfig.services['tls-proxy'].ports = validationConfig.services[
+      'tls-proxy'
+    ].ports.filter((port: { target: number }) => port.target !== 3000);
+  }
+  const issues = validateProductionCompose(validationConfig, { tls: true });
   if (issues.length) throw new Error(issues.join('\n'));
   if (process.argv.includes('--build')) {
     log('building isolated release images');
     compose(['pull', 'redis', 'fixture-stripe'], undefined, 300000);
-    compose(
-      ['build', '--pull', ...productionApps, 'migrations', 'postgres', 'tls-proxy'],
-      undefined,
-      1200000,
-    );
     tagged.push(
       ...[...productionApps, 'migrations', 'postgres', 'tls-proxy'].map(
         (name) => rendered.services[name].image,
       ),
     );
+    compose(
+      ['build', '--pull', ...productionApps, 'migrations', 'postgres', 'tls-proxy'],
+      undefined,
+      1200000,
+    );
+    if (imageRelease)
+      for (const [index, name] of [
+        ...productionApps,
+        'migrations',
+        'postgres',
+        'tls-proxy',
+      ].entries())
+        run('docker', [
+          'image',
+          'tag',
+          rendered.services[name].image,
+          sessionImages(imageRelease)[index],
+        ]);
   } else {
-    const map = [
-      ...productionApps.map((name) => [`nutriplan-${name}:latest`, rendered.services[name].image]),
-      ['nutriplan-migrations:local', rendered.services.migrations.image],
-      ['nutriplan-postgres:16-patched', rendered.services.postgres.image],
-      [proxyImage, rendered.services['tls-proxy'].image],
-    ];
+    const map = imageRelease
+      ? [...productionApps, 'migrations', 'postgres', 'tls-proxy'].map((name, index) => [
+          sessionImages(imageRelease)[index],
+          rendered.services[name].image,
+        ])
+      : [
+          ...productionApps.map((name) => [
+            `nutriplan-${name}:latest`,
+            rendered.services[name].image,
+          ]),
+          ['nutriplan-migrations:local', rendered.services.migrations.image],
+          ['nutriplan-postgres:16-patched', rendered.services.postgres.image],
+          [proxyImage, rendered.services['tls-proxy'].image],
+        ];
     for (const [source, target] of map) {
       run('docker', ['image', 'tag', source, target]);
       tagged.push(target);
@@ -322,11 +419,15 @@ networks:
       throw new Error('Database port published');
   }
   const before = migrationCounts();
-  compose(['run', '--rm', '--no-deps', 'migrations']);
-  const after = migrationCounts();
+  if (!e2e) compose(['run', '--rm', '--no-deps', 'migrations']);
+  const after = e2e ? before : migrationCounts();
   if (JSON.stringify(before) !== JSON.stringify(after))
     throw new Error('Migrations are not idempotent');
-  log('all eight applications running as node with readonly; migration replay passed');
+  log(
+    e2e
+      ? 'all eight applications running as node with readonly; fresh migrations applied'
+      : 'all eight applications running as node with readonly; migration replay passed',
+  );
   const proxy = JSON.parse(run('docker', ['inspect', compose(['ps', '-q', 'tls-proxy'])]))[0];
   const port = Number(proxy.NetworkSettings.Ports['8443/tcp'][0].HostPort);
   agent = new Agent({
@@ -404,12 +505,19 @@ networks:
         JSON.stringify(sessionId),
       ),
     );
-  const scenarios = await runSystemScenarios({
+  const harness: SystemHarness = {
     api,
     sql,
     completeSession,
     webhookSecret: fixtureEnv.STRIPE_WEBHOOK_SECRET,
-  });
+  };
+  const scenarios = e2e
+    ? await runBrowserScenarios(harness, {
+        temporary,
+        output: resolve(process.env.NUTRIPLAN_E2E_OUTPUT!),
+        wsEndpoint: `ws://127.0.0.1:${proxy.NetworkSettings.Ports['3000/tcp'][0].HostPort}/`,
+      })
+    : await runSystemScenarios(harness);
   log('HTTPS business scenarios and real event workers passed');
   report = {
     date: new Date().toISOString(),
@@ -418,7 +526,7 @@ networks:
       'All eight real application entrypoints and workers in production Compose + TLS. Fresh private PostgreSQL/Redis. Controlled HTTPS Stripe endpoint for real SDK, ORS existing mock, email noop; no real providers or user data.',
     runtime,
     migrationCounts: after,
-    migrationsIdempotent: true,
+    ...(!e2e ? { migrationsIdempotent: true } : { freshMigrationsApplied: true }),
     databasesPublishedPorts: 0,
     httpsCertificateValidated: true,
     scenarios,
@@ -427,6 +535,7 @@ networks:
 } catch (error) {
   failures.push(error);
 } finally {
+  cleaningUp = true;
   agent?.destroy();
   if (stackCreated)
     try {
@@ -436,6 +545,8 @@ networks:
     }
   for (const image of tagged)
     try {
+      if (spawnSync('docker', ['image', 'inspect', image], { env, stdio: 'ignore' }).status !== 0)
+        continue;
       run('docker', ['image', 'rm', image]);
     } catch (error) {
       failures.push(error);

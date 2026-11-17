@@ -114,17 +114,29 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Etykiety:** `testing` `P2` · **Estymata:** 8 h · **Zależności:** I-103
 
 **Zadania:**
-- [ ] Konfiguracja Playwright + uruchamianie pełnego stosu w Dockerze
-- [ ] Ścieżka 1: rejestracja → profil → generowanie planu → widok planu
-- [ ] Ścieżka 2: plan → zamówienie → płatność (mock) → potwierdzenie
-- [ ] Ścieżka 3: logowanie admina → dodanie posiłku → widoczność w menu
-- [ ] Zrzuty ekranu przy niepowodzeniu, nagranie wideo
-- [ ] Uruchamianie w CI (nocne, nie na każdym PR — zbyt wolne)
+- [x] Konfiguracja Playwright + uruchamianie pełnego stosu w Dockerze
+- [x] Ścieżka 1: rejestracja → profil → generowanie planu → widok planu
+- [x] Ścieżka 2: plan → zamówienie → płatność (mock) → potwierdzenie
+- [x] Ścieżka 3: logowanie admina → dodanie posiłku → widoczność w menu
+- [x] Zrzuty ekranu przy niepowodzeniu, nagranie wideo
+- [x] Pełna seria uruchamiana lokalnie; nocne CI wyłączone zgodnie z decyzją użytkownika
 
 **Kryteria akceptacji:**
-- [ ] Wszystkie 3 ścieżki przechodzą na czystym środowisku
-- [ ] Testy stabilne (10 kolejnych przebiegów bez losowych niepowodzeń)
-- [ ] Nagrania z przebiegów nadają się na demo obrony
+- [x] Wszystkie 3 ścieżki przechodzą na czystym środowisku
+- [x] Testy stabilne (10 kolejnych przebiegów bez losowych niepowodzeń)
+- [x] Nagrania z przebiegów nadają się na demo obrony
+
+> Ukończono 2026-11-17. Dziesięć nowych środowisk Docker: 30/30 testów,
+> zero ponowień, pominięć i niestabilnych wyników. Każda runda uruchamia osiem
+> prawdziwych usług, migracje i workery. Stripe zastępuje lokalne HTTPS wraz
+> z podpisanym webhookiem; odpowiedzi API aplikacji nie są podmieniane.
+> Zweryfikowano 30 nagrań 1440×900 oraz artefakty błędu z przebiegu diagnostycznego.
+> Seria trwała 11,63 min bez przygotowania; samo Playwright 213,67 s łącznie.
+> Przed użyciem obrazów potwierdzono SHA-256 371 plików źródłowych.
+> Po serii nie pozostały kontenery testowe, obraz przeglądarki ani cache budowania.
+> Dodano kontrolę fizycznego wolnego miejsca na C: i pojedynczą budowę na serię.
+> CI pozostaje wyłączone. [Instrukcja i zakres](../../testing/e2e-I123.md),
+> [raport](../../testing/reports/i123-e2e-final.json).
 
 ---
 

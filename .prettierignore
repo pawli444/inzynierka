@@ -11,3 +11,4 @@ benchmarks/tuning/runs/
 **/generated/**
 
 security/zap/reports/
+testing/e2e-results/

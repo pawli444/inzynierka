@@ -1,0 +1,578 @@
+{
+  "task": "I-123",
+  "date": "2026-11-17T13:18:55.903Z",
+  "command": "npm run test:e2e -- --stability",
+  "browserImage": "mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
+  "rounds": 10,
+  "tests": 30,
+  "retries": 0,
+  "unexpected": 0,
+  "flaky": 0,
+  "skipped": 0,
+  "freshStackEveryRound": true,
+  "sameApplicationImagesEveryRound": true,
+  "sourceHashesUnchangedDuringSeries": true,
+  "sources": {
+    "scripts/security-system-smoke.ts": "2be6f1ff57074d407be8afd33920b3c0ba03be6cee3b60435aca328c6ae7387f",
+    "scripts/e2e.ts": "757b5e61e98745e617638cadb28eb575d471246a72c414e34d12850cc971ae1e",
+    "scripts/e2e/scenarios.ts": "c3b74c8bff9ecf879e12af576bf2ec128b3bd67bd6516366cc9776eae8aacc2d",
+    "scripts/e2e/context.ts": "ddf7cb1bdc8392dbf4f83c4e5a5491084f63a5158b3c0f05fe8cf029f618b024",
+    "scripts/e2e/images.ts": "dddd2012e4ce4ccb126019ef3b2e175220944747f00efb97277b8c73104045b5",
+    "scripts/e2e/browser-server.ts": "c7dea224ce23ae9b28bff0c35a342a42f51ee64cc267e43cdc1e842099ebec34",
+    "playwright.config.ts": "49dbefcc9fb95c8fec2dfc977085bd6a05918aa4b31be2bcdd2f0ed68589cd1e",
+    "testing/e2e/journeys.spec.ts": "26ad5115dc96fcf51c9ad3374b968a8730ec4c3556621dba88a6226a8732f7e4",
+    "package.json": "9cafca0cd8994abb026075e27eab8a22ff60999c34c439fe9275a1ba4e9796a3",
+    "package-lock.json": "c2769ebba99a02cfcd4022157d282718d49e23eb87b441e769cbb9c91fd48ef4"
+  },
+  "sourceVerification": [
+    {
+      "service": "api-gateway",
+      "filesChecked": 32
+    },
+    {
+      "service": "users-service",
+      "filesChecked": 44
+    },
+    {
+      "service": "menu-service",
+      "filesChecked": 45
+    },
+    {
+      "service": "recommendations-service",
+      "filesChecked": 80
+    },
+    {
+      "service": "orders-service",
+      "filesChecked": 42
+    },
+    {
+      "service": "payments-service",
+      "filesChecked": 42
+    },
+    {
+      "service": "notifications-service",
+      "filesChecked": 40
+    },
+    {
+      "service": "delivery-service",
+      "filesChecked": 46
+    }
+  ],
+  "builds": 0,
+  "applicationResponsesMocked": false,
+  "paymentSagasCompleted": 10,
+  "providerMode": {
+    "stripe": "isolated HTTPS fixture + signed webhook + hosted-page replacement",
+    "email": "noop",
+    "ors": "existing mock",
+    "groq": "not called"
+  },
+  "ci": "disabled by user instruction; executed locally",
+  "summaryFile": "testing/e2e-results/2026-11-17T13-06-06.387Z/summary.json",
+  "cacheCleanupComplete": true,
+  "spaceBefore": {
+    "path": "/mnt/c",
+    "freeGiB": 82.92180252075195
+  },
+  "spaceAfter": {
+    "path": "/mnt/c",
+    "freeGiB": 82.65192794799805
+  },
+  "roundsSummary": [
+    {
+      "round": 1,
+      "project": "nutriplan-system-smoke-dde9e588",
+      "durationMs": 69802,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:07:58.206Z",
+        "duration": 21340.415,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 2,
+      "project": "nutriplan-system-smoke-eef11193",
+      "durationMs": 73776,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:09:08.432Z",
+        "duration": 24041.342,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 3,
+      "project": "nutriplan-system-smoke-12f21da0",
+      "durationMs": 72177,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:10:23.745Z",
+        "duration": 21667.465,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 4,
+      "project": "nutriplan-system-smoke-06cdbf74",
+      "durationMs": 70208,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:11:34.342Z",
+        "duration": 21555.186999999998,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 5,
+      "project": "nutriplan-system-smoke-5233b90b",
+      "durationMs": 69227,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:12:43.797Z",
+        "duration": 21256.254999999997,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 6,
+      "project": "nutriplan-system-smoke-35422504",
+      "durationMs": 69536,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:13:53.109Z",
+        "duration": 21351.533,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 7,
+      "project": "nutriplan-system-smoke-992ac0f7",
+      "durationMs": 68120,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:15:02.546Z",
+        "duration": 20241.016,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 8,
+      "project": "nutriplan-system-smoke-ff58cbfb",
+      "durationMs": 68392,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:16:10.521Z",
+        "duration": 20669.913,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 9,
+      "project": "nutriplan-system-smoke-de747435",
+      "durationMs": 67748,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:17:18.320Z",
+        "duration": 20568.084,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "round": 10,
+      "project": "nutriplan-system-smoke-3bc8be38",
+      "durationMs": 68537,
+      "cleanupComplete": true,
+      "playwrightStats": {
+        "startTime": "2026-11-17T13:18:26.482Z",
+        "duration": 20982.707000000002,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  ],
+  "failureArtifactVerification": {
+    "purpose": "diagnostic run, excluded from the consecutive successful series",
+    "artifacts": [
+      {
+        "file": "testing/e2e-results/2026-11-17T11-23-22.205Z/round-1/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/test-failed-1.png",
+        "bytes": 17959
+      },
+      {
+        "file": "testing/e2e-results/2026-11-17T11-23-22.205Z/round-1/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+        "bytes": 1486064
+      },
+      {
+        "file": "testing/e2e-results/2026-11-17T11-23-22.205Z/round-1/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/trace.zip",
+        "bytes": 7794103
+      }
+    ]
+  },
+  "videos": [
+    {
+      "round": 1,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 5906,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-1/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1126017,
+      "videoDurationSeconds": 6.52,
+      "width": 1440,
+      "height": 900,
+      "sha256": "d402d9334138a14580c033b94c33c23b41bc08ebb835b21991cff851b07296e9"
+    },
+    {
+      "round": 1,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11719,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-1/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 2034440,
+      "videoDurationSeconds": 12.36,
+      "width": 1440,
+      "height": 900,
+      "sha256": "5bb9be94703eca1a02384e584257d507a11e8258d730106636a0a0aac1f9759e"
+    },
+    {
+      "round": 1,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3092,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-1/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 661381,
+      "videoDurationSeconds": 3.76,
+      "width": 1440,
+      "height": 900,
+      "sha256": "31af7d8da50efe189286975aca07944c71a22b61302b6c1a0777f252105c8932"
+    },
+    {
+      "round": 2,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 6513,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-2/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1164179,
+      "videoDurationSeconds": 7.16,
+      "width": 1440,
+      "height": 900,
+      "sha256": "cc7e887b6a62500cb7ecb628afecdefab7ec345792feefadb268ed77a4bd357c"
+    },
+    {
+      "round": 2,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 14092,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-2/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 2024536,
+      "videoDurationSeconds": 14.68,
+      "width": 1440,
+      "height": 900,
+      "sha256": "cf30f6cbba1472ef440204f7c454f3c300b4bfd055f3496fa3c51bfda5d9cceb"
+    },
+    {
+      "round": 2,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 2776,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-2/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 672026,
+      "videoDurationSeconds": 3.56,
+      "width": 1440,
+      "height": 900,
+      "sha256": "c9613fc077fbb2426620fba4ee0807fee49b863743e6ab8574bf7612574ea710"
+    },
+    {
+      "round": 3,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 6083,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-3/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1199434,
+      "videoDurationSeconds": 6.68,
+      "width": 1440,
+      "height": 900,
+      "sha256": "b23ce1e43b8c05636584dad3e69655820effa8ce6c8117d5780812ff32b472cc"
+    },
+    {
+      "round": 3,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11700,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-3/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 1970652,
+      "videoDurationSeconds": 12.36,
+      "width": 1440,
+      "height": 900,
+      "sha256": "99a6dbb1f561c42428bef82181d358451b2ad8bd5fb75bd26d74e9f20f9e26c4"
+    },
+    {
+      "round": 3,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3273,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-3/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 725333,
+      "videoDurationSeconds": 3.96,
+      "width": 1440,
+      "height": 900,
+      "sha256": "671c24595e7ddbeff9df17d68ec363f882d18c26b7b953103ee134e9e35f56e6"
+    },
+    {
+      "round": 4,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 6427,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-4/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1068924,
+      "videoDurationSeconds": 7.04,
+      "width": 1440,
+      "height": 900,
+      "sha256": "b9497822014d69f295d80003cf56136ae5af39b330bf38737bc44df8c7d26a73"
+    },
+    {
+      "round": 4,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11304,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-4/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 1992665,
+      "videoDurationSeconds": 11.92,
+      "width": 1440,
+      "height": 900,
+      "sha256": "b6010dddd1e02cfb3b788b79ab39c4acc57bc73b757b560b8abbb9c328b6ad69"
+    },
+    {
+      "round": 4,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3247,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-4/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 728580,
+      "videoDurationSeconds": 4,
+      "width": 1440,
+      "height": 900,
+      "sha256": "bcc4cabc517ca6eae583e0f623b8ce4f70ea5afcc6c8f3723747c7c550b6a21e"
+    },
+    {
+      "round": 5,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 6008,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-5/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1103792,
+      "videoDurationSeconds": 6.56,
+      "width": 1440,
+      "height": 900,
+      "sha256": "fa216fbfecc20d3dc299d1398b3f29c1415cc0e0f77dc9f4d4fe1c3fd165cfb1"
+    },
+    {
+      "round": 5,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11494,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-5/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 1997103,
+      "videoDurationSeconds": 12.08,
+      "width": 1440,
+      "height": 900,
+      "sha256": "854bc11317a1a9cc3f16ab1bd5d1095ad76807793b54b0c190bcba67a7789c83"
+    },
+    {
+      "round": 5,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3199,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-5/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 743529,
+      "videoDurationSeconds": 3.96,
+      "width": 1440,
+      "height": 900,
+      "sha256": "6575c6db4dc99c1825e4cfc3e857012b5470302eec6685a8dc090c3864b813c6"
+    },
+    {
+      "round": 6,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 5989,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-6/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1102669,
+      "videoDurationSeconds": 6.6,
+      "width": 1440,
+      "height": 900,
+      "sha256": "fa4c121252db32e1db6ff7d68d2963910d8ee2a7d19370f20aae97861dbf3992"
+    },
+    {
+      "round": 6,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11917,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-6/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 1984417,
+      "videoDurationSeconds": 12.56,
+      "width": 1440,
+      "height": 900,
+      "sha256": "f155d1829ec019eb3e516083e1252569029f227e777b4ca6897d8ef203cb0bfc"
+    },
+    {
+      "round": 6,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 2874,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-6/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 672411,
+      "videoDurationSeconds": 3.64,
+      "width": 1440,
+      "height": 900,
+      "sha256": "f6a3021450bd9dc7e8369be42120c1f66286d9095162d9ddaf9c75d72e308e01"
+    },
+    {
+      "round": 7,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 5450,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-7/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1154816,
+      "videoDurationSeconds": 6,
+      "width": 1440,
+      "height": 900,
+      "sha256": "2d9163e3b71cd0d57d78dbaedc04341fce4cbb9c3f662ebd20aff4fa32d995ef"
+    },
+    {
+      "round": 7,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11246,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-7/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 1926365,
+      "videoDurationSeconds": 11.88,
+      "width": 1440,
+      "height": 900,
+      "sha256": "5b5674eef570712bf9afb4e2c60dd11178e25bb0297d8a73a6f015c41f7e88ed"
+    },
+    {
+      "round": 7,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3011,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-7/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 703053,
+      "videoDurationSeconds": 3.72,
+      "width": 1440,
+      "height": 900,
+      "sha256": "35277fb33f15b3f631e409c8741b996491bca34d7174bd91d676033153d7e8f3"
+    },
+    {
+      "round": 8,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 5572,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-8/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1171197,
+      "videoDurationSeconds": 6.24,
+      "width": 1440,
+      "height": 900,
+      "sha256": "c77a29212815e0c95a88e5c0005904136c2926c7b2f0398f4f72c6614f2ba44c"
+    },
+    {
+      "round": 8,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11484,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-8/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 1950819,
+      "videoDurationSeconds": 12.12,
+      "width": 1440,
+      "height": 900,
+      "sha256": "16c7bef3ae0185cf7951293637a099519cef239dbf4728d8e6404fda4bb3264f"
+    },
+    {
+      "round": 8,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3059,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-8/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 665438,
+      "videoDurationSeconds": 3.76,
+      "width": 1440,
+      "height": 900,
+      "sha256": "f36d6aef88c352b96cb581371fc3c8aaff5d6d266373b2ea73d25f3060095b78"
+    },
+    {
+      "round": 9,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 5387,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-9/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1132274,
+      "videoDurationSeconds": 5.96,
+      "width": 1440,
+      "height": 900,
+      "sha256": "d831e57bb14709a329ae57299da88604e8af7a06506c76963cdab15fa38d232d"
+    },
+    {
+      "round": 9,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11528,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-9/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 1993276,
+      "videoDurationSeconds": 12.2,
+      "width": 1440,
+      "height": 900,
+      "sha256": "b6ac51557321bbed81824fa88cc4ae7c8719694296b2d205f1d699142b757fe1"
+    },
+    {
+      "round": 9,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3022,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-9/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 713529,
+      "videoDurationSeconds": 3.72,
+      "width": 1440,
+      "height": 900,
+      "sha256": "ddcbf0c631a299d88acbc7dbed462a1644501d6b8c2f701fa59aae0fecb788a7"
+    },
+    {
+      "round": 10,
+      "test": "Klient: rejestracja → profil → generowanie → zapisany plan",
+      "durationMs": 5653,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-10/artifacts/journeys-Klient-rejestracj-fe321-generowanie-→-zapisany-plan/video.webm",
+      "bytes": 1129920,
+      "videoDurationSeconds": 6.32,
+      "width": 1440,
+      "height": 900,
+      "sha256": "3f40671b8a87079374bd0f4a2aec6d4733bb35d6b8e3703a89e639e6c9cd780c"
+    },
+    {
+      "round": 10,
+      "test": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+      "durationMs": 11379,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-10/artifacts/journeys-Klient-plan-→-zam-88fde-alny-Stripe-→-potwierdzenie/video.webm",
+      "bytes": 2006964,
+      "videoDurationSeconds": 12,
+      "width": 1440,
+      "height": 900,
+      "sha256": "da1228efee18be577cb4b8aaa7d4b388cc857aa26ebcded71730698e2f0d3823"
+    },
+    {
+      "round": 10,
+      "test": "Administrator: logowanie → dodanie posiłku → menu klienta",
+      "durationMs": 3414,
+      "file": "testing/e2e-results/2026-11-17T13-06-06.387Z/round-10/artifacts/journeys-Administrator-log-5d7ae-anie-posiłku-→-menu-klienta/video.webm",
+      "bytes": 743843,
+      "videoDurationSeconds": 4.16,
+      "width": 1440,
+      "height": 900,
+      "sha256": "70cb4e1420605a7fe61422ffb74e1528d99ca8087457158e33402c031423e8db"
+    }
+  ],
+  "quality": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "changedFilesPrettier": "passed",
+    "globalFormatCheck": "pre-existing warnings: data/witness-plans.json, docs/performance/i047-cache.md (unchanged)"
+  }
+}

@@ -120,3 +120,5 @@ Pomiar globalny i progi jakości: [I-121 — pokrycie domeny](coverage-I121.md).
 Pełne polecenia testowe sprawdzają też świadków każdego publicznego endpointu:
 [I-122 — integracje i bramka API](api-I122.md). Aby uruchomić wybrany serwis
 bez oceny całego API: `node --import tsx scripts/test.ts --integration --selectProjects users-service`.
+
+Testy przeglądarkowe uruchamiane osobno: [I-123 — Playwright](e2e-I123.md).

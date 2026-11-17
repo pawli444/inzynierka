@@ -1,0 +1,154 @@
+import { randomUUID } from 'node:crypto';
+import { test, expect, type Page } from '@playwright/test';
+import { readBrowserContext } from '../../scripts/e2e/context';
+
+const fixture = readBrowserContext();
+
+test.beforeEach(async ({ context }) => {
+  // All application calls remain real. Only the hosted external Stripe page is replaced.
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'https://localhost:8443') return route.continue();
+    if (url.href === 'https://checkout.stripe.com/c/pay/system-fixture')
+      return route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: '<html lang="pl"><title>Testowa płatność</title><body><h1>Lokalny Stripe — płatność testowa</h1><p>Ten formularz nie obciąża karty.</p><button>Zapłać testowo</button></body></html>',
+      });
+    throw new Error(`Unexpected external browser request: ${url.origin}`);
+  });
+});
+
+async function login(page: Page, email: string, password: string) {
+  await page.getByLabel('Adres e-mail', { exact: true }).fill(email);
+  await page.getByLabel('Hasło', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Zaloguj się', exact: true }).click();
+  await expect(page).toHaveURL(/\/account$/);
+}
+
+async function generatePlan(page: Page) {
+  const email = `client-${randomUUID()}@example.test`,
+    password = `Plan-${randomUUID()}Aa1!`;
+  await test.step('Rejestracja i logowanie przez formularze', async () => {
+    await page.goto('/register');
+    await page.getByLabel('Imię', { exact: true }).fill('Anna');
+    await page.getByLabel('Nazwisko', { exact: true }).fill('Testowa');
+    await page.getByLabel('Adres e-mail', { exact: true }).fill(email);
+    await page.getByLabel('Hasło', { exact: true }).fill(password);
+    await page.getByLabel('Powtórz hasło', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Utwórz konto', exact: true }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await login(page, email, password);
+  });
+  await test.step('Cztery kroki profilu żywieniowego', async () => {
+    await page.goto('/profile');
+    await page.getByLabel('Płeć do obliczeń').selectOption('MALE');
+    await page.getByLabel('Data urodzenia').fill('1995-06-15');
+    await page.getByLabel('Wzrost (cm)', { exact: true }).fill('180');
+    await page.getByLabel('Waga (kg)', { exact: true }).fill('80');
+    await page.getByRole('button', { name: 'Dalej', exact: true }).click();
+    await page.getByLabel('Twoja aktywność').selectOption('MODERATE');
+    await page.getByRole('button', { name: 'Dalej', exact: true }).click();
+    await page.getByLabel('Twój cel', { exact: true }).selectOption('MAINTENANCE');
+    await page.getByLabel('Budżet tygodniowy (zł)').fill('700');
+    await page.getByRole('button', { name: 'Dalej', exact: true }).click();
+    await page.getByRole('button', { name: 'Zapisz profil', exact: true }).click();
+    await expect(page.getByText('Zapisano profil i restrykcje.', { exact: false })).toBeVisible();
+  });
+  await test.step('Generowanie i odczyt siedmiu dni po pięć posiłków', async () => {
+    await page.goto('/meal-plan');
+    await page
+      .getByLabel('Pierwszy dzień planu')
+      .fill(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
+    await page.getByRole('button', { name: 'Generuj nowy plan', exact: true }).click();
+    const week = page.getByRole('region', { name: 'Jadłospis na siedem dni' });
+    await expect(week).toBeVisible({ timeout: 25000 });
+    await expect(week.getByRole('article')).toHaveCount(7);
+    await expect(week.getByRole('listitem')).toHaveCount(35);
+    await expect(
+      page.getByRole('button', { name: 'Akceptuję jadłospis', exact: true }),
+    ).toBeEnabled();
+    // A reload also proves that the displayed plan was persisted, including auth restoration.
+    await page.reload();
+    await expect(week.getByRole('listitem')).toHaveCount(35);
+  });
+}
+
+test('Klient: rejestracja → profil → generowanie → zapisany plan', async ({ page }) => {
+  await generatePlan(page);
+});
+
+test('Klient: plan → zamówienie → lokalny Stripe → potwierdzenie', async ({ page }) => {
+  await generatePlan(page);
+  await page.getByRole('button', { name: 'Akceptuję jadłospis', exact: true }).click();
+  await page.getByRole('link', { name: 'Przejdź do zamówienia', exact: true }).click();
+  await page.getByText('Dodaj nowy adres', { exact: true }).click();
+  await page.getByLabel('Ulica i numer', { exact: true }).fill('Testowa 1');
+  await page.getByLabel('Kod pocztowy', { exact: true }).fill('00-001');
+  await page.getByLabel('Miejscowość', { exact: true }).fill('Warszawa');
+  await page.getByRole('button', { name: 'Zapisz adres', exact: true }).click();
+  await expect(page.getByLabel('Adres dostawy', { exact: true })).not.toHaveValue('');
+  await page.getByLabel('Akceptuję regulamin wersji demonstracyjnej', { exact: true }).check();
+  const [orderResponse] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/api/v1/orders') && r.request().method() === 'POST' && r.status() === 201,
+    ),
+    page.getByRole('button', { name: 'Utwórz zamówienie', exact: true }).click(),
+  ]);
+  const order = (await orderResponse.json()).data;
+  expect(order.status).toBe('PENDING_PAYMENT');
+  expect(order.totalPln).toBe(35000);
+  // Opening the saved order remounts checkout; confirm terms for the payment step too.
+  await page.getByLabel('Akceptuję regulamin wersji demonstracyjnej', { exact: true }).check();
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().endsWith('/api/v1/payments/checkout') && r.status() === 201,
+    ),
+    page.getByRole('button', { name: 'Zapłać w Stripe', exact: true }).click(),
+  ]);
+  await expect(
+    page.getByRole('heading', { name: 'Lokalny Stripe — płatność testowa' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Zapłać testowo', exact: true }).click();
+  const paid = await fetch(fixture.controlUrl + '/pay', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${fixture.controlToken}`,
+    },
+    body: JSON.stringify({ orderId: order.id }),
+  });
+  expect(paid.status).toBe(200);
+  await page.goto(`/orders/success?orderId=${order.id}`);
+  await expect(page.getByText('Płatność potwierdzona.', { exact: true })).toBeVisible({
+    timeout: 45000,
+  });
+  await expect(page.getByText('Potwierdzone', { exact: true })).toBeVisible({ timeout: 45000 });
+  await page.getByRole('link', { name: 'Szczegóły zamówienia', exact: true }).click();
+  await expect(page.getByText(order.orderNumber, { exact: false }).first()).toBeVisible();
+  await expect(page.getByText('Testowa 1', { exact: false }).first()).toBeVisible();
+});
+
+test('Administrator: logowanie → dodanie posiłku → menu klienta', async ({ page }) => {
+  await page.goto('/login');
+  await login(page, fixture.admin.email, fixture.admin.password);
+  await page.goto('/admin/menu');
+  await page.getByRole('button', { name: 'Dodaj posiłek', exact: true }).click();
+  const name = `Posiłek E2E ${randomUUID().slice(0, 8)}`;
+  await page.getByLabel('Nazwa', { exact: true }).fill(name);
+  await page.getByLabel('Slug (unikalny adres)').fill('e2e-' + randomUUID());
+  await page
+    .getByLabel('Opis', { exact: true })
+    .fill('Posiłek dodany w przeglądarce przez administratora.');
+  await page.getByLabel('Kategoria', { exact: true }).selectOption('LUNCH');
+  await page.getByLabel('Cena (zł)', { exact: true }).fill('12.34');
+  await page.getByLabel('Składnik 1', { exact: true }).selectOption('system-base');
+  await page.getByLabel('Gramatura 1 (g)', { exact: true }).fill('100');
+  await page.getByRole('button', { name: 'Zapisz posiłek', exact: true }).click();
+  await expect(page.getByText('Posiłek zapisany.', { exact: false })).toBeVisible();
+  // Anonymous context proves availability through the public catalogue, with no admin cache.
+  await page.context().clearCookies();
+  await page.goto(`/menu?q=${encodeURIComponent(name)}`);
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await expect(page.getByText('12,34', { exact: false }).first()).toBeVisible();
+});

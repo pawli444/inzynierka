@@ -28,6 +28,7 @@ export default [
       'coverage/**',
       'dist/**',
       '**/dist/**',
+      'testing/e2e-results/**',
     ],
   },
   js.configs.recommended,

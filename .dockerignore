@@ -19,3 +19,4 @@ benchmarks/analysis
 benchmarks/tuning/runs
 
 **/src/generated
+testing/e2e-results

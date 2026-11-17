@@ -8,6 +8,7 @@
     "doc": "docs"
   },
   "scripts": {
+    "test:e2e": "node --import tsx scripts/e2e.ts",
     "stripe:setup": "node --import tsx scripts/stripe-local.ts --setup",
     "stripe:listen": "node --import tsx scripts/stripe-local.ts",
     "dev:users": "npm run dev --workspace=@nutriplan/users-service",
@@ -88,6 +89,7 @@
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
     "@eslint/js": "^10.0.0",
+    "@playwright/test": "1.65.1",
     "@swc/core": "^1.10.15",
     "@swc/jest": "^0.2.39",
     "@types/bcrypt": "6.0.0",
