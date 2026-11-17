@@ -1,4 +1,8 @@
+import { parseLoadTestProfile } from './load-test.ts';
 export interface RecommendationsConfig {
+  nodeEnv?: string;
+  rateLimitProfile?: 'standard' | 'load';
+  loadTestId?: string;
   port: number;
   databaseUrl: string;
   redisUrl: string;
@@ -20,6 +24,9 @@ export function loadRecommendationsConfig(
   const port = Number(env.PORT ?? 3004);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
   return {
+    nodeEnv: env.NODE_ENV ?? 'development',
+    rateLimitProfile: parseLoadTestProfile(env),
+    loadTestId: env.NUTRIPLAN_LOAD_TEST_ID,
     port,
     databaseUrl: required('DATABASE_URL'),
     redisUrl: required('REDIS_URL'),

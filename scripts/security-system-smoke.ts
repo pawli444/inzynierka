@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSync, spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { Agent, request } from 'node:https';
@@ -8,15 +8,21 @@ import { productionApps, validateProductionCompose } from './security/production
 import { runSystemScenarios, type SystemHarness } from './security/system-scenarios.ts';
 import { runBrowserScenarios } from './e2e/scenarios.ts';
 import { sessionImages } from './e2e/images.ts';
+import { loadOverride } from './load/compose.ts';
+import { runLoadScenarios, type LoadScenario } from './load/scenarios.ts';
 
-if (process.argv.slice(2).some((arg) => !['--build', '--e2e'].includes(arg)))
-  throw new Error('Usage: node --import tsx scripts/security-system-smoke.ts [--build] [--e2e]');
+if (process.argv.slice(2).some((arg) => !['--build', '--e2e', '--load'].includes(arg)))
+  throw new Error(
+    'Usage: node --import tsx scripts/security-system-smoke.ts [--build] [--e2e|--load]',
+  );
 const e2e = process.argv.includes('--e2e');
+const load = process.argv.includes('--load');
+if (e2e && load) throw new Error('Select a single system-test mode');
 const imageRelease = e2e ? process.env.NUTRIPLAN_E2E_IMAGE_RELEASE : undefined;
 if (imageRelease && !/^\d{4}\.\d{2}\.\d{2}-e2e-[a-f0-9]{8}$/.test(imageRelease))
   throw new Error('Unsafe E2E image release');
 const id = randomUUID().slice(0, 8),
-  project = `nutriplan-system-smoke-${id}`;
+  project = `${load ? 'nutriplan-load' : 'nutriplan-system-smoke'}-${id}`;
 const release = `2026.11.16-smoke-${id}`,
   temporary = await mkdtemp(join(tmpdir(), project));
 const nodeImage =
@@ -98,22 +104,28 @@ const files = [
   'docker-compose.prod.yml',
   'docker-compose.tls.yml',
   join(temporary, 'fixture.yml'),
+  ...(load ? [join(temporary, 'load.yml')] : []),
+];
+const composeArguments = (args: string[]) => [
+  'compose',
+  '--env-file',
+  join(temporary, 'fixture.env'),
+  '-p',
+  project,
+  ...files.flatMap((file) => ['-f', file]),
+  ...args,
 ];
 const compose = (args: string[], input?: string, timeout?: number) =>
-  run(
-    'docker',
-    [
-      'compose',
-      '--env-file',
-      join(temporary, 'fixture.env'),
-      '-p',
-      project,
-      ...files.flatMap((file) => ['-f', file]),
-      ...args,
-    ],
-    input,
-    timeout,
-  );
+  run('docker', composeArguments(args), input, timeout);
+const executeCompose = (args: string[]) =>
+  new Promise<number | null>((done, reject) => {
+    const child = spawn('docker', composeArguments(args), {
+      env: { ...env, ...fixtureEnv },
+      stdio: 'inherit',
+    });
+    child.on('error', reject);
+    child.on('exit', done);
+  });
 const sql = (database: string, query: string) => {
   if (
     ![
@@ -196,7 +208,7 @@ function migrationCounts() {
 }
 let report: Record<string, unknown> | undefined;
 try {
-  if (!/^nutriplan-system-smoke-[a-f0-9]{8}$/.test(project))
+  if (!/^(nutriplan-system-smoke|nutriplan-load)-[a-f0-9]{8}$/.test(project))
     throw new Error('Unsafe fixture project name');
   if (process.argv.includes('--build'))
     run('docker', ['build', '--pull', '-t', proxyImage, 'docker/nginx'], undefined, 600000);
@@ -304,8 +316,38 @@ networks:
     internal: true
 `,
   );
-  const rendered = JSON.parse(compose(['config', '--format', 'json']));
+  if (load) {
+    if (!process.env.NUTRIPLAN_LOAD_OUTPUT || !process.env.NUTRIPLAN_LOAD_IMAGE)
+      throw new Error('Use npm run test:load');
+    await writeFile(
+      files[4],
+      loadOverride({
+        temporary,
+        output: resolve(process.env.NUTRIPLAN_LOAD_OUTPUT),
+        project,
+        image: process.env.NUTRIPLAN_LOAD_IMAGE,
+      }),
+    );
+  }
+  const rendered = JSON.parse(
+    compose([...(load ? ['--profile', 'load-generator'] : []), 'config', '--format', 'json']),
+  );
   const validationConfig = structuredClone(rendered);
+  if (load) {
+    for (const name of ['api-gateway', 'recommendations-service']) {
+      const actual = rendered.services[name].environment;
+      if (
+        actual.NODE_ENV !== 'test' ||
+        actual.RATE_LIMIT_PROFILE !== 'load' ||
+        actual.NUTRIPLAN_LOAD_TEST_ID !== project
+      )
+        throw new Error('Load limit profile is not isolated');
+      // Validate all original hardening settings, except the explicit test environment override.
+      validationConfig.services[name].environment.NODE_ENV = 'production';
+    }
+    if (!rendered.networks.default.internal || !rendered.networks['tls-edge'].internal)
+      throw new Error('Load tests require networks without external egress');
+  }
   if (e2e) {
     const browserPorts = rendered.services['tls-proxy'].ports.filter(
       (port: { target: number }) => port.target === 3000,
@@ -401,6 +443,12 @@ networks:
     ]);
     runtime.push({
       service: name,
+      nodeEnv: container.Config.Env.find((entry: string) => entry.startsWith('NODE_ENV='))?.slice(
+        9,
+      ),
+      rateLimitProfile: container.Config.Env.find((entry: string) =>
+        entry.startsWith('RATE_LIMIT_PROFILE='),
+      )?.slice(19),
       user: who,
       nodeVersion,
       pinnedBaseVerified: true,
@@ -419,77 +467,104 @@ networks:
       throw new Error('Database port published');
   }
   const before = migrationCounts();
-  if (!e2e) compose(['run', '--rm', '--no-deps', 'migrations']);
-  const after = e2e ? before : migrationCounts();
+  if (!e2e && !load) compose(['run', '--rm', '--no-deps', 'migrations']);
+  const after = e2e || load ? before : migrationCounts();
   if (JSON.stringify(before) !== JSON.stringify(after))
     throw new Error('Migrations are not idempotent');
   log(
-    e2e
+    e2e || load
       ? 'all eight applications running as node with readonly; fresh migrations applied'
       : 'all eight applications running as node with readonly; migration replay passed',
   );
   const proxy = JSON.parse(run('docker', ['inspect', compose(['ps', '-q', 'tls-proxy'])]))[0];
-  const port = Number(proxy.NetworkSettings.Ports['8443/tcp'][0].HostPort);
+  const port = load ? 0 : Number(proxy.NetworkSettings.Ports['8443/tcp'][0].HostPort);
   agent = new Agent({
     ca: await readFile(join(fixtureEnv.TLS_CERTS_DIR, 'fullchain.pem')),
     keepAlive: true,
     rejectUnauthorized: true,
   });
-  const api: SystemHarness['api'] = (path, options = {}) =>
-    new Promise((resolveApi, reject) => {
-      const method = options.method ?? 'GET',
-        body =
-          options.raw ?? (options.body === undefined ? undefined : JSON.stringify(options.body));
-      const req = request(
-        {
-          hostname: 'localhost',
-          family: 4,
-          port,
-          path,
-          method,
-          agent,
-          servername: 'localhost',
-          headers: {
-            Host: 'localhost',
-            ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-            ...(body === undefined
-              ? {}
-              : {
-                  'Content-Type': 'application/json',
-                  'Content-Length': String(Buffer.byteLength(body)),
-                }),
-            ...options.headers,
-          },
-        },
-        (res) => {
-          let raw = '';
-          res.on('data', (chunk) => (raw += chunk));
-          res.on('error', reject);
-          res.on('end', () => {
-            requests.push({ method, path, status: res.statusCode! });
-            let data;
-            try {
-              data = raw ? JSON.parse(raw) : null;
-            } catch {
-              reject(new Error(`${method} ${path}: non-JSON response (${res.statusCode})`));
-              return;
-            }
-            if (res.statusCode !== (options.status ?? 200)) {
-              reject(
-                new Error(
-                  `${method} ${path}: expected ${options.status ?? 200}, received ${res.statusCode} (${data?.error?.code ?? 'unknown'})`,
-                ),
-              );
-              return;
-            }
-            resolveApi({ data, headers: res.headers, status: res.statusCode! });
-          });
-        },
+  const setupApi: SystemHarness['api'] = async (path, options = {}) => {
+    // Fully internal Docker networks deliberately have no host-published listener.
+    // Only fixture setup uses this local HTTP client; k6 measures HTTPS through Nginx.
+    const result = JSON.parse(
+      compose(
+        [
+          'exec',
+          '-T',
+          'api-gateway',
+          'node',
+          '--input-type=module',
+          '-e',
+          `import{readFileSync}from'node:fs';const{path,options:o}=JSON.parse(readFileSync(0,'utf8'));const r=await fetch('http://127.0.0.1:8080'+path,{method:o.method??'GET',headers:{'Content-Type':'application/json',...(o.token?{Authorization:'Bearer '+o.token}:{}),...o.headers},body:o.raw??(o.body===undefined?undefined:JSON.stringify(o.body)),signal:AbortSignal.timeout(25000)});console.log(JSON.stringify({status:r.status,headers:{...Object.fromEntries(r.headers),'set-cookie':r.headers.getSetCookie()},data:await r.json()}))`,
+        ],
+        JSON.stringify({ path, options }),
+      ),
+    );
+    requests.push({ method: options.method ?? 'GET', path, status: result.status });
+    if (result.status !== (options.status ?? 200))
+      throw new Error(
+        `Fixture ${options.method ?? 'GET'} ${path}: expected ${options.status ?? 200}, got ${result.status} (${result.data?.error?.code ?? 'unknown'})`,
       );
-      req.on('error', reject);
-      req.setTimeout(25000, () => req.destroy(new Error('System API timeout')));
-      req.end(body);
-    });
+    return result;
+  };
+  const api: SystemHarness['api'] = load
+    ? setupApi
+    : (path, options = {}) =>
+        new Promise((resolveApi, reject) => {
+          const method = options.method ?? 'GET',
+            body =
+              options.raw ??
+              (options.body === undefined ? undefined : JSON.stringify(options.body));
+          const req = request(
+            {
+              hostname: 'localhost',
+              family: 4,
+              port,
+              path,
+              method,
+              agent,
+              servername: 'localhost',
+              headers: {
+                Host: 'localhost',
+                ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+                ...(body === undefined
+                  ? {}
+                  : {
+                      'Content-Type': 'application/json',
+                      'Content-Length': String(Buffer.byteLength(body)),
+                    }),
+                ...options.headers,
+              },
+            },
+            (res) => {
+              let raw = '';
+              res.on('data', (chunk) => (raw += chunk));
+              res.on('error', reject);
+              res.on('end', () => {
+                requests.push({ method, path, status: res.statusCode! });
+                let data;
+                try {
+                  data = raw ? JSON.parse(raw) : null;
+                } catch {
+                  reject(new Error(`${method} ${path}: non-JSON response (${res.statusCode})`));
+                  return;
+                }
+                if (res.statusCode !== (options.status ?? 200)) {
+                  reject(
+                    new Error(
+                      `${method} ${path}: expected ${options.status ?? 200}, received ${res.statusCode} (${data?.error?.code ?? 'unknown'})`,
+                    ),
+                  );
+                  return;
+                }
+                resolveApi({ data, headers: res.headers, status: res.statusCode! });
+              });
+            },
+          );
+          req.on('error', reject);
+          req.setTimeout(25000, () => req.destroy(new Error('System API timeout')));
+          req.end(body);
+        });
   const completeSession = (sessionId: string) =>
     JSON.parse(
       compose(
@@ -511,29 +586,81 @@ networks:
     completeSession,
     webhookSecret: fixtureEnv.STRIPE_WEBHOOK_SECRET,
   };
-  const scenarios = e2e
-    ? await runBrowserScenarios(harness, {
+  if (load)
+    await writeFile(
+      resolve(process.env.NUTRIPLAN_LOAD_OUTPUT!, 'runtime.json'),
+      JSON.stringify(
+        {
+          runtime,
+          resources: Object.fromEntries(
+            [...productionApps, 'postgres', 'redis', 'tls-proxy', 'fixture-k6'].map((name) => [
+              name,
+              {
+                image: rendered.services[name].image,
+                cpu: Number(rendered.services[name].cpus),
+                memoryBytes: Number(rendered.services[name].mem_limit),
+              },
+            ]),
+          ),
+        },
+        null,
+        2,
+      ) + '\n',
+    );
+  const scenarios = load
+    ? await runLoadScenarios(harness, {
         temporary,
-        output: resolve(process.env.NUTRIPLAN_E2E_OUTPUT!),
-        wsEndpoint: `ws://127.0.0.1:${proxy.NetworkSettings.Ports['3000/tcp'][0].HostPort}/`,
+        output: resolve(process.env.NUTRIPLAN_LOAD_OUTPUT!),
+        scenario: process.env.NUTRIPLAN_LOAD_SCENARIO as LoadScenario,
+        vus: Number(process.env.NUTRIPLAN_LOAD_VUS ?? 1),
+        jwtSecret: fixtureEnv.JWT_SECRET,
+        cache: process.env.NUTRIPLAN_LOAD_CACHE === 'warm' ? 'warm' : 'cold',
+        verify: process.env.NUTRIPLAN_LOAD_VERIFY === 'true',
+        compose,
+        execute: executeCompose,
       })
-    : await runSystemScenarios(harness);
+    : e2e
+      ? await runBrowserScenarios(harness, {
+          temporary,
+          output: resolve(process.env.NUTRIPLAN_E2E_OUTPUT!),
+          wsEndpoint: `ws://127.0.0.1:${proxy.NetworkSettings.Ports['3000/tcp'][0].HostPort}/`,
+        })
+      : await runSystemScenarios(harness);
   log('HTTPS business scenarios and real event workers passed');
   report = {
+    mode: load ? 'load' : e2e ? 'browser' : 'production-smoke',
     date: new Date().toISOString(),
     project,
-    scope:
-      'All eight real application entrypoints and workers in production Compose + TLS. Fresh private PostgreSQL/Redis. Controlled HTTPS Stripe endpoint for real SDK, ORS existing mock, email noop; no real providers or user data.',
+    scope: load
+      ? 'Eight real services and workers with production Compose resources. Gateway/recommendations use NODE_ENV=test and a guarded rate-limit profile. All networks internal. Fixture setup uses local HTTP, k6 measures HTTPS through Nginx. No real provider keys or user data.'
+      : 'All eight real application entrypoints and workers in production Compose + TLS. Fresh private PostgreSQL/Redis. Controlled HTTPS Stripe endpoint for real SDK, ORS existing mock, email noop; no real providers or user data.',
     runtime,
     migrationCounts: after,
-    ...(!e2e ? { migrationsIdempotent: true } : { freshMigrationsApplied: true }),
+    ...(!e2e && !load ? { migrationsIdempotent: true } : { freshMigrationsApplied: true }),
     databasesPublishedPorts: 0,
-    httpsCertificateValidated: true,
+    httpsCertificateValidated: !load,
     scenarios,
     requests,
   };
 } catch (error) {
   failures.push(error);
+  if (load && stackCreated) {
+    try {
+      let diagnostics =
+        compose(['ps', '-a', '--format', 'json']) +
+        '\n' +
+        compose(['logs', '--no-log-prefix', '--no-color', '--tail', '60', 'postgres']);
+      for (const [key, value] of Object.entries(fixtureEnv))
+        if (/PASSWORD|SECRET|TOKEN|KEY/.test(key) && value)
+          diagnostics = diagnostics.replaceAll(value, '[redacted]');
+      await writeFile(
+        resolve(process.env.NUTRIPLAN_LOAD_OUTPUT!, 'startup-diagnostics.txt'),
+        diagnostics,
+      );
+    } catch {
+      /* Keep the original error and proceed to cleanup. */
+    }
+  }
 } finally {
   cleaningUp = true;
   agent?.destroy();

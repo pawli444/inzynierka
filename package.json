@@ -8,6 +8,8 @@
     "doc": "docs"
   },
   "scripts": {
+    "test:load": "node --import tsx scripts/load-test.ts",
+    "typecheck:load": "tsc --project load-tests/tsconfig.json",
     "test:e2e": "node --import tsx scripts/e2e.ts",
     "stripe:setup": "node --import tsx scripts/stripe-local.ts --setup",
     "stripe:listen": "node --import tsx scripts/stripe-local.ts",
@@ -16,7 +18,7 @@
     "dev:gateway": "npm run dev --workspace=@nutriplan/api-gateway",
     "create-service": "tsx scripts/create-service.ts",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit && npm run typecheck --workspace=@nutriplan/frontend",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspace=@nutriplan/frontend && npm run typecheck:load",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --import tsx scripts/test.ts --api-coverage",
@@ -97,6 +99,7 @@
     "@types/express": "^4.17.21",
     "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.9",
+    "@types/k6": "2.3.1",
     "@types/node": "^22.13.10",
     "@types/nodemailer": "8.0.2",
     "@types/pg": "^8.11.11",

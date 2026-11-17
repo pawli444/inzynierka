@@ -22,3 +22,4 @@ services/payments-service/src/generated/
 .env.production
 /.tls/
 /testing/e2e-results/
+/testing/load-results/

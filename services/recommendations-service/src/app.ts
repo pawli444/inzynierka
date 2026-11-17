@@ -19,6 +19,7 @@ import {
   AppError,
 } from '@nutriplan/common';
 import type { RecommendationsConfig } from './config/http.ts';
+import { validateLoadTestConfig } from './config/load-test.ts';
 import { generatePlan, type GenerateDependencies } from './plans/generate.ts';
 import { getOwnedPlan, listOwnedPlans, deleteDraftPlan } from './plans/repository.ts';
 import { createAiRouter } from './ai/routes.ts';
@@ -49,6 +50,7 @@ export function createRecommendationsApp({
   aiProvider?: AiProvider;
   rateLimiterFactory?: typeof createRedisRateLimiter;
 }) {
+  const limitProfile = validateLoadTestConfig(config);
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -114,7 +116,7 @@ export function createRecommendationsApp({
     '/api/v1/meal-plans/generate',
     rateLimiterFactory({
       redis,
-      max: 10,
+      max: limitProfile === 'load' ? 1000000 : 10,
       windowMs: 3600000,
       keyPrefix: 'plan-generation',
       fallbackToMemory: true,

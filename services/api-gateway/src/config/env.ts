@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { parseTrustedProxyIps } from '../trusted-proxy.ts';
+import { parseLoadTestProfile } from './load-test.ts';
 
 export interface GatewayConfig {
   port: number;
@@ -14,6 +15,8 @@ export interface GatewayConfig {
   healthTimeoutMs: number;
   services: Record<string, string>;
   trustedProxyIps?: string[];
+  rateLimitProfile?: 'standard' | 'load';
+  loadTestId?: string;
 }
 
 function required(env: NodeJS.ProcessEnv, key: string, minLength = 1): string {
@@ -31,6 +34,8 @@ export function loadGatewayConfig(env: NodeJS.ProcessEnv = process.env): Gateway
   }
 
   return {
+    rateLimitProfile: parseLoadTestProfile(env),
+    loadTestId: env.NUTRIPLAN_LOAD_TEST_ID,
     port,
     nodeEnv: env.NODE_ENV ?? 'development',
     serviceName: env.SERVICE_NAME ?? 'api-gateway',

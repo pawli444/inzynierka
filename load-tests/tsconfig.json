@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["k6"], "lib": ["ES2022"] },
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

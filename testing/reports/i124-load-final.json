@@ -1,0 +1,1721 @@
+{
+  "task": "I-124",
+  "date": "2026-11-17T15:42:01.682Z",
+  "ci": "disabled by user; local smoke gate",
+  "profiles": "i124-k6-profiles.json",
+  "unitTests": {
+    "projects": ["api-gateway", "recommendations-service"],
+    "suites": 25,
+    "passed": 235
+  },
+  "productionStartupProbes": {
+    "services": ["api-gateway", "recommendations-service"],
+    "nodeEnvs": ["production", "development"],
+    "unsafeProfileRejected": 4
+  },
+  "networkObserverProbe": {
+    "internalIgnored": true,
+    "mockRecorded": true,
+    "externalDetected": true,
+    "networkUsed": false
+  },
+  "databasePool": {
+    "driver": "pg 8.23.1; PrismaPg in five services",
+    "defaultMaxPerService": 10,
+    "explicitMaxOverride": false
+  },
+  "fullLoadProfilesExecuted": false,
+  "performanceAcceptanceTask": "I-125",
+  "knownInfrastructureFailure": "One PostgreSQL startup dependency timeout occurred before k6; excluded from measurements. Further startup diagnostics are retained on failures.",
+  "cases": [
+    {
+      "name": "smoke",
+      "metadata": {
+        "scenario": "smoke",
+        "verificationOnly": false,
+        "cacheInitialState": "cold",
+        "cacheScope": "Redis recommendation pool; DB/OS caches are not flushed",
+        "cacheEventsDuringMeasurement": {
+          "pool_cache_miss": 1,
+          "pool_cache_hit": 10
+        },
+        "seededRegistrationsProcessedBeforeMeasurement": 2,
+        "cacheInvalidationsSettledBeforeMeasurement": [
+          {
+            "stream": "events:menu.updated",
+            "pending": 0,
+            "lag": 0
+          },
+          {
+            "stream": "events:user.profile.updated",
+            "pending": 0,
+            "lag": 0
+          }
+        ],
+        "users": 1,
+        "auxiliarySeedUsers": 1,
+        "deterministicFixtureVersion": "nutriplan-load-v1",
+        "durationMs": 62591,
+        "exitCode": 0,
+        "externalAttempts": 0,
+        "networkAudit": [
+          {
+            "service": "api-gateway",
+            "observedProcesses": 80,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "users-service",
+            "observedProcesses": 58,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "menu-service",
+            "observedProcesses": 60,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "recommendations-service",
+            "observedProcesses": 57,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "orders-service",
+            "observedProcesses": 56,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "payments-service",
+            "observedProcesses": 55,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "notifications-service",
+            "observedProcesses": 47,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "delivery-service",
+            "observedProcesses": 43,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          }
+        ],
+        "hardware": {
+          "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+          "logicalCpus": 12,
+          "memoryBytes": 16616525824,
+          "kernel": "6.18.58.1-microsoft-standard-WSL2"
+        },
+        "catalog": {
+          "meals": 180,
+          "ingredients": 226,
+          "menuVersion": 383,
+          "sha256": "0dea65feaf1751ff03fbbba4188b2f70820d31f5aa4aca87ff3bbe5b1c3fa4aa",
+          "normalizedInputSha256": "fe84f9be42ca364078b3321eadf5cabfc7b6e2c089950698009f89435c3515b2"
+        },
+        "targets": {
+          "calories": 2752,
+          "proteinG": 172,
+          "fatG": 92,
+          "carbsG": 309,
+          "weeklyBudgetPln": 90000
+        },
+        "rates": {
+          "profile": "load",
+          "globalAndGenerationMax": 1000000,
+          "standardGlobalMax": 100,
+          "standardGenerationMax": 10,
+          "globalWindowSeconds": 900,
+          "generationWindowSeconds": 3600,
+          "productionRejectsProfile": true
+        },
+        "jwtLifetimeSeconds": 900,
+        "preparedSessionsForLoad": false,
+        "databaseConnections": [
+          {
+            "datname": "delivery",
+            "connections": 1
+          },
+          {
+            "datname": "menu",
+            "connections": 2
+          },
+          {
+            "datname": "notifications",
+            "connections": 1
+          },
+          {
+            "datname": "orders",
+            "connections": 1
+          },
+          {
+            "datname": "payments",
+            "connections": 1
+          },
+          {
+            "datname": "recommendations",
+            "connections": 1
+          },
+          {
+            "datname": "users",
+            "connections": 2
+          }
+        ],
+        "postgresMaxConnections": 100,
+        "generatorDeclaredLimits": {
+          "cpu": 2,
+          "memoryBytes": 2147483648
+        },
+        "solver": {
+          "implementation": "worker_threads per request, no extra load-test optimizer shortcut",
+          "maxConcurrentRequests": 1
+        },
+        "providers": {
+          "stripe": "private HTTPS fixture",
+          "groq": "disabled; not in workload",
+          "ors": "existing mock",
+          "email": "noop"
+        },
+        "summaryFile": "summary.json"
+      },
+      "metrics": {
+        "http_reqs": {
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 55,
+            "rate": 0.890892702234249
+          }
+        },
+        "data_received": {
+          "contains": "data",
+          "values": {
+            "count": 977527,
+            "rate": 15834.030373398886
+          },
+          "type": "counter"
+        },
+        "checks": {
+          "thresholds": {
+            "rate>0.99": {
+              "ok": true
+            }
+          },
+          "type": "rate",
+          "contains": "default",
+          "values": {
+            "rate": 1,
+            "passes": 77,
+            "fails": 0
+          }
+        },
+        "endpoint_plan_accept_ms": {
+          "values": {
+            "max": 53.921116,
+            "p(90)": 41.828803,
+            "p(95)": 47.8749595,
+            "p(99)": 52.7118847,
+            "avg": 29.819915363636365,
+            "min": 19.618607,
+            "med": 26.261703
+          },
+          "type": "trend",
+          "contains": "time"
+        },
+        "http_req_duration": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(95)": 4191.3996669,
+            "p(99)": 4371.42786666,
+            "avg": 921.7148882363637,
+            "min": 10.271502,
+            "med": 53.921116,
+            "max": 4531.014699,
+            "p(90)": 4184.2271258
+          }
+        },
+        "business_failures": {
+          "thresholds": {
+            "count==0": {
+              "ok": true
+            }
+          },
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 0,
+            "rate": 0
+          }
+        },
+        "endpoint_meals_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(90)": 22.183406,
+            "p(95)": 60.786004000000005,
+            "p(99)": 91.66808240000003,
+            "avg": 22.481120090909087,
+            "min": 10.271502,
+            "med": 14.021803,
+            "max": 99.388602
+          }
+        },
+        "http_req_duration{workload:crud}": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "max": 420.189794,
+            "p(90)": 70.3799728,
+            "p(95)": 84.70235819999996,
+            "p(99)": 317.53341255999993,
+            "avg": 45.4024343939394,
+            "min": 10.271502,
+            "med": 28.306116
+          },
+          "thresholds": {
+            "p(95)<500": {
+              "ok": true
+            },
+            "p(99)<1000": {
+              "ok": true
+            }
+          }
+        },
+        "endpoint_login_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 256.98100881818186,
+            "min": 197.072712,
+            "med": 225.870814,
+            "max": 416.805437,
+            "p(90)": 411.716461,
+            "p(95)": 414.260949,
+            "p(99)": 416.2965394
+          }
+        },
+        "http_req_receiving": {
+          "contains": "time",
+          "values": {
+            "med": 0.1311,
+            "max": 0.4006,
+            "p(90)": 0.23662,
+            "p(95)": 0.26075999999999994,
+            "p(99)": 0.36857800000000007,
+            "avg": 0.15151090909090906,
+            "min": 0.0831
+          },
+          "type": "trend"
+        },
+        "http_req_sending": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "min": 0.0118,
+            "med": 0.0292,
+            "max": 0.2607,
+            "p(90)": 0.0961200000000001,
+            "p(95)": 0.20409999999999998,
+            "p(99)": 0.23645400000000003,
+            "avg": 0.04803634545454545
+          }
+        },
+        "http_req_failed": {
+          "values": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 55
+          },
+          "thresholds": {
+            "rate<0.01": {
+              "ok": true
+            }
+          },
+          "type": "rate",
+          "contains": "default"
+        },
+        "vus": {
+          "type": "gauge",
+          "contains": "default",
+          "values": {
+            "max": 1,
+            "value": 1,
+            "min": 1
+          }
+        },
+        "http_req_waiting": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "med": 53.785116,
+            "max": 4530.840099,
+            "p(90)": 4183.9616258,
+            "p(95)": 4191.2455469,
+            "p(99)": 4371.24576066,
+            "avg": 921.5153409818183,
+            "min": 10.065902
+          }
+        },
+        "iteration_duration": {
+          "values": {
+            "p(90)": 5726.878467,
+            "p(95)": 6031.404329999999,
+            "p(99)": 6275.0250204,
+            "avg": 5612.282021363636,
+            "min": 5436.129787,
+            "med": 5525.893384,
+            "max": 6335.930193
+          },
+          "type": "trend",
+          "contains": "time"
+        },
+        "vus_max": {
+          "type": "gauge",
+          "contains": "default",
+          "values": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "iterations": {
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 11,
+            "rate": 0.1781785404468498
+          }
+        },
+        "http_req_duration{expected_response:true}": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 921.7148882363637,
+            "min": 10.271502,
+            "med": 53.921116,
+            "max": 4531.014699,
+            "p(90)": 4184.2271258,
+            "p(95)": 4191.3996669,
+            "p(99)": 4371.42786666
+          }
+        },
+        "http_req_blocked": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(90)": 0.009240000000000002,
+            "p(95)": 0.022769999999999995,
+            "p(99)": 2.203288000000004,
+            "avg": 0.09254000000000004,
+            "min": 0.0027,
+            "med": 0.0044,
+            "max": 4.759
+          }
+        },
+        "http_req_connecting": {
+          "contains": "time",
+          "values": {
+            "max": 0.299,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0.13754000000000025,
+            "avg": 0.005436363636363636,
+            "min": 0,
+            "med": 0
+          },
+          "type": "trend"
+        },
+        "http_req_tls_handshaking": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "min": 0,
+            "med": 0,
+            "max": 3.1397,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 1.4442620000000026,
+            "avg": 0.05708545454545454
+          }
+        },
+        "data_sent": {
+          "type": "counter",
+          "contains": "data",
+          "values": {
+            "count": 43153,
+            "rate": 698.9944141729918
+          }
+        },
+        "endpoint_generate_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 4215.3861291818175,
+            "min": 4149.016406,
+            "med": 4185.011087,
+            "max": 4531.014699,
+            "p(90)": 4235.483528,
+            "p(95)": 4383.2491135,
+            "p(99)": 4501.4615819
+          }
+        },
+        "endpoint_order_create_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "min": 35.419802,
+            "med": 44.995909,
+            "max": 420.189794,
+            "p(90)": 74.911529,
+            "p(95)": 247.55066150000002,
+            "p(99)": 385.6619675000002,
+            "avg": 83.90626772727272
+          }
+        }
+      },
+      "runtime": [
+        {
+          "service": "api-gateway",
+          "nodeEnv": "test",
+          "rateLimitProfile": "load",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:6581fc295a25902f1df8694904f9a1f3a5e9b7e872c99541297bc1c63ba8b1c4",
+          "health": "healthy"
+        },
+        {
+          "service": "users-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:994eeb5d6c9f652d94b7024271d0eb28cb65ab9a21ce8a3012bc62e92a9d4230",
+          "health": "healthy"
+        },
+        {
+          "service": "menu-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:38159e91143850a683c66b084db2ec60a099a9456552562290818f2ee7749ee2",
+          "health": "healthy"
+        },
+        {
+          "service": "recommendations-service",
+          "nodeEnv": "test",
+          "rateLimitProfile": "load",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 1073741824,
+          "nanoCpus": 2000000000,
+          "imageId": "sha256:c95cc4796eb7ff8f1db32c04c1164dc307a90bbb6a6a4c2f065a1b0442533309",
+          "health": "healthy"
+        },
+        {
+          "service": "orders-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:3cc2f425feb028e1fde47ca38027e499dccb9440efbf6102ed74528702a4c435",
+          "health": "healthy"
+        },
+        {
+          "service": "payments-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:82d3de754a3ce49b594b991487d67d10b8bfe6d4c3b1a5608b1283765c46a4fb",
+          "health": "healthy"
+        },
+        {
+          "service": "notifications-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:ccd5919c87e5f2b43e793f381b9e7f282fb7ee0aee67590b72650de1552f29ee",
+          "health": "healthy"
+        },
+        {
+          "service": "delivery-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:6e4a00ce23d37c4a05226551405732cafe032721df8dfa128450e413830f4c4f",
+          "health": "healthy"
+        }
+      ],
+      "cleanupComplete": true
+    },
+    {
+      "name": "maximum-fixture-check",
+      "metadata": {
+        "scenario": "spike",
+        "verificationOnly": true,
+        "cacheInitialState": "cold",
+        "cacheScope": "Redis recommendation pool; DB/OS caches are not flushed",
+        "seededRegistrationsProcessedBeforeMeasurement": 1001,
+        "users": 1000,
+        "auxiliarySeedUsers": 1,
+        "deterministicFixtureVersion": "nutriplan-load-v1",
+        "durationMs": 6328,
+        "exitCode": 0,
+        "externalAttempts": 0,
+        "networkAudit": [
+          {
+            "service": "api-gateway",
+            "observedProcesses": 41,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "users-service",
+            "observedProcesses": 40,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "menu-service",
+            "observedProcesses": 42,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "recommendations-service",
+            "observedProcesses": 39,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "orders-service",
+            "observedProcesses": 39,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "payments-service",
+            "observedProcesses": 37,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "notifications-service",
+            "observedProcesses": 35,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "delivery-service",
+            "observedProcesses": 30,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          }
+        ],
+        "hardware": {
+          "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+          "logicalCpus": 12,
+          "memoryBytes": 16616525824,
+          "kernel": "6.18.58.1-microsoft-standard-WSL2"
+        },
+        "catalog": {
+          "meals": 180,
+          "ingredients": 226,
+          "sha256": "0dea65feaf1751ff03fbbba4188b2f70820d31f5aa4aca87ff3bbe5b1c3fa4aa",
+          "normalizedInputSha256": "fe84f9be42ca364078b3321eadf5cabfc7b6e2c089950698009f89435c3515b2"
+        },
+        "targets": {
+          "calories": 2752,
+          "proteinG": 172,
+          "fatG": 92,
+          "carbsG": 309,
+          "weeklyBudgetPln": 90000
+        },
+        "rates": {
+          "profile": "load",
+          "globalAndGenerationMax": 1000000,
+          "standardGlobalMax": 100,
+          "standardGenerationMax": 10,
+          "productionRejectsProfile": true
+        },
+        "jwtLifetimeSeconds": 900,
+        "preparedSessionsForLoad": true,
+        "solver": {
+          "implementation": "worker_threads per request, no extra load-test optimizer shortcut",
+          "maxConcurrentRequests": 2
+        },
+        "providers": {
+          "stripe": "private HTTPS fixture",
+          "groq": "disabled; not in workload",
+          "ors": "existing mock",
+          "email": "noop"
+        },
+        "summaryFile": "summary.json"
+      },
+      "metrics": {
+        "endpoint_me_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "med": 8.675493,
+            "max": 8.675493,
+            "p(90)": 8.675493,
+            "p(95)": 8.675493,
+            "p(99)": 8.675493,
+            "avg": 8.675493,
+            "min": 8.675493
+          }
+        },
+        "endpoint_address_create_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "med": 12.31969,
+            "max": 12.31969,
+            "p(90)": 12.31969,
+            "p(95)": 12.31969,
+            "p(99)": 12.31969,
+            "avg": 12.31969,
+            "min": 12.31969
+          }
+        },
+        "business_failures": {
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 0,
+            "rate": 0
+          },
+          "thresholds": {
+            "count==0": {
+              "ok": true
+            }
+          }
+        },
+        "data_sent": {
+          "type": "counter",
+          "contains": "data",
+          "values": {
+            "count": 10068,
+            "rate": 1761.139686850325
+          }
+        },
+        "iterations": {
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 3,
+            "rate": 0.5247734466180944
+          }
+        },
+        "http_reqs": {
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 9,
+            "rate": 1.5743203398542833
+          }
+        },
+        "endpoint_profile_write_ms": {
+          "contains": "time",
+          "values": {
+            "min": 14.315389,
+            "med": 14.315389,
+            "max": 14.315389,
+            "p(90)": 14.315389,
+            "p(95)": 14.315389,
+            "p(99)": 14.315389,
+            "avg": 14.315389
+          },
+          "type": "trend"
+        },
+        "vus_max": {
+          "type": "gauge",
+          "contains": "default",
+          "values": {
+            "value": 3,
+            "min": 3,
+            "max": 3
+          }
+        },
+        "data_received": {
+          "type": "counter",
+          "contains": "data",
+          "values": {
+            "count": 82974,
+            "rate": 14514.183986563257
+          }
+        },
+        "http_req_failed": {
+          "type": "rate",
+          "contains": "default",
+          "values": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 9
+          },
+          "thresholds": {
+            "rate<0.01": {
+              "ok": true
+            }
+          }
+        },
+        "http_req_waiting": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 1073.9168842222223,
+            "min": 8.504793,
+            "med": 14.207989,
+            "max": 4711.142329,
+            "p(90)": 4702.9272082,
+            "p(95)": 4707.0347686000005,
+            "p(99)": 4710.320816920001
+          }
+        },
+        "http_req_receiving": {
+          "values": {
+            "p(90)": 0.15711999999999998,
+            "p(95)": 0.16215999999999997,
+            "p(99)": 0.16619199999999998,
+            "avg": 0.11896655555555556,
+            "min": 0.069,
+            "med": 0.1187,
+            "max": 0.1672
+          },
+          "type": "trend",
+          "contains": "time"
+        },
+        "endpoint_address_delete_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "med": 12.68699,
+            "max": 12.68699,
+            "p(90)": 12.68699,
+            "p(95)": 12.68699,
+            "p(99)": 12.68699,
+            "avg": 12.68699,
+            "min": 12.68699
+          }
+        },
+        "vus": {
+          "type": "gauge",
+          "contains": "default",
+          "values": {
+            "value": 2,
+            "min": 2,
+            "max": 3
+          }
+        },
+        "checks": {
+          "type": "rate",
+          "contains": "default",
+          "values": {
+            "fails": 0,
+            "rate": 1,
+            "passes": 11
+          },
+          "thresholds": {
+            "rate>0.99": {
+              "ok": true
+            }
+          }
+        },
+        "iteration_duration": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "med": 5708.389363,
+            "max": 5715.611267,
+            "p(90)": 5714.166886200001,
+            "p(95)": 5714.8890766,
+            "p(99)": 5715.46682892,
+            "avg": 4228.397499,
+            "min": 1261.191867
+          }
+        },
+        "endpoint_generate_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 4706.1634285,
+            "min": 4701.006028,
+            "med": 4706.1634285,
+            "max": 4711.320829,
+            "p(90)": 4710.2893489,
+            "p(95)": 4710.80508895,
+            "p(99)": 4711.21768099
+          }
+        },
+        "http_req_tls_handshaking": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 1.1167434444444444,
+            "min": 0,
+            "med": 0,
+            "max": 4.178696,
+            "p(90)": 3.5170968000000005,
+            "p(95)": 3.8478963999999998,
+            "p(99)": 4.11253608
+          }
+        },
+        "endpoint_meals_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(90)": 109.283515,
+            "p(95)": 109.283515,
+            "p(99)": 109.283515,
+            "avg": 109.283515,
+            "min": 109.283515,
+            "med": 109.283515,
+            "max": 109.283515
+          }
+        },
+        "http_req_duration": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(95)": 4707.1949086,
+            "p(99)": 4710.49564492,
+            "avg": 1074.0733063333334,
+            "min": 8.675493,
+            "med": 14.315389,
+            "max": 4711.320829,
+            "p(90)": 4703.0689882
+          }
+        },
+        "http_req_blocked": {
+          "contains": "time",
+          "values": {
+            "min": 0.0039,
+            "med": 0.0055,
+            "max": 5.610595,
+            "p(90)": 4.379156600000001,
+            "p(95)": 4.9948758,
+            "p(99)": 5.48745116,
+            "avg": 1.388876666666667
+          },
+          "type": "trend"
+        },
+        "http_req_connecting": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "min": 0,
+            "med": 0,
+            "max": 1.164899,
+            "p(90)": 0.7796998,
+            "p(95)": 0.9722993999999998,
+            "p(99)": 1.12637908,
+            "avg": 0.23075544444444443
+          }
+        },
+        "http_req_sending": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(90)": 0.05314,
+            "p(95)": 0.05542,
+            "p(99)": 0.057244,
+            "avg": 0.03745555555555555,
+            "min": 0.0248,
+            "med": 0.0303,
+            "max": 0.0577
+          }
+        },
+        "endpoint_profile_read_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 9.647392,
+            "min": 9.647392,
+            "med": 9.647392,
+            "max": 9.647392,
+            "p(90)": 9.647392,
+            "p(95)": 9.647392,
+            "p(99)": 9.647392
+          }
+        },
+        "endpoint_orders_read_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 87.404431,
+            "min": 87.404431,
+            "med": 87.404431,
+            "max": 87.404431,
+            "p(90)": 87.404431,
+            "p(95)": 87.404431,
+            "p(99)": 87.404431
+          }
+        },
+        "http_req_duration{expected_response:true}": {
+          "values": {
+            "med": 14.315389,
+            "max": 4711.320829,
+            "p(90)": 4703.0689882,
+            "p(95)": 4707.1949086,
+            "p(99)": 4710.49564492,
+            "avg": 1074.0733063333334,
+            "min": 8.675493
+          },
+          "type": "trend",
+          "contains": "time"
+        }
+      },
+      "runtime": [
+        {
+          "service": "api-gateway",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:6581fc295a25902f1df8694904f9a1f3a5e9b7e872c99541297bc1c63ba8b1c4",
+          "health": "healthy"
+        },
+        {
+          "service": "users-service",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:994eeb5d6c9f652d94b7024271d0eb28cb65ab9a21ce8a3012bc62e92a9d4230",
+          "health": "healthy"
+        },
+        {
+          "service": "menu-service",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:38159e91143850a683c66b084db2ec60a099a9456552562290818f2ee7749ee2",
+          "health": "healthy"
+        },
+        {
+          "service": "recommendations-service",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 1073741824,
+          "nanoCpus": 2000000000,
+          "imageId": "sha256:c95cc4796eb7ff8f1db32c04c1164dc307a90bbb6a6a4c2f065a1b0442533309",
+          "health": "healthy"
+        },
+        {
+          "service": "orders-service",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:3cc2f425feb028e1fde47ca38027e499dccb9440efbf6102ed74528702a4c435",
+          "health": "healthy"
+        },
+        {
+          "service": "payments-service",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:82d3de754a3ce49b594b991487d67d10b8bfe6d4c3b1a5608b1283765c46a4fb",
+          "health": "healthy"
+        },
+        {
+          "service": "notifications-service",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:ccd5919c87e5f2b43e793f381b9e7f282fb7ee0aee67590b72650de1552f29ee",
+          "health": "healthy"
+        },
+        {
+          "service": "delivery-service",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:6e4a00ce23d37c4a05226551405732cafe032721df8dfa128450e413830f4c4f",
+          "health": "healthy"
+        }
+      ],
+      "cleanupComplete": true
+    },
+    {
+      "name": "warm-cache-check",
+      "metadata": {
+        "scenario": "generate",
+        "verificationOnly": true,
+        "vus": 2,
+        "cacheInitialState": "warm",
+        "cacheScope": "Redis recommendation pool; DB/OS caches are not flushed",
+        "cacheEventsDuringMeasurement": {
+          "pool_cache_miss": 0,
+          "pool_cache_hit": 2
+        },
+        "seededRegistrationsProcessedBeforeMeasurement": 4,
+        "cacheInvalidationsSettledBeforeMeasurement": [
+          {
+            "stream": "events:menu.updated",
+            "pending": 0,
+            "lag": 0
+          },
+          {
+            "stream": "events:user.profile.updated",
+            "pending": 0,
+            "lag": 0
+          }
+        ],
+        "users": 3,
+        "auxiliarySeedUsers": 1,
+        "deterministicFixtureVersion": "nutriplan-load-v1",
+        "durationMs": 6480,
+        "exitCode": 0,
+        "externalAttempts": 0,
+        "networkAudit": [
+          {
+            "service": "api-gateway",
+            "observedProcesses": 67,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "users-service",
+            "observedProcesses": 43,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "menu-service",
+            "observedProcesses": 44,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "recommendations-service",
+            "observedProcesses": 41,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "orders-service",
+            "observedProcesses": 40,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "payments-service",
+            "observedProcesses": 38,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "notifications-service",
+            "observedProcesses": 34,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          },
+          {
+            "service": "delivery-service",
+            "observedProcesses": 31,
+            "externalAttempts": 0,
+            "mockAttempts": 0
+          }
+        ],
+        "hardware": {
+          "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+          "logicalCpus": 12,
+          "memoryBytes": 16616525824,
+          "kernel": "6.18.58.1-microsoft-standard-WSL2"
+        },
+        "catalog": {
+          "meals": 180,
+          "ingredients": 226,
+          "menuVersion": 383,
+          "sha256": "0dea65feaf1751ff03fbbba4188b2f70820d31f5aa4aca87ff3bbe5b1c3fa4aa",
+          "normalizedInputSha256": "fe84f9be42ca364078b3321eadf5cabfc7b6e2c089950698009f89435c3515b2"
+        },
+        "targets": {
+          "calories": 2752,
+          "proteinG": 172,
+          "fatG": 92,
+          "carbsG": 309,
+          "weeklyBudgetPln": 90000
+        },
+        "rates": {
+          "profile": "load",
+          "globalAndGenerationMax": 1000000,
+          "standardGlobalMax": 100,
+          "standardGenerationMax": 10,
+          "globalWindowSeconds": 900,
+          "generationWindowSeconds": 3600,
+          "productionRejectsProfile": true
+        },
+        "jwtLifetimeSeconds": 900,
+        "preparedSessionsForLoad": true,
+        "databaseConnections": [
+          {
+            "datname": "delivery",
+            "connections": 1
+          },
+          {
+            "datname": "menu",
+            "connections": 3
+          },
+          {
+            "datname": "notifications",
+            "connections": 1
+          },
+          {
+            "datname": "orders",
+            "connections": 1
+          },
+          {
+            "datname": "payments",
+            "connections": 1
+          },
+          {
+            "datname": "recommendations",
+            "connections": 2
+          },
+          {
+            "datname": "users",
+            "connections": 3
+          }
+        ],
+        "postgresMaxConnections": 100,
+        "generatorDeclaredLimits": {
+          "cpu": 2,
+          "memoryBytes": 2147483648
+        },
+        "solver": {
+          "implementation": "worker_threads per request, no extra load-test optimizer shortcut",
+          "maxConcurrentRequests": 2
+        },
+        "providers": {
+          "stripe": "private HTTPS fixture",
+          "groq": "disabled; not in workload",
+          "ors": "existing mock",
+          "email": "noop"
+        },
+        "summaryFile": "summary.json"
+      },
+      "metrics": {
+        "iteration_duration": {
+          "values": {
+            "avg": 3982.6701806666665,
+            "min": 1224.034358,
+            "med": 5361.352342,
+            "max": 5362.623842,
+            "p(90)": 5362.369542,
+            "p(95)": 5362.496692,
+            "p(99)": 5362.598412
+          },
+          "type": "trend",
+          "contains": "time"
+        },
+        "iterations": {
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 3,
+            "rate": 0.5594065055890913
+          }
+        },
+        "endpoint_address_delete_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(95)": 15.429701,
+            "p(99)": 15.429701,
+            "avg": 15.429701,
+            "min": 15.429701,
+            "med": 15.429701,
+            "max": 15.429701,
+            "p(90)": 15.429701
+          }
+        },
+        "http_reqs": {
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "count": 9,
+            "rate": 1.678219516767274
+          }
+        },
+        "endpoint_generate_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 4356.032526,
+            "min": 4354.973326,
+            "med": 4356.032526,
+            "max": 4357.091726,
+            "p(90)": 4356.879886,
+            "p(95)": 4356.985806,
+            "p(99)": 4357.0705419999995
+          }
+        },
+        "http_req_blocked": {
+          "contains": "time",
+          "values": {
+            "med": 0.0051,
+            "max": 6.6993,
+            "p(90)": 5.11434,
+            "p(95)": 5.90682,
+            "p(99)": 6.540804,
+            "avg": 1.5946666666666667,
+            "min": 0.0044
+          },
+          "type": "trend"
+        },
+        "business_failures": {
+          "thresholds": {
+            "count==0": {
+              "ok": true
+            }
+          },
+          "type": "counter",
+          "contains": "default",
+          "values": {
+            "rate": 0,
+            "count": 0
+          }
+        },
+        "http_req_duration{expected_response:true}": {
+          "contains": "time",
+          "values": {
+            "max": 4357.091726,
+            "p(90)": 4355.397006,
+            "p(95)": 4356.244366,
+            "p(99)": 4356.922254,
+            "avg": 991.9917846666665,
+            "min": 12.1815,
+            "med": 25.979701
+          },
+          "type": "trend"
+        },
+        "data_sent": {
+          "type": "counter",
+          "contains": "data",
+          "values": {
+            "count": 10068,
+            "rate": 1877.3682327569907
+          }
+        },
+        "checks": {
+          "type": "rate",
+          "contains": "default",
+          "values": {
+            "rate": 1,
+            "passes": 11,
+            "fails": 0
+          },
+          "thresholds": {
+            "rate>0.99": {
+              "ok": true
+            }
+          }
+        },
+        "http_req_failed": {
+          "type": "rate",
+          "contains": "default",
+          "values": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 9
+          },
+          "thresholds": {
+            "rate<0.01": {
+              "ok": true
+            }
+          }
+        },
+        "http_req_waiting": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(95)": 4355.959466,
+            "p(99)": 4356.586314,
+            "avg": 991.7881513333333,
+            "min": 11.9919,
+            "med": 25.842401,
+            "max": 4356.743026,
+            "p(90)": 4355.1759059999995
+          }
+        },
+        "endpoint_orders_read_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(95)": 91.781904,
+            "p(99)": 91.781904,
+            "avg": 91.781904,
+            "min": 91.781904,
+            "med": 91.781904,
+            "max": 91.781904,
+            "p(90)": 91.781904
+          }
+        },
+        "http_req_connecting": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "min": 0,
+            "med": 0,
+            "max": 1.1604,
+            "p(90)": 0.7217600000000001,
+            "p(95)": 0.9410799999999999,
+            "p(99)": 1.116536,
+            "avg": 0.2052
+          }
+        },
+        "endpoint_profile_write_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 25.979701,
+            "min": 25.979701,
+            "med": 25.979701,
+            "max": 25.979701,
+            "p(90)": 25.979701,
+            "p(95)": 25.979701,
+            "p(99)": 25.979701
+          }
+        },
+        "http_req_receiving": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "avg": 0.1571,
+            "min": 0.0764,
+            "med": 0.1541,
+            "max": 0.2764,
+            "p(90)": 0.24512,
+            "p(95)": 0.26076,
+            "p(99)": 0.27327199999999996
+          }
+        },
+        "endpoint_address_create_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "min": 17.013501,
+            "med": 17.013501,
+            "max": 17.013501,
+            "p(90)": 17.013501,
+            "p(95)": 17.013501,
+            "p(99)": 17.013501,
+            "avg": 17.013501
+          }
+        },
+        "http_req_sending": {
+          "contains": "time",
+          "values": {
+            "max": 0.0769,
+            "p(90)": 0.07322000000000001,
+            "p(95)": 0.07506,
+            "p(99)": 0.076532,
+            "avg": 0.04653333333333333,
+            "min": 0.0288,
+            "med": 0.0355
+          },
+          "type": "trend"
+        },
+        "endpoint_meals_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "med": 40.037702,
+            "max": 40.037702,
+            "p(90)": 40.037702,
+            "p(95)": 40.037702,
+            "p(99)": 40.037702,
+            "avg": 40.037702,
+            "min": 40.037702
+          }
+        },
+        "data_received": {
+          "type": "counter",
+          "contains": "data",
+          "values": {
+            "count": 82974,
+            "rate": 15472.06513158309
+          }
+        },
+        "http_req_duration": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "max": 4357.091726,
+            "p(90)": 4355.397006,
+            "p(95)": 4356.244366,
+            "p(99)": 4356.922254,
+            "avg": 991.9917846666665,
+            "min": 12.1815,
+            "med": 25.979701
+          }
+        },
+        "endpoint_me_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(99)": 13.437001,
+            "avg": 13.437001,
+            "min": 13.437001,
+            "med": 13.437001,
+            "max": 13.437001,
+            "p(90)": 13.437001,
+            "p(95)": 13.437001
+          }
+        },
+        "endpoint_profile_read_ms": {
+          "type": "trend",
+          "contains": "time",
+          "values": {
+            "p(95)": 12.1815,
+            "p(99)": 12.1815,
+            "avg": 12.1815,
+            "min": 12.1815,
+            "med": 12.1815,
+            "max": 12.1815,
+            "p(90)": 12.1815
+          }
+        },
+        "http_req_tls_handshaking": {
+          "values": {
+            "avg": 1.326111111111111,
+            "min": 0,
+            "med": 0,
+            "max": 5.1209,
+            "p(90)": 4.249140000000001,
+            "p(95)": 4.68502,
+            "p(99)": 5.033723999999999
+          },
+          "type": "trend",
+          "contains": "time"
+        },
+        "vus_max": {
+          "type": "gauge",
+          "contains": "default",
+          "values": {
+            "min": 3,
+            "max": 3,
+            "value": 3
+          }
+        },
+        "vus": {
+          "contains": "default",
+          "values": {
+            "value": 2,
+            "min": 2,
+            "max": 3
+          },
+          "type": "gauge"
+        }
+      },
+      "runtime": [
+        {
+          "service": "api-gateway",
+          "nodeEnv": "test",
+          "rateLimitProfile": "load",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:6581fc295a25902f1df8694904f9a1f3a5e9b7e872c99541297bc1c63ba8b1c4",
+          "health": "healthy"
+        },
+        {
+          "service": "users-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:994eeb5d6c9f652d94b7024271d0eb28cb65ab9a21ce8a3012bc62e92a9d4230",
+          "health": "healthy"
+        },
+        {
+          "service": "menu-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:38159e91143850a683c66b084db2ec60a099a9456552562290818f2ee7749ee2",
+          "health": "healthy"
+        },
+        {
+          "service": "recommendations-service",
+          "nodeEnv": "test",
+          "rateLimitProfile": "load",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 1073741824,
+          "nanoCpus": 2000000000,
+          "imageId": "sha256:c95cc4796eb7ff8f1db32c04c1164dc307a90bbb6a6a4c2f065a1b0442533309",
+          "health": "healthy"
+        },
+        {
+          "service": "orders-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:3cc2f425feb028e1fde47ca38027e499dccb9440efbf6102ed74528702a4c435",
+          "health": "healthy"
+        },
+        {
+          "service": "payments-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:82d3de754a3ce49b594b991487d67d10b8bfe6d4c3b1a5608b1283765c46a4fb",
+          "health": "healthy"
+        },
+        {
+          "service": "notifications-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:ccd5919c87e5f2b43e793f381b9e7f282fb7ee0aee67590b72650de1552f29ee",
+          "health": "healthy"
+        },
+        {
+          "service": "delivery-service",
+          "nodeEnv": "production",
+          "user": "node",
+          "nodeVersion": "v24.22.3",
+          "pinnedBaseVerified": true,
+          "readonlyVerified": true,
+          "capDrop": ["ALL"],
+          "securityOpt": ["no-new-privileges:true"],
+          "memory": 536870912,
+          "nanoCpus": 1000000000,
+          "imageId": "sha256:6e4a00ce23d37c4a05226551405732cafe032721df8dfa128450e413830f4c4f",
+          "health": "healthy"
+        }
+      ],
+      "cleanupComplete": true
+    }
+  ]
+}

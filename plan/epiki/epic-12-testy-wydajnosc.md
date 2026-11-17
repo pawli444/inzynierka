@@ -145,21 +145,34 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Etykiety:** `testing` `P0` · **Estymata:** 8 h · **Zależności:** I-122
 
 **Zadania:**
-- [ ] `load-tests/smoke.ts` — 1 VU, 1 min (uruchamiany w CI)
-- [ ] `load-tests/load.ts` — CRUD do 100 VU, plateau 10 min; osobne `generate.ts` dla 1, potem 2/4 równoległych generacji
-- [ ] `load-tests/stress.ts` — ramp do 500 VU stopniami
-- [ ] `load-tests/spike.ts` — 10 → 1000 VU w 30 s
-- [ ] Realistyczny scenariusz użytkownika: logowanie → menu → plan → zamówienie
-- [ ] **Osobne tagowanie endpointów tanich i drogich** (progi nie mogą być uśrednione)
-- [ ] Progi oddzielne: CRUD p95<500 ms przy 100 VU; generacja cel p95<3 s przy 1 VU, bez ogólnego progu CRUD na solver
-- [ ] **Wszystkie zewnętrzne API w trybie mock** (`STRIPE_MOCK`, `GROQ_MOCK`, `ORS_MOCK`)
-- [ ] Skrypt przygotowujący dane testowe (pula użytkowników)
-- [ ] Sprzęt, limity kontenerów, cache cold/warm, RPS, liczba workerów i izolowany profil limitów opisane w raporcie
+- [x] `load-tests/smoke.ts` — 1 VU, 1 min (lokalnie; CI wyłączone na polecenie użytkownika)
+- [x] `load-tests/load.ts` — CRUD do 100 VU, plateau 10 min; osobne `generate.ts` dla 1, potem 2/4 równoległych generacji
+- [x] `load-tests/stress.ts` — ramp do 500 VU stopniami
+- [x] `load-tests/spike.ts` — 10 → 1000 VU w 30 s
+- [x] Realistyczny scenariusz użytkownika: logowanie → menu → plan → zamówienie
+- [x] **Osobne tagowanie endpointów tanich i drogich** (progi nie mogą być uśrednione)
+- [x] Progi oddzielne: CRUD p95<500 ms przy 100 VU; generacja cel p95<3 s przy 1 VU, bez ogólnego progu CRUD na solver
+- [x] Izolacja integracji: lokalny Stripe HTTPS dla SDK, `ORS_MOCK`, e-mail `noop`, Groq wyłączony; obie sieci Docker internal i liczniki prób HTTP
+- [x] Skrypt przygotowujący dane testowe (pula użytkowników)
+- [x] Sprzęt, limity kontenerów, cache cold/warm, RPS, liczba workerów i izolowany profil limitów opisane w raporcie
 
 **Kryteria akceptacji:**
-- [ ] Testy nie wywołują żadnego zewnętrznego API (weryfikacja licznikiem)
-- [ ] Smoke test w CI przechodzi
-- [ ] Wyniki eksportowane do JSON i wykresów
+- [x] Testy nie wywołują żadnego zewnętrznego API (weryfikacja licznikiem)
+- [x] Lokalny smoke przechodzi; CI pozostaje wyłączone zgodnie z decyzją użytkownika
+- [x] Wyniki eksportowane do JSON i wykresów
+
+> Ukończono 2026-11-17. K6 2.4.0, pięć profili i warianty generacji 1/2/4,
+> osobne tagi i progi CRUD/solver/auth. Pełny minutowy smoke: 11 iteracji,
+> 55 żądań, 77/77 sprawdzeń, 0% błędów i zero prób zewnętrznych API.
+> Sprawdzono zasiew 1000 kont oraz kontrakty CRUD i dwóch generacji na trzech VU;
+> nie jest to wykonanie spike 1000 VU. Warm cache ma dwa rzeczywiste trafienia,
+> zero chybień po opróżnieniu kolejek unieważniania. Dane mają deterministyczne
+> identyfikatory i taki sam hash w niezależnych środowiskach. Przeszło 235 testów
+> dwóch usług, TS i lint; prawdziwe obrazy odrzucają profil load w produkcji.
+> Zapisano JSON, wykres i limity zasobów; środowiska oraz cache posprzątane.
+> Generacja w smoke ma p95 4,38 s, więc cel 3 s nie jest zaliczony. Pełne pomiary
+> i porównanie przed/po są w I-125, którego statusu nie zmieniono.
+> [Instrukcja](../../load-tests/README.md), [wyniki](../../testing/load-I124.md).
 
 ---
 

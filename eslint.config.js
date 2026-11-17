@@ -29,6 +29,7 @@ export default [
       'dist/**',
       '**/dist/**',
       'testing/e2e-results/**',
+      'testing/load-results/**',
     ],
   },
   js.configs.recommended,

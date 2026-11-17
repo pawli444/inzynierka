@@ -12,3 +12,4 @@ benchmarks/tuning/runs/
 
 security/zap/reports/
 testing/e2e-results/
+testing/load-results/

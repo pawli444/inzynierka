@@ -122,3 +122,5 @@ Pełne polecenia testowe sprawdzają też świadków każdego publicznego endpoi
 bez oceny całego API: `node --import tsx scripts/test.ts --integration --selectProjects users-service`.
 
 Testy przeglądarkowe uruchamiane osobno: [I-123 — Playwright](e2e-I123.md).
+
+Obciążenie API: [I-124 — profile k6 i izolowane środowisko](../load-tests/README.md).

@@ -18,6 +18,7 @@ import {
 } from '@nutriplan/common';
 import type { GatewayConfig } from './config/env.ts';
 import { trustedProxy } from './trusted-proxy.ts';
+import { validateLoadTestConfig } from './config/load-test.ts';
 
 const routes = [
   { prefix: '/api/v1/admin/users', service: 'users' },
@@ -109,6 +110,7 @@ export function createGatewayApp({
   fetchImpl?: typeof fetch;
   rateLimiterFactory?: typeof createRedisRateLimiter;
 }): Express {
+  const limitProfile = validateLoadTestConfig(config);
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustedProxy(config.trustedProxyIps));
@@ -170,7 +172,7 @@ export function createGatewayApp({
   const globalRateLimiter = rateLimiterFactory({
     redis,
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: limitProfile === 'load' ? 1000000 : 100,
     keyPrefix: 'gateway',
     fallbackToMemory: true,
   });

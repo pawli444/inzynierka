@@ -1,0 +1,664 @@
+{
+  "tool": "k6 2.4.0",
+  "mode": "inspect --execution-requirements; network=none, no HTTP requests",
+  "results": [
+    {
+      "scenario": "smoke",
+      "configuration": {
+        "paused": null,
+        "vus": 1,
+        "duration": "1m0s",
+        "iterations": null,
+        "stages": null,
+        "scenarios": {
+          "default": {
+            "executor": "constant-vus",
+            "startTime": null,
+            "gracefulStop": null,
+            "env": null,
+            "exec": null,
+            "tags": null,
+            "vus": 1,
+            "duration": "1m0s"
+          }
+        },
+        "executionSegment": null,
+        "executionSegmentSequence": null,
+        "noSetup": null,
+        "setupTimeout": null,
+        "noTeardown": null,
+        "teardownTimeout": null,
+        "handleSummaryTimeout": null,
+        "rps": null,
+        "dns": {
+          "ttl": null,
+          "select": null,
+          "policy": null
+        },
+        "maxRedirects": null,
+        "userAgent": null,
+        "batch": null,
+        "batchPerHost": null,
+        "httpDebug": null,
+        "httpDebugRedact": null,
+        "insecureSkipTLSVerify": true,
+        "tlsCipherSuites": null,
+        "tlsVersion": null,
+        "tlsAuth": null,
+        "tlsAIAFetch": null,
+        "throw": null,
+        "thresholds": {
+          "business_failures": ["count==0"],
+          "checks": ["rate>0.99"],
+          "http_req_duration{workload:crud}": ["p(95)<500", "p(99)<1000"],
+          "http_req_failed": ["rate<0.01"]
+        },
+        "blacklistIPs": null,
+        "blockHostnames": null,
+        "hosts": null,
+        "noConnectionReuse": null,
+        "noVUConnectionReuse": null,
+        "minIterationDuration": null,
+        "ext": null,
+        "summaryTrendStats": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+        "summaryTimeUnit": null,
+        "systemTags": [
+          "check",
+          "error_code",
+          "expected_response",
+          "method",
+          "name",
+          "scenario",
+          "status"
+        ],
+        "tags": null,
+        "metricSamplesBufferSize": null,
+        "noCookiesReset": null,
+        "discardResponseBodies": true,
+        "features": null,
+        "totalDuration": "1m30s",
+        "maxVUs": 1
+      }
+    },
+    {
+      "scenario": "load",
+      "configuration": {
+        "paused": null,
+        "vus": null,
+        "duration": null,
+        "iterations": null,
+        "stages": [
+          {
+            "duration": "2m0s",
+            "target": 100
+          },
+          {
+            "duration": "10m0s",
+            "target": 100
+          },
+          {
+            "duration": "2m0s",
+            "target": 0
+          }
+        ],
+        "scenarios": {
+          "default": {
+            "executor": "ramping-vus",
+            "startTime": null,
+            "gracefulStop": null,
+            "env": null,
+            "exec": null,
+            "tags": null,
+            "startVUs": null,
+            "stages": [
+              {
+                "duration": "2m0s",
+                "target": 100
+              },
+              {
+                "duration": "10m0s",
+                "target": 100
+              },
+              {
+                "duration": "2m0s",
+                "target": 0
+              }
+            ],
+            "gracefulRampDown": null
+          }
+        },
+        "executionSegment": null,
+        "executionSegmentSequence": null,
+        "noSetup": null,
+        "setupTimeout": null,
+        "noTeardown": null,
+        "teardownTimeout": null,
+        "handleSummaryTimeout": null,
+        "rps": null,
+        "dns": {
+          "ttl": null,
+          "select": null,
+          "policy": null
+        },
+        "maxRedirects": null,
+        "userAgent": null,
+        "batch": null,
+        "batchPerHost": null,
+        "httpDebug": null,
+        "httpDebugRedact": null,
+        "insecureSkipTLSVerify": true,
+        "tlsCipherSuites": null,
+        "tlsVersion": null,
+        "tlsAuth": null,
+        "tlsAIAFetch": null,
+        "throw": null,
+        "thresholds": {
+          "business_failures": ["count==0"],
+          "checks": ["rate>0.99"],
+          "http_req_duration{workload:crud}": ["p(95)<500", "p(99)<1000"],
+          "http_req_failed": ["rate<0.01"]
+        },
+        "blacklistIPs": null,
+        "blockHostnames": null,
+        "hosts": null,
+        "noConnectionReuse": null,
+        "noVUConnectionReuse": null,
+        "minIterationDuration": null,
+        "ext": null,
+        "summaryTrendStats": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+        "summaryTimeUnit": null,
+        "systemTags": [
+          "check",
+          "error_code",
+          "expected_response",
+          "method",
+          "name",
+          "scenario",
+          "status"
+        ],
+        "tags": null,
+        "metricSamplesBufferSize": null,
+        "noCookiesReset": null,
+        "discardResponseBodies": true,
+        "features": null,
+        "totalDuration": "14m30s",
+        "maxVUs": 100
+      }
+    },
+    {
+      "scenario": "generate",
+      "generationVus": 1,
+      "configuration": {
+        "paused": null,
+        "vus": 1,
+        "duration": "3m0s",
+        "iterations": null,
+        "stages": null,
+        "scenarios": {
+          "default": {
+            "executor": "constant-vus",
+            "startTime": null,
+            "gracefulStop": null,
+            "env": null,
+            "exec": null,
+            "tags": null,
+            "vus": 1,
+            "duration": "3m0s"
+          }
+        },
+        "executionSegment": null,
+        "executionSegmentSequence": null,
+        "noSetup": null,
+        "setupTimeout": null,
+        "noTeardown": null,
+        "teardownTimeout": null,
+        "handleSummaryTimeout": null,
+        "rps": null,
+        "dns": {
+          "ttl": null,
+          "select": null,
+          "policy": null
+        },
+        "maxRedirects": null,
+        "userAgent": null,
+        "batch": null,
+        "batchPerHost": null,
+        "httpDebug": null,
+        "httpDebugRedact": null,
+        "insecureSkipTLSVerify": true,
+        "tlsCipherSuites": null,
+        "tlsVersion": null,
+        "tlsAuth": null,
+        "tlsAIAFetch": null,
+        "throw": null,
+        "thresholds": {
+          "business_failures": ["count==0"],
+          "checks": ["rate>0.99"],
+          "http_req_duration{workload:generatePlan}": ["p(95)<3000"],
+          "http_req_failed": ["rate<0.01"]
+        },
+        "blacklistIPs": null,
+        "blockHostnames": null,
+        "hosts": null,
+        "noConnectionReuse": null,
+        "noVUConnectionReuse": null,
+        "minIterationDuration": null,
+        "ext": null,
+        "summaryTrendStats": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+        "summaryTimeUnit": null,
+        "systemTags": [
+          "check",
+          "error_code",
+          "expected_response",
+          "method",
+          "name",
+          "scenario",
+          "status"
+        ],
+        "tags": null,
+        "metricSamplesBufferSize": null,
+        "noCookiesReset": null,
+        "discardResponseBodies": true,
+        "features": null,
+        "totalDuration": "3m30s",
+        "maxVUs": 1
+      }
+    },
+    {
+      "scenario": "generate",
+      "generationVus": 2,
+      "configuration": {
+        "paused": null,
+        "vus": 2,
+        "duration": "3m0s",
+        "iterations": null,
+        "stages": null,
+        "scenarios": {
+          "default": {
+            "executor": "constant-vus",
+            "startTime": null,
+            "gracefulStop": null,
+            "env": null,
+            "exec": null,
+            "tags": null,
+            "vus": 2,
+            "duration": "3m0s"
+          }
+        },
+        "executionSegment": null,
+        "executionSegmentSequence": null,
+        "noSetup": null,
+        "setupTimeout": null,
+        "noTeardown": null,
+        "teardownTimeout": null,
+        "handleSummaryTimeout": null,
+        "rps": null,
+        "dns": {
+          "ttl": null,
+          "select": null,
+          "policy": null
+        },
+        "maxRedirects": null,
+        "userAgent": null,
+        "batch": null,
+        "batchPerHost": null,
+        "httpDebug": null,
+        "httpDebugRedact": null,
+        "insecureSkipTLSVerify": true,
+        "tlsCipherSuites": null,
+        "tlsVersion": null,
+        "tlsAuth": null,
+        "tlsAIAFetch": null,
+        "throw": null,
+        "thresholds": {
+          "business_failures": ["count==0"],
+          "checks": ["rate>0.99"],
+          "http_req_failed": ["rate<0.01"]
+        },
+        "blacklistIPs": null,
+        "blockHostnames": null,
+        "hosts": null,
+        "noConnectionReuse": null,
+        "noVUConnectionReuse": null,
+        "minIterationDuration": null,
+        "ext": null,
+        "summaryTrendStats": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+        "summaryTimeUnit": null,
+        "systemTags": [
+          "check",
+          "error_code",
+          "expected_response",
+          "method",
+          "name",
+          "scenario",
+          "status"
+        ],
+        "tags": null,
+        "metricSamplesBufferSize": null,
+        "noCookiesReset": null,
+        "discardResponseBodies": true,
+        "features": null,
+        "totalDuration": "3m30s",
+        "maxVUs": 2
+      }
+    },
+    {
+      "scenario": "generate",
+      "generationVus": 4,
+      "configuration": {
+        "paused": null,
+        "vus": 4,
+        "duration": "3m0s",
+        "iterations": null,
+        "stages": null,
+        "scenarios": {
+          "default": {
+            "executor": "constant-vus",
+            "startTime": null,
+            "gracefulStop": null,
+            "env": null,
+            "exec": null,
+            "tags": null,
+            "vus": 4,
+            "duration": "3m0s"
+          }
+        },
+        "executionSegment": null,
+        "executionSegmentSequence": null,
+        "noSetup": null,
+        "setupTimeout": null,
+        "noTeardown": null,
+        "teardownTimeout": null,
+        "handleSummaryTimeout": null,
+        "rps": null,
+        "dns": {
+          "ttl": null,
+          "select": null,
+          "policy": null
+        },
+        "maxRedirects": null,
+        "userAgent": null,
+        "batch": null,
+        "batchPerHost": null,
+        "httpDebug": null,
+        "httpDebugRedact": null,
+        "insecureSkipTLSVerify": true,
+        "tlsCipherSuites": null,
+        "tlsVersion": null,
+        "tlsAuth": null,
+        "tlsAIAFetch": null,
+        "throw": null,
+        "thresholds": {
+          "business_failures": ["count==0"],
+          "checks": ["rate>0.99"],
+          "http_req_failed": ["rate<0.01"]
+        },
+        "blacklistIPs": null,
+        "blockHostnames": null,
+        "hosts": null,
+        "noConnectionReuse": null,
+        "noVUConnectionReuse": null,
+        "minIterationDuration": null,
+        "ext": null,
+        "summaryTrendStats": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+        "summaryTimeUnit": null,
+        "systemTags": [
+          "check",
+          "error_code",
+          "expected_response",
+          "method",
+          "name",
+          "scenario",
+          "status"
+        ],
+        "tags": null,
+        "metricSamplesBufferSize": null,
+        "noCookiesReset": null,
+        "discardResponseBodies": true,
+        "features": null,
+        "totalDuration": "3m30s",
+        "maxVUs": 4
+      }
+    },
+    {
+      "scenario": "stress",
+      "configuration": {
+        "paused": null,
+        "vus": null,
+        "duration": null,
+        "iterations": null,
+        "stages": [
+          {
+            "duration": "1m0s",
+            "target": 50
+          },
+          {
+            "duration": "1m0s",
+            "target": 100
+          },
+          {
+            "duration": "1m0s",
+            "target": 200
+          },
+          {
+            "duration": "1m0s",
+            "target": 500
+          },
+          {
+            "duration": "2m0s",
+            "target": 500
+          },
+          {
+            "duration": "1m0s",
+            "target": 0
+          }
+        ],
+        "scenarios": {
+          "default": {
+            "executor": "ramping-vus",
+            "startTime": null,
+            "gracefulStop": null,
+            "env": null,
+            "exec": null,
+            "tags": null,
+            "startVUs": null,
+            "stages": [
+              {
+                "duration": "1m0s",
+                "target": 50
+              },
+              {
+                "duration": "1m0s",
+                "target": 100
+              },
+              {
+                "duration": "1m0s",
+                "target": 200
+              },
+              {
+                "duration": "1m0s",
+                "target": 500
+              },
+              {
+                "duration": "2m0s",
+                "target": 500
+              },
+              {
+                "duration": "1m0s",
+                "target": 0
+              }
+            ],
+            "gracefulRampDown": null
+          }
+        },
+        "executionSegment": null,
+        "executionSegmentSequence": null,
+        "noSetup": null,
+        "setupTimeout": null,
+        "noTeardown": null,
+        "teardownTimeout": null,
+        "handleSummaryTimeout": null,
+        "rps": null,
+        "dns": {
+          "ttl": null,
+          "select": null,
+          "policy": null
+        },
+        "maxRedirects": null,
+        "userAgent": null,
+        "batch": null,
+        "batchPerHost": null,
+        "httpDebug": null,
+        "httpDebugRedact": null,
+        "insecureSkipTLSVerify": true,
+        "tlsCipherSuites": null,
+        "tlsVersion": null,
+        "tlsAuth": null,
+        "tlsAIAFetch": null,
+        "throw": null,
+        "thresholds": {
+          "business_failures": ["count==0"],
+          "checks": ["rate>0.99"],
+          "http_req_failed": ["rate<0.01"]
+        },
+        "blacklistIPs": null,
+        "blockHostnames": null,
+        "hosts": null,
+        "noConnectionReuse": null,
+        "noVUConnectionReuse": null,
+        "minIterationDuration": null,
+        "ext": null,
+        "summaryTrendStats": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+        "summaryTimeUnit": null,
+        "systemTags": [
+          "check",
+          "error_code",
+          "expected_response",
+          "method",
+          "name",
+          "scenario",
+          "status"
+        ],
+        "tags": null,
+        "metricSamplesBufferSize": null,
+        "noCookiesReset": null,
+        "discardResponseBodies": true,
+        "features": null,
+        "totalDuration": "7m30s",
+        "maxVUs": 500
+      }
+    },
+    {
+      "scenario": "spike",
+      "configuration": {
+        "paused": null,
+        "vus": null,
+        "duration": null,
+        "iterations": null,
+        "stages": [
+          {
+            "duration": "30s",
+            "target": 10
+          },
+          {
+            "duration": "30s",
+            "target": 1000
+          },
+          {
+            "duration": "30s",
+            "target": 1000
+          },
+          {
+            "duration": "30s",
+            "target": 0
+          }
+        ],
+        "scenarios": {
+          "default": {
+            "executor": "ramping-vus",
+            "startTime": null,
+            "gracefulStop": null,
+            "env": null,
+            "exec": null,
+            "tags": null,
+            "startVUs": null,
+            "stages": [
+              {
+                "duration": "30s",
+                "target": 10
+              },
+              {
+                "duration": "30s",
+                "target": 1000
+              },
+              {
+                "duration": "30s",
+                "target": 1000
+              },
+              {
+                "duration": "30s",
+                "target": 0
+              }
+            ],
+            "gracefulRampDown": null
+          }
+        },
+        "executionSegment": null,
+        "executionSegmentSequence": null,
+        "noSetup": null,
+        "setupTimeout": null,
+        "noTeardown": null,
+        "teardownTimeout": null,
+        "handleSummaryTimeout": null,
+        "rps": null,
+        "dns": {
+          "ttl": null,
+          "select": null,
+          "policy": null
+        },
+        "maxRedirects": null,
+        "userAgent": null,
+        "batch": null,
+        "batchPerHost": null,
+        "httpDebug": null,
+        "httpDebugRedact": null,
+        "insecureSkipTLSVerify": true,
+        "tlsCipherSuites": null,
+        "tlsVersion": null,
+        "tlsAuth": null,
+        "tlsAIAFetch": null,
+        "throw": null,
+        "thresholds": {
+          "business_failures": ["count==0"],
+          "checks": ["rate>0.99"],
+          "http_req_failed": ["rate<0.01"]
+        },
+        "blacklistIPs": null,
+        "blockHostnames": null,
+        "hosts": null,
+        "noConnectionReuse": null,
+        "noVUConnectionReuse": null,
+        "minIterationDuration": null,
+        "ext": null,
+        "summaryTrendStats": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+        "summaryTimeUnit": null,
+        "systemTags": [
+          "check",
+          "error_code",
+          "expected_response",
+          "method",
+          "name",
+          "scenario",
+          "status"
+        ],
+        "tags": null,
+        "metricSamplesBufferSize": null,
+        "noCookiesReset": null,
+        "discardResponseBodies": true,
+        "features": null,
+        "totalDuration": "2m30s",
+        "maxVUs": 1000
+      }
+    }
+  ]
+}
