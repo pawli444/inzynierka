@@ -1,0 +1,284 @@
+{
+  "date": "2026-11-17",
+  "scope": "Handwritten production modules: libs/common/src, libs/contracts/src, services/*/src; excludes declarations, generated clients and entrypoint/barrel index.ts files.",
+  "total": {
+    "lines": {
+      "total": 4799,
+      "covered": 4312,
+      "skipped": 0,
+      "pct": 89.85
+    },
+    "statements": {
+      "total": 5338,
+      "covered": 4672,
+      "skipped": 0,
+      "pct": 87.52
+    },
+    "functions": {
+      "total": 1069,
+      "covered": 963,
+      "skipped": 0,
+      "pct": 90.08
+    },
+    "branches": {
+      "total": 3896,
+      "covered": 3156,
+      "skipped": 0,
+      "pct": 81
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "optimizers": {
+    "statements": {
+      "total": 548,
+      "covered": 538,
+      "pct": 98.17
+    },
+    "branches": {
+      "total": 341,
+      "covered": 316,
+      "pct": 92.66
+    },
+    "functions": {
+      "total": 110,
+      "covered": 110,
+      "pct": 100.0
+    },
+    "lines": {
+      "total": 495,
+      "covered": 490,
+      "pct": 98.98
+    }
+  },
+  "optimizerFiles": {
+    "genetic-core.ts": {
+      "lines": {
+        "total": 132,
+        "covered": 132,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 28,
+        "covered": 28,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 144,
+        "covered": 144,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 71,
+        "covered": 67,
+        "skipped": 0,
+        "pct": 94.36
+      }
+    },
+    "genetic-worker.ts": {
+      "lines": {
+        "total": 5,
+        "covered": 5,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 5,
+        "covered": 5,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 2,
+        "covered": 2,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "genetic.ts": {
+      "lines": {
+        "total": 33,
+        "covered": 32,
+        "skipped": 0,
+        "pct": 96.96
+      },
+      "functions": {
+        "total": 7,
+        "covered": 7,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 34,
+        "covered": 33,
+        "skipped": 0,
+        "pct": 97.05
+      },
+      "branches": {
+        "total": 31,
+        "covered": 28,
+        "skipped": 0,
+        "pct": 90.32
+      }
+    },
+    "greedy.ts": {
+      "lines": {
+        "total": 48,
+        "covered": 48,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 9,
+        "covered": 9,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 54,
+        "covered": 54,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 29,
+        "covered": 26,
+        "skipped": 0,
+        "pct": 89.65
+      }
+    },
+    "milp-model.ts": {
+      "lines": {
+        "total": 126,
+        "covered": 125,
+        "skipped": 0,
+        "pct": 99.2
+      },
+      "functions": {
+        "total": 44,
+        "covered": 44,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 143,
+        "covered": 142,
+        "skipped": 0,
+        "pct": 99.3
+      },
+      "branches": {
+        "total": 54,
+        "covered": 53,
+        "skipped": 0,
+        "pct": 98.14
+      }
+    },
+    "milp-worker.ts": {
+      "lines": {
+        "total": 33,
+        "covered": 33,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 7,
+        "covered": 7,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 37,
+        "covered": 34,
+        "skipped": 0,
+        "pct": 91.89
+      },
+      "branches": {
+        "total": 22,
+        "covered": 19,
+        "skipped": 0,
+        "pct": 86.36
+      }
+    },
+    "milp.ts": {
+      "lines": {
+        "total": 46,
+        "covered": 46,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 3,
+        "covered": 3,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 46,
+        "covered": 46,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 44,
+        "covered": 44,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "strategy.ts": {
+      "lines": {
+        "total": 72,
+        "covered": 69,
+        "skipped": 0,
+        "pct": 95.83
+      },
+      "functions": {
+        "total": 12,
+        "covered": 12,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 85,
+        "covered": 80,
+        "skipped": 0,
+        "pct": 94.11
+      },
+      "branches": {
+        "total": 88,
+        "covered": 77,
+        "skipped": 0,
+        "pct": 87.5
+      }
+    }
+  },
+  "propertyTests": {
+    "algorithms": ["GREEDY", "MILP", "GENETIC"],
+    "runsPerAlgorithm": 200,
+    "totalInstances": 600,
+    "seed": 1212026,
+    "knownFeasibleInstances": true,
+    "conditionalSkipOnInfeasibility": false
+  },
+  "gateProbe": {
+    "exitCode": 1,
+    "passedTests": 14,
+    "testFailures": 0,
+    "coverageRejected": true,
+    "scope": "Nutrition-only subset deliberately cannot satisfy global or optimizer coverage thresholds"
+  },
+  "ci": "Disabled at user request; thresholds enforced by the local test:coverage command"
+}

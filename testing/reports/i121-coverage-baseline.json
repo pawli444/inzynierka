@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-17T10:22:11.205Z",
+  "scope": "unit-and-integration",
+  "seed": 1211,
+  "setupDurationMs": 107084,
+  "durationMs": 126067,
+  "passed": true,
+  "coverage": {
+    "lines": {
+      "total": 4799,
+      "covered": 4312,
+      "skipped": 0,
+      "pct": 89.85
+    },
+    "statements": {
+      "total": 5338,
+      "covered": 4672,
+      "skipped": 0,
+      "pct": 87.52
+    },
+    "functions": {
+      "total": 1069,
+      "covered": 963,
+      "skipped": 0,
+      "pct": 90.08
+    },
+    "branches": {
+      "total": 3896,
+      "covered": 3156,
+      "skipped": 0,
+      "pct": 81
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "suites": {
+    "passed": 80,
+    "failed": 0,
+    "total": 80
+  },
+  "tests": {
+    "passed": 790,
+    "failed": 0,
+    "pending": 0,
+    "total": 790
+  },
+  "internalNetworkVerified": true,
+  "outboundTcpBlocked": true,
+  "projects": [
+    "/services/payments-service",
+    "/services/orders-service",
+    "/services/recommendations-service",
+    "/services/menu-service",
+    "/services/delivery-service",
+    "/libs/common",
+    "/services/api-gateway",
+    "/services/users-service",
+    "/services/notifications-service",
+    "/libs/testing",
+    "/templates/service"
+  ],
+  "failures": [],
+  "cleanupComplete": true
+}

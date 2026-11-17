@@ -38,6 +38,7 @@ const result = spawnSync(
     '--json',
     '--outputFile=/results/jest-results.json',
     ...process.argv.slice(2),
+    ...(process.argv.includes('--coverage') ? ['--coverageDirectory=/results/coverage'] : []),
   ],
   { stdio: 'inherit' },
 );

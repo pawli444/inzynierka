@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
+import type { Config } from 'jest';
 
-const typescriptTransform = {
+const typescriptTransform: Config['transform'] = {
   '^.+\\.[tj]sx?$': [
     '@swc/jest',
     {
@@ -39,12 +40,22 @@ export default {
     testMatch: [`<rootDir>/${directory}/**/__tests__/**/*.test.ts`],
   })),
   collectCoverageFrom: [
-    'libs/**/*.ts',
-    'services/**/*.ts',
-    'templates/service/**/*.ts',
-    '!**/__tests__/**',
+    'libs/common/src/**/*.ts',
+    'libs/contracts/src/**/*.ts',
+    'services/*/src/**/*.ts',
+    '!**/generated/**',
+    '!**/*.d.ts',
     '!**/index.ts',
   ],
+  coverageThreshold: {
+    global: { branches: 60, functions: 70, lines: 70, statements: 70 },
+    './services/recommendations-service/src/optimizers/': {
+      branches: 80,
+      functions: 90,
+      lines: 90,
+      statements: 90,
+    },
+  },
   coverageDirectory: 'coverage',
-  coverageReporters: ['text', 'lcov'],
-};
+  coverageReporters: ['text-summary', 'json-summary', 'json', 'lcov'],
+} satisfies Config;

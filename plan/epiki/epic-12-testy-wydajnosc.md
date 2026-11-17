@@ -52,20 +52,30 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Cel:** wysokie pokrycie modułów, w których błąd jest najkosztowniejszy.
 
 **Zadania:**
-- [ ] `nutrition-calculator` — min. 10 przypadków z ręcznie policzonymi wartościami
-- [ ] `evaluatePlan` — wszystkie metryki na znanych przykładach
-- [ ] `milp-optimizer` — instancja o znanym optimum, infeasible, timeout
-- [ ] `genetic-optimizer` — operatory, seed ze stałym budżetem generacji, elityzm według porządku dopuszczalności i Z
-- [ ] `content-based-filter` — filtrowanie alergenów, scoring, top-N
-- [ ] `order-state-machine` — wszystkie przejścia legalne i nielegalne
-- [ ] `route-optimizer` — NN na znanych macierzach; testy 2-opt dopiero z opcjonalnym I-088
-- [ ] Testy właściwościowe (`fast-check`) dla solverów: brak alergenów, poprawność kategorii
+- [x] `nutrition-calculator` — min. 10 przypadków z ręcznie policzonymi wartościami
+- [x] `evaluatePlan` — wszystkie metryki na znanych przykładach
+- [x] `milp-optimizer` — instancja o znanym optimum, infeasible, timeout
+- [x] `genetic-optimizer` — operatory, seed ze stałym budżetem generacji, elityzm według porządku dopuszczalności i Z
+- [x] `content-based-filter` — filtrowanie alergenów, scoring, top-N
+- [x] `order-state-machine` — wszystkie przejścia legalne i nielegalne
+- [x] `route-optimizer` — NN na znanych macierzach; testy 2-opt dopiero z opcjonalnym I-088
+- [x] Testy właściwościowe (`fast-check`) dla solverów: brak alergenów, poprawność kategorii
 
 **Kryteria akceptacji:**
-- [ ] Pokrycie globalne ≥ 70 %
-- [ ] **Pokrycie `src/services/optimizers/` ≥ 90 %**
-- [ ] Testy właściwościowe: min. 200 przebiegów, zero naruszeń
-- [ ] Progi pokrycia wymuszone w `jest.config.ts` (CI blokuje spadek)
+- [x] Pokrycie globalne ≥ 70 %
+- [x] **Pokrycie `services/recommendations-service/src/optimizers/` ≥ 90 %**
+- [x] Testy właściwościowe: min. 200 przebiegów, zero naruszeń
+- [x] Progi pokrycia wymuszone w `jest.config.ts` przez lokalne `npm run test:coverage`; CI wyłączone na polecenie użytkownika
+
+> Ukończono 2026-11-17. Dodano 122 testy: kompletną macierz 64 przejść stanów,
+> walidację i przypadki brzegowe optymalizatorów, protokoły workerów oraz
+> 600 losowanych, znanych jako dopuszczalne instancji Greedy/MILP/GA (fast-check).
+> Wykonano istniejące regresje kalkulatora, metryk, CBF, optimum MILP, GA i NN.
+> Pełny izolowany przebieg: 790/790 testów, 80 zestawów, 124 s czasu Jest.
+> Pokrycie linii: globalnie 89,85%, optymalizatory 98,98%; progi przechodzą.
+> Przypadkowo niepełny zestaw jest odrzucany mimo poprawnych 14/14 testów.
+> CI nie włączono zgodnie z wcześniejszą decyzją użytkownika.
+> [Zakres, metryki i dowody](../../testing/coverage-I121.md).
 
 ---
 

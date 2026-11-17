@@ -1,6 +1,6 @@
 import { randomUUID, randomInt } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, writeFile, readFile, rm, mkdir, chmod } from 'node:fs/promises';
+import { mkdtemp, writeFile, readFile, rm, mkdir, chmod, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -124,6 +124,12 @@ try {
   console.log(result.stdout);
   console.error(result.stderr);
   const data = JSON.parse(await readFile(join(directory, 'results', 'jest-results.json'), 'utf8'));
+  let coverage;
+  if (args.includes('--coverage')) {
+    const source = join(directory, 'results', 'coverage');
+    coverage = JSON.parse(await readFile(join(source, 'coverage-summary.json'), 'utf8')).total;
+    await cp(source, resolve('coverage'), { recursive: true });
+  }
   report = {
     date: new Date().toISOString(),
     scope: integration ? 'integration' : 'unit-and-integration',
@@ -131,6 +137,7 @@ try {
     setupDurationMs: startedAt - commandStartedAt,
     durationMs: Date.now() - startedAt,
     passed: data.success && result.status === 0,
+    ...(coverage ? { coverage } : {}),
     suites: {
       passed: data.numPassedTestSuites,
       failed: data.numFailedTestSuites,

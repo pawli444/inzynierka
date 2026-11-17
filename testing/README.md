@@ -10,6 +10,7 @@ npm test -- --seed=1201
 npm run test:integration -- --seed=1202
 npm run test:unit -- --randomize --seed=1201
 npm run test:unit -- --selectProjects users-service common
+npm run test:coverage -- --seed=1211
 make test
 ```
 
@@ -113,3 +114,5 @@ pozostaje jedynie w usuwanym katalogu tymczasowym.
 
 Ukończenie I-120 dotyczy infrastruktury. Pokrycie domeny, kompletność endpointów,
 Playwright i obciążenie pozostają osobnymi zadaniami I-121…I-125.
+
+Pomiar globalny i progi jakości: [I-121 — pokrycie domeny](coverage-I121.md).
