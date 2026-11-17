@@ -407,3 +407,15 @@ it('blocks foreign route mutations, non-courier actors and cross-route stop IDs 
     ).rows[0].count,
   ).toBe(0);
 });
+
+it('lists administrator deliveries only for the requested day', async () => {
+  const id = await seedDelivery();
+  const response = await send('get', '/api/v1/admin/deliveries?date=2030-01-15', 'ADMIN').expect(
+    200,
+  );
+  expect(response.body.data.map((delivery: { id: string }) => delivery.id)).toEqual([id]);
+  const otherDay = await send('get', '/api/v1/admin/deliveries?date=2030-01-16', 'ADMIN').expect(
+    200,
+  );
+  expect(otherDay.body.data).toEqual([]);
+});

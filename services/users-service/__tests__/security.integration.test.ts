@@ -241,3 +241,13 @@ it('rejects expired reset tokens and atomically invalidates sessions after passw
   await login(password).expect(401);
   await login('NoweBezpieczneHaslo456!').expect(200);
 });
+
+it('rejects an unauthenticated password change before touching the stored hash', async () => {
+  const before = await db.user.findUniqueOrThrow({ where: { id: userId } });
+  await request(app)
+    .patch('/api/v1/users/me/password')
+    .send({ oldPassword: password, password: 'DifferentFixture123!' })
+    .expect(401);
+  const after = await db.user.findUniqueOrThrow({ where: { id: userId } });
+  expect(after.passwordHash).toBe(before.passwordHash);
+});

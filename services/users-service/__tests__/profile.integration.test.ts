@@ -227,3 +227,16 @@ it('protects the admin endpoints and never lists secrets', async () => {
     .expect(200);
   await send('get', '/users/me/profile', otherId).expect(401);
 });
+
+it('lists only the authenticated owner addresses and rejects an anonymous listing', async () => {
+  const created = await send('post', '/users/me/addresses')
+    .send({ street: 'Testowa 1', city: 'Warszawa', postalCode: '00-001' })
+    .expect(201);
+  const own = await send('get', '/users/me/addresses').expect(200);
+  expect(own.body.data.map((address: { id: string }) => address.id)).toEqual([
+    created.body.data.id,
+  ]);
+  const other = await send('get', '/users/me/addresses', otherId).expect(200);
+  expect(other.body.data).toEqual([]);
+  await request(app).get('/api/v1/users/me/addresses').expect(401);
+});

@@ -118,6 +118,12 @@ it('requires external-processing acceptance, sends only safe context and stores 
   expect(JSON.stringify(sent)).toContain('MUSCLE_GAIN');
   expect(JSON.stringify(sent)).not.toContain(userId);
   expect(JSON.stringify(sent)).not.toContain('private@example.com');
+  const ownConversation = await request(app)
+    .get(`/api/v1/ai/conversations/${id}`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(ownConversation.body.data.id).toBe(id);
+  expect(ownConversation.body.data.messages).toHaveLength(2);
   const messages = await db.aiMessage.findMany({ where: { conversationId: id } });
   expect(messages).toHaveLength(2);
   expect(JSON.stringify(messages)).not.toContain('private@example.com');
@@ -210,4 +216,23 @@ it('refuses injection and medication questions locally, bounds input and rate-li
     .send({ content: 'Dlaczego tyle białka?' })
     .expect(429);
   expect(calls).toBe(0);
+});
+
+it('exposes the AI disclosure to signed-in clients and requires authentication for both read endpoints', async () => {
+  let providerCalls = 0;
+  const { app, token } = fixture({
+    async complete() {
+      providerCalls++;
+      throw new Error('Read endpoints must not call the AI provider');
+    },
+  });
+  const disclosure = await request(app)
+    .get('/api/v1/ai/disclosure')
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(disclosure.body.data.version).toEqual(expect.any(String));
+  expect(disclosure.body.data.text.length).toBeGreaterThan(0);
+  await request(app).get('/api/v1/ai/disclosure').expect(401);
+  await request(app).get('/api/v1/ai/conversations').expect(401);
+  expect(providerCalls).toBe(0);
 });

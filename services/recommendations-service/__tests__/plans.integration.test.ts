@@ -700,3 +700,8 @@ it('denies every foreign plan operation and linked AI conversation before changi
   expect((await db.mealPlan.findUniqueOrThrow({ where: { id: plan.id } })).status).toBe('DRAFT');
   expect(await db.outboxEvent.count({ where: { aggregateId: plan.id } })).toBe(eventsBefore);
 });
+
+it('requires authentication before listing stored plans', async () => {
+  const { app } = httpFixture();
+  await request(app).get('/api/v1/meal-plans').expect(401);
+});

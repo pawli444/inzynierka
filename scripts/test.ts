@@ -1,8 +1,13 @@
 import { randomUUID, randomInt } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, writeFile, readFile, rm, mkdir, chmod, cp } from 'node:fs/promises';
+import { mkdtemp, writeFile, readFile, rm, mkdir, chmod, cp, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import {
+  summarizeApiCoverage,
+  type ApiRoute,
+  type ApiWitness,
+} from '../libs/testing/src/http-coverage.ts';
 
 const integration = process.argv.includes('--integration');
 const args = process.argv.slice(2).filter((arg) => arg !== '--integration');
@@ -130,14 +135,38 @@ try {
     coverage = JSON.parse(await readFile(join(source, 'coverage-summary.json'), 'utf8')).total;
     await cp(source, resolve('coverage'), { recursive: true });
   }
+  let apiCoverage;
+  if (args.includes('--api-coverage')) {
+    const routes = JSON.parse(
+      await readFile(join(directory, 'results', 'api-inventory.json'), 'utf8'),
+    ) as ApiRoute[];
+    const witnesses: ApiWitness[] = [];
+    for (const file of await readdir(join(directory, 'results', 'api')))
+      witnesses.push(
+        ...(JSON.parse(
+          await readFile(join(directory, 'results', 'api', file), 'utf8'),
+        ) as ApiWitness[]),
+      );
+    apiCoverage = summarizeApiCoverage(routes, witnesses);
+    console.log(
+      JSON.stringify({
+        apiComplete: apiCoverage.complete,
+        total: apiCoverage.total,
+        missingPositive: apiCoverage.missingPositive,
+        missingNegative: apiCoverage.missingNegative,
+        malformedErrors: apiCoverage.malformedErrors.length,
+      }),
+    );
+  }
   report = {
     date: new Date().toISOString(),
     scope: integration ? 'integration' : 'unit-and-integration',
     seed,
     setupDurationMs: startedAt - commandStartedAt,
     durationMs: Date.now() - startedAt,
-    passed: data.success && result.status === 0,
+    passed: data.success && result.status === 0 && (!apiCoverage || apiCoverage.passed),
     ...(coverage ? { coverage } : {}),
+    ...(apiCoverage ? { apiCoverage } : {}),
     suites: {
       passed: data.numPassedTestSuites,
       failed: data.numFailedTestSuites,

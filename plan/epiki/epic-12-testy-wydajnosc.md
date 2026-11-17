@@ -84,18 +84,28 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Etykiety:** `testing` `P0` · **Estymata:** 10 h · **Zależności:** I-120
 
 **Zadania:**
-- [ ] Supertest dla wszystkich zrealizowanych publicznych endpointów w wybranym zakresie
-- [ ] Scenariusze pozytywne i negatywne (400, 401, 403, 404, 409, 422, 429)
-- [ ] Testy przepływu zdarzeń: publikacja → konsumpcja → zmiana stanu
-- [ ] Testy idempotencji konsumentów (to samo zdarzenie dwukrotnie)
-- [ ] Testy wzorca outbox (zdarzenie zapisane mimo awarii Redis)
-- [ ] Test Streams: odbiorca offline, crash po transakcji przed XACK, odzyskanie pending i brak podwójnego efektu
-- [ ] Weryfikacja formatu odpowiedzi błędu (zgodność z konwencją)
+- [x] Supertest dla wszystkich zrealizowanych publicznych endpointów w wybranym zakresie
+- [x] Scenariusze pozytywne i negatywne (400, 401, 403, 404, 409, 422, 429)
+- [x] Testy przepływu zdarzeń: publikacja → konsumpcja → zmiana stanu
+- [x] Testy idempotencji konsumentów (to samo zdarzenie dwukrotnie)
+- [x] Testy wzorca outbox (zdarzenie zapisane mimo awarii Redis)
+- [x] Test Streams: odbiorca offline, crash po transakcji przed XACK, odzyskanie pending i brak podwójnego efektu
+- [x] Weryfikacja formatu odpowiedzi błędu (zgodność z konwencją)
 
 **Kryteria akceptacji:**
-- [ ] Każdy endpoint ma min. 1 test pozytywny i 1 negatywny
-- [ ] Saga zamówienie→płatność przetestowana end-to-end
-- [ ] Testy uruchamiane w CI na każdym PR
+- [x] Każdy endpoint ma min. 1 test pozytywny i 1 negatywny
+- [x] Saga zamówienie→płatność przetestowana end-to-end
+- [x] Testy i bramka API uruchamiane lokalnie przez `npm test` / `npm run test:integration`; CI wyłączone na polecenie użytkownika
+
+> Ukończono 2026-11-17. Rzeczywiste wywołania Supertest potwierdzają 64/64
+> operacje `/api/v1`: każda ma odpowiedź 2xx i negatywną 4xx. Raport odrzuca
+> odpowiedzi atrapy upstreamu/gatewaya oraz brakujące pola wspólnego błędu.
+> Dodano dziewięć scenariuszy API, pozytywny odczyt własnej rozmowy AI oraz
+> test obserwatora i prywatności raportu. Rozszerzono test crash-before-XACK
+> o rzeczywiste XAUTOCLAIM po 60 s bez czekania, zmianę właściciela PEL i brak
+> powielenia efektu biznesowego. Pełny przebieg: 803/803 testy, wszystkie progi
+> I-121 przechodzą. CI pozostaje wyłączone zgodnie z decyzją użytkownika.
+> [Metoda, zakres i dowody](../../testing/api-I122.md).
 
 ---
 

@@ -535,3 +535,37 @@ it('rejects ambiguous CSV headers and reports invalid row values without inserti
   expect(await db.meal.count()).toBe(0);
   expect(await db.outboxEvent.count()).toBe(0);
 });
+
+it.each(['categories', 'allergens'])(
+  'serves the public %s dictionary and enforces its origin boundary',
+  async (dictionary) => {
+    const response = await request(app).get(`/api/v1/meals/${dictionary}`).expect(200);
+    expect(Array.isArray(response.body.data)).toBe(true);
+    if (dictionary === 'allergens') {
+      expect(response.body.data).toHaveLength(14);
+      expect(response.body.data.some((entry: { code: string }) => entry.code === 'MILK')).toBe(
+        true,
+      );
+    } else expect(response.body.data).toContain('LUNCH');
+    await request(app)
+      .get(`/api/v1/meals/${dictionary}`)
+      .set('Origin', 'https://untrusted.example')
+      .expect(403);
+  },
+);
+it('updates a selected batch atomically and removes unavailable meals from the public offer', async () => {
+  const created = await createFixture();
+  const id = created.body.data.id;
+  const updated = await request(app)
+    .patch('/api/v1/admin/meals/availability')
+    .auth(adminToken, { type: 'bearer' })
+    .send({ ids: [id], isAvailable: false })
+    .expect(200);
+  expect(updated.body.updated).toBe(1);
+  expect((await db.meal.findUniqueOrThrow({ where: { id } })).isAvailable).toBe(false);
+  await request(app).get(`/api/v1/meals/${id}`).expect(404);
+});
+it('rejects a search term below the documented minimum length', async () => {
+  const result = await request(app).get('/api/v1/meals/search?q=x').expect(400);
+  expect(result.body.error.code).toBe('VALIDATION_ERROR');
+});

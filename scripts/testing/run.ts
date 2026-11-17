@@ -1,6 +1,17 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { testDatabase } from '../../libs/testing/src/database.ts';
+import { inventoryHttpRoutes } from '../audit-access-routes.ts';
+import { publicApiRoutes } from '../audit-openapi.ts';
+
+if (process.argv.includes('--api-coverage')) {
+  await mkdir('/results/api', { recursive: true });
+  await writeFile(
+    '/results/api-inventory.json',
+    JSON.stringify(publicApiRoutes(await inventoryHttpRoutes())),
+  );
+  process.env.NUTRIPLAN_HTTP_COVERAGE_DIR = '/results/api';
+}
 
 // The orchestrator creates a fresh tmpfs database for every run.
 const db = testDatabase();
@@ -37,7 +48,7 @@ const result = spawnSync(
     '--showSeed',
     '--json',
     '--outputFile=/results/jest-results.json',
-    ...process.argv.slice(2),
+    ...process.argv.slice(2).filter((arg) => arg !== '--api-coverage'),
     ...(process.argv.includes('--coverage') ? ['--coverageDirectory=/results/coverage'] : []),
   ],
   { stdio: 'inherit' },

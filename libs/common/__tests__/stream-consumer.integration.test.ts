@@ -161,8 +161,36 @@ it('survives a crash after effect commit but before XACK without reapplying the 
     consumeStoredEvent({ db, redis: brokenAck, ...entry, handler: effect }),
   ).rejects.toThrow('Crash');
   expect((await pending())[0]).toBe(1);
+  // Advance Redis' pending idle time without sleeping for a minute, then let a
+  // different consumer reclaim the actual PEL entry using the production limit.
+  await redis.xclaim(stream, group, 'consumer-one', 0, entry.streamId, 'IDLE', 61000);
+  const claimed = (await redis.xautoclaim(
+    stream,
+    group,
+    'replacement-consumer',
+    60000,
+    '0-0',
+    'COUNT',
+    20,
+  )) as [string, [string, string[]][], string[]];
+  expect(claimed[1].map(([id]) => id)).toEqual([entry.streamId]);
+  const ownership = (await redis.xpending(stream, group, '-', '+', 10)) as [
+    string,
+    string,
+    number,
+    number,
+  ][];
+  expect(ownership[0][1]).toBe('replacement-consumer');
   const repeated = jest.fn(effect);
-  await consumeStoredEvent({ db, redis, ...entry, handler: repeated });
+  await consumeStoredEvent({
+    db,
+    redis,
+    stream,
+    group,
+    streamId: claimed[1][0][0],
+    fields: claimed[1][0][1],
+    handler: repeated,
+  });
   expect(repeated).not.toHaveBeenCalled();
   expect(
     (await pool.query('SELECT count FROM "Effect" WHERE id=$1', [saved.eventId])).rows[0].count,
