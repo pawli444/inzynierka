@@ -1,3 +1,4 @@
+import { resetDatabase } from '@nutriplan/testing';
 import { inboxMessages, inboxRaw } from '../../../scripts/testing/mailpit.ts';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
@@ -32,6 +33,9 @@ function app(transport: MailTransport = smtp) {
 beforeAll(async () => {
   await admin.query(`CREATE SCHEMA "${schema}"`);
   await Promise.all([migrateNotifications(db), migrateNotifications(db)]);
+});
+beforeEach(async () => {
+  await resetDatabase(admin, schema);
 });
 afterAll(async () => {
   await db.end();

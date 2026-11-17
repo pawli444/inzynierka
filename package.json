@@ -18,9 +18,9 @@
     "typecheck": "tsc --noEmit && npm run typecheck --workspace=@nutriplan/frontend",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --selectProjects unit --runInBand",
-    "test:integration": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --selectProjects integration --runInBand",
-    "test:coverage": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --selectProjects unit --coverage --runInBand",
+    "test": "node --import tsx scripts/test.ts",
+    "test:integration": "node --import tsx scripts/test.ts --integration",
+    "test:coverage": "npm run test:unit -- --coverage",
     "prepare": "husky",
     "db:migrate:users": "tsx scripts/migrate-users.ts",
     "db:migrate:users:test": "tsx scripts/migrate-users.ts --test",
@@ -65,7 +65,8 @@
     "security:manual": "node --import tsx scripts/manual-pentest.ts",
     "security:tools": "bash scripts/install-security-tools.sh",
     "security:dependencies": "node --import tsx scripts/security-dependencies.ts",
-    "security:images:smoke": "node --import tsx scripts/security-image-smoke.ts"
+    "security:images:smoke": "node --import tsx scripts/security-image-smoke.ts",
+    "test:unit": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testPathPatterns=\\.unit\\.test\\.ts$"
   },
   "workspaces": [
     "services/*",
@@ -103,6 +104,7 @@
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
+    "nock": "^15.0.6",
     "prettier": "^3.9.10",
     "prisma": "7.10.1",
     "react": "18.3.1",

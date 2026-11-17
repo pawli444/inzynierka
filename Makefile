@@ -23,9 +23,10 @@ seed: ## Import the idempotent menu dataset
 	npm run seed:menu
 	npm run validate:menu
 
-test: ## Start isolated dependencies and run unit and integration tests
-	docker compose -f docker-compose.test.yml up -d --wait
-	trap 'docker compose -f docker-compose.test.yml down' EXIT; npm run db:generate --workspace=@nutriplan/users-service && npm run db:generate --workspace=@nutriplan/menu-service && npm run db:generate --workspace=@nutriplan/recommendations-service && npm run db:generate --workspace=@nutriplan/orders-service && npm run db:generate --workspace=@nutriplan/payments-service && npm run db:migrate:users:test && npm run db:migrate:menu:test && npm run db:migrate:orders:test && npm run db:migrate:payments:test && npm test && npm run test:frontend && npm run build:frontend && npm run test:integration
+test: ## Run isolated offline backend tests, frontend tests and frontend build
+	npm test
+	npm run test:frontend
+	npm run build:frontend
 
 bench: ## Run optimizer benchmarks (implemented with EPIC-04)
 	@echo "Optimizer benchmarks are added in EPIC-04."

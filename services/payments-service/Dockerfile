@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 COPY frontend/package.json ./frontend/package.json
 COPY libs/common/package.json ./libs/common/package.json
 COPY libs/contracts/package.json ./libs/contracts/package.json
+COPY libs/testing/package.json ./libs/testing/package.json
 COPY services/api-gateway/package.json ./services/api-gateway/package.json
 COPY services/users-service/package.json ./services/users-service/package.json
 COPY services/notifications-service/package.json ./services/notifications-service/package.json

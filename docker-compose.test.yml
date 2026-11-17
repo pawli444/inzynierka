@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-test-only-password}
       POSTGRES_DB: nutriplan_test
     ports:
-      - '${TEST_POSTGRES_PORT:-5433}:5432'
+      - '127.0.0.1:${TEST_POSTGRES_PORT:-5433}:5432'
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U nutriplan -d nutriplan_test']
       interval: 3s
@@ -20,7 +20,7 @@ services:
       - /var/lib/postgresql/data
 
   redis-test:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541
     command:
       [
         'redis-server',
@@ -30,7 +30,7 @@ services:
         '${TEST_REDIS_PASSWORD:-test-only-password}',
       ]
     ports:
-      - '${TEST_REDIS_PORT:-6380}:6379'
+      - '127.0.0.1:${TEST_REDIS_PORT:-6380}:6379'
     healthcheck:
       test:
         [
@@ -47,5 +47,5 @@ services:
     # Compatibility name; the maintained SMTP inbox is Mailpit.
     image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
     ports:
-      - '${TEST_SMTP_PORT:-1026}:1025'
-      - '${TEST_MAILHOG_PORT:-8026}:8025'
+      - '127.0.0.1:${TEST_SMTP_PORT:-1026}:1025'
+      - '127.0.0.1:${TEST_MAILHOG_PORT:-8026}:8025'

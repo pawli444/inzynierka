@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-16T22:17:40.815Z",
+  "scope": "unit-and-integration",
+  "seed": 1202,
+  "setupDurationMs": 47465,
+  "durationMs": 145002,
+  "passed": true,
+  "suites": {
+    "passed": 75,
+    "failed": 0,
+    "total": 75
+  },
+  "tests": {
+    "passed": 668,
+    "failed": 0,
+    "pending": 0,
+    "total": 668
+  },
+  "internalNetworkVerified": true,
+  "outboundTcpBlocked": true,
+  "projects": [
+    "/services/payments-service",
+    "/services/orders-service",
+    "/services/recommendations-service",
+    "/services/menu-service",
+    "/services/delivery-service",
+    "/libs/common",
+    "/services/api-gateway",
+    "/services/users-service",
+    "/services/notifications-service",
+    "/libs/testing",
+    "/templates/service"
+  ],
+  "failures": [],
+  "cleanupComplete": true
+}

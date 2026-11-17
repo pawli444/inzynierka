@@ -28,6 +28,8 @@ export default defineConfig({
     proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: true } },
   },
   test: {
+    // Keep jsdom workers bounded when backend/Docker checks run on the same host.
+    maxWorkers: 2,
     alias: {
       '@testing-library/react': resolvePackage(
         '@testing-library/react/dist/@testing-library/react.esm.js',

@@ -1,3 +1,4 @@
+import { resetDatabase } from '@nutriplan/testing';
 import { issueAccessToken } from '@nutriplan/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
@@ -210,7 +211,12 @@ beforeAll(async () => {
   await redis.ping();
 });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await resetDatabase(admin, schemas.payments);
+  await resetDatabase(admin, schemas.orders);
+  await redis.flushdb();
+  sessions.clear();
+  intents.clear();
   time = new Date();
   calls.length = 0;
   providerFailure = false;

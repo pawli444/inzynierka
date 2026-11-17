@@ -17,18 +17,31 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Etykiety:** `testing` `P0` · **Estymata:** 6 h · **Zależności:** I-007
 
 **Zadania:**
-- [ ] `docker-compose.test.yml` — izolowane Postgres i Redis na osobnych portach
-- [ ] `libs/testing` — fabryki danych testowych (użytkownik, profil, posiłek, plan, zamówienie)
-- [ ] Helper resetu bazy: `TRUNCATE ... RESTART IDENTITY CASCADE` między testami
-- [ ] Helper uwierzytelniania w testach (generowanie tokenu dla roli)
-- [ ] Mocki zewnętrznych API (`nock`): Stripe, SendGrid, Groq, ORS
-- [ ] Konfiguracja Jest: projekty per serwis, wspólny `setupFiles`
+- [x] `docker-compose.test.yml` — izolowane Postgres i Redis na osobnych portach
+- [x] `libs/testing` — fabryki danych testowych (użytkownik, profil, posiłek, plan, zamówienie)
+- [x] Helper resetu bazy: `TRUNCATE ... RESTART IDENTITY CASCADE` między testami
+- [x] Helper uwierzytelniania w testach (generowanie tokenu dla roli)
+- [x] Mocki zewnętrznych integracji: `nock` dla HTTP Stripe/Groq/ORS; klient SMTP Nodemailer dla SendGrid oraz lokalny Mailpit
+- [x] Konfiguracja Jest: projekty per serwis, wspólny `setupFiles`
 
 **Kryteria akceptacji:**
-- [ ] `npm test` uruchamia testy wszystkich serwisów jednym poleceniem
-- [ ] Testy przechodzą **bez dostępu do internetu**
-- [ ] Testy są niezależne — losowa kolejność wykonania nie psuje wyników
-- [ ] Pełny przebieg < 5 min
+- [x] `npm test` uruchamia testy wszystkich serwisów jednym poleceniem
+- [x] Testy przechodzą **bez dostępu do internetu**
+- [x] Testy są niezależne — losowa kolejność wykonania nie psuje wyników
+- [x] Pełny przebieg < 5 min
+
+> Ukończono 2026-11-16. Dodano `libs/testing`, projekty Jest per serwis i wspólny
+> setup, automatyczne świeże środowisko Docker bez publikowanych portów i bez
+> Internetu podczas wykonywania testów. Usunięto zależności przypadków auth,
+> profilu, SMTP, audytu haseł i płatności od wcześniejszych testów.
+> Dwa pełne przebiegi z seedami 1201 i 1202: 75 zestawów, 668/668 testów każdy,
+> 143 s i 139 s czasu Jest; oba posprzątały własne środowisko.
+> Pierwsza budowa zależności jest przygotowaniem wymagającym sieci; osobno
+> zapisano jej czas. Przebieg z gotowym cache wraz z przygotowaniem trwał ok. 193 s
+> przed sprzątaniem. Przeszły także 82 testy frontendu i jego build, lint oraz TS.
+> [Instrukcja i zakres](../../testing/README.md),
+> [wyniki weryfikacji](../../testing/verification-2026-11-16.md).
+> I-121 i dalsze zadania zachowują oddzielne statusy; workflow pozostają wyłączone.
 
 ---
 

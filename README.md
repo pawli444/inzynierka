@@ -47,8 +47,13 @@ npm test
 make test
 ```
 
-`make test` starts the isolated test databases, runs the unit and integration suites, then stops
-the test stack. To start only its databases manually:
+`npm test` builds the test runner and runs all backend unit/integration suites on a fresh,
+private Docker network without Internet access or published ports. It needs no API keys,
+creates its own databases and removes its containers/data afterwards. The first build
+installs dependencies with network access; test execution itself is offline.
+`make test` additionally runs the frontend tests and build. For fast host-only unit tests,
+use `npm run test:unit`. [Test infrastructure and reproducibility](testing/README.md).
+To start only the traditional test databases manually:
 
 ```sh
 docker compose -f docker-compose.test.yml up -d --wait
@@ -61,6 +66,7 @@ docker compose -f docker-compose.test.yml up -d --wait
 - `services/payments-service` — durable Stripe Checkout sessions (I-065)
 - `libs/common` — shared backend infrastructure
 - `libs/contracts` — shared event and DTO schemas
+- `libs/testing` — test fixtures, authentication helpers, safe database reset and provider mocks
 - `templates/service` — source used by `npm run create-service -- <name> <port>`
 
 Create another backend workspace with:

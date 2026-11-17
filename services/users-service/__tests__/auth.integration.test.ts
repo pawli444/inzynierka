@@ -1,3 +1,4 @@
+import { resetDatabase, testDatabase } from '@nutriplan/testing';
 import request from 'supertest';
 import bcrypt from 'bcrypt';
 import Redis from 'ioredis';
@@ -12,6 +13,7 @@ const db = createUsersDatabase(
   process.env.TEST_DATABASE_URL ??
     'postgresql://nutriplan:test-only-password@localhost:5433/nutriplan_test',
 );
+const isolation = testDatabase();
 const config: UsersConfig = {
   port: 3001,
   serviceName: 'users-service',
@@ -41,13 +43,33 @@ beforeAll(async () => {
     logger: { info() {}, error() {} },
   });
 });
+beforeEach(async () => {
+  await resetDatabase(isolation);
+  const registration = await request(app)
+    .post('/api/v1/auth/register')
+    .send(credentials)
+    .expect(201);
+  userId = registration.body.data.user.id;
+  const login = await request(app)
+    .post('/api/v1/auth/login')
+    .send({ email, password: credentials.password })
+    .expect(200);
+  accessToken = login.body.data.accessToken;
+  cookies = (login.headers['set-cookie'] as unknown as string[]).map(
+    (value) => value.split(';')[0],
+  );
+  csrf = decodeURIComponent(cookies.find((value) => value.startsWith('csrf_token='))!.slice(11));
+});
 afterAll(async () => {
   await db.outboxEvent.deleteMany({ where: { aggregateId: userId ?? 'missing' } });
   await db.user.deleteMany({ where: { email } });
   await db.$disconnect();
+  await isolation.end();
 });
 
 it('registers a CLIENT and an outbox envelope atomically without logging in', async () => {
+  const registeredEmail = `registered-${email}`;
+  const registrationCredentials = { ...credentials, email: registeredEmail };
   const forgedEmail = `forged-${email}`;
   await request(app)
     .post('/api/v1/auth/register')
@@ -55,23 +77,23 @@ it('registers a CLIENT and an outbox envelope atomically without logging in', as
     .expect(400);
   expect(await db.user.findUnique({ where: { email: forgedEmail } })).toBeNull();
 
-  const result = await request(app).post('/api/v1/auth/register').send(credentials);
+  const result = await request(app).post('/api/v1/auth/register').send(registrationCredentials);
   expect(result.status).toBe(201);
   expect(result.headers['set-cookie']).toBeUndefined();
   expect(Object.keys(result.body.data.user).sort()).toEqual(
     ['id', 'email', 'firstName', 'lastName', 'role', 'emailVerified'].sort(),
   );
-  userId = result.body.data.user.id;
+  const registeredId = result.body.data.user.id;
   expect(result.body.data.user.role).toBe('CLIENT');
-  const stored = await db.user.findUniqueOrThrow({ where: { id: userId } });
+  const stored = await db.user.findUniqueOrThrow({ where: { id: registeredId } });
   expect(bcrypt.getRounds(stored.passwordHash)).toBe(12);
   expect(await bcrypt.compare(credentials.password, stored.passwordHash)).toBe(true);
-  const event = await db.outboxEvent.findFirstOrThrow({ where: { aggregateId: userId } });
+  const event = await db.outboxEvent.findFirstOrThrow({ where: { aggregateId: registeredId } });
   expect(event.status).toBe('PENDING');
   expect(event.payload).toMatchObject({
     eventId: event.id,
     type: 'user.registered',
-    payload: { userId, email },
+    payload: { userId: registeredId, email: registeredEmail },
   });
 });
 it('rejects a duplicate normalized email', async () => {
@@ -104,6 +126,7 @@ it('returns identical errors for wrong password and missing account', async () =
   expect(a.body.error.message).toBe(b.body.error.message);
 });
 it('logs in with scoped cookies and stores only the refresh hash', async () => {
+  await db.refreshToken.deleteMany({ where: { userId } });
   const result = await request(app)
     .post('/api/v1/auth/login')
     .send({ email, password: credentials.password });

@@ -17,6 +17,9 @@ afterAll(async () => {
   await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
   await admin.end();
 });
+beforeEach(async () => {
+  await db.query('TRUNCATE "User"');
+});
 it('reports aggregate bcrypt costs without returning hashes and flags weak or invalid records', async () => {
   const good = await bcrypt.hash('SyntheticAudit123!', 12),
     weak = await bcrypt.hash('SyntheticAudit123!', 10);

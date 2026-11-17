@@ -1,4 +1,4 @@
-import { issueAccessToken } from '@nutriplan/common';
+import { resetDatabase, testDatabase, userFactory, authToken } from '@nutriplan/testing';
 import request from 'supertest';
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
@@ -10,6 +10,7 @@ const db = createUsersDatabase(
   process.env.TEST_DATABASE_URL ??
     'postgresql://nutriplan:test-only-password@localhost:5433/nutriplan_test',
 );
+const isolation = testDatabase();
 const config = {
   jwtSecret: 'test-only-jwt-secret-0123456789abcdef',
   serviceToken: 'test-only-service-token-0123456789',
@@ -19,8 +20,8 @@ const config = {
 const userId = randomUUID(),
   otherId = randomUUID(),
   adminId = randomUUID();
-const token = (id: string, role = 'CLIENT') =>
-  issueAccessToken({ id: id, role: role }, config.jwtSecret);
+const token = (id: string, role: 'CLIENT' | 'ADMIN' | 'COURIER' = 'CLIENT') =>
+  authToken(role, id, config.jwtSecret);
 const profile = {
   sex: 'MALE',
   birthDate: '1995-06-15',
@@ -37,18 +38,15 @@ const send = (
   method: 'get' | 'post' | 'patch' | 'put' | 'delete',
   path: string,
   id = userId,
-  role = 'CLIENT',
+  role: 'CLIENT' | 'ADMIN' | 'COURIER' = 'CLIENT',
 ) => request(app)[method](`/api/v1${path}`).auth(token(id, role), { type: 'bearer' });
-beforeAll(async () => {
+beforeEach(async () => {
+  await resetDatabase(isolation);
   for (const id of [userId, otherId, adminId])
     await db.user.create({
       data: {
-        id,
-        email: `${id}@example.com`,
+        ...userFactory({ id, role: id === adminId ? 'ADMIN' : 'CLIENT' }),
         passwordHash: 'unused',
-        firstName: 'Jan',
-        lastName: 'Test',
-        role: id === adminId ? 'ADMIN' : 'CLIENT',
       },
     });
 });
@@ -75,6 +73,7 @@ afterAll(async () => {
   await db.outboxEvent.deleteMany({ where: { aggregateId: { in: [userId, otherId, adminId] } } });
   await db.user.deleteMany({ where: { id: { in: [userId, otherId, adminId] } } });
   await db.$disconnect();
+  await isolation.end();
 });
 it('creates a profile with frozen targets and documented defaults', async () => {
   const response = await send('post', '/users/me/profile').send(profile);
@@ -87,6 +86,7 @@ it('creates a profile with frozen targets and documented defaults', async () => 
   await send('get', '/users/me/profile', otherId).expect(404);
 });
 it('recalculates weight changes and serializes versions and outbox sequence', async () => {
+  await send('post', '/users/me/profile').send(profile).expect(201);
   const initial = await send('get', '/users/me/profile');
   await Promise.all([
     send('patch', '/users/me/profile').send({ weightKg: 85 }).expect(200),
@@ -118,6 +118,7 @@ it('validates adult range, real dates, meals and budget', async () => {
   }
 });
 it('replaces restrictions with shared allergen validation and versioning', async () => {
+  await send('post', '/users/me/profile').send(profile).expect(201);
   await send('put', '/users/me/restrictions')
     .send({
       restrictions: [
@@ -135,7 +136,7 @@ it('replaces restrictions with shared allergen validation and versioning', async
     .get(`/internal/users/${userId}/nutrition-profile`)
     .set('X-Service-Token', config.serviceToken);
   expect(response.body.data.restrictions).toHaveLength(3);
-  expect(response.body.data.profileVersion).toBe(4);
+  expect(response.body.data.profileVersion).toBe(2);
   await send('put', '/users/me/restrictions').send({ restrictions: [] }).expect(200);
   expect(await db.userRestriction.count({ where: { userId } })).toBe(0);
 });
@@ -181,7 +182,7 @@ it('keeps exactly one default with concurrent address creation and rejects forge
   for (const [actor, role] of [
     [otherId, 'COURIER'],
     [adminId, 'ADMIN'],
-  ]) {
+  ] as const) {
     await send('patch', `/users/me/addresses/${second.id}`, actor, role)
       .send({ street: 'Forbidden change' })
       .expect(404);
@@ -203,7 +204,7 @@ it('keeps exactly one default with concurrent address creation and rejects forge
 });
 it('protects the admin endpoints and never lists secrets', async () => {
   await send('get', '/admin/users').expect(403);
-  for (const role of ['CLIENT', 'COURIER']) {
+  for (const role of ['CLIENT', 'COURIER'] as const) {
     await send('get', '/admin/users', userId, role).expect(403);
     await send('patch', `/admin/users/${otherId}`, userId, role)
       .send({ isActive: false })

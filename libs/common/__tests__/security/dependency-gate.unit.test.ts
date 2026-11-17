@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
 
 it.each(['missing-report', 'inconsistent-exit', 'invalid-npm-report'])(
   'fails closed for a scanner failure: %s',
@@ -22,10 +23,32 @@ it.each(['missing-report', 'inconsistent-exit', 'invalid-npm-report'])(
       writeFileSync(join(temporary, 'npm'), `#!${process.execPath}\nconsole.log('{}');\n`, {
         mode: 0o755,
       });
+      for (const args of [
+        ['init', '--quiet'],
+        [
+          '-c',
+          'user.name=Test',
+          '-c',
+          'user.email=test@example.test',
+          'commit',
+          '--allow-empty',
+          '--quiet',
+          '-m',
+          'fixture',
+        ],
+      ]) {
+        const git = spawnSync('git', args, { cwd: temporary, encoding: 'utf8' });
+        if (git.status !== 0) throw new Error('Cannot initialize isolated scanner fixture');
+      }
       const result = spawnSync(
         process.execPath,
-        ['--import', 'tsx', resolve('scripts/security-dependencies.ts')],
+        [
+          '--import',
+          createRequire(import.meta.url).resolve('tsx'),
+          resolve('scripts/security-dependencies.ts'),
+        ],
         {
+          cwd: temporary,
           encoding: 'utf8',
           env: {
             ...process.env,
