@@ -5,6 +5,7 @@ import { ServerResponse } from 'node:http';
 import type Redis from 'ioredis';
 import type { Logger } from 'pino';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   apiSecurityHeaders,
   validateRequestData,
@@ -118,6 +119,7 @@ export function createGatewayApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachApiDocs(app, 'api-gateway');
   attachServiceMetrics(app, { service: 'api-gateway', token: config.serviceToken });
   const importParser = express.json({ limit: '1mb' });
   const csvParser = express.raw({

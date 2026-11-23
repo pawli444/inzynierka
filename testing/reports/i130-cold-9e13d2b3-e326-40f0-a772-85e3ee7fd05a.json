@@ -1,0 +1,72 @@
+{
+  "task": "I-130",
+  "startedAt": "2026-11-23T14:44:46.216Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 815,
+    "sha256": "749f8eaf777e68ada6d375442c51f526509f9d58f0cc7bea2604fe7ddc62e9b5",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "91a8c885-a213-4a2e-b0fb-95529e1bee3c",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "nestedQuotaVerified": {
+    "memoryBytes": 33554432,
+    "cpus": 0.5
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "system": {
+    "task": "I-130",
+    "mode": "production-smoke",
+    "date": "2026-11-23T14:46:38.071Z",
+    "project": "nutriplan-system-smoke-95dd936a",
+    "passed": false,
+    "cleanupAttempted": true,
+    "requests": [],
+    "scenarios": [],
+    "errors": [
+      "docker build failed: DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n            environment-variable.\n\nThe command '/bin/sh -c npm run build:frontend' returned a non-zero code: 2\n"
+    ]
+  },
+  "helperState": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 102619,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-23T14:44:48.343641601Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "daemonLog": "time=\"2026-11-23T14:44:48.675423973Z\" level=info msg=\"API listen on /var/run/docker.sock\"\ntime=\"2026-11-23T14:44:49.589122718Z\" level=warning msg=\"reference for unknown type: \" digest=\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\" remote=\"docker.io/library/alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\"\ntime=\"2026-11-23T14:44:51.440844669Z\" level=info msg=\"connecting to shim c18c748032166277e406e927c1136bd37349055fb216e5877e374bb9e3cda151\" address=\"unix:///run/containerd/s/c7e20a5f2cbe2a63e3a21dfdf4dedfb43df814aa13f361ddd81a9cd9461c476a\" namespace=moby protocol=ttrpc version=3\ntime=\"2026-11-23T14:44:51.497283579Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\"\ntime=\"2026-11-23T14:44:51.497416879Z\" level=info msg=\"sbJoin: gwep4 ''->'bb86878ec4b1', gwep6 ''->''\" eid=bb86878ec4b1 ep=boring_saha net=bridge nid=a203d549dec6\ntime=\"2026-11-23T14:44:51.514830451Z\" level=info msg=\"shim disconnected\" id=c18c748032166277e406e927c1136bd37349055fb216e5877e374bb9e3cda151 namespace=moby\ntime=\"2026-11-23T14:44:51.514861551Z\" level=info msg=\"cleaning up after shim disconnected\" id=c18c748032166277e406e927c1136bd37349055fb216e5877e374bb9e3cda151 namespace=moby\ntime=\"2026-11-23T14:44:51.514858651Z\" level=info msg=\"ignoring event\" container=c18c748032166277e406e927c1136bd37349055fb216e5877e374bb9e3cda151 module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"\ntime=\"2026-11-23T14:44:51.514866051Z\" level=info msg=\"cleaning up dead shim\" id=c18c748032166277e406e927c1136bd37349055fb216e5877e374bb9e3cda151 namespace=moby\ntime=\"2026-11-23T14:45:14.277913333Z\" level=warning msg=\"reference for unknown type: \" digest=\"sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5\" remote=\"docker.io/library/node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5\"\ntime=\"2026-11-23T14:45:18.242762026Z\" level=info msg=\"connecting to shim 69ecc158f93cdd410766e8b695151025b16b5b1e75f170a90d4d5e6750dcd15b\" address=\"unix:///run/containerd/s/228ba1e600520251463b2a44723cbdc3ad62ad599efb973134a3061bbef2c616\" namespace=moby protocol=ttrpc version=3\ntime=\"2026-11-23T14:45:18.313532313Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\"\ntime=\"2026-11-23T14:45:18.313660713Z\" level=info msg=\"sbJoin: gwep4 ''->'87dd0cf4939d', gwep6 ''->''\" eid=87dd0cf4939d ep=jovial_mendel net=bridge nid=a203d549dec6\ntime=\"2026-11-23T14:46:17.250017946Z\" level=info msg=\"shim disconnected\" id=69ecc158f93cdd410766e8b695151025b16b5b1e75f170a90d4d5e6750dcd15b namespace=moby\ntime=\"2026-11-23T14:46:17.250049946Z\" level=info msg=\"cleaning up after shim disconnected\" id=69ecc158f93cdd410766e8b695151025b16b5b1e75f170a90d4d5e6750dcd15b namespace=moby\ntime=\"2026-11-23T14:46:17.250054246Z\" level=info msg=\"cleaning up dead shim\" id=69ecc158f93cdd410766e8b695151025b16b5b1e75f170a90d4d5e6750dcd15b namespace=moby\ntime=\"2026-11-23T14:46:17.250164646Z\" level=info msg=\"ignoring event\" container=69ecc158f93cdd410766e8b695151025b16b5b1e75f170a90d4d5e6750dcd15b module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"\ntime=\"2026-11-23T14:46:32.206899646Z\" level=info msg=\"Cleaned up layer sha256:c53dbe0cf06104770268a42b993b12e30c66f778c81a9868b19f96e8a0e95676\" chainID=\"sha256:c53dbe0cf06104770268a42b993b12e30c66f778c81a9868b19f96e8a0e95676\"\ntime=\"2026-11-23T14:46:32.220317724Z\" level=info msg=\"connecting to shim 9ed1ebec793e19e65f2053ea36cd740557fb775311ec69e0cd8a721ae28e3488\" address=\"unix:///run/containerd/s/2006236f1fb882d95b5ffd64c0bb342ccf914c5aa2c2abaffbf771d6b59b3ae0\" namespace=moby protocol=ttrpc version=3\ntime=\"2026-11-23T14:46:32.292185610Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\"\ntime=\"2026-11-23T14:46:32.292333110Z\" level=info msg=\"sbJoin: gwep4 ''->'f958d4150a99', gwep6 ''->''\" eid=f958d4150a99 ep=hungry_shannon net=bridge nid=a203d549dec6\ntime=\"2026-11-23T14:46:37.920960587Z\" level=info msg=\"shim disconnected\" id=9ed1ebec793e19e65f2053ea36cd740557fb775311ec69e0cd8a721ae28e3488 namespace=moby\ntime=\"2026-11-23T14:46:37.921003287Z\" level=info msg=\"cleaning up after shim disconnected\" id=9ed1ebec793e19e65f2053ea36cd740557fb775311ec69e0cd8a721ae28e3488 namespace=moby\ntime=\"2026-11-23T14:46:37.921015187Z\" level=info msg=\"cleaning up dead shim\" id=9ed1ebec793e19e65f2053ea36cd740557fb775311ec69e0cd8a721ae28e3488 namespace=moby\ntime=\"2026-11-23T14:46:37.921163587Z\" level=info msg=\"ignoring event\" container=9ed1ebec793e19e65f2053ea36cd740557fb775311ec69e0cd8a721ae28e3488 module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"",
+  "finishedAt": "2026-11-23T14:46:39.655Z",
+  "elapsedMs": 113439,
+  "peakStoreBytes": 1792610304,
+  "peakWorkspaceBytes": 752930816,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": false,
+  "failures": [
+    "Docker exec failed (1): "
+  ]
+}

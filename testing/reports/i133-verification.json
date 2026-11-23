@@ -1,0 +1,52 @@
+{
+  "task": "I-133",
+  "date": "2026-11-23T14:57:56.332095+00:00",
+  "passed": true,
+  "publicOperations": 64,
+  "openApiDocuments": 16,
+  "examplesIncludingRepeatedBundles": 2235,
+  "unitTests": 641,
+  "unitSuites": 63,
+  "frontendTests": 82,
+  "frontendSuites": 16,
+  "typecheck": true,
+  "lint": true,
+  "frontendBuild": true,
+  "postman": "i133-postman.json",
+  "browser": "i133-swagger-browser.json",
+  "coldProduction": "i130-cold-c9747d09-bc89-4d6e-9eeb-4d945ee67404.json",
+  "productionImageBytes": {
+    "api-gateway": 158800606,
+    "users-service": 168861921,
+    "menu-service": 166341719,
+    "recommendations-service": 171263475,
+    "orders-service": 164861571,
+    "payments-service": 167540447,
+    "notifications-service": 165076637,
+    "delivery-service": 158467114
+  },
+  "audit": {
+    "full": {
+      "info": 0,
+      "low": 0,
+      "moderate": 29,
+      "high": 0,
+      "critical": 0,
+      "total": 29
+    },
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 0,
+      "critical": 0,
+      "total": 3
+    }
+  },
+  "limitations": [
+    "No public deployment; optional I-131 stays open.",
+    "Examples use synthetic IDs/data, not solver benchmark results.",
+    "Cold fixture shares host kernel.",
+    "3 moderate production audit entries remain; no high/critical."
+  ]
+}

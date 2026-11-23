@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-23T14:47:17.879Z",
+  "passed": true,
+  "requests": 64,
+  "officialSchemaSource": "https://github.com/postmanlabs/schemas/tree/develop/schemas/draft-07/v2.1.0",
+  "schemaFragments": 23,
+  "schemaSha256": "7401376c33d8f088da76707903d2b1df580a827f8abaeff5fd25e74f62364e51",
+  "validator": "ajv 8.20.0 + ajv-formats 3.0.1; upstream JSONC comments/trailing commas parsed with JSON5",
+  "emptyCredentialVariables": true
+}

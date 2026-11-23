@@ -1,0 +1,1599 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NutriPlan — orders-service",
+    "version": "1.0.0",
+    "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "summary": "Lista wyłącznie własnych zamówień",
+        "description": "Także ADMIN widzi tutaj wyłącznie własne zamówienia. Nieznane parametry query są odrzucane.",
+        "responses": {
+          "200": {
+            "description": "Lista wyłącznie własnych zamówień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderSummary"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "orderNumber": "string",
+                      "status": "PENDING_PAYMENT",
+                      "subtotalPln": 0,
+                      "deliveryFeePln": 0,
+                      "discountPln": 0,
+                      "totalPln": 0,
+                      "currency": "PLN",
+                      "startDate": "2019-08-24T14:15:22Z",
+                      "endDate": "2019-08-24T14:15:22Z",
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 1,
+                    "total": 0,
+                    "totalPages": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "PAID",
+                "CONFIRMED",
+                "IN_PREPARATION",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED",
+                "CANCELLED",
+                "REFUNDED"
+              ]
+            },
+            "example": "PENDING_PAYMENT"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Złóż zamówienie z zaakceptowanego planu",
+        "description": "Ceny wylicza serwer z bieżącej oferty; nie przyjmuje kwoty klienta. Wymaga ACCEPTED, zweryfikowanego własnego adresu i pierwszej dostawy co najmniej 48h od rozpoczęcia checkoutu. Ten sam klucz i request daje zapisany wynik (200); zmieniony request z tym samym kluczem daje 409. Nowy klucz nie pozwala drugi raz zamówić tego samego planu. Błędy zależności zwracają 503.",
+        "responses": {
+          "200": {
+            "description": "Złóż zamówienie z zaakceptowanego planu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CreatedOrder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "orderNumber": "string",
+                    "status": "PENDING_PAYMENT",
+                    "subtotalPln": 0,
+                    "deliveryFeePln": 0,
+                    "discountPln": 0,
+                    "totalPln": 0,
+                    "currency": "PLN",
+                    "startDate": "2019-08-24T14:15:22Z",
+                    "endDate": "2019-08-24T14:15:22Z",
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "mealPlanId": "aa4c792a-336f-412f-985e-eeef1181f3a8",
+                    "idempotencyKey": "string",
+                    "requestHash": "string",
+                    "addressSnapshot": {},
+                    "offerSnapshot": {},
+                    "checkoutStartedAt": "2019-08-24T14:15:22Z",
+                    "items": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24T14:15:22Z",
+                        "slot": "BREAKFAST",
+                        "mealId": "95c30013-805f-41d3-a2f3-65cb061d0ec8",
+                        "mealName": "string",
+                        "quantity": 0,
+                        "unitPricePln": 0
+                      }
+                    ],
+                    "history": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "from": "PENDING_PAYMENT",
+                        "to": "PENDING_PAYMENT",
+                        "reason": "string",
+                        "sequence": 0,
+                        "actorId": "string",
+                        "sourceEventId": "string",
+                        "createdAt": "2019-08-24T14:15:22Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true dla odtworzonego wyniku, false dla nowego zapisu.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Złóż zamówienie z zaakceptowanego planu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CreatedOrder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "orderNumber": "string",
+                    "status": "PENDING_PAYMENT",
+                    "subtotalPln": 0,
+                    "deliveryFeePln": 0,
+                    "discountPln": 0,
+                    "totalPln": 0,
+                    "currency": "PLN",
+                    "startDate": "2019-08-24T14:15:22Z",
+                    "endDate": "2019-08-24T14:15:22Z",
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "mealPlanId": "aa4c792a-336f-412f-985e-eeef1181f3a8",
+                    "idempotencyKey": "string",
+                    "requestHash": "string",
+                    "addressSnapshot": {},
+                    "offerSnapshot": {},
+                    "checkoutStartedAt": "2019-08-24T14:15:22Z",
+                    "items": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24T14:15:22Z",
+                        "slot": "BREAKFAST",
+                        "mealId": "95c30013-805f-41d3-a2f3-65cb061d0ec8",
+                        "mealName": "string",
+                        "quantity": 0,
+                        "unitPricePln": 0
+                      }
+                    ],
+                    "history": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "from": "PENDING_PAYMENT",
+                        "to": "PENDING_PAYMENT",
+                        "reason": "string",
+                        "sequence": 0,
+                        "actorId": "string",
+                        "sourceEventId": "string",
+                        "createdAt": "2019-08-24T14:15:22Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true dla odtworzonego wyniku, false dla nowego zapisu.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "description": "Błąd 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "string",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mealPlanId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "addressId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "mealPlanId"
+                ]
+              },
+              "example": {
+                "mealPlanId": "aa4c792a-336f-412f-985e-eeef1181f3a8",
+                "addressId": "785d1fc4-8ab5-48f1-8685-117cac9865d6"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "example": "06:00"
+            },
+            "example": "06:00"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "Snapshot zamówienia w podziale na dni",
+        "description": "Właściciel lub ADMIN. Ceny i adres są historycznym snapshotem.",
+        "responses": {
+          "200": {
+            "description": "Snapshot zamówienia w podziale na dni",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDetails"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "orderNumber": "string",
+                    "status": "PENDING_PAYMENT",
+                    "subtotalPln": 0,
+                    "deliveryFeePln": 0,
+                    "discountPln": 0,
+                    "totalPln": 0,
+                    "currency": "PLN",
+                    "startDate": "2019-08-24T14:15:22Z",
+                    "endDate": "2019-08-24T14:15:22Z",
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "mealPlanId": "aa4c792a-336f-412f-985e-eeef1181f3a8",
+                    "addressSnapshot": {},
+                    "days": [
+                      {
+                        "date": "2026-11-30",
+                        "totalPln": 0,
+                        "items": [
+                          {
+                            "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                            "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                            "deliveryDate": "2019-08-24T14:15:22Z",
+                            "slot": "BREAKFAST",
+                            "mealId": "95c30013-805f-41d3-a2f3-65cb061d0ec8",
+                            "mealName": "string",
+                            "quantity": 0,
+                            "unitPricePln": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/history": {
+      "get": {
+        "operationId": "getOrderHistory",
+        "summary": "Historia i dozwolone zmiany statusu",
+        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN.",
+        "responses": {
+          "200": {
+            "description": "Historia i dozwolone zmiany statusu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderHistoryItem"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "orderId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "orderNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING_PAYMENT",
+                            "PAID",
+                            "CONFIRMED",
+                            "IN_PREPARATION",
+                            "OUT_FOR_DELIVERY",
+                            "DELIVERED",
+                            "CANCELLED",
+                            "REFUNDED"
+                          ]
+                        },
+                        "allowedNextStatuses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING_PAYMENT",
+                              "PAID",
+                              "CONFIRMED",
+                              "IN_PREPARATION",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED",
+                              "REFUNDED"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "orderId",
+                        "orderNumber",
+                        "status",
+                        "allowedNextStatuses"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                      "from": "PENDING_PAYMENT",
+                      "to": "PENDING_PAYMENT",
+                      "reason": "string",
+                      "sequence": 0,
+                      "actorId": "string",
+                      "sourceEventId": "string",
+                      "createdAt": "2019-08-24T14:15:22Z"
+                    }
+                  ],
+                  "meta": {
+                    "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                    "orderNumber": "string",
+                    "status": "PENDING_PAYMENT",
+                    "allowedNextStatuses": [
+                      "PENDING_PAYMENT"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/status": {
+      "patch": {
+        "operationId": "adminTransitionOrder",
+        "summary": "Zmień status operacyjny zamówienia",
+        "description": "Wymagana rola: ADMIN. Dozwolone tylko CONFIRMED→IN_PREPARATION→OUT_FOR_DELIVERY. expectedStatus zapewnia kontrolę współbieżności. ADMIN nie potwierdza ręcznie płatności ani ukończenia dostaw.",
+        "responses": {
+          "200": {
+            "description": "Zmień status operacyjny zamówienia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "orderNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING_PAYMENT",
+                            "PAID",
+                            "CONFIRMED",
+                            "IN_PREPARATION",
+                            "OUT_FOR_DELIVERY",
+                            "DELIVERED",
+                            "CANCELLED",
+                            "REFUNDED"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "orderNumber",
+                        "status"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "orderNumber": "string",
+                    "status": "PENDING_PAYMENT"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING_PAYMENT",
+                      "PAID",
+                      "CONFIRMED",
+                      "IN_PREPARATION",
+                      "OUT_FOR_DELIVERY",
+                      "DELIVERED",
+                      "CANCELLED",
+                      "REFUNDED"
+                    ]
+                  },
+                  "expectedStatus": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING_PAYMENT",
+                      "PAID",
+                      "CONFIRMED",
+                      "IN_PREPARATION",
+                      "OUT_FOR_DELIVERY",
+                      "DELIVERED",
+                      "CANCELLED",
+                      "REFUNDED"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "status",
+                  "expectedStatus",
+                  "reason"
+                ]
+              },
+              "example": {
+                "status": "IN_PREPARATION",
+                "expectedStatus": "CONFIRMED",
+                "reason": "Rozpoczęto przygotowanie zamówienia."
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string",
+                "nullable": true
+              },
+              "details": {}
+            }
+          }
+        }
+      },
+      "OrderSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotalPln": {
+            "type": "integer"
+          },
+          "deliveryFeePln": {
+            "type": "integer"
+          },
+          "discountPln": {
+            "type": "integer"
+          },
+          "totalPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "subtotalPln",
+          "deliveryFeePln",
+          "discountPln",
+          "totalPln",
+          "currency",
+          "startDate",
+          "endDate",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "OrderItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
+          },
+          "mealId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "unitPricePln": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "deliveryDate",
+          "slot",
+          "mealId",
+          "mealName",
+          "quantity",
+          "unitPricePln"
+        ]
+      },
+      "OrderHistoryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ],
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "actorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceEventId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "from",
+          "to",
+          "reason",
+          "sequence",
+          "actorId",
+          "sourceEventId",
+          "createdAt"
+        ]
+      },
+      "OrderDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotalPln": {
+            "type": "integer"
+          },
+          "deliveryFeePln": {
+            "type": "integer"
+          },
+          "discountPln": {
+            "type": "integer"
+          },
+          "totalPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "addressSnapshot": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2026-11-30"
+                },
+                "totalPln": {
+                  "type": "integer"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderItem"
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "totalPln",
+                "items"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "subtotalPln",
+          "deliveryFeePln",
+          "discountPln",
+          "totalPln",
+          "currency",
+          "startDate",
+          "endDate",
+          "createdAt",
+          "updatedAt",
+          "mealPlanId",
+          "addressSnapshot",
+          "days"
+        ]
+      },
+      "CreatedOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotalPln": {
+            "type": "integer"
+          },
+          "deliveryFeePln": {
+            "type": "integer"
+          },
+          "discountPln": {
+            "type": "integer"
+          },
+          "totalPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mealPlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "requestHash": {
+            "type": "string"
+          },
+          "addressSnapshot": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "offerSnapshot": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "checkoutStartedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItem"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "subtotalPln",
+          "deliveryFeePln",
+          "discountPln",
+          "totalPln",
+          "currency",
+          "startDate",
+          "endDate",
+          "createdAt",
+          "updatedAt",
+          "userId",
+          "mealPlanId",
+          "idempotencyKey",
+          "requestHash",
+          "addressSnapshot",
+          "offerSnapshot",
+          "checkoutStartedAt",
+          "items",
+          "history"
+        ]
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Konflikt, np. zajęty e-mail.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Przekroczony rozmiar body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Limit prób został przekroczony.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        },
+        "headers": {
+          "RateLimit-Limit": {
+            "description": "Maksymalna liczba prób w oknie.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Remaining": {
+            "description": "Liczba pozostałych prób.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Sekundy do końca okna.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "Retry-After": {
+            "description": "Sekundy do ponowienia próby.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Usługa lub ochrona Redis jest niedostępna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Nieoczekiwany błąd wewnętrzny.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "x-nutriplan-modules": [
+    "orders.json"
+  ]
+}

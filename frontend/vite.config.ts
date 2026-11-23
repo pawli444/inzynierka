@@ -25,7 +25,10 @@ export default defineConfig({
     },
   },
   server: {
-    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: true } },
+    proxy: {
+      '/api': { target: 'http://localhost:8080', changeOrigin: true },
+      '/docs': { target: 'http://localhost:8080', changeOrigin: true },
+    },
   },
   test: {
     // Keep jsdom workers bounded when backend/Docker checks run on the same host.

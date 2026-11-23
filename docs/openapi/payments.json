@@ -57,10 +57,43 @@
                           "minimum": 0
                         }
                       },
-                      "required": ["page", "limit", "total", "totalPages"]
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
                     }
                   },
-                  "required": ["data", "meta"]
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                      "status": "CREATED",
+                      "amountPln": 0,
+                      "currency": "PLN",
+                      "requiresReview": true,
+                      "sessionExpiresAt": "2019-08-24T14:15:22Z",
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z",
+                      "card": {
+                        "last4": "0000",
+                        "brand": "string"
+                      }
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 1,
+                    "total": 0,
+                    "totalPages": 0
+                  }
                 }
               }
             }
@@ -80,6 +113,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -93,11 +134,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -110,7 +151,8 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -121,7 +163,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "status",
@@ -129,8 +172,16 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["CREATED", "PROCESSING", "SUCCEEDED", "EXPIRED", "FAILED", "REFUNDED"]
-            }
+              "enum": [
+                "CREATED",
+                "PROCESSING",
+                "SUCCEEDED",
+                "EXPIRED",
+                "FAILED",
+                "REFUNDED"
+              ]
+            },
+            "example": "CREATED"
           }
         ]
       }
@@ -153,7 +204,26 @@
                       "$ref": "#/components/schemas/PaymentSummary"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                    "status": "CREATED",
+                    "amountPln": 0,
+                    "currency": "PLN",
+                    "requiresReview": true,
+                    "sessionExpiresAt": "2019-08-24T14:15:22Z",
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "card": {
+                      "last4": "0000",
+                      "brand": "string"
+                    }
+                  }
                 }
               }
             }
@@ -173,6 +243,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -186,11 +264,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -201,7 +279,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ]
       }
@@ -212,66 +291,6 @@
         "summary": "Utwórz lub odtwórz sesję Checkout",
         "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.",
         "responses": {
-          "201": {
-            "description": "Utwórz lub odtwórz sesję Checkout",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/CheckoutResult"
-                    }
-                  },
-                  "required": ["data"]
-                }
-              }
-            },
-            "headers": {
-              "Idempotency-Replayed": {
-                "description": "Czy odtworzono istniejący wynik.",
-                "schema": {
-                  "type": "string",
-                  "enum": ["true", "false"]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error400"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error401"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error403"
-          },
-          "404": {
-            "description": "Błąd 404",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "$ref": "#/components/responses/Error409"
-          },
-          "413": {
-            "$ref": "#/components/responses/Error413"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "200": {
             "description": "Utwórz lub odtwórz sesję Checkout",
             "content": {
@@ -284,7 +303,20 @@
                       "$ref": "#/components/schemas/CheckoutResult"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "paymentId": "472e651e-5a1e-424d-8098-23858bf03ad7",
+                    "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                    "sessionId": "string",
+                    "url": "http://example.com",
+                    "amountPln": 0,
+                    "currency": "PLN",
+                    "sessionExpiresAt": "2019-08-24T14:15:22Z"
+                  }
                 }
               }
             },
@@ -293,13 +325,100 @@
                 "description": "Czy odtworzono istniejący wynik.",
                 "schema": {
                   "type": "string",
-                  "enum": ["true", "false"]
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
                 }
               }
             }
           },
+          "201": {
+            "description": "Utwórz lub odtwórz sesję Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CheckoutResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "paymentId": "472e651e-5a1e-424d-8098-23858bf03ad7",
+                    "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                    "sessionId": "string",
+                    "url": "http://example.com",
+                    "amountPln": 0,
+                    "currency": "PLN",
+                    "sessionExpiresAt": "2019-08-24T14:15:22Z"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "Czy odtworzono istniejący wynik.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
           "415": {
             "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -315,7 +434,12 @@
                     "format": "uuid"
                   }
                 },
-                "required": ["orderId"]
+                "required": [
+                  "orderId"
+                ]
+              },
+              "example": {
+                "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5"
               }
             }
           }
@@ -338,10 +462,17 @@
                   "properties": {
                     "received": {
                       "type": "boolean",
-                      "enum": [true]
+                      "enum": [
+                        true
+                      ]
                     }
                   },
-                  "required": ["received"]
+                  "required": [
+                    "received"
+                  ]
+                },
+                "example": {
+                  "received": true
                 }
               }
             }
@@ -352,17 +483,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -372,7 +503,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "string"
           }
         ],
         "security": [],
@@ -384,6 +516,21 @@
                 "type": "object",
                 "additionalProperties": true,
                 "description": "Oryginalna koperta zdarzenia Stripe; body musi odpowiadać podpisowi."
+              },
+              "example": {
+                "id": "evt_documentation_example",
+                "object": "event",
+                "type": "checkout.session.completed",
+                "data": {
+                  "object": {
+                    "id": "cs_test_documentation_example",
+                    "object": "checkout.session",
+                    "payment_status": "paid",
+                    "metadata": {
+                      "orderId": "00000000-0000-4000-8000-000000000001"
+                    }
+                  }
+                }
               }
             }
           }
@@ -395,11 +542,17 @@
     "schemas": {
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
           "error": {
             "type": "object",
-            "required": ["code", "message", "correlationId"],
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
             "properties": {
               "code": {
                 "type": "string"
@@ -430,14 +583,23 @@
           },
           "status": {
             "type": "string",
-            "enum": ["CREATED", "PROCESSING", "SUCCEEDED", "EXPIRED", "FAILED", "REFUNDED"]
+            "enum": [
+              "CREATED",
+              "PROCESSING",
+              "SUCCEEDED",
+              "EXPIRED",
+              "FAILED",
+              "REFUNDED"
+            ]
           },
           "amountPln": {
             "type": "integer"
           },
           "currency": {
             "type": "string",
-            "enum": ["PLN"]
+            "enum": [
+              "PLN"
+            ]
           },
           "requiresReview": {
             "type": "boolean"
@@ -458,7 +620,10 @@
             "type": "object",
             "nullable": true,
             "additionalProperties": false,
-            "required": ["last4", "brand"],
+            "required": [
+              "last4",
+              "brand"
+            ],
             "properties": {
               "last4": {
                 "type": "string",
@@ -508,7 +673,9 @@
           },
           "currency": {
             "type": "string",
-            "enum": ["PLN"]
+            "enum": [
+              "PLN"
+            ]
           },
           "sessionExpiresAt": {
             "type": "string",
@@ -533,6 +700,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -543,6 +718,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -553,6 +736,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -563,6 +754,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -573,6 +772,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -583,6 +790,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         },
@@ -623,6 +838,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -633,6 +856,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -643,6 +874,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }

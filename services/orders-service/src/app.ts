@@ -1,5 +1,6 @@
 import express, { type RequestHandler } from 'express';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   apiSecurityHeaders,
   validateRequestData,
@@ -45,6 +46,7 @@ export function createOrdersApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachApiDocs(app, 'orders-service');
   attachServiceMetrics(app, {
     service: 'orders-service',
     token: config.serviceToken,

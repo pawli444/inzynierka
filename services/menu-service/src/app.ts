@@ -1,6 +1,7 @@
 import express, { type Express, type Router } from 'express';
 import type { Logger } from 'pino';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   type OutboxMetrics,
   apiSecurityHeaders,
@@ -34,6 +35,7 @@ export function createMenuApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachApiDocs(app, 'menu-service');
   attachServiceMetrics(app, { service: 'menu-service', token: config.serviceToken, readOutbox });
   app.use(
     '/api/v1/admin/meals/import',

@@ -1,0 +1,2939 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NutriPlan — menu-service",
+    "version": "1.0.0",
+    "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/meals": {
+      "get": {
+        "operationId": "listMeals",
+        "summary": "Lista dostępnych posiłków",
+        "description": "Tagi diety: wszystkie podane muszą pasować. Wykluczone alergeny: żaden nie może wystąpić.",
+        "responses": {
+          "200": {
+            "description": "Lista dostępnych posiłków",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Meal"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "slug": "owsianka-z-owocami",
+                      "name": "string",
+                      "description": "Przykładowy posiłek demonstracyjny.",
+                      "category": "BREAKFAST",
+                      "pricePln": 2500,
+                      "weightG": 350,
+                      "calories": 500,
+                      "proteinG": 20,
+                      "carbsG": 60,
+                      "fatG": 20,
+                      "fiberG": 0,
+                      "imageUrl": "string",
+                      "isAvailable": true,
+                      "version": 0,
+                      "prepTimeMin": 0,
+                      "dietTags": [
+                        "string"
+                      ],
+                      "source": "string",
+                      "sourceUrl": "string",
+                      "ingredients": [
+                        {
+                          "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                          "code": "string",
+                          "name": "string",
+                          "amountG": 0
+                        }
+                      ],
+                      "allergens": [
+                        {
+                          "code": "string",
+                          "name": "string"
+                        }
+                      ],
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 1,
+                    "total": 0,
+                    "totalPages": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "example": "string"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BREAKFAST",
+                "SECOND_BREAKFAST",
+                "LUNCH",
+                "SNACK",
+                "DINNER"
+              ]
+            },
+            "example": "BREAKFAST"
+          },
+          {
+            "name": "maxCalories",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 1500
+            },
+            "example": 50
+          },
+          {
+            "name": "minProtein",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999.99
+            },
+            "example": 0
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "example": 1
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "price",
+                "calories",
+                "name"
+              ],
+              "default": "name"
+            },
+            "example": "price"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "example": "asc"
+          },
+          {
+            "name": "dietTags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "VEGETARIAN",
+                  "VEGAN",
+                  "GLUTEN_FREE",
+                  "LACTOSE_FREE",
+                  "KETO"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "Lista rozdzielona przecinkami; jeden parametr query.",
+            "example": [
+              "VEGETARIAN"
+            ]
+          },
+          {
+            "name": "excludeAllergens",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "GLUTEN",
+                  "CRUSTACEANS",
+                  "EGGS",
+                  "FISH",
+                  "PEANUTS",
+                  "SOY",
+                  "MILK",
+                  "NUTS",
+                  "CELERY",
+                  "MUSTARD",
+                  "SESAME",
+                  "SULPHITES",
+                  "LUPIN",
+                  "MOLLUSCS"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "Lista rozdzielona przecinkami; jeden parametr query.",
+            "example": [
+              "GLUTEN"
+            ]
+          }
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/meals/search": {
+      "get": {
+        "operationId": "searchMeals",
+        "summary": "Wyszukaj dostępne posiłki pełnotekstowo",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Wyszukaj dostępne posiłki pełnotekstowo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Meal"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "slug": "owsianka-z-owocami",
+                      "name": "string",
+                      "description": "Przykładowy posiłek demonstracyjny.",
+                      "category": "BREAKFAST",
+                      "pricePln": 2500,
+                      "weightG": 350,
+                      "calories": 500,
+                      "proteinG": 20,
+                      "carbsG": 60,
+                      "fatG": 20,
+                      "fiberG": 0,
+                      "imageUrl": "string",
+                      "isAvailable": true,
+                      "version": 0,
+                      "prepTimeMin": 0,
+                      "dietTags": [
+                        "string"
+                      ],
+                      "source": "string",
+                      "sourceUrl": "string",
+                      "ingredients": [
+                        {
+                          "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                          "code": "string",
+                          "name": "string",
+                          "amountG": 0
+                        }
+                      ],
+                      "allergens": [
+                        {
+                          "code": "string",
+                          "name": "string"
+                        }
+                      ],
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "example": "string"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "example": 20
+          }
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/meals/categories": {
+      "get": {
+        "operationId": "mealCategories",
+        "summary": "Kategorie posiłków",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Kategorie posiłków",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "BREAKFAST",
+                          "SECOND_BREAKFAST",
+                          "LUNCH",
+                          "SNACK",
+                          "DINNER"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    "BREAKFAST"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/meals/allergens": {
+      "get": {
+        "operationId": "mealAllergens",
+        "summary": "Słownik alergenów",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Słownik alergenów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AllergenDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "code": "string",
+                      "name": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/meals/{id}": {
+      "get": {
+        "operationId": "getMeal",
+        "summary": "Szczegóły dostępnego posiłku",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Szczegóły dostępnego posiłku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Meal"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID lub slug posiłku.",
+            "example": "string"
+          }
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/admin/meals": {
+      "get": {
+        "operationId": "adminListMeals",
+        "summary": "Lista całego katalogu",
+        "description": "Wymagana rola: ADMIN. Brak available oznacza także niedostępne. Meta tej trasy nie zawiera limit.",
+        "responses": {
+          "200": {
+            "description": "Lista całego katalogu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Meal"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "totalPages": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "total",
+                        "totalPages"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "slug": "owsianka-z-owocami",
+                      "name": "string",
+                      "description": "Przykładowy posiłek demonstracyjny.",
+                      "category": "BREAKFAST",
+                      "pricePln": 2500,
+                      "weightG": 350,
+                      "calories": 500,
+                      "proteinG": 20,
+                      "carbsG": 60,
+                      "fatG": 20,
+                      "fiberG": 0,
+                      "imageUrl": "string",
+                      "isAvailable": true,
+                      "version": 0,
+                      "prepTimeMin": 0,
+                      "dietTags": [
+                        "string"
+                      ],
+                      "source": "string",
+                      "sourceUrl": "string",
+                      "ingredients": [
+                        {
+                          "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                          "code": "string",
+                          "name": "string",
+                          "amountG": 0
+                        }
+                      ],
+                      "allergens": [
+                        {
+                          "code": "string",
+                          "name": "string"
+                        }
+                      ],
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 0,
+                    "total": 0,
+                    "totalPages": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": "string"
+          },
+          {
+            "name": "available",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "example": "true"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createMeal",
+        "summary": "Dodaj posiłek",
+        "description": "Wymagana rola: ADMIN. ",
+        "responses": {
+          "201": {
+            "description": "Dodaj posiłek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Meal"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealCreate"
+              },
+              "example": {
+                "slug": "owsianka-z-owocami",
+                "name": "string",
+                "description": "Przykładowy posiłek demonstracyjny.",
+                "category": "BREAKFAST",
+                "pricePln": 2500,
+                "weightG": 350,
+                "calories": 500,
+                "proteinG": 20,
+                "carbsG": 60,
+                "fatG": 20,
+                "fiberG": 0,
+                "imageUrl": "http://example.com",
+                "prepTimeMin": 1,
+                "dietTags": [
+                  "VEGETARIAN"
+                ],
+                "allergenCodes": [
+                  "GLUTEN"
+                ],
+                "ingredients": [
+                  {
+                    "code": "oats",
+                    "amountG": 80
+                  }
+                ],
+                "source": "string",
+                "sourceUrl": "http://example.com",
+                "isAvailable": true
+              }
+            }
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/meals/dictionaries": {
+      "get": {
+        "operationId": "adminMealDictionaries",
+        "summary": "Składniki i alergeny do edycji",
+        "description": "Wymagana rola: ADMIN. ",
+        "responses": {
+          "200": {
+            "description": "Składniki i alergeny do edycji",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ingredients": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "caloriesPer100g": {
+                                "type": "integer"
+                              },
+                              "proteinPer100g": {
+                                "type": "number"
+                              },
+                              "carbsPer100g": {
+                                "type": "number"
+                              },
+                              "fatPer100g": {
+                                "type": "number"
+                              },
+                              "fiberPer100g": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "name",
+                              "caloriesPer100g",
+                              "proteinPer100g",
+                              "carbsPer100g",
+                              "fatPer100g",
+                              "fiberPer100g"
+                            ]
+                          }
+                        },
+                        "allergens": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/MealAllergen"
+                          }
+                        }
+                      },
+                      "required": [
+                        "ingredients",
+                        "allergens"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "ingredients": [
+                      {
+                        "code": "string",
+                        "name": "string",
+                        "caloriesPer100g": 0,
+                        "proteinPer100g": 0,
+                        "carbsPer100g": 0,
+                        "fatPer100g": 0,
+                        "fiberPer100g": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/meals/{id}": {
+      "patch": {
+        "operationId": "updateMeal",
+        "summary": "Zmień posiłek",
+        "description": "Wymagana rola: ADMIN. ",
+        "responses": {
+          "200": {
+            "description": "Zmień posiłek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Meal"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPatch"
+              },
+              "example": {
+                "slug": "owsianka-z-owocami",
+                "name": "string",
+                "description": "Przykładowy posiłek demonstracyjny.",
+                "category": "BREAKFAST",
+                "pricePln": 2500,
+                "weightG": 350,
+                "calories": 500,
+                "proteinG": 20,
+                "carbsG": 60,
+                "fatG": 20,
+                "fiberG": 0,
+                "imageUrl": "http://example.com",
+                "prepTimeMin": 1,
+                "dietTags": [
+                  "VEGETARIAN"
+                ],
+                "allergenCodes": [
+                  "GLUTEN"
+                ],
+                "ingredients": [
+                  {
+                    "code": "oats",
+                    "amountG": 80
+                  }
+                ],
+                "source": "string",
+                "sourceUrl": "http://example.com",
+                "isAvailable": true
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteMeal",
+        "summary": "Wyłącz posiłek (soft delete)",
+        "description": "Wymagana rola: ADMIN. Nie usuwa historycznych snapshotów. Body puste lub pominięte.",
+        "responses": {
+          "204": {
+            "description": "Wyłącz posiłek (soft delete)"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/meals/{id}/availability": {
+      "patch": {
+        "operationId": "setMealAvailability",
+        "summary": "Zmień dostępność posiłku",
+        "description": "Wymagana rola: ADMIN. ",
+        "responses": {
+          "200": {
+            "description": "Zmień dostępność posiłku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Meal"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "isAvailable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "isAvailable"
+                ]
+              },
+              "example": {
+                "isAvailable": true
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/meals/availability": {
+      "patch": {
+        "operationId": "setBulkMealAvailability",
+        "summary": "Zmień dostępność wielu posiłków",
+        "description": "Wymagana rola: ADMIN. Identyfikatory są deduplikowane. Brak któregokolwiek posiłku powoduje 404 bez aktualizacji.",
+        "responses": {
+          "200": {
+            "description": "Zmień dostępność wielu posiłków",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "updated": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "updated"
+                  ]
+                },
+                "example": {
+                  "updated": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 500
+                  },
+                  "isAvailable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ids",
+                  "isAvailable"
+                ]
+              },
+              "example": {
+                "ids": [
+                  "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+                ],
+                "isAvailable": true
+              }
+            }
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/meals/import/preview": {
+      "post": {
+        "operationId": "previewMealImport",
+        "summary": "Sprawdź CSV bez zapisu",
+        "description": "Wymagana rola: ADMIN. Maksymalnie 1 MiB, 1–500 wierszy. Znane, unikalne nagłówki; wymagane: name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients. pricePln w groszach; ingredients jako code:gramy|code:gramy. dietTags i allergens rozdzielane średnikiem. Błędny format daje 400, nadmiar bajtów 413. Błędy wierszy są raportowane w odpowiedzi 200. Nie wykonuj automatycznych ponowień częściowego importu. Podgląd przyjmuje tylko JSON z polem csv, zwraca maksymalnie 10 poprawnych przykładów.",
+        "responses": {
+          "200": {
+            "description": "Sprawdź CSV bez zapisu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvPreviewReport"
+                },
+                "example": {
+                  "total": 0,
+                  "valid": 0,
+                  "failed": 0,
+                  "items": [
+                    {
+                      "row": 0,
+                      "name": "string",
+                      "category": "string",
+                      "calories": 500,
+                      "pricePln": 2500
+                    }
+                  ],
+                  "errors": [
+                    {
+                      "row": 2,
+                      "slug": "owsianka-z-owocami",
+                      "message": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "csv": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "csv"
+                ]
+              },
+              "example": {
+                "csv": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
+              }
+            }
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/meals/import": {
+      "post": {
+        "operationId": "importMeals",
+        "summary": "Importuj CSV z raportem częściowych wyników",
+        "description": "Wymagana rola: ADMIN. Maksymalnie 1 MiB, 1–500 wierszy. Znane, unikalne nagłówki; wymagane: name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients. pricePln w groszach; ingredients jako code:gramy|code:gramy. dietTags i allergens rozdzielane średnikiem. Błędny format daje 400, nadmiar bajtów 413. Błędy wierszy są raportowane w odpowiedzi 200. Nie wykonuj automatycznych ponowień częściowego importu.",
+        "responses": {
+          "200": {
+            "description": "Importuj CSV z raportem częściowych wyników",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportReport"
+                },
+                "example": {
+                  "total": 0,
+                  "imported": 0,
+                  "failed": 0,
+                  "errors": [
+                    {
+                      "row": 2,
+                      "slug": "owsianka-z-owocami",
+                      "message": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "csv": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "csv"
+                ]
+              },
+              "example": {
+                "csv": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
+              }
+            },
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
+            },
+            "application/csv": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
+            }
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string",
+                "nullable": true
+              },
+              "details": {}
+            }
+          }
+        }
+      },
+      "MealCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "example": "owsianka-z-owocami"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000,
+            "example": "Przykładowy posiłek demonstracyjny."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
+          },
+          "pricePln": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "example": 2500
+          },
+          "weightG": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 350
+          },
+          "calories": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1500,
+            "example": 500
+          },
+          "proteinG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "example": 20
+          },
+          "carbsG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "example": 60
+          },
+          "fatG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "example": 20
+          },
+          "fiberG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "pattern": "^https?://",
+            "description": "HTTP(S) bez username/password w URL.",
+            "nullable": true
+          },
+          "prepTimeMin": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "nullable": true
+          },
+          "dietTags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "VEGETARIAN",
+                "VEGAN",
+                "GLUTEN_FREE",
+                "LACTOSE_FREE",
+                "KETO"
+              ]
+            },
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "allergenCodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GLUTEN",
+                "CRUSTACEANS",
+                "EGGS",
+                "FISH",
+                "PEANUTS",
+                "SOY",
+                "MILK",
+                "NUTS",
+                "CELERY",
+                "MUSTARD",
+                "SESAME",
+                "SULPHITES",
+                "LUPIN",
+                "MOLLUSCS"
+              ]
+            },
+            "maxItems": 14,
+            "uniqueItems": true
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "amountG": {
+                  "type": "number",
+                  "exclusiveMinimum": true,
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "code",
+                "amountG"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "pattern": "^https?://",
+            "description": "HTTP(S) bez username/password w URL.",
+            "nullable": true
+          },
+          "isAvailable": {
+            "type": "boolean"
+          }
+        },
+        "description": "Trim tekstów. Kalorie muszą odpowiadać 4B+4W+9T z tolerancją 10%; kody składników i tagi unikalne. Slug generowany z nazwy, gdy pominięty.",
+        "required": [
+          "name",
+          "description",
+          "category",
+          "pricePln",
+          "weightG",
+          "calories",
+          "proteinG",
+          "carbsG",
+          "fatG",
+          "ingredients"
+        ]
+      },
+      "MealPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "example": "owsianka-z-owocami"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000,
+            "example": "Przykładowy posiłek demonstracyjny."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
+          },
+          "pricePln": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "example": 2500
+          },
+          "weightG": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 350
+          },
+          "calories": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1500,
+            "example": 500
+          },
+          "proteinG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "example": 20
+          },
+          "carbsG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "example": 60
+          },
+          "fatG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "example": 20
+          },
+          "fiberG": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999.99,
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "pattern": "^https?://",
+            "description": "HTTP(S) bez username/password w URL.",
+            "nullable": true
+          },
+          "prepTimeMin": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "nullable": true
+          },
+          "dietTags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "VEGETARIAN",
+                "VEGAN",
+                "GLUTEN_FREE",
+                "LACTOSE_FREE",
+                "KETO"
+              ]
+            },
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "allergenCodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GLUTEN",
+                "CRUSTACEANS",
+                "EGGS",
+                "FISH",
+                "PEANUTS",
+                "SOY",
+                "MILK",
+                "NUTS",
+                "CELERY",
+                "MUSTARD",
+                "SESAME",
+                "SULPHITES",
+                "LUPIN",
+                "MOLLUSCS"
+              ]
+            },
+            "maxItems": 14,
+            "uniqueItems": true
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "amountG": {
+                  "type": "number",
+                  "exclusiveMinimum": true,
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "code",
+                "amountG"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "pattern": "^https?://",
+            "description": "HTTP(S) bez username/password w URL.",
+            "nullable": true
+          },
+          "isAvailable": {
+            "type": "boolean"
+          }
+        },
+        "description": "Pola opcjonalne; walidacja wartości po połączeniu z istniejącym posiłkiem. Cena w groszach."
+      },
+      "MealAllergen": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "Meal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "owsianka-z-owocami"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "example": "Przykładowy posiłek demonstracyjny."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
+          },
+          "pricePln": {
+            "type": "integer",
+            "example": 2500
+          },
+          "weightG": {
+            "type": "integer",
+            "example": 350
+          },
+          "calories": {
+            "type": "integer",
+            "example": 500
+          },
+          "proteinG": {
+            "type": "number",
+            "example": 20
+          },
+          "carbsG": {
+            "type": "number",
+            "example": 60
+          },
+          "fatG": {
+            "type": "number",
+            "example": 20
+          },
+          "fiberG": {
+            "type": "number",
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "prepTimeMin": {
+            "type": "integer",
+            "nullable": true
+          },
+          "dietTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "amountG": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name",
+                "amountG"
+              ]
+            }
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealAllergen"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "category",
+          "pricePln",
+          "weightG",
+          "calories",
+          "proteinG",
+          "carbsG",
+          "fatG",
+          "fiberG",
+          "imageUrl",
+          "isAvailable",
+          "version",
+          "prepTimeMin",
+          "dietTags",
+          "source",
+          "sourceUrl",
+          "ingredients",
+          "allergens",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AllergenDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "CsvError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "slug": {
+            "type": "string",
+            "example": "owsianka-z-owocami"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "message"
+        ]
+      },
+      "CsvImportReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "imported": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CsvError"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "imported",
+          "failed",
+          "errors"
+        ]
+      },
+      "CsvPreviewReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "valid": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "row": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "calories": {
+                  "type": "integer",
+                  "example": 500
+                },
+                "pricePln": {
+                  "type": "integer",
+                  "example": 2500
+                }
+              },
+              "required": [
+                "row",
+                "name",
+                "category",
+                "calories",
+                "pricePln"
+              ]
+            },
+            "maxItems": 10
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CsvError"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "valid",
+          "failed",
+          "items",
+          "errors"
+        ]
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Konflikt, np. zajęty e-mail.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Przekroczony rozmiar body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Limit prób został przekroczony.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        },
+        "headers": {
+          "RateLimit-Limit": {
+            "description": "Maksymalna liczba prób w oknie.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Remaining": {
+            "description": "Liczba pozostałych prób.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Sekundy do końca okna.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "Retry-After": {
+            "description": "Sekundy do ponowienia próby.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Usługa lub ochrona Redis jest niedostępna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Nieoczekiwany błąd wewnętrzny.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "x-nutriplan-modules": [
+    "menu.json"
+  ]
+}

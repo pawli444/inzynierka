@@ -36,21 +36,41 @@
                       "properties": {
                         "bmrFormula": {
                           "type": "string",
-                          "enum": ["MIFFLIN_ST_JEOR", "HARRIS_BENEDICT"]
+                          "enum": [
+                            "MIFFLIN_ST_JEOR",
+                            "HARRIS_BENEDICT"
+                          ]
                         },
                         "mealsPerDay": {
                           "type": "integer",
-                          "enum": [5]
+                          "enum": [
+                            5
+                          ]
                         },
                         "defaultWeeklyBudgetPln": {
                           "type": "integer",
-                          "enum": [70000]
+                          "enum": [
+                            70000
+                          ]
                         }
                       },
-                      "required": ["bmrFormula", "mealsPerDay", "defaultWeeklyBudgetPln"]
+                      "required": [
+                        "bmrFormula",
+                        "mealsPerDay",
+                        "defaultWeeklyBudgetPln"
+                      ]
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "bmrFormula": "MIFFLIN_ST_JEOR",
+                    "mealsPerDay": 5,
+                    "defaultWeeklyBudgetPln": 70000
+                  }
                 }
               }
             }
@@ -70,6 +90,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -83,11 +111,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -110,7 +138,37 @@
                       "$ref": "#/components/schemas/NutritionProfile"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "sex": "MALE",
+                    "heightCm": 175,
+                    "weightKg": 70,
+                    "activityLevel": "SEDENTARY",
+                    "goal": "WEIGHT_LOSS",
+                    "mealsPerDay": 5,
+                    "weeklyBudgetPln": 70000,
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "version": 1,
+                    "birthDate": "2019-08-24T14:15:22Z",
+                    "bmr": 0,
+                    "tdee": 0,
+                    "targetCalories": 0,
+                    "targetProteinG": 0,
+                    "targetCarbsG": 0,
+                    "targetFatG": 0,
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "restrictions": [
+                      {
+                        "type": "ALLERGEN",
+                        "value": "GLUTEN"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -130,6 +188,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -143,11 +209,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       },
@@ -168,7 +234,37 @@
                       "$ref": "#/components/schemas/NutritionProfile"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "sex": "MALE",
+                    "heightCm": 175,
+                    "weightKg": 70,
+                    "activityLevel": "SEDENTARY",
+                    "goal": "WEIGHT_LOSS",
+                    "mealsPerDay": 5,
+                    "weeklyBudgetPln": 70000,
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "version": 1,
+                    "birthDate": "2019-08-24T14:15:22Z",
+                    "bmr": 0,
+                    "tdee": 0,
+                    "targetCalories": 0,
+                    "targetProteinG": 0,
+                    "targetCarbsG": 0,
+                    "targetFatG": 0,
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "restrictions": [
+                      {
+                        "type": "ALLERGEN",
+                        "value": "GLUTEN"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -188,6 +284,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -198,17 +302,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -217,6 +321,16 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfileCreate"
+              },
+              "example": {
+                "sex": "MALE",
+                "birthDate": "1995-06-15",
+                "heightCm": 175,
+                "weightKg": 70,
+                "activityLevel": "SEDENTARY",
+                "goal": "WEIGHT_LOSS",
+                "mealsPerDay": 5,
+                "weeklyBudgetPln": 70000
               }
             }
           }
@@ -239,7 +353,37 @@
                       "$ref": "#/components/schemas/NutritionProfile"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "sex": "MALE",
+                    "heightCm": 175,
+                    "weightKg": 70,
+                    "activityLevel": "SEDENTARY",
+                    "goal": "WEIGHT_LOSS",
+                    "mealsPerDay": 5,
+                    "weeklyBudgetPln": 70000,
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "version": 1,
+                    "birthDate": "2019-08-24T14:15:22Z",
+                    "bmr": 0,
+                    "tdee": 0,
+                    "targetCalories": 0,
+                    "targetProteinG": 0,
+                    "targetCarbsG": 0,
+                    "targetFatG": 0,
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "restrictions": [
+                      {
+                        "type": "ALLERGEN",
+                        "value": "GLUTEN"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -259,6 +403,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -269,17 +421,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -288,6 +440,16 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfilePatch"
+              },
+              "example": {
+                "sex": "MALE",
+                "birthDate": "1995-06-15",
+                "heightCm": 175,
+                "weightKg": 70,
+                "activityLevel": "SEDENTARY",
+                "goal": "WEIGHT_LOSS",
+                "mealsPerDay": 5,
+                "weeklyBudgetPln": 70000
               }
             }
           }
@@ -312,7 +474,37 @@
                       "$ref": "#/components/schemas/NutritionProfile"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "sex": "MALE",
+                    "heightCm": 175,
+                    "weightKg": 70,
+                    "activityLevel": "SEDENTARY",
+                    "goal": "WEIGHT_LOSS",
+                    "mealsPerDay": 5,
+                    "weeklyBudgetPln": 70000,
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "version": 1,
+                    "birthDate": "2019-08-24T14:15:22Z",
+                    "bmr": 0,
+                    "tdee": 0,
+                    "targetCalories": 0,
+                    "targetProteinG": 0,
+                    "targetCarbsG": 0,
+                    "targetFatG": 0,
+                    "updatedAt": "2019-08-24T14:15:22Z",
+                    "restrictions": [
+                      {
+                        "type": "ALLERGEN",
+                        "value": "GLUTEN"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -332,6 +524,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -342,17 +542,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -371,7 +571,17 @@
                     "maxItems": 200
                   }
                 },
-                "required": ["restrictions"]
+                "required": [
+                  "restrictions"
+                ]
+              },
+              "example": {
+                "restrictions": [
+                  {
+                    "type": "ALLERGEN",
+                    "value": "GLUTEN"
+                  }
+                ]
               }
             }
           }
@@ -399,7 +609,25 @@
                       }
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "label": "Dom",
+                      "street": "ul. Przykładowa 1",
+                      "city": "Warszawa",
+                      "postalCode": "00-001",
+                      "latitude": "string",
+                      "longitude": "string",
+                      "isDefault": true,
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                      "verificationStatus": "string"
+                    }
+                  ]
                 }
               }
             }
@@ -419,6 +647,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -432,11 +668,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       },
@@ -457,7 +693,23 @@
                       "$ref": "#/components/schemas/Address"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "label": "Dom",
+                    "street": "ul. Przykładowa 1",
+                    "city": "Warszawa",
+                    "postalCode": "00-001",
+                    "latitude": "string",
+                    "longitude": "string",
+                    "isDefault": true,
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "verificationStatus": "string"
+                  }
                 }
               }
             }
@@ -477,6 +729,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -487,17 +747,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -506,6 +766,15 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AddressCreate"
+              },
+              "example": {
+                "label": "Dom",
+                "street": "ul. Przykładowa 1",
+                "city": "Warszawa",
+                "postalCode": "00-001",
+                "latitude": 52.2297,
+                "longitude": 21.0122,
+                "isDefault": true
               }
             }
           }
@@ -530,7 +799,23 @@
                       "$ref": "#/components/schemas/Address"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "label": "Dom",
+                    "street": "ul. Przykładowa 1",
+                    "city": "Warszawa",
+                    "postalCode": "00-001",
+                    "latitude": "string",
+                    "longitude": "string",
+                    "isDefault": true,
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "userId": "2c4a230c-5085-4924-a3e1-25fb4fc5965b",
+                    "verificationStatus": "string"
+                  }
                 }
               }
             }
@@ -550,6 +835,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -560,17 +853,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -579,6 +872,15 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AddressPatch"
+              },
+              "example": {
+                "label": "Dom",
+                "street": "ul. Przykładowa 1",
+                "city": "Warszawa",
+                "postalCode": "00-001",
+                "latitude": 52.2297,
+                "longitude": 21.0122,
+                "isDefault": true
               }
             }
           }
@@ -591,7 +893,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ]
       },
@@ -618,6 +921,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -628,17 +939,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -649,7 +960,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ]
       }
@@ -695,10 +1007,37 @@
                           "minimum": 0
                         }
                       },
-                      "required": ["page", "limit", "total", "totalPages"]
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
                     }
                   },
-                  "required": ["data", "meta"]
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "email": "demo@example.test",
+                      "firstName": "Anna",
+                      "lastName": "Przykładowa",
+                      "role": "CLIENT",
+                      "emailVerified": true,
+                      "isActive": true
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 1,
+                    "total": 0,
+                    "totalPages": 0
+                  }
                 }
               }
             }
@@ -718,6 +1057,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -731,11 +1078,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -748,7 +1095,8 @@
               "minimum": 1,
               "maximum": 1000000,
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -759,7 +1107,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "role",
@@ -767,8 +1116,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["CLIENT", "ADMIN", "COURIER"]
-            }
+              "enum": [
+                "CLIENT",
+                "ADMIN",
+                "COURIER"
+              ]
+            },
+            "example": "CLIENT"
           },
           {
             "name": "isActive",
@@ -776,11 +1130,17 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["true", "false"]
-            }
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "example": "true"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/users/{id}": {
@@ -801,7 +1161,20 @@
                       "$ref": "#/components/schemas/AdminUser"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "email": "demo@example.test",
+                    "firstName": "Anna",
+                    "lastName": "Przykładowa",
+                    "role": "CLIENT",
+                    "emailVerified": true,
+                    "isActive": true
+                  }
                 }
               }
             }
@@ -821,6 +1194,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -831,17 +1212,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -856,7 +1237,12 @@
                     "type": "boolean"
                   }
                 },
-                "required": ["isActive"]
+                "required": [
+                  "isActive"
+                ]
+              },
+              "example": {
+                "isActive": true
               }
             }
           }
@@ -869,10 +1255,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     }
   },
@@ -880,11 +1269,17 @@
     "schemas": {
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
           "error": {
             "type": "object",
-            "required": ["code", "message", "correlationId"],
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
             "properties": {
               "code": {
                 "type": "string"
@@ -904,7 +1299,14 @@
       "PublicUser": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "email", "firstName", "lastName", "role", "emailVerified"],
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "role",
+          "emailVerified"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -912,17 +1314,24 @@
           },
           "email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "example": "demo@example.test"
           },
           "firstName": {
-            "type": "string"
+            "type": "string",
+            "example": "Anna"
           },
           "lastName": {
-            "type": "string"
+            "type": "string",
+            "example": "Przykładowa"
           },
           "role": {
             "type": "string",
-            "enum": ["CLIENT", "ADMIN", "COURIER"]
+            "enum": [
+              "CLIENT",
+              "ADMIN",
+              "COURIER"
+            ]
           },
           "emailVerified": {
             "type": "boolean"
@@ -939,17 +1348,24 @@
           },
           "email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "example": "demo@example.test"
           },
           "firstName": {
-            "type": "string"
+            "type": "string",
+            "example": "Anna"
           },
           "lastName": {
-            "type": "string"
+            "type": "string",
+            "example": "Przykładowa"
           },
           "role": {
             "type": "string",
-            "enum": ["CLIENT", "ADMIN", "COURIER"]
+            "enum": [
+              "CLIENT",
+              "ADMIN",
+              "COURIER"
+            ]
           },
           "emailVerified": {
             "type": "boolean"
@@ -958,7 +1374,15 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "email", "firstName", "lastName", "role", "emailVerified", "isActive"]
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "role",
+          "emailVerified",
+          "isActive"
+        ]
       },
       "ProfileCreate": {
         "type": "object",
@@ -966,34 +1390,52 @@
         "properties": {
           "sex": {
             "type": "string",
-            "enum": ["MALE", "FEMALE"]
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ]
           },
           "birthDate": {
             "type": "string",
             "format": "date",
-            "description": "Data urodzenia; wiek 18–120 lat w dniu żądania."
+            "description": "Data urodzenia; wiek 18–120 lat w dniu żądania.",
+            "example": "1995-06-15"
           },
           "heightCm": {
             "type": "integer",
             "minimum": 100,
-            "maximum": 250
+            "maximum": 250,
+            "example": 175
           },
           "weightKg": {
             "type": "number",
             "minimum": 30,
-            "maximum": 300
+            "maximum": 300,
+            "example": 70
           },
           "activityLevel": {
             "type": "string",
-            "enum": ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"]
+            "enum": [
+              "SEDENTARY",
+              "LIGHT",
+              "MODERATE",
+              "ACTIVE",
+              "VERY_ACTIVE"
+            ]
           },
           "goal": {
             "type": "string",
-            "enum": ["WEIGHT_LOSS", "MAINTENANCE", "MUSCLE_GAIN"]
+            "enum": [
+              "WEIGHT_LOSS",
+              "MAINTENANCE",
+              "MUSCLE_GAIN"
+            ]
           },
           "mealsPerDay": {
             "type": "integer",
-            "enum": [5],
+            "enum": [
+              5
+            ],
             "default": 5
           },
           "weeklyBudgetPln": {
@@ -1003,7 +1445,14 @@
             "default": 70000
           }
         },
-        "required": ["sex", "birthDate", "heightCm", "weightKg", "activityLevel", "goal"]
+        "required": [
+          "sex",
+          "birthDate",
+          "heightCm",
+          "weightKg",
+          "activityLevel",
+          "goal"
+        ]
       },
       "ProfilePatch": {
         "type": "object",
@@ -1011,34 +1460,52 @@
         "properties": {
           "sex": {
             "type": "string",
-            "enum": ["MALE", "FEMALE"]
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ]
           },
           "birthDate": {
             "type": "string",
             "format": "date",
-            "description": "Data urodzenia; wiek 18–120 lat w dniu żądania."
+            "description": "Data urodzenia; wiek 18–120 lat w dniu żądania.",
+            "example": "1995-06-15"
           },
           "heightCm": {
             "type": "integer",
             "minimum": 100,
-            "maximum": 250
+            "maximum": 250,
+            "example": 175
           },
           "weightKg": {
             "type": "number",
             "minimum": 30,
-            "maximum": 300
+            "maximum": 300,
+            "example": 70
           },
           "activityLevel": {
             "type": "string",
-            "enum": ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"]
+            "enum": [
+              "SEDENTARY",
+              "LIGHT",
+              "MODERATE",
+              "ACTIVE",
+              "VERY_ACTIVE"
+            ]
           },
           "goal": {
             "type": "string",
-            "enum": ["WEIGHT_LOSS", "MAINTENANCE", "MUSCLE_GAIN"]
+            "enum": [
+              "WEIGHT_LOSS",
+              "MAINTENANCE",
+              "MUSCLE_GAIN"
+            ]
           },
           "mealsPerDay": {
             "type": "integer",
-            "enum": [5],
+            "enum": [
+              5
+            ],
             "default": 5
           },
           "weeklyBudgetPln": {
@@ -1057,7 +1524,9 @@
             "properties": {
               "type": {
                 "type": "string",
-                "enum": ["ALLERGEN"]
+                "enum": [
+                  "ALLERGEN"
+                ]
               },
               "value": {
                 "type": "string",
@@ -1079,7 +1548,10 @@
                 ]
               }
             },
-            "required": ["type", "value"]
+            "required": [
+              "type",
+              "value"
+            ]
           },
           {
             "type": "object",
@@ -1087,14 +1559,25 @@
             "properties": {
               "type": {
                 "type": "string",
-                "enum": ["DIET_TYPE"]
+                "enum": [
+                  "DIET_TYPE"
+                ]
               },
               "value": {
                 "type": "string",
-                "enum": ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "LACTOSE_FREE", "KETO"]
+                "enum": [
+                  "VEGETARIAN",
+                  "VEGAN",
+                  "GLUTEN_FREE",
+                  "LACTOSE_FREE",
+                  "KETO"
+                ]
               }
             },
-            "required": ["type", "value"]
+            "required": [
+              "type",
+              "value"
+            ]
           },
           {
             "type": "object",
@@ -1102,7 +1585,9 @@
             "properties": {
               "type": {
                 "type": "string",
-                "enum": ["DISLIKED_INGREDIENT"]
+                "enum": [
+                  "DISLIKED_INGREDIENT"
+                ]
               },
               "value": {
                 "type": "string",
@@ -1111,7 +1596,10 @@
                 "description": "Po trim zapis małymi literami według locale pl."
               }
             },
-            "required": ["type", "value"]
+            "required": [
+              "type",
+              "value"
+            ]
           }
         ]
       },
@@ -1121,29 +1609,46 @@
         "properties": {
           "sex": {
             "type": "string",
-            "enum": ["MALE", "FEMALE"]
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ]
           },
           "heightCm": {
             "type": "integer",
             "minimum": 100,
-            "maximum": 250
+            "maximum": 250,
+            "example": 175
           },
           "weightKg": {
             "type": "number",
             "minimum": 30,
-            "maximum": 300
+            "maximum": 300,
+            "example": 70
           },
           "activityLevel": {
             "type": "string",
-            "enum": ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"]
+            "enum": [
+              "SEDENTARY",
+              "LIGHT",
+              "MODERATE",
+              "ACTIVE",
+              "VERY_ACTIVE"
+            ]
           },
           "goal": {
             "type": "string",
-            "enum": ["WEIGHT_LOSS", "MAINTENANCE", "MUSCLE_GAIN"]
+            "enum": [
+              "WEIGHT_LOSS",
+              "MAINTENANCE",
+              "MUSCLE_GAIN"
+            ]
           },
           "mealsPerDay": {
             "type": "integer",
-            "enum": [5],
+            "enum": [
+              5
+            ],
             "default": 5
           },
           "weeklyBudgetPln": {
@@ -1226,39 +1731,49 @@
           "label": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "example": "Dom"
           },
           "street": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "example": "ul. Przykładowa 1"
           },
           "city": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "example": "Warszawa"
           },
           "postalCode": {
             "type": "string",
-            "pattern": "^\\d{2}-\\d{3}$"
+            "pattern": "^\\d{2}-\\d{3}$",
+            "example": "00-001"
           },
           "latitude": {
             "type": "number",
             "minimum": -90,
             "maximum": 90,
-            "nullable": true
+            "nullable": true,
+            "example": 52.2297
           },
           "longitude": {
             "type": "number",
             "minimum": -180,
             "maximum": 180,
-            "nullable": true
+            "nullable": true,
+            "example": 21.0122
           },
           "isDefault": {
             "type": "boolean"
           }
         },
-        "required": ["street", "city", "postalCode"]
+        "required": [
+          "street",
+          "city",
+          "postalCode"
+        ]
       },
       "AddressPatch": {
         "type": "object",
@@ -1267,33 +1782,39 @@
           "label": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "example": "Dom"
           },
           "street": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "example": "ul. Przykładowa 1"
           },
           "city": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "example": "Warszawa"
           },
           "postalCode": {
             "type": "string",
-            "pattern": "^\\d{2}-\\d{3}$"
+            "pattern": "^\\d{2}-\\d{3}$",
+            "example": "00-001"
           },
           "latitude": {
             "type": "number",
             "minimum": -90,
             "maximum": 90,
-            "nullable": true
+            "nullable": true,
+            "example": 52.2297
           },
           "longitude": {
             "type": "number",
             "minimum": -180,
             "maximum": 180,
-            "nullable": true
+            "nullable": true,
+            "example": 21.0122
           },
           "isDefault": {
             "type": "boolean"
@@ -1307,21 +1828,25 @@
           "label": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "example": "Dom"
           },
           "street": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "example": "ul. Przykładowa 1"
           },
           "city": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "example": "Warszawa"
           },
           "postalCode": {
             "type": "string",
-            "pattern": "^\\d{2}-\\d{3}$"
+            "pattern": "^\\d{2}-\\d{3}$",
+            "example": "00-001"
           },
           "latitude": {
             "type": "string",
@@ -1370,6 +1895,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1380,6 +1913,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1390,6 +1931,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1400,6 +1949,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1410,6 +1967,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1420,6 +1985,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         },
@@ -1460,6 +2033,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1470,6 +2051,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1480,6 +2069,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }

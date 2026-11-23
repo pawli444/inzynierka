@@ -34,6 +34,7 @@ COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_m
 COPY --chown=node:node package.json ./package.json
 COPY --chown=node:node libs/common/package.json ./libs/common/package.json
 COPY --chown=node:node libs/common/src ./libs/common/src
+COPY --chown=node:node docs/openapi ./docs/openapi
 COPY --chown=node:node libs/contracts/package.json ./libs/contracts/package.json
 COPY --chown=node:node libs/contracts/src ./libs/contracts/src
 COPY --chown=node:node services/delivery-service/package.json ./services/delivery-service/package.json

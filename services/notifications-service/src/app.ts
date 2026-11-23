@@ -6,6 +6,7 @@ import { notificationBody, sendNotification } from './notifications.ts';
 import { z } from 'zod';
 import { renderTemplate, previewTemplate, templateNameSchema } from './templates.ts';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   apiSecurityHeaders,
   apiCors,
@@ -44,6 +45,7 @@ export function createNotificationsApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(allowedOrigins));
+  attachApiDocs(app, 'notifications-service');
   attachServiceMetrics(app, { service: 'notifications-service', token: serviceToken });
   const route =
     (fn: RequestHandler): RequestHandler =>

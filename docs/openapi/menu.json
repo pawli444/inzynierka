@@ -57,10 +57,67 @@
                           "minimum": 0
                         }
                       },
-                      "required": ["page", "limit", "total", "totalPages"]
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
                     }
                   },
-                  "required": ["data", "meta"]
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "slug": "owsianka-z-owocami",
+                      "name": "string",
+                      "description": "Przykładowy posiłek demonstracyjny.",
+                      "category": "BREAKFAST",
+                      "pricePln": 2500,
+                      "weightG": 350,
+                      "calories": 500,
+                      "proteinG": 20,
+                      "carbsG": 60,
+                      "fatG": 20,
+                      "fiberG": 0,
+                      "imageUrl": "string",
+                      "isAvailable": true,
+                      "version": 0,
+                      "prepTimeMin": 0,
+                      "dietTags": [
+                        "string"
+                      ],
+                      "source": "string",
+                      "sourceUrl": "string",
+                      "ingredients": [
+                        {
+                          "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                          "code": "string",
+                          "name": "string",
+                          "amountG": 0
+                        }
+                      ],
+                      "allergens": [
+                        {
+                          "code": "string",
+                          "name": "string"
+                        }
+                      ],
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 1,
+                    "total": 0,
+                    "totalPages": 0
+                  }
                 }
               }
             }
@@ -80,6 +137,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -93,11 +158,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -110,7 +175,8 @@
               "minimum": 1,
               "maximum": 100000,
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -121,7 +187,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "q",
@@ -131,7 +198,8 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 100
-            }
+            },
+            "example": "string"
           },
           {
             "name": "category",
@@ -139,8 +207,15 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
-            }
+              "enum": [
+                "BREAKFAST",
+                "SECOND_BREAKFAST",
+                "LUNCH",
+                "SNACK",
+                "DINNER"
+              ]
+            },
+            "example": "BREAKFAST"
           },
           {
             "name": "maxCalories",
@@ -150,7 +225,8 @@
               "type": "integer",
               "minimum": 50,
               "maximum": 1500
-            }
+            },
+            "example": 50
           },
           {
             "name": "minProtein",
@@ -160,7 +236,8 @@
               "type": "number",
               "minimum": 0,
               "maximum": 999.99
-            }
+            },
+            "example": 0
           },
           {
             "name": "maxPrice",
@@ -170,7 +247,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 1000000
-            }
+            },
+            "example": 1
           },
           {
             "name": "sort",
@@ -178,9 +256,14 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["price", "calories", "name"],
+              "enum": [
+                "price",
+                "calories",
+                "name"
+              ],
               "default": "name"
-            }
+            },
+            "example": "price"
           },
           {
             "name": "order",
@@ -188,9 +271,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["asc", "desc"],
+              "enum": [
+                "asc",
+                "desc"
+              ],
               "default": "asc"
-            }
+            },
+            "example": "asc"
           },
           {
             "name": "dietTags",
@@ -200,12 +287,21 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "enum": ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "LACTOSE_FREE", "KETO"]
+                "enum": [
+                  "VEGETARIAN",
+                  "VEGAN",
+                  "GLUTEN_FREE",
+                  "LACTOSE_FREE",
+                  "KETO"
+                ]
               }
             },
             "style": "form",
             "explode": false,
-            "description": "Lista rozdzielona przecinkami; jeden parametr query."
+            "description": "Lista rozdzielona przecinkami; jeden parametr query.",
+            "example": [
+              "VEGETARIAN"
+            ]
           },
           {
             "name": "excludeAllergens",
@@ -235,7 +331,10 @@
             },
             "style": "form",
             "explode": false,
-            "description": "Lista rozdzielona przecinkami; jeden parametr query."
+            "description": "Lista rozdzielona przecinkami; jeden parametr query.",
+            "example": [
+              "GLUTEN"
+            ]
           }
         ],
         "security": []
@@ -262,7 +361,52 @@
                       }
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "slug": "owsianka-z-owocami",
+                      "name": "string",
+                      "description": "Przykładowy posiłek demonstracyjny.",
+                      "category": "BREAKFAST",
+                      "pricePln": 2500,
+                      "weightG": 350,
+                      "calories": 500,
+                      "proteinG": 20,
+                      "carbsG": 60,
+                      "fatG": 20,
+                      "fiberG": 0,
+                      "imageUrl": "string",
+                      "isAvailable": true,
+                      "version": 0,
+                      "prepTimeMin": 0,
+                      "dietTags": [
+                        "string"
+                      ],
+                      "source": "string",
+                      "sourceUrl": "string",
+                      "ingredients": [
+                        {
+                          "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                          "code": "string",
+                          "name": "string",
+                          "amountG": 0
+                        }
+                      ],
+                      "allergens": [
+                        {
+                          "code": "string",
+                          "name": "string"
+                        }
+                      ],
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ]
                 }
               }
             }
@@ -282,6 +426,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -295,11 +447,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -311,7 +463,8 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 100
-            }
+            },
+            "example": "string"
           },
           {
             "name": "limit",
@@ -322,7 +475,8 @@
               "minimum": 1,
               "maximum": 50,
               "default": 20
-            }
+            },
+            "example": 20
           }
         ],
         "security": []
@@ -346,11 +500,24 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
+                        "enum": [
+                          "BREAKFAST",
+                          "SECOND_BREAKFAST",
+                          "LUNCH",
+                          "SNACK",
+                          "DINNER"
+                        ]
                       }
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    "BREAKFAST"
+                  ]
                 }
               }
             }
@@ -370,6 +537,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -383,11 +558,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "security": []
@@ -414,7 +589,18 @@
                       }
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "code": "string",
+                      "name": "string"
+                    }
+                  ]
                 }
               }
             }
@@ -434,6 +620,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -447,11 +641,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "security": []
@@ -475,7 +669,50 @@
                       "$ref": "#/components/schemas/Meal"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
                 }
               }
             }
@@ -495,6 +732,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -508,11 +753,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -523,7 +768,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "UUID lub slug posiłku."
+            "description": "UUID lub slug posiłku.",
+            "example": "string"
           }
         ],
         "security": []
@@ -563,10 +809,65 @@
                           "type": "integer"
                         }
                       },
-                      "required": ["page", "total", "totalPages"]
+                      "required": [
+                        "page",
+                        "total",
+                        "totalPages"
+                      ]
                     }
                   },
-                  "required": ["data", "meta"]
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "slug": "owsianka-z-owocami",
+                      "name": "string",
+                      "description": "Przykładowy posiłek demonstracyjny.",
+                      "category": "BREAKFAST",
+                      "pricePln": 2500,
+                      "weightG": 350,
+                      "calories": 500,
+                      "proteinG": 20,
+                      "carbsG": 60,
+                      "fatG": 20,
+                      "fiberG": 0,
+                      "imageUrl": "string",
+                      "isAvailable": true,
+                      "version": 0,
+                      "prepTimeMin": 0,
+                      "dietTags": [
+                        "string"
+                      ],
+                      "source": "string",
+                      "sourceUrl": "string",
+                      "ingredients": [
+                        {
+                          "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                          "code": "string",
+                          "name": "string",
+                          "amountG": 0
+                        }
+                      ],
+                      "allergens": [
+                        {
+                          "code": "string",
+                          "name": "string"
+                        }
+                      ],
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 0,
+                    "total": 0,
+                    "totalPages": 0
+                  }
                 }
               }
             }
@@ -586,6 +887,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -599,11 +908,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -616,7 +925,8 @@
               "minimum": 1,
               "maximum": 100000,
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -627,7 +937,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "q",
@@ -636,7 +947,8 @@
             "schema": {
               "type": "string",
               "maxLength": 100
-            }
+            },
+            "example": "string"
           },
           {
             "name": "available",
@@ -644,11 +956,17 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["true", "false"]
-            }
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "example": "true"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       },
       "post": {
         "operationId": "createMeal",
@@ -667,7 +985,50 @@
                       "$ref": "#/components/schemas/Meal"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
                 }
               }
             }
@@ -687,6 +1048,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -697,17 +1066,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -716,11 +1085,43 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/MealCreate"
+              },
+              "example": {
+                "slug": "owsianka-z-owocami",
+                "name": "string",
+                "description": "Przykładowy posiłek demonstracyjny.",
+                "category": "BREAKFAST",
+                "pricePln": 2500,
+                "weightG": 350,
+                "calories": 500,
+                "proteinG": 20,
+                "carbsG": 60,
+                "fatG": 20,
+                "fiberG": 0,
+                "imageUrl": "http://example.com",
+                "prepTimeMin": 1,
+                "dietTags": [
+                  "VEGETARIAN"
+                ],
+                "allergenCodes": [
+                  "GLUTEN"
+                ],
+                "ingredients": [
+                  {
+                    "code": "oats",
+                    "amountG": 80
+                  }
+                ],
+                "source": "string",
+                "sourceUrl": "http://example.com",
+                "isAvailable": true
               }
             }
           }
         },
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/meals/dictionaries": {
@@ -787,10 +1188,36 @@
                           }
                         }
                       },
-                      "required": ["ingredients", "allergens"]
+                      "required": [
+                        "ingredients",
+                        "allergens"
+                      ]
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "ingredients": [
+                      {
+                        "code": "string",
+                        "name": "string",
+                        "caloriesPer100g": 0,
+                        "proteinPer100g": 0,
+                        "carbsPer100g": 0,
+                        "fatPer100g": 0,
+                        "fiberPer100g": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -810,6 +1237,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -823,14 +1258,16 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/meals/{id}": {
@@ -851,7 +1288,50 @@
                       "$ref": "#/components/schemas/Meal"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
                 }
               }
             }
@@ -871,6 +1351,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -881,17 +1369,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -900,6 +1388,36 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/MealPatch"
+              },
+              "example": {
+                "slug": "owsianka-z-owocami",
+                "name": "string",
+                "description": "Przykładowy posiłek demonstracyjny.",
+                "category": "BREAKFAST",
+                "pricePln": 2500,
+                "weightG": 350,
+                "calories": 500,
+                "proteinG": 20,
+                "carbsG": 60,
+                "fatG": 20,
+                "fiberG": 0,
+                "imageUrl": "http://example.com",
+                "prepTimeMin": 1,
+                "dietTags": [
+                  "VEGETARIAN"
+                ],
+                "allergenCodes": [
+                  "GLUTEN"
+                ],
+                "ingredients": [
+                  {
+                    "code": "oats",
+                    "amountG": 80
+                  }
+                ],
+                "source": "string",
+                "sourceUrl": "http://example.com",
+                "isAvailable": true
               }
             }
           }
@@ -912,10 +1430,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       },
       "delete": {
         "operationId": "deleteMeal",
@@ -940,6 +1461,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -950,17 +1479,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -971,10 +1500,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/meals/{id}/availability": {
@@ -995,7 +1527,50 @@
                       "$ref": "#/components/schemas/Meal"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "slug": "owsianka-z-owocami",
+                    "name": "string",
+                    "description": "Przykładowy posiłek demonstracyjny.",
+                    "category": "BREAKFAST",
+                    "pricePln": 2500,
+                    "weightG": 350,
+                    "calories": 500,
+                    "proteinG": 20,
+                    "carbsG": 60,
+                    "fatG": 20,
+                    "fiberG": 0,
+                    "imageUrl": "string",
+                    "isAvailable": true,
+                    "version": 0,
+                    "prepTimeMin": 0,
+                    "dietTags": [
+                      "string"
+                    ],
+                    "source": "string",
+                    "sourceUrl": "string",
+                    "ingredients": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "code": "string",
+                        "name": "string",
+                        "amountG": 0
+                      }
+                    ],
+                    "allergens": [
+                      {
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "createdAt": "2019-08-24T14:15:22Z",
+                    "updatedAt": "2019-08-24T14:15:22Z"
+                  }
                 }
               }
             }
@@ -1015,6 +1590,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -1025,17 +1608,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -1050,7 +1633,12 @@
                     "type": "boolean"
                   }
                 },
-                "required": ["isAvailable"]
+                "required": [
+                  "isAvailable"
+                ]
+              },
+              "example": {
+                "isAvailable": true
               }
             }
           }
@@ -1063,10 +1651,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/meals/availability": {
@@ -1087,7 +1678,12 @@
                       "type": "integer"
                     }
                   },
-                  "required": ["updated"]
+                  "required": [
+                    "updated"
+                  ]
+                },
+                "example": {
+                  "updated": 0
                 }
               }
             }
@@ -1107,6 +1703,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -1117,17 +1721,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -1151,12 +1755,23 @@
                     "type": "boolean"
                   }
                 },
-                "required": ["ids", "isAvailable"]
+                "required": [
+                  "ids",
+                  "isAvailable"
+                ]
+              },
+              "example": {
+                "ids": [
+                  "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+                ],
+                "isAvailable": true
               }
             }
           }
         },
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/meals/import/preview": {
@@ -1171,6 +1786,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CsvPreviewReport"
+                },
+                "example": {
+                  "total": 0,
+                  "valid": 0,
+                  "failed": 0,
+                  "items": [
+                    {
+                      "row": 0,
+                      "name": "string",
+                      "category": "string",
+                      "calories": 500,
+                      "pricePln": 2500
+                    }
+                  ],
+                  "errors": [
+                    {
+                      "row": 2,
+                      "slug": "owsianka-z-owocami",
+                      "message": "string"
+                    }
+                  ]
                 }
               }
             }
@@ -1190,6 +1826,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -1200,17 +1844,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -1226,12 +1870,19 @@
                     "minLength": 1
                   }
                 },
-                "required": ["csv"]
+                "required": [
+                  "csv"
+                ]
+              },
+              "example": {
+                "csv": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
               }
             }
           }
         },
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/meals/import": {
@@ -1246,6 +1897,18 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CsvImportReport"
+                },
+                "example": {
+                  "total": 0,
+                  "imported": 0,
+                  "failed": 0,
+                  "errors": [
+                    {
+                      "row": 2,
+                      "slug": "owsianka-z-owocami",
+                      "message": "string"
+                    }
+                  ]
                 }
               }
             }
@@ -1265,6 +1928,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -1275,17 +1946,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -1301,22 +1972,31 @@
                     "minLength": 1
                   }
                 },
-                "required": ["csv"]
+                "required": [
+                  "csv"
+                ]
+              },
+              "example": {
+                "csv": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
               }
             },
             "text/csv": {
               "schema": {
                 "type": "string"
-              }
+              },
+              "example": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
             },
             "application/csv": {
               "schema": {
                 "type": "string"
-              }
+              },
+              "example": "name,description,category,pricePln,weightG,calories,proteinG,carbsG,fatG,ingredients\nOwsianka,Przykladowa owsianka z owocami,BREAKFAST,2500,350,500,20,60,20,oats:80\n"
             }
           }
         },
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     }
   },
@@ -1324,11 +2004,17 @@
     "schemas": {
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
           "error": {
             "type": "object",
-            "required": ["code", "message", "correlationId"],
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
             "properties": {
               "code": {
                 "type": "string"
@@ -1353,7 +2039,8 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 120,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "example": "owsianka-z-owocami"
           },
           "name": {
             "type": "string",
@@ -1363,41 +2050,54 @@
           "description": {
             "type": "string",
             "minLength": 10,
-            "maxLength": 2000
+            "maxLength": 2000,
+            "example": "Przykładowy posiłek demonstracyjny."
           },
           "category": {
             "type": "string",
-            "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
           },
           "pricePln": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "example": 2500
           },
           "weightG": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 10000
+            "maximum": 10000,
+            "example": 350
           },
           "calories": {
             "type": "integer",
             "minimum": 50,
-            "maximum": 1500
+            "maximum": 1500,
+            "example": 500
           },
           "proteinG": {
             "type": "number",
             "minimum": 0,
-            "maximum": 999.99
+            "maximum": 999.99,
+            "example": 20
           },
           "carbsG": {
             "type": "number",
             "minimum": 0,
-            "maximum": 999.99
+            "maximum": 999.99,
+            "example": 60
           },
           "fatG": {
             "type": "number",
             "minimum": 0,
-            "maximum": 999.99
+            "maximum": 999.99,
+            "example": 20
           },
           "fiberG": {
             "type": "number",
@@ -1423,7 +2123,13 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "LACTOSE_FREE", "KETO"]
+              "enum": [
+                "VEGETARIAN",
+                "VEGAN",
+                "GLUTEN_FREE",
+                "LACTOSE_FREE",
+                "KETO"
+              ]
             },
             "maxItems": 5,
             "uniqueItems": true
@@ -1471,7 +2177,10 @@
                   "maximum": 10000
                 }
               },
-              "required": ["code", "amountG"]
+              "required": [
+                "code",
+                "amountG"
+              ]
             },
             "minItems": 1,
             "maxItems": 100
@@ -1515,7 +2224,8 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 120,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "example": "owsianka-z-owocami"
           },
           "name": {
             "type": "string",
@@ -1525,41 +2235,54 @@
           "description": {
             "type": "string",
             "minLength": 10,
-            "maxLength": 2000
+            "maxLength": 2000,
+            "example": "Przykładowy posiłek demonstracyjny."
           },
           "category": {
             "type": "string",
-            "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
           },
           "pricePln": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "example": 2500
           },
           "weightG": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 10000
+            "maximum": 10000,
+            "example": 350
           },
           "calories": {
             "type": "integer",
             "minimum": 50,
-            "maximum": 1500
+            "maximum": 1500,
+            "example": 500
           },
           "proteinG": {
             "type": "number",
             "minimum": 0,
-            "maximum": 999.99
+            "maximum": 999.99,
+            "example": 20
           },
           "carbsG": {
             "type": "number",
             "minimum": 0,
-            "maximum": 999.99
+            "maximum": 999.99,
+            "example": 60
           },
           "fatG": {
             "type": "number",
             "minimum": 0,
-            "maximum": 999.99
+            "maximum": 999.99,
+            "example": 20
           },
           "fiberG": {
             "type": "number",
@@ -1585,7 +2308,13 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "LACTOSE_FREE", "KETO"]
+              "enum": [
+                "VEGETARIAN",
+                "VEGAN",
+                "GLUTEN_FREE",
+                "LACTOSE_FREE",
+                "KETO"
+              ]
             },
             "maxItems": 5,
             "uniqueItems": true
@@ -1633,7 +2362,10 @@
                   "maximum": 10000
                 }
               },
-              "required": ["code", "amountG"]
+              "required": [
+                "code",
+                "amountG"
+              ]
             },
             "minItems": 1,
             "maxItems": 100
@@ -1668,7 +2400,10 @@
             "type": "string"
           }
         },
-        "required": ["code", "name"]
+        "required": [
+          "code",
+          "name"
+        ]
       },
       "Meal": {
         "type": "object",
@@ -1679,35 +2414,49 @@
             "format": "uuid"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "example": "owsianka-z-owocami"
           },
           "name": {
             "type": "string"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "example": "Przykładowy posiłek demonstracyjny."
           },
           "category": {
             "type": "string",
-            "enum": ["BREAKFAST", "SECOND_BREAKFAST", "LUNCH", "SNACK", "DINNER"]
+            "enum": [
+              "BREAKFAST",
+              "SECOND_BREAKFAST",
+              "LUNCH",
+              "SNACK",
+              "DINNER"
+            ]
           },
           "pricePln": {
-            "type": "integer"
+            "type": "integer",
+            "example": 2500
           },
           "weightG": {
-            "type": "integer"
+            "type": "integer",
+            "example": 350
           },
           "calories": {
-            "type": "integer"
+            "type": "integer",
+            "example": 500
           },
           "proteinG": {
-            "type": "number"
+            "type": "number",
+            "example": 20
           },
           "carbsG": {
-            "type": "number"
+            "type": "number",
+            "example": 60
           },
           "fatG": {
-            "type": "number"
+            "type": "number",
+            "example": 20
           },
           "fiberG": {
             "type": "number",
@@ -1761,7 +2510,12 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "code", "name", "amountG"]
+              "required": [
+                "id",
+                "code",
+                "name",
+                "amountG"
+              ]
             }
           },
           "allergens": {
@@ -1820,7 +2574,11 @@
             "type": "string"
           }
         },
-        "required": ["id", "code", "name"]
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
       },
       "CsvError": {
         "type": "object",
@@ -1831,13 +2589,17 @@
             "minimum": 2
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "example": "owsianka-z-owocami"
           },
           "message": {
             "type": "string"
           }
         },
-        "required": ["row", "message"]
+        "required": [
+          "row",
+          "message"
+        ]
       },
       "CsvImportReport": {
         "type": "object",
@@ -1859,7 +2621,12 @@
             }
           }
         },
-        "required": ["total", "imported", "failed", "errors"]
+        "required": [
+          "total",
+          "imported",
+          "failed",
+          "errors"
+        ]
       },
       "CsvPreviewReport": {
         "type": "object",
@@ -1890,13 +2657,21 @@
                   "type": "string"
                 },
                 "calories": {
-                  "type": "integer"
+                  "type": "integer",
+                  "example": 500
                 },
                 "pricePln": {
-                  "type": "integer"
+                  "type": "integer",
+                  "example": 2500
                 }
               },
-              "required": ["row", "name", "category", "calories", "pricePln"]
+              "required": [
+                "row",
+                "name",
+                "category",
+                "calories",
+                "pricePln"
+              ]
             },
             "maxItems": 10
           },
@@ -1907,7 +2682,13 @@
             }
           }
         },
-        "required": ["total", "valid", "failed", "items", "errors"]
+        "required": [
+          "total",
+          "valid",
+          "failed",
+          "items",
+          "errors"
+        ]
       }
     },
     "responses": {
@@ -1917,6 +2698,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1927,6 +2716,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1937,6 +2734,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1947,6 +2752,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1957,6 +2770,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1967,6 +2788,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         },
@@ -2007,6 +2836,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -2017,6 +2854,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -2027,6 +2872,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }

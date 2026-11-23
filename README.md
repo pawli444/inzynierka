@@ -11,7 +11,7 @@ endpoint. Product features are added in later epics.
 
 ## Requirements
 
-- Node.js 20 (`nvm use` when using nvm)
+- Node.js 24 (`nvm use` when using nvm)
 - npm 10 or newer
 - Docker Engine with the Docker Compose plugin
 - OpenSSL (used only to generate local development secrets)
@@ -34,6 +34,10 @@ in `.env`. Before starting payments against a new database, generate its Prisma
 client and run `npm run db:migrate:payments`. See
 [`docs/payments-service.md`](docs/payments-service.md) for the Checkout API,
 retry behavior and the remaining webhook/Saga work. SendGrid is not required.
+
+Swagger UI is available at `/docs/` on the gateway and each service. The gateway
+aggregates all 64 public API operations. See the [API documentation guide](docs/api-documentation.md)
+for JWT authorization, examples and the Postman collection.
 
 Useful commands:
 

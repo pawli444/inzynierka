@@ -1,0 +1,59 @@
+{
+  "task": "I-130",
+  "startedAt": "2026-11-23T14:43:32.211Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 813,
+    "sha256": "f758c3863c802d6c543b6dad11cc671d52fd0d2f03b0732e5a57356873008d7c",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "9de27901-f8c3-4e4e-a1c5-9ae6ec64c37e",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "nestedQuotaVerified": {
+    "memoryBytes": 33554432,
+    "cpus": 0.5
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "helperState": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 101356,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-23T14:43:40.110626673Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "daemonLog": "time=\"2026-11-23T14:43:40.397155219Z\" level=info msg=serving... address=/var/run/docker/containerd/containerd.sock\ntime=\"2026-11-23T14:43:40.397209019Z\" level=info msg=\"containerd successfully booted in 0.033090s\"\ntime=\"2026-11-23T14:43:40.408483601Z\" level=info msg=\"OTEL tracing is not configured, using no-op tracer provider\"\ntime=\"2026-11-23T14:43:40.408723701Z\" level=info msg=\"CDI directory does not exist, skipping: failed to monitor for changes: no such file or directory\" dir=/etc/cdi\ntime=\"2026-11-23T14:43:40.408757901Z\" level=info msg=\"CDI directory does not exist, skipping: failed to monitor for changes: no such file or directory\" dir=/var/run/cdi\ntime=\"2026-11-23T14:43:40.420556282Z\" level=info msg=\"Creating a containerd client\" address=/var/run/docker/containerd/containerd.sock timeout=1m0s\ntime=\"2026-11-23T14:43:40.423800677Z\" level=info msg=\"Loading containers: start.\"\ntime=\"2026-11-23T14:43:40.423904577Z\" level=info msg=\"[graphdriver] trying configured driver: overlay2\"\ntime=\"2026-11-23T14:43:40.426005574Z\" level=info msg=\"Restoring containers: start.\"\ntime=\"2026-11-23T14:43:40.426505273Z\" level=info msg=\"Deleting nftables IPv4 rules\" error=\"exec: \\\"nft\\\": executable file not found in $PATH\"\ntime=\"2026-11-23T14:43:40.426551973Z\" level=info msg=\"Deleting nftables IPv6 rules\" error=\"exec: \\\"nft\\\": executable file not found in $PATH\"\ntime=\"2026-11-23T14:43:40.589705914Z\" level=info msg=\"Loading containers: done.\"\ntime=\"2026-11-23T14:43:40.596745503Z\" level=info msg=\"Docker daemon\" commit=fbf3ed2 containerd-snapshotter=false storage-driver=overlay2 version=29.1.3\ntime=\"2026-11-23T14:43:40.596808803Z\" level=info msg=\"Initializing buildkit\"\ntime=\"2026-11-23T14:43:40.600421197Z\" level=info msg=\"Completed buildkit initialization\"\ntime=\"2026-11-23T14:43:40.604525991Z\" level=info msg=\"Daemon has completed initialization\"\ntime=\"2026-11-23T14:43:40.604614091Z\" level=info msg=\"API listen on /var/run/docker.sock\"\ntime=\"2026-11-23T14:43:41.591043628Z\" level=warning msg=\"reference for unknown type: \" digest=\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\" remote=\"docker.io/library/alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\"\ntime=\"2026-11-23T14:43:43.305024613Z\" level=info msg=\"connecting to shim 1e6f9ae806a3826f38403332ad041ee3e7ab3bea3436a83f61ae6236ed54239f\" address=\"unix:///run/containerd/s/218fc064f62d36e0523df8a9a1f59a8cfb01445e48ee45d7c4885aa9f80dc174\" namespace=moby protocol=ttrpc version=3\ntime=\"2026-11-23T14:43:43.373029405Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\"\ntime=\"2026-11-23T14:43:43.373233805Z\" level=info msg=\"sbJoin: gwep4 ''->'0856ed3e78b9', gwep6 ''->''\" eid=0856ed3e78b9 ep=dreamy_bardeen net=bridge nid=0e78fd25c073\ntime=\"2026-11-23T14:43:43.394754871Z\" level=info msg=\"shim disconnected\" id=1e6f9ae806a3826f38403332ad041ee3e7ab3bea3436a83f61ae6236ed54239f namespace=moby\ntime=\"2026-11-23T14:43:43.394790671Z\" level=info msg=\"cleaning up after shim disconnected\" id=1e6f9ae806a3826f38403332ad041ee3e7ab3bea3436a83f61ae6236ed54239f namespace=moby\ntime=\"2026-11-23T14:43:43.394795471Z\" level=info msg=\"cleaning up dead shim\" id=1e6f9ae806a3826f38403332ad041ee3e7ab3bea3436a83f61ae6236ed54239f namespace=moby\ntime=\"2026-11-23T14:43:43.394890371Z\" level=info msg=\"ignoring event\" container=1e6f9ae806a3826f38403332ad041ee3e7ab3bea3436a83f61ae6236ed54239f module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"",
+  "finishedAt": "2026-11-23T14:43:48.814Z",
+  "elapsedMs": 16603,
+  "peakStoreBytes": 9031680,
+  "peakWorkspaceBytes": 27951104,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": false,
+  "failures": [
+    "Docker exec failed (1): "
+  ]
+}

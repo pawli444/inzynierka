@@ -127,7 +127,14 @@ function run(command: string, args: string[], input?: string, timeout = 240000) 
     maxBuffer: 32 * 1024 * 1024,
   });
   if (result.error || result.status !== 0) {
-    let diagnostic = (result.stderr || result.stdout || String(result.error)).slice(-6000);
+    let diagnostic = [
+      result.error ? String(result.error) : '',
+      result.stderr?.slice(-3000),
+      result.stdout?.slice(-3000),
+    ]
+      .filter(Boolean)
+      .join('\n')
+      .slice(-6000);
     for (const [key, value] of Object.entries(fixtureEnv))
       if (/PASSWORD|SECRET|TOKEN|KEY/.test(key) && value)
         diagnostic = diagnostic.replaceAll(value, '[redacted]');

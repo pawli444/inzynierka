@@ -1,0 +1,1548 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NutriPlan — delivery-service",
+    "version": "1.0.0",
+    "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/delivery/preferences": {
+      "get": {
+        "operationId": "deliveryPreferences",
+        "summary": "Własne preferencje godzin dostawy",
+        "description": "Domyślne 06:00–10:00, gdy brak zapisu.",
+        "responses": {
+          "200": {
+            "description": "Własne preferencje godzin dostawy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeliveryWindow"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "timeWindowFrom": "06:00",
+                    "timeWindowTo": "06:00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateDeliveryPreferences",
+        "summary": "Zapisz preferencje godzin dostawy",
+        "description": "Body do 10 KiB; okno nie może przechodzić przez północ.",
+        "responses": {
+          "200": {
+            "description": "Zapisz preferencje godzin dostawy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeliveryWindow"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "timeWindowFrom": "06:00",
+                    "timeWindowTo": "06:00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryWindow"
+              },
+              "example": {
+                "timeWindowFrom": "06:00",
+                "timeWindowTo": "06:00"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/deliveries": {
+      "get": {
+        "operationId": "adminDailyDeliveries",
+        "summary": "Lista dostaw na wskazany dzień",
+        "description": "Wymagana rola: ADMIN. Nieznane query są odrzucane.",
+        "responses": {
+          "200": {
+            "description": "Lista dostaw na wskazany dzień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DailyDelivery"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                      "deliveryDate": "2019-08-24",
+                      "status": "SCHEDULED",
+                      "geocodingStatus": "PENDING",
+                      "geocodingFailureCode": "string",
+                      "street": "ul. Przykładowa 1",
+                      "city": "Warszawa"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-11-30"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/routes/generate": {
+      "post": {
+        "operationId": "generateCourierRoute",
+        "summary": "Zaplanuj trasę kuriera",
+        "description": "Wymagana rola: ADMIN. Dzisiejsza lub przyszła data UTC, aktywny COURIER. Bierze SCHEDULED z VERIFIED geocoding. Nearest Neighbor i macierz ORS; source dokumentuje fallback. Brak dostaw daje 400; konflikt przypisania 409; awaria konfiguracji lub zależności 503. Godzina wyjazdu jest UTC.",
+        "responses": {
+          "201": {
+            "description": "Zaplanuj trasę kuriera",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-11-30"
+                  },
+                  "courierId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "departureTime": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                    "minLength": 5,
+                    "maxLength": 5,
+                    "default": "06:00",
+                    "example": "06:00"
+                  }
+                },
+                "required": [
+                  "date",
+                  "courierId"
+                ]
+              },
+              "example": {
+                "date": "2026-11-30",
+                "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                "departureTime": "06:00"
+              }
+            }
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/today": {
+      "get": {
+        "operationId": "todayCourierRoute",
+        "summary": "Dzisiejsza własna trasa kuriera",
+        "description": "Wymagana rola: COURIER. Dzień określany w UTC. Brak trasy daje data=null.",
+        "responses": {
+          "200": {
+            "description": "Dzisiejsza własna trasa kuriera",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NullableRouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/{id}": {
+      "get": {
+        "operationId": "getCourierRoute",
+        "summary": "Szczegóły trasy i przystanków",
+        "description": "Wymagana rola: ADMIN, COURIER. COURIER tylko własna trasa; ADMIN może odczytać dowolną.",
+        "responses": {
+          "200": {
+            "description": "Szczegóły trasy i przystanków",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN",
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/{id}/start": {
+      "post": {
+        "operationId": "startCourierRoute",
+        "summary": "Rozpocznij własną trasę",
+        "description": "Wymagana rola: COURIER. Tylko dzisiejsza trasa UTC. Najpierw potwierdza stany zamówień OUT_FOR_DELIVERY/DELIVERED. Ponowienie rozpoczętej trasy bez nowego efektu; zakończona trasa daje 409. Body puste lub pominięte.",
+        "responses": {
+          "200": {
+            "description": "Rozpocznij własną trasę",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/{id}/stops/{stopId}/complete": {
+      "patch": {
+        "operationId": "completeCourierStop",
+        "summary": "Potwierdź dostarczenie przystanku",
+        "description": "Wymagana rola: COURIER. Tylko własna rozpoczęta trasa, przystanki po kolei. Zapis dostarczenia i outbox w jednej transakcji. Powtórzenie tego samego ukończonego przystanku jest idempotentne także później; nowe dostarczenie tylko w dniu trasy. Body puste lub pominięte.",
+        "responses": {
+          "200": {
+            "description": "Potwierdź dostarczenie przystanku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          },
+          {
+            "name": "stopId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string",
+                "nullable": true
+              },
+              "details": {}
+            }
+          }
+        }
+      },
+      "DeliveryWindow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "timeWindowFrom": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5,
+            "default": "06:00",
+            "example": "06:00"
+          },
+          "timeWindowTo": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5,
+            "default": "10:00",
+            "example": "06:00"
+          }
+        },
+        "description": "Początek musi być przed końcem, porównanie godzin HH:MM.",
+        "required": [
+          "timeWindowFrom",
+          "timeWindowTo"
+        ]
+      },
+      "CourierRoute": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "IN_PROGRESS",
+              "COMPLETED"
+            ]
+          },
+          "totalDistanceM": {
+            "type": "integer"
+          },
+          "totalDurationS": {
+            "type": "integer"
+          },
+          "drivingDurationS": {
+            "type": "integer",
+            "nullable": true
+          },
+          "serviceDurationS": {
+            "type": "integer",
+            "nullable": true
+          },
+          "delaySeconds": {
+            "type": "integer"
+          },
+          "stopCount": {
+            "type": "integer"
+          },
+          "departureAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "estimatedReturnAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "matrixSource": {
+            "type": "string",
+            "enum": [
+              "ORS",
+              "HAVERSINE",
+              "MOCK"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "courierId",
+          "date",
+          "algorithm",
+          "status",
+          "totalDistanceM",
+          "totalDurationS",
+          "drivingDurationS",
+          "serviceDurationS",
+          "delaySeconds",
+          "stopCount",
+          "departureAt",
+          "estimatedReturnAt",
+          "startedAt",
+          "completedAt",
+          "matrixSource"
+        ]
+      },
+      "RouteStop": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "legDistanceM": {
+            "type": "integer"
+          },
+          "legDurationS": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "ASSIGNED",
+              "IN_TRANSIT",
+              "DELIVERED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "street": {
+            "type": "string",
+            "nullable": true,
+            "example": "ul. Przykładowa 1"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Warszawa"
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "00-001"
+          },
+          "timeWindowFrom": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5,
+            "example": "06:00"
+          },
+          "timeWindowTo": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "minLength": 5,
+            "maxLength": 5,
+            "example": "06:00"
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "deliveryId",
+          "estimatedAt",
+          "completedAt",
+          "legDistanceM",
+          "legDurationS",
+          "status",
+          "orderId",
+          "deliveryDate",
+          "street",
+          "city",
+          "postalCode",
+          "timeWindowFrom",
+          "timeWindowTo"
+        ]
+      },
+      "RouteView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "$ref": "#/components/schemas/CourierRoute"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStop"
+            }
+          }
+        },
+        "required": [
+          "route",
+          "stops"
+        ]
+      },
+      "DailyDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "ASSIGNED",
+              "IN_TRANSIT",
+              "DELIVERED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "geocodingStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "VERIFIED",
+              "FAILED"
+            ]
+          },
+          "geocodingFailureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "street": {
+            "type": "string",
+            "nullable": true,
+            "example": "ul. Przykładowa 1"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Warszawa"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "deliveryDate",
+          "status",
+          "geocodingStatus",
+          "geocodingFailureCode",
+          "street",
+          "city"
+        ]
+      },
+      "NullableRouteView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "$ref": "#/components/schemas/CourierRoute"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStop"
+            }
+          }
+        },
+        "required": [
+          "route",
+          "stops"
+        ],
+        "nullable": true
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Konflikt, np. zajęty e-mail.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Przekroczony rozmiar body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Limit prób został przekroczony.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        },
+        "headers": {
+          "RateLimit-Limit": {
+            "description": "Maksymalna liczba prób w oknie.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Remaining": {
+            "description": "Liczba pozostałych prób.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Sekundy do końca okna.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "Retry-After": {
+            "description": "Sekundy do ponowienia próby.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Usługa lub ochrona Redis jest niedostępna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Nieoczekiwany błąd wewnętrzny.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "x-nutriplan-modules": [
+    "delivery.json"
+  ]
+}

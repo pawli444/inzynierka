@@ -34,7 +34,15 @@
                       "$ref": "#/components/schemas/DeliveryWindow"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "timeWindowFrom": "06:00",
+                    "timeWindowTo": "06:00"
+                  }
                 }
               }
             }
@@ -54,6 +62,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -67,11 +83,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       },
@@ -92,7 +108,15 @@
                       "$ref": "#/components/schemas/DeliveryWindow"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "timeWindowFrom": "06:00",
+                    "timeWindowTo": "06:00"
+                  }
                 }
               }
             }
@@ -112,6 +136,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -122,17 +154,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -141,6 +173,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DeliveryWindow"
+              },
+              "example": {
+                "timeWindowFrom": "06:00",
+                "timeWindowTo": "06:00"
               }
             }
           }
@@ -168,7 +204,23 @@
                       }
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                      "deliveryDate": "2019-08-24",
+                      "status": "SCHEDULED",
+                      "geocodingStatus": "PENDING",
+                      "geocodingFailureCode": "string",
+                      "street": "ul. Przykładowa 1",
+                      "city": "Warszawa"
+                    }
+                  ]
                 }
               }
             }
@@ -188,6 +240,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -201,11 +261,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -216,10 +276,13 @@
             "schema": {
               "type": "string",
               "format": "date"
-            }
+            },
+            "example": "2026-11-30"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/routes/generate": {
@@ -240,7 +303,50 @@
                       "$ref": "#/components/schemas/RouteView"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -260,6 +366,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -270,17 +384,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "requestBody": {
@@ -293,7 +407,8 @@
                 "properties": {
                   "date": {
                     "type": "string",
-                    "format": "date"
+                    "format": "date",
+                    "example": "2026-11-30"
                   },
                   "courierId": {
                     "type": "string",
@@ -304,15 +419,26 @@
                     "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
                     "minLength": 5,
                     "maxLength": 5,
-                    "default": "06:00"
+                    "default": "06:00",
+                    "example": "06:00"
                   }
                 },
-                "required": ["date", "courierId"]
+                "required": [
+                  "date",
+                  "courierId"
+                ]
+              },
+              "example": {
+                "date": "2026-11-30",
+                "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                "departureTime": "06:00"
               }
             }
           }
         },
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/routes/today": {
@@ -333,7 +459,50 @@
                       "$ref": "#/components/schemas/NullableRouteView"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -353,6 +522,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -366,14 +543,16 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
-        "x-required-roles": ["COURIER"]
+        "x-required-roles": [
+          "COURIER"
+        ]
       }
     },
     "/api/v1/routes/{id}": {
@@ -394,7 +573,50 @@
                       "$ref": "#/components/schemas/RouteView"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -414,6 +636,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -427,11 +657,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -442,10 +672,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["ADMIN", "COURIER"]
+        "x-required-roles": [
+          "ADMIN",
+          "COURIER"
+        ]
       }
     },
     "/api/v1/routes/{id}/start": {
@@ -466,7 +700,50 @@
                       "$ref": "#/components/schemas/RouteView"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -486,6 +763,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -496,17 +781,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -517,10 +802,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["COURIER"]
+        "x-required-roles": [
+          "COURIER"
+        ]
       }
     },
     "/api/v1/routes/{id}/stops/{stopId}/complete": {
@@ -541,7 +829,50 @@
                       "$ref": "#/components/schemas/RouteView"
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "route": {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                      "date": "2026-11-30",
+                      "algorithm": "string",
+                      "status": "PLANNED",
+                      "totalDistanceM": 0,
+                      "totalDurationS": 0,
+                      "drivingDurationS": 0,
+                      "serviceDurationS": 0,
+                      "delaySeconds": 0,
+                      "stopCount": 0,
+                      "departureAt": "2019-08-24T14:15:22Z",
+                      "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                      "startedAt": "2019-08-24T14:15:22Z",
+                      "completedAt": "2019-08-24T14:15:22Z",
+                      "matrixSource": "ORS"
+                    },
+                    "stops": [
+                      {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "sequence": 0,
+                        "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                        "estimatedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "legDistanceM": 0,
+                        "legDurationS": 0,
+                        "status": "SCHEDULED",
+                        "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                        "deliveryDate": "2019-08-24",
+                        "street": "ul. Przykładowa 1",
+                        "city": "Warszawa",
+                        "postalCode": "00-001",
+                        "timeWindowFrom": "06:00",
+                        "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -561,6 +892,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -571,17 +910,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -592,7 +931,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           },
           {
             "name": "stopId",
@@ -601,10 +941,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["COURIER"]
+        "x-required-roles": [
+          "COURIER"
+        ]
       }
     }
   },
@@ -612,11 +955,17 @@
     "schemas": {
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
           "error": {
             "type": "object",
-            "required": ["code", "message", "correlationId"],
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
             "properties": {
               "code": {
                 "type": "string"
@@ -642,18 +991,23 @@
             "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
             "minLength": 5,
             "maxLength": 5,
-            "default": "06:00"
+            "default": "06:00",
+            "example": "06:00"
           },
           "timeWindowTo": {
             "type": "string",
             "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
             "minLength": 5,
             "maxLength": 5,
-            "default": "10:00"
+            "default": "10:00",
+            "example": "06:00"
           }
         },
         "description": "Początek musi być przed końcem, porównanie godzin HH:MM.",
-        "required": ["timeWindowFrom", "timeWindowTo"]
+        "required": [
+          "timeWindowFrom",
+          "timeWindowTo"
+        ]
       },
       "CourierRoute": {
         "type": "object",
@@ -669,14 +1023,19 @@
           },
           "date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "example": "2026-11-30"
           },
           "algorithm": {
             "type": "string"
           },
           "status": {
             "type": "string",
-            "enum": ["PLANNED", "IN_PROGRESS", "COMPLETED"]
+            "enum": [
+              "PLANNED",
+              "IN_PROGRESS",
+              "COMPLETED"
+            ]
           },
           "totalDistanceM": {
             "type": "integer"
@@ -720,7 +1079,11 @@
           },
           "matrixSource": {
             "type": "string",
-            "enum": ["ORS", "HAVERSINE", "MOCK"],
+            "enum": [
+              "ORS",
+              "HAVERSINE",
+              "MOCK"
+            ],
             "nullable": true
           }
         },
@@ -776,7 +1139,14 @@
           },
           "status": {
             "type": "string",
-            "enum": ["SCHEDULED", "ASSIGNED", "IN_TRANSIT", "DELIVERED", "FAILED", "CANCELLED"]
+            "enum": [
+              "SCHEDULED",
+              "ASSIGNED",
+              "IN_TRANSIT",
+              "DELIVERED",
+              "FAILED",
+              "CANCELLED"
+            ]
           },
           "orderId": {
             "type": "string",
@@ -788,27 +1158,32 @@
           },
           "street": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "example": "ul. Przykładowa 1"
           },
           "city": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "example": "Warszawa"
           },
           "postalCode": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "example": "00-001"
           },
           "timeWindowFrom": {
             "type": "string",
             "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
             "minLength": 5,
-            "maxLength": 5
+            "maxLength": 5,
+            "example": "06:00"
           },
           "timeWindowTo": {
             "type": "string",
             "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
             "minLength": 5,
-            "maxLength": 5
+            "maxLength": 5,
+            "example": "06:00"
           }
         },
         "required": [
@@ -843,7 +1218,10 @@
             }
           }
         },
-        "required": ["route", "stops"]
+        "required": [
+          "route",
+          "stops"
+        ]
       },
       "DailyDelivery": {
         "type": "object",
@@ -863,11 +1241,22 @@
           },
           "status": {
             "type": "string",
-            "enum": ["SCHEDULED", "ASSIGNED", "IN_TRANSIT", "DELIVERED", "FAILED", "CANCELLED"]
+            "enum": [
+              "SCHEDULED",
+              "ASSIGNED",
+              "IN_TRANSIT",
+              "DELIVERED",
+              "FAILED",
+              "CANCELLED"
+            ]
           },
           "geocodingStatus": {
             "type": "string",
-            "enum": ["PENDING", "VERIFIED", "FAILED"]
+            "enum": [
+              "PENDING",
+              "VERIFIED",
+              "FAILED"
+            ]
           },
           "geocodingFailureCode": {
             "type": "string",
@@ -875,11 +1264,13 @@
           },
           "street": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "example": "ul. Przykładowa 1"
           },
           "city": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "example": "Warszawa"
           }
         },
         "required": [
@@ -907,7 +1298,10 @@
             }
           }
         },
-        "required": ["route", "stops"],
+        "required": [
+          "route",
+          "stops"
+        ],
         "nullable": true
       }
     },
@@ -918,6 +1312,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -928,6 +1330,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -938,6 +1348,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -948,6 +1366,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -958,6 +1384,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -968,6 +1402,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         },
@@ -1008,6 +1450,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1018,6 +1468,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -1028,6 +1486,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }

@@ -1,6 +1,7 @@
 import express, { type RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   outboxMetrics,
   createSqlAdapter,
@@ -36,6 +37,7 @@ export function createDeliveryApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(allowedOrigins));
+  attachApiDocs(app, 'delivery-service');
   attachServiceMetrics(app, {
     service: 'delivery-service',
     token: serviceToken,

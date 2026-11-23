@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 type Fields = Record<string, unknown>;
@@ -87,5 +87,23 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     new URL('../docs/openapi/openapi.json', import.meta.url),
     JSON.stringify(bundleOpenApi(modules), null, 2) + '\n',
   );
+  const services: Record<string, string[]> = {
+    'users-service': ['auth.json', 'users-profile.json'],
+    'menu-service': ['menu.json'],
+    'recommendations-service': ['recommendations.json'],
+    'orders-service': ['orders.json'],
+    'payments-service': ['payments.json'],
+    'notifications-service': ['notifications.json'],
+    'delivery-service': ['delivery.json'],
+  };
+  await mkdir(new URL('../docs/openapi/services/', import.meta.url), { recursive: true });
+  for (const [name, sources] of Object.entries(services)) {
+    const specification = bundleOpenApi(modules.filter((module) => sources.includes(module.name)));
+    specification.info.title = `NutriPlan — ${name}`;
+    await writeFile(
+      new URL(`../docs/openapi/services/${name}.json`, import.meta.url),
+      JSON.stringify(specification, null, 2) + '\n',
+    );
+  }
   console.log(`Bundled ${modules.length} OpenAPI modules`);
 }

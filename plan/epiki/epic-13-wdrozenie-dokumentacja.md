@@ -97,19 +97,26 @@ Opcjonalne I-131 pozostaje niewykonane.
 
 **Etykiety:** `docs` `P0` · **Estymata:** 6 h · **Zależności:** I-004
 
+**Status (2026-11-23): ukończone.** Uzupełniono wcześniejsze moduły kontraktów,
+zweryfikowano 64/64 operacje, dodano Swagger UI do ośmiu aplikacji i agregację
+na gatewayu, przykłady oraz kolekcję Postmana. Strukturę waliduje Swagger Parser,
+a konkretne przykłady Ajv i sprawdzenia domenowe. Chromium sprawdził „Try it out”
+z JWT, a czysty test Docker potwierdził `/docs` przez HTTPS i zdrowy start usług.
+[Instrukcja](../../docs/api-documentation.md), [wyniki](../../testing/api-docs-I133.md).
+
 **Zadania:**
-- [ ] Specyfikacja OpenAPI 3.0 dla każdego serwisu
-- [ ] Specyfikacja powstaje od pierwszego endpointu; ten issue obejmuje końcowe sprawdzenie kompletności i agregację
-- [ ] `swagger-ui-express` pod `/docs` w każdym serwisie
-- [ ] Agregacja specyfikacji na gatewayu (jedna dokumentacja całości)
-- [ ] Przykłady żądań i odpowiedzi dla każdego endpointu
-- [ ] Udokumentowane kody błędów i schemat autoryzacji
-- [ ] Kolekcja Postman/Insomnia wyeksportowana do repo
+- [x] Specyfikacja OpenAPI 3.0 dla każdego serwisu
+- [x] Specyfikacja powstaje od pierwszego endpointu; ten issue obejmuje końcowe sprawdzenie kompletności i agregację
+- [x] `swagger-ui-express` pod `/docs` w każdym serwisie
+- [x] Agregacja specyfikacji na gatewayu (jedna dokumentacja całości)
+- [x] Przykłady żądań i odpowiedzi dla każdego endpointu
+- [x] Udokumentowane kody błędów i schemat autoryzacji
+- [x] Kolekcja Postman/Insomnia wyeksportowana do repo
 
 **Kryteria akceptacji:**
-- [ ] Każdy publiczny endpoint udokumentowany
-- [ ] Swagger UI pozwala wywołać endpoint z tokenem („Try it out” działa)
-- [ ] Specyfikacja waliduje się (`swagger-cli validate`)
+- [x] Każdy publiczny endpoint udokumentowany
+- [x] Swagger UI pozwala wywołać endpoint z tokenem („Try it out” działa)
+- [x] Specyfikacja waliduje się (`swagger-cli validate`)
 
 ---
 

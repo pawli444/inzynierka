@@ -50,10 +50,39 @@
                           "type": "integer"
                         }
                       },
-                      "required": ["page", "limit", "total"]
+                      "required": [
+                        "page",
+                        "limit",
+                        "total"
+                      ]
                     }
                   },
-                  "required": ["data", "meta"]
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "recipient": "string",
+                      "subject": "string",
+                      "transport": "mailhog",
+                      "status": "QUEUED",
+                      "providerId": "string",
+                      "failureCode": "string",
+                      "attempts": 0,
+                      "nextAttemptAt": "2019-08-24T14:15:22Z",
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 0,
+                    "limit": 0,
+                    "total": 0
+                  }
                 }
               }
             }
@@ -73,6 +102,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -86,11 +123,11 @@
           "429": {
             "$ref": "#/components/responses/Error429"
           },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -103,7 +140,8 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -114,7 +152,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "status",
@@ -122,11 +161,21 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["QUEUED", "SENDING", "SENT", "FAILED", "SKIPPED", "DEAD_LETTER"]
-            }
+              "enum": [
+                "QUEUED",
+                "SENDING",
+                "SENT",
+                "FAILED",
+                "SKIPPED",
+                "DEAD_LETTER"
+              ]
+            },
+            "example": "QUEUED"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     },
     "/api/v1/admin/notifications/{id}/retry": {
@@ -153,13 +202,26 @@
                         },
                         "status": {
                           "type": "string",
-                          "enum": ["QUEUED"]
+                          "enum": [
+                            "QUEUED"
+                          ]
                         }
                       },
-                      "required": ["id", "status"]
+                      "required": [
+                        "id",
+                        "status"
+                      ]
                     }
                   },
-                  "required": ["data"]
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "status": "QUEUED"
+                  }
                 }
               }
             }
@@ -179,6 +241,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
                 }
               }
             }
@@ -189,17 +259,17 @@
           "413": {
             "$ref": "#/components/responses/Error413"
           },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "429": {
             "$ref": "#/components/responses/Error429"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
           },
           "500": {
             "$ref": "#/components/responses/Error500"
           },
-          "415": {
-            "$ref": "#/components/responses/Error415"
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -210,10 +280,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
-        "x-required-roles": ["ADMIN"]
+        "x-required-roles": [
+          "ADMIN"
+        ]
       }
     }
   },
@@ -221,11 +294,17 @@
     "schemas": {
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
           "error": {
             "type": "object",
-            "required": ["code", "message", "correlationId"],
+            "required": [
+              "code",
+              "message",
+              "correlationId"
+            ],
             "properties": {
               "code": {
                 "type": "string"
@@ -258,11 +337,22 @@
           },
           "transport": {
             "type": "string",
-            "enum": ["mailhog", "sendgrid", "noop"]
+            "enum": [
+              "mailhog",
+              "sendgrid",
+              "noop"
+            ]
           },
           "status": {
             "type": "string",
-            "enum": ["QUEUED", "SENDING", "SENT", "FAILED", "SKIPPED", "DEAD_LETTER"]
+            "enum": [
+              "QUEUED",
+              "SENDING",
+              "SENT",
+              "FAILED",
+              "SKIPPED",
+              "DEAD_LETTER"
+            ]
           },
           "providerId": {
             "type": "string",
@@ -311,6 +401,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -321,6 +419,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -331,6 +437,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -341,6 +455,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "CONFLICT",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -351,6 +473,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -361,6 +491,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         },
@@ -401,6 +539,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -411,6 +557,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }
@@ -421,6 +575,14 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "string",
+                "correlationId": "string",
+                "details": null
+              }
             }
           }
         }

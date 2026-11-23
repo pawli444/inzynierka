@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { timingSafeEqual } from 'node:crypto';
 import type Redis from 'ioredis';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   apiSecurityHeaders,
   validateRequestData,
@@ -57,6 +58,7 @@ export function createPaymentsApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachApiDocs(app, 'payments-service');
   attachServiceMetrics(app, {
     service: 'payments-service',
     token: config.serviceToken,

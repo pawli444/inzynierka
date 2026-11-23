@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type Redis from 'ioredis';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   outboxMetrics,
   apiSecurityHeaders,
@@ -59,6 +60,7 @@ export function createRecommendationsApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachApiDocs(app, 'recommendations-service');
   const metrics = attachServiceMetrics(app, {
     service: 'recommendations-service',
     token: config.serviceToken,

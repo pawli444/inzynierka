@@ -2,6 +2,7 @@ import express from 'express';
 import type { Express, Router } from 'express';
 import type { Logger } from 'pino';
 import {
+  attachApiDocs,
   attachServiceMetrics,
   type OutboxMetrics,
   apiSecurityHeaders,
@@ -35,6 +36,7 @@ export function createUsersApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachApiDocs(app, 'users-service');
   attachServiceMetrics(app, { service: 'users-service', token: config.serviceToken, readOutbox });
   app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
   app.use(validateRequestData);

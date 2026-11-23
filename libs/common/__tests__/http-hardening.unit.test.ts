@@ -86,6 +86,35 @@ const factories = [
   },
 ];
 
+describe.each(factories.filter(({ name }) => name !== 'template'))(
+  '$name interactive API documentation',
+  ({ create, name }) => {
+    it('serves only public contracts, local Swagger assets and a separate document CSP', async () => {
+      const app = create();
+      await request(app).get('/docs').expect(308).expect('Location', '/docs/');
+      const document = await request(app).get('/docs/openapi.json').expect(200);
+      expect(document.body.openapi).toBe('3.0.3');
+      const paths = Object.keys(document.body.paths);
+      expect(paths.length).toBeGreaterThan(0);
+      expect(paths.every((path) => path.startsWith('/api/v1/'))).toBe(true);
+      expect(JSON.stringify(document.body)).not.toContain(config.jwtSecret);
+      expect(JSON.stringify(document.body)).not.toContain(config.serviceToken);
+      if (name !== 'gateway') expect(document.body.info.title).toContain(name);
+      const html = await request(app).get('/docs/').expect(200);
+      expect(html.text).toContain('swagger-ui-bundle.js');
+      expect(html.headers['content-security-policy']).toContain("script-src 'self'");
+      expect(html.headers['content-security-policy']).not.toContain("script-src 'unsafe-inline'");
+      expect(html.headers['content-security-policy']).toContain("connect-src 'self'");
+      const initializer = await request(app).get('/docs/swagger-ui-init.js').expect(200);
+      expect(initializer.text).toContain('"validatorUrl": null');
+      expect(initializer.text).toContain('"persistAuthorization": false');
+      await request(app).get('/docs/swagger-ui-bundle.js').expect(200);
+      await request(app).get('/docs/swagger-ui.css').expect(200);
+      expect(document.headers['cache-control']).toBe('no-store');
+    });
+  },
+);
+
 describe.each(factories)('$name HTTP hardening', ({ create, path = '/test-payload' }) => {
   it('returns complete restrictive JSON CSP, HSTS and no framework header', async () => {
     const result = await request(create()).get('/health').expect(200);

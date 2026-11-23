@@ -93,10 +93,21 @@ export async function verifyProductionFrontend(options: {
   const health = await get('/health');
   if (health.status !== 200 || !health.headers['content-type']?.includes('application/json'))
     throw new Error('Gateway health was masked by SPA fallback');
+  const documentation = await get('/docs/');
+  if (documentation.status !== 200 || !documentation.body.includes('swagger-ui-bundle.js'))
+    throw new Error('Swagger documentation was masked by SPA fallback');
+  const specification = await get('/docs/openapi.json');
+  if (
+    specification.status !== 200 ||
+    !specification.headers['content-type']?.includes('application/json') ||
+    JSON.parse(specification.body).openapi !== '3.0.3'
+  )
+    throw new Error('Public OpenAPI document unavailable through production TLS');
   return {
     httpRedirect: true,
     spaHistoryFallback: true,
     apiSeparated: true,
+    documentationSeparated: true,
     hashedAssetsCached: true,
     missingAsset404: true,
     checks,

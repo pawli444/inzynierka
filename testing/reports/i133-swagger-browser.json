@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-23T14:55:06.498Z",
+  "passed": true,
+  "scenario": "Real Chromium Swagger UI -> gateway JWT verification -> local controlled upstream; no database",
+  "withoutToken": 401,
+  "withToken": 200,
+  "upstreamCalls": 1,
+  "cspErrors": [],
+  "externalRequests": 0,
+  "persistedCredentials": false
+}
