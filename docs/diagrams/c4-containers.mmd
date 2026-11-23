@@ -1,0 +1,43 @@
+---
+title: C4 — poziom 2 / kontenery lokalnego wydania I-130
+---
+flowchart LR
+  user["Osoba<br/>Klient / administrator / kurier"]
+  subgraph nutriplan["NutriPlan"]
+    frontend["Frontend + TLS<br/>nginx / React TSX<br/>SPA oraz proxy API i Swagger"]
+    gateway["api-gateway<br/>Node / Express<br/>JWT, limity, nagłówki i routing"]
+    subgraph business["Usługi biznesowe (7)"]
+      users["users-service<br/>Node / Prisma<br/>Konta, sesje, profil, adresy"]
+      menu["menu-service<br/>Node / Prisma<br/>Katalog, ceny, CSV, wersja"]
+      rec["recommendations-service<br/>Node / Prisma / worker_threads<br/>Plany, solver, CBF i AI"]
+      orders["orders-service<br/>Node / Prisma<br/>Snapshot zamówienia i saga"]
+      pay["payments-service<br/>Node / Prisma / Stripe SDK<br/>Checkout, webhook, reconciliation"]
+      notification["notifications-service<br/>Node / pg<br/>Kolejka i wysyłka wiadomości"]
+      delivery["delivery-service<br/>Node / pg<br/>Dostawy, trasy i kurier"]
+    end
+    pg[("PostgreSQL 16<br/>1 proces / 7 baz logicznych<br/>Własność danych per usługa")]
+    redis[("Redis 7<br/>Streams, cache i limity<br/>AOF / grupy / retry / DLQ")]
+    migrate["Migrator<br/>Prisma CLI / SQL<br/>Proces jednorazowy przed startem"]
+  end
+  stripe["System zewnętrzny<br/>Stripe — tryb testowy"]
+  groq["System zewnętrzny<br/>Groq — po zgodzie"]
+  ors["System zewnętrzny<br/>ORS / jawny mock w testach"]
+  mail["Transport zewnętrzny<br/>Mailpit dev / noop prod<br/>SendGrid opcjonalny"]
+  user -->|HTTPS| frontend
+  frontend -->|prywatny HTTP| gateway
+  gateway -->|REST| users & menu & rec & orders & pay & notification & delivery
+  users & menu & rec & orders & pay & notification & delivery -->|SQL| pg
+  gateway & users & menu & rec & orders & pay & notification & delivery -.->|limity / cache / Streams| redis
+  migrate -.->|DDL| pg
+  pay -->|HTTPS| stripe
+  stripe -->|podpisany webhook| frontend
+  rec -->|HTTPS| groq
+  delivery -->|HTTPS| ors
+  notification -->|SMTP / noop| mail
+  legend["Legenda: niebieski = kontener aplikacji<br/>zielony = magazyn danych, szary = otoczenie<br/>Linia przerywana = Redis lub DDL<br/>REST między usługami: tabela w README"]
+  classDef app fill:#e8f2ff,stroke:#285c92,color:#102c49
+  classDef data fill:#e0f5f1,stroke:#28786a,color:#123d36
+  classDef external fill:#f0f0f0,stroke:#777,color:#222
+  class frontend,gateway,users,menu,rec,orders,pay,notification,delivery,migrate app
+  class pg,redis data
+  class user,stripe,groq,ors,mail external

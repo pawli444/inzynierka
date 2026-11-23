@@ -1,0 +1,83 @@
+erDiagram
+  %% menu: generated from PostgreSQL catalogs, not cross-service logical references.
+  Allergen {
+    text id PK "not-null"
+    text code UK "not-null"
+    text name "not-null"
+  }
+  Ingredient {
+    text id PK "not-null"
+    text code UK "not-null"
+    text name UK "not-null"
+    int4 caloriesPer100g "not-null"
+    numeric proteinPer100g "not-null"
+    numeric carbsPer100g "not-null"
+    numeric fatPer100g "not-null"
+    numeric fiberPer100g "nullable"
+    text source "not-null"
+    text sourceRef "nullable"
+    timestamp createdAt "not-null"
+    timestamp updatedAt "not-null"
+  }
+  Meal {
+    text id PK "not-null"
+    text slug UK "not-null"
+    text name "not-null"
+    text description "not-null"
+    MealCategory category "not-null"
+    int4 pricePln "not-null"
+    int4 weightG "not-null"
+    int4 calories "not-null"
+    numeric proteinG "not-null"
+    numeric carbsG "not-null"
+    numeric fatG "not-null"
+    numeric fiberG "nullable"
+    text imageUrl "nullable"
+    bool isAvailable "not-null"
+    int4 version "not-null"
+    int4 prepTimeMin "nullable"
+    text[] dietTags "not-null"
+    text source "nullable"
+    text sourceUrl "nullable"
+    timestamp createdAt "not-null"
+    timestamp updatedAt "not-null"
+  }
+  MealAllergen {
+    text mealId PK,FK "not-null"
+    text allergenId PK,FK "not-null"
+  }
+  MealIngredient {
+    text mealId PK,FK "not-null"
+    text ingredientId PK,FK "not-null"
+    numeric amountG "not-null"
+  }
+  MealPriceHistory {
+    text id PK "not-null"
+    text mealId FK "not-null"
+    int4 oldPricePln "not-null"
+    int4 newPricePln "not-null"
+    timestamp changedAt "not-null"
+  }
+  MenuState {
+    int4 id PK "not-null"
+    int4 version "not-null"
+    timestamp updatedAt "not-null"
+  }
+  OutboxEvent {
+    text id PK "not-null"
+    text type "not-null"
+    jsonb payload "not-null"
+    text aggregateId "not-null"
+    int4 sequence "not-null"
+    timestamp publishedAt "nullable"
+    int4 attempts "not-null"
+    timestamp nextAttemptAt "nullable"
+    text lastError "nullable"
+    text status "not-null"
+    timestamp createdAt "not-null"
+  }
+  Allergen ||--o{ MealAllergen : "allergenId"
+  Meal ||--o{ MealAllergen : "mealId"
+  Ingredient ||--o{ MealIngredient : "ingredientId"
+  Meal ||--o{ MealIngredient : "mealId"
+  Meal ||--o{ MealPriceHistory : "mealId"

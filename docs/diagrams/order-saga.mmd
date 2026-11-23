@@ -1,0 +1,53 @@
+sequenceDiagram
+  autonumber
+  actor Client as Klient / frontend
+  participant Rec as Recommendations
+  participant Orders as Orders + lokalna baza
+  participant Pay as Payments + lokalna baza
+  participant Stripe as Stripe TEST
+  participant Stream as Redis Streams
+  participant Delivery as Delivery + lokalna baza
+  actor Operator as Administrator / kurier
+  Note over Client,Delivery: REST klienta przechodzi przez TLS nginx i gateway. Poniżej pokazano<br/>odpowiedzialności usług.
+  Client->>Rec: Akceptacja aktualnego planu
+  Client->>Orders: POST orders z mealPlanId i addressId
+  Orders->>Rec: REST internal: walidacja zaakceptowanego planu
+  Note over Orders: Kontakt/adres z users-service. TX: PENDING_PAYMENT + 35 snapshotów pozycji<br/>+ Outbox(order.created).
+  Orders-->>Client: 201, identyfikator zamówienia
+  Orders->>Stream: Worker outbox: XADD order.created
+  Stream->>Rec: Grupa recommendations-orders-v1
+  Note over Rec: TX: projekcja ORDERED + ProcessedEvent, następnie XACK
+  Client->>Pay: POST payments/checkout z orderId
+  Pay->>Orders: REST internal: weryfikacja snapshotu, właściciela i kwoty
+  Pay->>Stripe: Utworzenie / odczyt sesji z kluczem idempotencji
+  Stripe-->>Pay: sessionId i URL Checkout
+  Pay-->>Client: URL płatności testowej
+  Client->>Stripe: Ukończenie Checkout
+  Stripe->>Pay: Podpisany webhook przez nginx / gateway
+  Pay->>Stripe: Potwierdzenie stanu sesji i kwoty
+  Note over Pay: TX: Payment + ProcessedWebhook + Outbox(payment.succeeded)
+  Pay-->>Stripe: 2xx po trwałym zapisie
+  Pay->>Stream: Worker outbox: XADD payment.succeeded
+  Stream->>Orders: Grupa orders-saga-v1
+  Orders->>Pay: REST internal: weryfikacja dowodu płatności
+  alt Płatność i przyszły termin realizacji potwierdzone
+    Note over Orders: TX: PAID → CONFIRMED, historia, ProcessedEvent, Outbox(order.confirmed),<br/>potem XACK
+    Orders->>Stream: Worker outbox: XADD order.confirmed
+    Stream->>Delivery: Grupa delivery-orders-v1
+    Delivery->>Orders: REST internal: aktualny snapshot i 7 dat dostawy
+    Note over Delivery: TX: DeliveryOrder + 7 Delivery + ProcessedEvent + outbox<br/>delivery.scheduled, potem XACK
+    Operator->>Orders: CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY
+    loop Siedem różnych dni realizacji
+      Operator->>Delivery: Zaplanuj trasę konkretnego dnia i rozpocznij ją
+      Operator->>Delivery: Potwierdź własny stop / dostawę
+      Note over Delivery: TX: doręczenie + RouteStop + Outbox(delivery.completed)
+      Delivery->>Stream: Worker outbox: XADD delivery.completed
+      Stream->>Orders: Grupa orders-saga-v1
+      Note over Orders: Lokalna weryfikacja producenta, daty, orderId i unikalności potwierdzenia
+      Note over Orders: TX: CompletedDelivery + ProcessedEvent. DELIVERED dopiero przy 7 różnych<br/>dniach i OUT_FOR_DELIVERY.
+    end
+  else Opłacony termin już minął
+    Note over Orders: PAID i ręczna weryfikacja, bez automatycznego CONFIRMED
+  end
+  Note over Pay,Delivery: payment.expired po potwierdzeniu Stripe może anulować nieopłacone<br/>zamówienie. Sam payment.failed nie anuluje zamówienia.
+  Note over Stream,Delivery: Powiadomienia: osobna grupa.<br/>Zdarzenia co najmniej raz.<br/>Efekty SQL idempotentne.

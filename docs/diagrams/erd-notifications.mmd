@@ -1,0 +1,36 @@
+erDiagram
+  %% notifications: generated from PostgreSQL catalogs, not cross-service logical references.
+  ConsumerFailure {
+    text key PK "not-null"
+    text eventId "nullable"
+    text stream "not-null"
+    text consumerGroup "not-null"
+    text streamId "not-null"
+    text fields "not-null"
+    int4 attempts "not-null"
+    text status "not-null"
+    timestamp nextAttemptAt "nullable"
+    text lastError "not-null"
+    timestamp firstSeenAt "not-null"
+    timestamp updatedAt "not-null"
+  }
+  Notification {
+    uuid id PK "not-null"
+    text recipient "not-null"
+    text subject "not-null"
+    text transport "not-null"
+    text status "not-null"
+    text providerId "nullable"
+    text failureCode "nullable"
+    timestamptz createdAt "not-null"
+    timestamptz updatedAt "not-null"
+    text sourceEventId UK "nullable"
+    text encryptedMessage "nullable"
+    timestamptz expiresAt "nullable"
+    int4 attempts "not-null"
+    timestamptz nextAttemptAt "nullable"
+  }
+  ProcessedEvent {
+    text eventId PK "not-null"
+    timestamptz processedAt "not-null"
+  }

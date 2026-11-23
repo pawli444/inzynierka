@@ -16,3 +16,7 @@ testing/load-results/
 
 # I-132: original provider exports and reproducible, serialized analysis data.
 docs/thesis/data/i132/
+
+# I-134: serialized catalogs and hash-indexed SVG exports; use diagrams:check.
+docs/diagrams/*.json
+docs/diagrams/*.svg

@@ -78,7 +78,11 @@
     "security:images:smoke": "node --import tsx scripts/security-image-smoke.ts",
     "test:unit": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testPathPatterns=\\.unit\\.test\\.ts$",
     "observability:setup": "node --import tsx scripts/setup-observability.ts",
-    "test:resilience": "node --import tsx scripts/security-system-smoke.ts --chaos"
+    "test:resilience": "node --import tsx scripts/security-system-smoke.ts --chaos",
+    "diagrams:erd": "node --import tsx scripts/diagrams/erd.ts",
+    "diagrams:events": "node --import tsx scripts/diagrams/events.ts",
+    "diagrams:render": "node --import tsx scripts/diagrams/render.ts",
+    "diagrams:check": "node --import tsx scripts/diagrams/check.ts"
   },
   "workspaces": [
     "services/*",

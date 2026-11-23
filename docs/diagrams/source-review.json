@@ -1,0 +1,110 @@
+{
+  "reviewedOn": "2026-11-23",
+  "scope": "Source review of six architecture/process diagrams; ERD/event catalogs checked separately",
+  "limitation": "Hash checks detect drift; they do not replace reading and reviewing changed code",
+  "reviews": {
+    "c4-context.mmd": [
+      "frontend/src/App.tsx",
+      "services/recommendations-service/src/ai/routes.ts",
+      "services/notifications-service/src/mail.ts",
+      "services/delivery-service/src/ors-config.ts",
+      "services/payments-service/src/config.ts"
+    ],
+    "c4-containers.mmd": [
+      "docker-compose.yml",
+      "docker-compose.prod.yml",
+      "docker-compose.tls.yml",
+      "docker/nginx/frontend.conf",
+      "docker/nginx/nginx.conf.template",
+      "services/api-gateway/src/app.ts"
+    ],
+    "c4-recommendations.mmd": [
+      "services/recommendations-service/src/app.ts",
+      "services/recommendations-service/src/server.ts",
+      "services/recommendations-service/src/plans/generate.ts",
+      "services/recommendations-service/src/plans/repository.ts",
+      "services/recommendations-service/src/plans/lifecycle.ts",
+      "services/recommendations-service/src/ai/routes.ts"
+    ],
+    "plan-generation.mmd": [
+      "services/recommendations-service/src/config/generation-policy.ts",
+      "services/recommendations-service/src/plans/generate.ts",
+      "services/recommendations-service/src/plans/diagnostics.ts",
+      "services/recommendations-service/src/plans/pool-cache.ts",
+      "services/recommendations-service/src/plans/generation-queue.ts",
+      "services/recommendations-service/src/filtering/content-based.ts",
+      "services/recommendations-service/src/optimizers/strategy.ts",
+      "services/recommendations-service/src/evaluation/evaluate-plan.ts",
+      "services/recommendations-service/src/plans/repository.ts"
+    ],
+    "order-saga.mmd": [
+      "services/orders-service/src/checkout.ts",
+      "services/orders-service/src/saga.ts",
+      "services/orders-service/src/states.ts",
+      "services/payments-service/src/checkout.ts",
+      "services/payments-service/src/webhook.ts",
+      "services/delivery-service/src/orders.ts",
+      "services/delivery-service/src/routes-api.ts"
+    ],
+    "event-flow.mmd": [
+      "libs/contracts/src/events.ts",
+      "libs/common/src/outbox.ts",
+      "libs/common/src/stream-consumer.ts",
+      "services/notifications-service/src/event-jobs.ts",
+      "services/notifications-service/src/consumer.ts",
+      "services/delivery-service/src/consumer.ts",
+      "services/orders-service/src/saga-consumer.ts",
+      "services/recommendations-service/src/plans/cache-invalidation.ts",
+      "services/recommendations-service/src/plans/order-projection.ts"
+    ]
+  },
+  "sourceHashes": {
+    "docker-compose.prod.yml": "c69b915ab25c77b27d963a5aff3250bcca87cf5978403626271bc0fe86c47d87",
+    "docker-compose.tls.yml": "371476cb95eacd7c9e539a7a20fd42b57ace1e9066c8a0b008a1bb8174b109a8",
+    "docker-compose.yml": "e1bd901d8973cad92f7d983611082cba64510cbccdb9eeb1a0a09c9394c17bbf",
+    "docker/nginx/frontend.conf": "463e2e125dd0ac6594ee90beb627e0362d6e08eddf698711e8ab3a8518733207",
+    "docker/nginx/nginx.conf.template": "49f57f6f6f5fd4e53628d3abbf82017327a8851672b544a63819a1a3c38f75a4",
+    "frontend/src/App.tsx": "54819d901a80e0541d2b8818778603a007c3ca5a636d36bb681b62d8dc2dce96",
+    "libs/common/src/outbox.ts": "d1ce84a790e2d76ae20edff7f8c498d786e599c3d97251c9e2a41f95874428bc",
+    "libs/common/src/stream-consumer.ts": "0425d084a2a9c797ceedbe1d7852f111f940825243e982a1617f5a880096e9c7",
+    "libs/contracts/src/events.ts": "36ba7ed59e75040338583d83febfdb20d616b82de4a588786c10a645ec0a9793",
+    "services/api-gateway/src/app.ts": "ee3fbc7d39c9bfd3c4b32c8c1efb067569b4943290ecf972d2543953985e424b",
+    "services/delivery-service/src/consumer.ts": "86aa9136e40b71b23d6be189c6058e1e7d5b1876e9462f12b8bf67e95837d3fe",
+    "services/delivery-service/src/orders.ts": "cd7a99c1285d72575d737f22a6e74dbeaf0f29f4f84d43745aee4533cfe1e1fd",
+    "services/delivery-service/src/ors-config.ts": "8994e017f5a4a12b633885059fa92f205462ecc6b89a09e3b34cd34e5473f19b",
+    "services/delivery-service/src/routes-api.ts": "971ba68475cc0aea15553ea8ab4148b575d58688dfd486db94152c2218958ccd",
+    "services/notifications-service/src/consumer.ts": "a8b303842d59a6d532ea4084c8e121a90b4269709790ffd9ebfd955e3b163c26",
+    "services/notifications-service/src/event-jobs.ts": "4019b3dfdf80a68a9c476dd50c5c82582788898e16ddcbbea4b33c172ccb70c6",
+    "services/notifications-service/src/mail.ts": "b5b5e533ac0829af35d2ead7afdda51423a7687502e07c4fa2a2665918205f81",
+    "services/orders-service/src/checkout.ts": "057e498f290a7a78928a30db6bec28b63c9560a7048fe462e71b4596d6e18d89",
+    "services/orders-service/src/saga-consumer.ts": "36e36d37f5470cdf89d2aee474ba94a0b584f9494a3d0d862d615ffc63879aeb",
+    "services/orders-service/src/saga.ts": "ff6e6c0e037b47d414be002daf174196f285d665993fb40e56f737936f0aa9e7",
+    "services/orders-service/src/states.ts": "a207cb1db00c2185e4b8573b891cfa2af6966255ddf7bb8748c00d649ed3dc39",
+    "services/payments-service/src/checkout.ts": "fc96532d2d85e6f7abd5bc6147dc1c11c738701e94d9c2dd89e8304f54b7584e",
+    "services/payments-service/src/config.ts": "a4df63a125bb102a8e2ae54d31105b64b29dfec2c03fa8145d55abf8764932a6",
+    "services/payments-service/src/webhook.ts": "4e6671c892ed09c6bd260b96bc3e526911b62753d12db9eb038bad9b6467a31f",
+    "services/recommendations-service/src/ai/routes.ts": "6ca63568bfa53d05034feccf840937fea7165f2b2c4618498b53e47e76baffc2",
+    "services/recommendations-service/src/app.ts": "a2ddb1095943d38fbf257b7ed59297d6d07eba8817bd171db71f7f15f73abfd2",
+    "services/recommendations-service/src/config/generation-policy.ts": "bd4f1913251dc14d636373daf738eeb6cd0f68eb417cc1db19a635665d2796d8",
+    "services/recommendations-service/src/evaluation/evaluate-plan.ts": "9cc1977b1e873526faed6a0e5e19947abada7a6c5ab6914c4849488decad3461",
+    "services/recommendations-service/src/filtering/content-based.ts": "2f187214ce4c40ac950459f3f9cc619a5d62907b39c52a2387fa09d824d10fa1",
+    "services/recommendations-service/src/optimizers/strategy.ts": "7fc25567064f6786019bbf7a8231aee69ea1ee8706419fdff8db5315127f4d18",
+    "services/recommendations-service/src/plans/cache-invalidation.ts": "79c73a63da53be129dbbb094260165d9abd02674c176f115b9684026d5242f55",
+    "services/recommendations-service/src/plans/diagnostics.ts": "b378b4b733348d471ce391e8ab1f266f75bf72a1998c933cc36cd608b4e7ff11",
+    "services/recommendations-service/src/plans/generate.ts": "786d2b0a30110d23896505c67cd089e8ddeceabea576d6bd0926054981e3d7ed",
+    "services/recommendations-service/src/plans/generation-queue.ts": "a606c1f1599f2d97798a62d5d3b0b60d4e907b3a7864a7c4084f99504bac2320",
+    "services/recommendations-service/src/plans/lifecycle.ts": "799956c6ad15e4a395827abb6f2d6277f3006e5bdd2d4faa98b7e030a2ac0848",
+    "services/recommendations-service/src/plans/order-projection.ts": "fff53679f59bf5df0e4802c88a8540e3da4e61cd2f14a82e11ec6a4cd897ee0a",
+    "services/recommendations-service/src/plans/pool-cache.ts": "2bc3c3d00d36efe243af9b88f9b88f57ce6d63cd0ac596c7fda787449697184f",
+    "services/recommendations-service/src/plans/repository.ts": "db0b4cf8bf58c4fe8383e72a9c6070c9a06c54b035313498d8e88b6ed98327b7",
+    "services/recommendations-service/src/server.ts": "1df56288691922edc911cd6a9266bc3977a6895609b5bed556f04e47c63a6b55"
+  },
+  "diagramHashes": {
+    "c4-containers.mmd": "983162b848aa61cb285e00130bfdc4fc5f2dfe4ebab0973f85f7d316358f7a52",
+    "c4-context.mmd": "11847928b9cb175cdddf07aab6374ddfec0a11884b532416b13b69ef6726373c",
+    "c4-recommendations.mmd": "067476104bef75cbb3f0bf312a71fba3c0591d3799d93e8301d16cb8d777d286",
+    "event-flow.mmd": "9e9c4bdb3ae8e9a0e116a8df90049b1734409fa4cfa97687d79cec16ae3803ee",
+    "order-saga.mmd": "04987b7aacc65942d09b79447f079e72c6413383694460e98365db184b6b3e70",
+    "plan-generation.mmd": "509d78914878aa9aae884921c3539dec78b75bcf8ee06dd1b6537dfe4980c2b0"
+  }
+}

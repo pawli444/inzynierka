@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph producers["Producenci / lokalny outbox"]
+    users["users-service / 5 typów user.*"]
+    menu["menu-service / menu.updated"]
+    rec["recommendations-service / mealplan.generated"]
+    orders["orders-service / 4 typy order.*"]
+    pay["payments-service / 4 typy payment.*"]
+    delivery["delivery-service / 2 typy delivery.*"]
+  end
+  users -->|publisher| stream
+  menu -->|publisher| stream
+  rec -->|publisher| stream
+  orders -->|publisher| stream
+  pay -->|publisher| stream
+  delivery -->|publisher| stream
+  stream["Redis Streams / events:typ / XADD po odczycie PENDING z PostgreSQL"]
+  subgraph consumers["Niezależne grupy konsumentów"]
+    email["notifications-email / 12 typów / TX kolejki e-mail + ProcessedEvent"]
+    saga["orders-saga-v1 / payment.succeeded, failed, expired; delivery.completed"]
+    deliveries["delivery-orders-v1 / order.confirmed i order.cancelled"]
+    projection["recommendations-orders-v1 / order.created → projekcja planu ORDERED"]
+    cache["recommendations-cache-v1 / user.profile.updated i menu.updated → idempotentny DEL"]
+  end
+  stream --> email
+  stream --> saga
+  stream --> deliveries
+  stream --> projection
+  stream --> cache
+  email --> sender["Osobny dispatcher: SMTP / SendGrid / noop. Zewnętrzna wysyłka może się powtórzyć."]
+  saga --> ack["Po efekcie SQL i ProcessedEvent: XACK"]
+  deliveries --> ack
+  projection --> ack
+  email --> ack
+  cache --> cacheack["XACK po invalidacji; aktualność zabezpieczają też wersje REST"]
+  stream -.-> unused["order.status.changed i payment.refunded: bez aktywnego konsumenta domenowego w MVP"]
+  saga -.-> retry["Błąd: ConsumerFailure / retry / DLQ. Odtwarzanie brokera z zachowanego outboxa, z idempotencją."]
+  deliveries -.-> retry
+  email -.-> retry
+  projection -.-> retry

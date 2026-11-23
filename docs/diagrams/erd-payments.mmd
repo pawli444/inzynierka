@@ -1,0 +1,53 @@
+erDiagram
+  %% payments: generated from PostgreSQL catalogs, not cross-service logical references.
+  OutboxEvent {
+    text id PK "not-null"
+    text type "not-null"
+    jsonb payload "not-null"
+    text aggregateId "not-null"
+    int4 sequence "not-null"
+    timestamp publishedAt "nullable"
+    int4 attempts "not-null"
+    timestamp nextAttemptAt "nullable"
+    text lastError "nullable"
+    text status "not-null"
+    timestamp createdAt "not-null"
+  }
+  Payment {
+    text id PK "not-null"
+    text orderId UK "not-null"
+    text userId "not-null"
+    text stripeSessionId UK "nullable"
+    text stripePaymentIntentId UK "nullable"
+    timestamp sessionExpiresAt "not-null"
+    text stripeCreateKey UK "not-null"
+    text stripeApiVersion "not-null"
+    jsonb sessionCreateRequest "not-null"
+    text sessionCreateHash "not-null"
+    timestamp creationStartedAt "not-null"
+    timestamp creationRetryUntil "not-null"
+    bool requiresReview "not-null"
+    int4 amountPln "not-null"
+    text currency "not-null"
+    PaymentStatus status "not-null"
+    text failureReason "nullable"
+    timestamp createdAt "not-null"
+    timestamp updatedAt "not-null"
+    int4 eventSequence "not-null"
+    text cardLast4 "nullable"
+    text cardBrand "nullable"
+  }
+  ProcessedWebhook {
+    text stripeEventId PK "not-null"
+    text type "not-null"
+    timestamp processedAt "not-null"
+  }
+  Refund {
+    text id PK "not-null"
+    text paymentId FK "not-null"
+    text stripeRefundId UK "not-null"
+    int4 amountPln "not-null"
+    text reason "nullable"
+    timestamp createdAt "not-null"
+  }
+  Payment ||--o{ Refund : "paymentId"

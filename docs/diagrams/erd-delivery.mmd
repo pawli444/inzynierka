@@ -1,0 +1,107 @@
+erDiagram
+  %% delivery: generated from PostgreSQL catalogs, not cross-service logical references.
+  ConsumerFailure {
+    text key PK "not-null"
+    text eventId "nullable"
+    text stream "not-null"
+    text consumerGroup "not-null"
+    text streamId "not-null"
+    text fields "not-null"
+    int4 attempts "not-null"
+    text status "not-null"
+    timestamp nextAttemptAt "nullable"
+    text lastError "not-null"
+    timestamp firstSeenAt "not-null"
+    timestamp updatedAt "not-null"
+  }
+  Delivery {
+    uuid id PK "not-null"
+    uuid orderId FK "not-null"
+    uuid userId "not-null"
+    date deliveryDate "not-null"
+    jsonb address "not-null"
+    numeric latitude "nullable"
+    numeric longitude "nullable"
+    text geocodingStatus "not-null"
+    text status "not-null"
+    text timeWindowFrom "not-null"
+    text timeWindowTo "not-null"
+    timestamptz createdAt "not-null"
+    timestamptz geocodingNextAttemptAt "nullable"
+    text geocodingFailureCode "nullable"
+    timestamptz deliveredAt "nullable"
+    int4 eventSequence "not-null"
+  }
+  DeliveryOrder {
+    uuid orderId PK "not-null"
+    uuid userId "not-null"
+    text status "not-null"
+  }
+  DeliveryPreference {
+    uuid userId PK "not-null"
+    text timeWindowFrom "not-null"
+    text timeWindowTo "not-null"
+  }
+  DistanceMatrixCache {
+    uuid id PK "not-null"
+    text cacheKey UK "not-null"
+    jsonb points "not-null"
+    jsonb matrix "not-null"
+    timestamptz createdAt "not-null"
+    timestamptz expiresAt "not-null"
+  }
+  OutboxEvent {
+    uuid id PK "not-null"
+    text type "not-null"
+    jsonb payload "not-null"
+    uuid aggregateId "not-null"
+    int4 sequence "not-null"
+    text status "not-null"
+    int4 attempts "not-null"
+    timestamptz nextAttemptAt "nullable"
+    text lastError "nullable"
+    timestamptz createdAt "not-null"
+    timestamptz publishedAt "nullable"
+  }
+  ProcessedEvent {
+    text eventId PK "not-null"
+    timestamptz processedAt "not-null"
+  }
+  Route {
+    uuid id PK "not-null"
+    uuid courierId "not-null"
+    date date "not-null"
+    text algorithm "not-null"
+    int4 totalDistanceM "not-null"
+    int4 totalDurationS "not-null"
+    int4 stopCount "not-null"
+    int4 computeTimeMs "not-null"
+    numeric depotLat "not-null"
+    numeric depotLng "not-null"
+    timestamptz createdAt "not-null"
+    timestamptz departureAt "nullable"
+    timestamptz estimatedReturnAt "nullable"
+    text matrixSource "nullable"
+    text matrixKey "nullable"
+    int4 drivingDurationS "nullable"
+    int4 serviceDurationS "nullable"
+    int4 returnDistanceM "nullable"
+    int4 returnDurationS "nullable"
+    text status "not-null"
+    timestamptz startedAt "nullable"
+    timestamptz completedAt "nullable"
+    int4 delaySeconds "not-null"
+  }
+  RouteStop {
+    uuid id PK "not-null"
+    uuid routeId FK "not-null"
+    uuid deliveryId FK,UK "not-null"
+    int4 sequence "not-null"
+    int4 legDistanceM "not-null"
+    int4 legDurationS "not-null"
+    timestamptz estimatedAt "nullable"
+    timestamptz completedAt "nullable"
+  }
+  DeliveryOrder ||--o{ Delivery : "orderId"
+  Delivery ||--o| RouteStop : "deliveryId"
+  Route ||--o{ RouteStop : "routeId"

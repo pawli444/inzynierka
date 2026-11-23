@@ -1,0 +1,115 @@
+{
+  "mermaidVersion": "11.12.0",
+  "mermaidUrl": "https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js",
+  "mermaidBundleSha256": "07e37dfa97b337ccc85365d57eddf99b9706f09db3b59b260d0333b23b343c4b",
+  "rendererSha256": "e62002727e2b0a82e1aa56467f81ad40aee9786daa7c0c27e1ee4960eb448f6c",
+  "chromiumVersion": "159.0.8154.6",
+  "fontFamily": "DejaVu Sans, Arial, sans-serif",
+  "format": "Vector SVG; no raster DPI limit",
+  "diagrams": [
+    {
+      "source": "c4-containers.mmd",
+      "svg": "c4-containers.svg",
+      "sourceSha256": "983162b848aa61cb285e00130bfdc4fc5f2dfe4ebab0973f85f7d316358f7a52",
+      "svgSha256": "2facff9e61463deca4cbd0e2006c043ce6cf089b8672dc522b89324a51a1409a",
+      "width": 2538,
+      "height": 1776
+    },
+    {
+      "source": "c4-context.mmd",
+      "svg": "c4-context.svg",
+      "sourceSha256": "11847928b9cb175cdddf07aab6374ddfec0a11884b532416b13b69ef6726373c",
+      "svgSha256": "a8a234e9b491404164cfaaf7493cbe1214041ddb42afc68a39f0f2edcc7ec6ec",
+      "width": 1567,
+      "height": 490
+    },
+    {
+      "source": "c4-recommendations.mmd",
+      "svg": "c4-recommendations.svg",
+      "sourceSha256": "067476104bef75cbb3f0bf312a71fba3c0591d3799d93e8301d16cb8d777d286",
+      "svgSha256": "42e646b21bfe520b16e64f5cab2126995ac6d0859687acec526aa5300c54069c",
+      "width": 3192,
+      "height": 1440
+    },
+    {
+      "source": "erd-delivery.mmd",
+      "svg": "erd-delivery.svg",
+      "sourceSha256": "3233256490600dfccdf106ba83ab241d5b8d5e4907cc3ecf89e33292e7b6847c",
+      "svgSha256": "2bfb6fc01f765bd0b2232d1106af9a1d5f23081b399a1568b2adf1a714f6b178",
+      "width": 2891,
+      "height": 1959
+    },
+    {
+      "source": "erd-menu.mmd",
+      "svg": "erd-menu.svg",
+      "sourceSha256": "5fd6722f12710a22646cacc4abfb36c7684178716f3728c72f4e94a2feae6d22",
+      "svgSha256": "1c0dbf732c82560ae3f20ef88d0856b1ef720e98629eab3d7bd4abe2e6cde763",
+      "width": 2396,
+      "height": 1176
+    },
+    {
+      "source": "erd-notifications.mmd",
+      "svg": "erd-notifications.svg",
+      "sourceSha256": "73cf572bcb34ee5902e1ffb4b8bc820a6dc4aca3c429c0339516f1b6de29039d",
+      "svgSha256": "facbf8f9a122f782095dd221edfb1377c5c873a3ebbed0ce854baef8eab02c7c",
+      "width": 1515,
+      "height": 583
+    },
+    {
+      "source": "erd-orders.mmd",
+      "svg": "erd-orders.svg",
+      "sourceSha256": "a13125bac76d55f26d0cc08d6d70367f8e87c01e2cf00fc152d2e1ff02bc53c8",
+      "svgSha256": "6cdf8c6037307b40e850b92bb72dd4010b69e6aac7f83b17b152f6e81219d76f",
+      "width": 2018,
+      "height": 1252
+    },
+    {
+      "source": "erd-payments.mmd",
+      "svg": "erd-payments.svg",
+      "sourceSha256": "4e451feb8811e96040bf33a33e384cf38609f08448a55816c34b8b0532e8869a",
+      "svgSha256": "f17052db03987007f4c89ebc487577ce4051b4c08ae89da14b72694e9b7f9002",
+      "width": 1544,
+      "height": 1252
+    },
+    {
+      "source": "erd-recommendations.mmd",
+      "svg": "erd-recommendations.svg",
+      "sourceSha256": "1c993838bfe8c79b2794ddf5678e798e1af4d58009c294f30ed126063f10c891",
+      "svgSha256": "de52c79e2dd8870263e1cb67c6eba98af8130b38fd1d3a594eac71d3e25c2a24",
+      "width": 3136,
+      "height": 1846
+    },
+    {
+      "source": "erd-users.mmd",
+      "svg": "erd-users.svg",
+      "sourceSha256": "12fde10878aa04ec8612b1f321a796103521d254be6990389bfb95af031e1244",
+      "svgSha256": "8c079a0a1d4ae2895cc2655d8d5d249c3b6f4861fe3503cdd2ad5b452bf06993",
+      "width": 2484,
+      "height": 1365
+    },
+    {
+      "source": "event-flow.mmd",
+      "svg": "event-flow.svg",
+      "sourceSha256": "9e9c4bdb3ae8e9a0e116a8df90049b1734409fa4cfa97687d79cec16ae3803ee",
+      "svgSha256": "426514d70b41ff2624182177a52a07af1ffa9d7142568384fbbe794188edebde",
+      "width": 1886,
+      "height": 807
+    },
+    {
+      "source": "order-saga.mmd",
+      "svg": "order-saga.svg",
+      "sourceSha256": "04987b7aacc65942d09b79447f079e72c6413383694460e98365db184b6b3e70",
+      "svgSha256": "7cead6155b2b8eb6fe077cffc7ff2976768b178f68946330d5d6d77223ae22aa",
+      "width": 3105,
+      "height": 2318
+    },
+    {
+      "source": "plan-generation.mmd",
+      "svg": "plan-generation.svg",
+      "sourceSha256": "509d78914878aa9aae884921c3539dec78b75bcf8ee06dd1b6537dfe4980c2b0",
+      "svgSha256": "fe314a20d65ce76e21836745b8aa749d7fdcdedbed1fbdafa4f49927ab50aa3d",
+      "width": 2223,
+      "height": 2491
+    }
+  ]
+}

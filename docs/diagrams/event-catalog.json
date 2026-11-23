@@ -1,0 +1,217 @@
+{
+  "envelopeVersion": 1,
+  "delivery": "At least once within retained outbox/recovery procedure; no exactly-once SMTP guarantee",
+  "sourceHashes": {
+    "libs/common/src/event-bus.ts": "6d8b39fe53a097d684b58d1b22080cf832697325c9eeed72c50970e17cf63f71",
+    "libs/common/src/outbox.ts": "d1ce84a790e2d76ae20edff7f8c498d786e599c3d97251c9e2a41f95874428bc",
+    "libs/common/src/stream-consumer.ts": "0425d084a2a9c797ceedbe1d7852f111f940825243e982a1617f5a880096e9c7",
+    "libs/contracts/src/events.ts": "36ba7ed59e75040338583d83febfdb20d616b82de4a588786c10a645ec0a9793",
+    "scripts/diagrams/events.ts": "2f675232db5bd2d1286464b2adc72e7b3e367d9e3cbec049ebb9cece5a105024",
+    "services/delivery-service/src/consumer.ts": "86aa9136e40b71b23d6be189c6058e1e7d5b1876e9462f12b8bf67e95837d3fe",
+    "services/delivery-service/src/events.ts": "0091cbe6f8dee58ee6b4652fc76a8f6aba879f04ec86009c979cf358dc0fcef9",
+    "services/notifications-service/src/consumer.ts": "a8b303842d59a6d532ea4084c8e121a90b4269709790ffd9ebfd955e3b163c26",
+    "services/notifications-service/src/event-jobs.ts": "4019b3dfdf80a68a9c476dd50c5c82582788898e16ddcbbea4b33c172ccb70c6",
+    "services/orders-service/src/saga-consumer.ts": "36e36d37f5470cdf89d2aee474ba94a0b584f9494a3d0d862d615ffc63879aeb",
+    "services/orders-service/src/saga.ts": "ff6e6c0e037b47d414be002daf174196f285d665993fb40e56f737936f0aa9e7",
+    "services/recommendations-service/src/plans/cache-invalidation.ts": "79c73a63da53be129dbbb094260165d9abd02674c176f115b9684026d5242f55",
+    "services/recommendations-service/src/plans/order-projection.ts": "fff53679f59bf5df0e4802c88a8540e3da4e61cd2f14a82e11ec6a4cd897ee0a"
+  },
+  "groups": [
+    {
+      "name": "orders-saga-v1",
+      "service": "orders-service",
+      "events": [
+        "payment.succeeded",
+        "payment.failed",
+        "payment.expired",
+        "delivery.completed"
+      ],
+      "mode": "SQL transaction: business effect + ProcessedEvent before XACK"
+    },
+    {
+      "name": "delivery-orders-v1",
+      "service": "delivery-service",
+      "events": [
+        "order.confirmed",
+        "order.cancelled"
+      ],
+      "mode": "SQL transaction: projection + ProcessedEvent before XACK"
+    },
+    {
+      "name": "notifications-email",
+      "service": "notifications-service",
+      "events": [
+        "user.registered",
+        "user.password.reset.requested",
+        "user.password.changed",
+        "user.account.locked",
+        "order.created",
+        "payment.succeeded",
+        "payment.failed",
+        "payment.expired",
+        "order.cancelled",
+        "delivery.scheduled",
+        "delivery.completed",
+        "mealplan.generated"
+      ],
+      "mode": "SQL transaction: durable notification job + ProcessedEvent before XACK; physical sending is a separate worker"
+    },
+    {
+      "name": "recommendations-orders-v1",
+      "service": "recommendations-service",
+      "events": [
+        "order.created"
+      ],
+      "mode": "SQL transaction: ORDERED projection + ProcessedEvent before XACK"
+    },
+    {
+      "name": "recommendations-cache-v1",
+      "service": "recommendations-service",
+      "events": [
+        "user.profile.updated",
+        "menu.updated"
+      ],
+      "mode": "Idempotent Redis cache deletion before XACK; REST version checks remain authoritative"
+    }
+  ],
+  "events": [
+    {
+      "type": "user.registered",
+      "stream": "events:user.registered",
+      "producer": "users-service",
+      "consumerGroups": [
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "user.password.reset.requested",
+      "stream": "events:user.password.reset.requested",
+      "producer": "users-service",
+      "consumerGroups": [
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "user.password.changed",
+      "stream": "events:user.password.changed",
+      "producer": "users-service",
+      "consumerGroups": [
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "user.account.locked",
+      "stream": "events:user.account.locked",
+      "producer": "users-service",
+      "consumerGroups": [
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "user.profile.updated",
+      "stream": "events:user.profile.updated",
+      "producer": "users-service",
+      "consumerGroups": [
+        "recommendations-cache-v1"
+      ]
+    },
+    {
+      "type": "order.created",
+      "stream": "events:order.created",
+      "producer": "orders-service",
+      "consumerGroups": [
+        "notifications-email",
+        "recommendations-orders-v1"
+      ]
+    },
+    {
+      "type": "order.status.changed",
+      "stream": "events:order.status.changed",
+      "producer": "orders-service",
+      "consumerGroups": []
+    },
+    {
+      "type": "payment.succeeded",
+      "stream": "events:payment.succeeded",
+      "producer": "payments-service",
+      "consumerGroups": [
+        "orders-saga-v1",
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "payment.failed",
+      "stream": "events:payment.failed",
+      "producer": "payments-service",
+      "consumerGroups": [
+        "orders-saga-v1",
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "payment.expired",
+      "stream": "events:payment.expired",
+      "producer": "payments-service",
+      "consumerGroups": [
+        "orders-saga-v1",
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "payment.refunded",
+      "stream": "events:payment.refunded",
+      "producer": "payments-service",
+      "consumerGroups": []
+    },
+    {
+      "type": "order.confirmed",
+      "stream": "events:order.confirmed",
+      "producer": "orders-service",
+      "consumerGroups": [
+        "delivery-orders-v1"
+      ]
+    },
+    {
+      "type": "order.cancelled",
+      "stream": "events:order.cancelled",
+      "producer": "orders-service",
+      "consumerGroups": [
+        "delivery-orders-v1",
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "delivery.scheduled",
+      "stream": "events:delivery.scheduled",
+      "producer": "delivery-service",
+      "consumerGroups": [
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "delivery.completed",
+      "stream": "events:delivery.completed",
+      "producer": "delivery-service",
+      "consumerGroups": [
+        "orders-saga-v1",
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "mealplan.generated",
+      "stream": "events:mealplan.generated",
+      "producer": "recommendations-service",
+      "consumerGroups": [
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "menu.updated",
+      "stream": "events:menu.updated",
+      "producer": "menu-service",
+      "consumerGroups": [
+        "recommendations-cache-v1"
+      ]
+    }
+  ]
+}

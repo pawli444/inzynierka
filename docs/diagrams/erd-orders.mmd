@@ -1,0 +1,84 @@
+erDiagram
+  %% orders: generated from PostgreSQL catalogs, not cross-service logical references.
+  CompletedDelivery {
+    text deliveryId PK "not-null"
+    text orderId FK "not-null"
+    date deliveryDate "not-null"
+    timestamp deliveredAt "not-null"
+  }
+  ConsumerFailure {
+    text key PK "not-null"
+    text eventId "nullable"
+    text stream "not-null"
+    text consumerGroup "not-null"
+    text streamId "not-null"
+    text fields "not-null"
+    int4 attempts "not-null"
+    text status "not-null"
+    timestamp nextAttemptAt "nullable"
+    text lastError "not-null"
+    timestamp firstSeenAt "not-null"
+    timestamp updatedAt "not-null"
+  }
+  Order {
+    text id PK "not-null"
+    text orderNumber UK "not-null"
+    text userId "not-null"
+    text mealPlanId UK "not-null"
+    text idempotencyKey "not-null"
+    text requestHash "not-null"
+    OrderStatus status "not-null"
+    int4 subtotalPln "not-null"
+    int4 deliveryFeePln "not-null"
+    int4 discountPln "not-null"
+    int4 totalPln "not-null"
+    text currency "not-null"
+    date startDate "not-null"
+    date endDate "not-null"
+    jsonb addressSnapshot "not-null"
+    jsonb offerSnapshot "not-null"
+    timestamp checkoutStartedAt "not-null"
+    timestamp createdAt "not-null"
+    timestamp updatedAt "not-null"
+  }
+  OrderItem {
+    text id PK "not-null"
+    text orderId FK "not-null"
+    date deliveryDate "not-null"
+    text slot "not-null"
+    text mealId "not-null"
+    text mealName "not-null"
+    int4 quantity "not-null"
+    int4 unitPricePln "not-null"
+  }
+  OrderStatusHistory {
+    text id PK "not-null"
+    text orderId FK "not-null"
+    OrderStatus from "nullable"
+    OrderStatus to "not-null"
+    text reason "nullable"
+    timestamp createdAt "not-null"
+    int4 sequence "not-null"
+    text actorId "nullable"
+    text sourceEventId "nullable"
+  }
+  OutboxEvent {
+    text id PK "not-null"
+    text type "not-null"
+    jsonb payload "not-null"
+    text aggregateId "not-null"
+    int4 sequence "not-null"
+    timestamp publishedAt "nullable"
+    int4 attempts "not-null"
+    timestamp nextAttemptAt "nullable"
+    text lastError "nullable"
+    text status "not-null"
+    timestamp createdAt "not-null"
+  }
+  ProcessedEvent {
+    text eventId PK "not-null"
+    timestamp processedAt "not-null"
+  }
+  Order ||--o{ CompletedDelivery : "orderId"
+  Order ||--o{ OrderItem : "orderId"
+  Order ||--o{ OrderStatusHistory : "orderId"

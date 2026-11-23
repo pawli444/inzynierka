@@ -125,19 +125,23 @@ z JWT, a czysty test Docker potwierdził `/docs` przez HTTPS i zdrowy start usł
 **Etykiety:** `docs` `P0` · **Estymata:** 6 h · **Zależności:** I-006, I-035, I-058, I-087
 
 **Zadania:**
-- [ ] Poziom 1 — kontekst systemu (użytkownicy, systemy zewnętrzne)
-- [ ] Poziom 2 — kontenery (mikroserwisy, bazy, frontend, komunikacja)
-- [ ] Poziom 3 — komponenty dla recommendations-service (najbardziej złożony)
-- [ ] Diagram ERD dla każdej bazy (`prisma-erd-generator`)
-- [ ] Diagram sekwencji: saga zamówienie→płatność→dostawa
-- [ ] Diagram przepływu zdarzeń (producenci i konsumenci)
-- [ ] Diagram przepływu generowania planu (profil → CBF → solver → plan)
-- [ ] Format: Mermaid w repo + eksport PNG/SVG do pracy
+- [x] Poziom 1 — kontekst systemu (użytkownicy, systemy zewnętrzne)
+- [x] Poziom 2 — kontenery (mikroserwisy, bazy, frontend, komunikacja)
+- [x] Poziom 3 — komponenty dla recommendations-service (najbardziej złożony)
+- [x] Diagram ERD dla każdej bazy (katalogi PostgreSQL: pięć baz Prisma i dwie SQL)
+- [x] Diagram sekwencji: saga zamówienie→płatność→dostawa
+- [x] Diagram przepływu zdarzeń (producenci i konsumenci)
+- [x] Diagram przepływu generowania planu (profil → CBF → solver → plan)
+- [x] Format: Mermaid w repo + eksport PNG/SVG do pracy
 
 **Kryteria akceptacji:**
-- [ ] Wszystkie diagramy w wysokiej rozdzielczości (druk)
-- [ ] Diagramy zgodne z rzeczywistą implementacją (weryfikacja z kodem)
-- [ ] Źródła diagramów wersjonowane w repo
+- [x] Wszystkie diagramy w wysokiej rozdzielczości (druk)
+- [x] Diagramy zgodne z rzeczywistą implementacją (weryfikacja z kodem)
+- [x] Źródła diagramów wersjonowane w repo
+
+**Realizacja i weryfikacja:** [13 diagramów Mermaid/SVG](../../docs/diagrams/README.md),
+[katalogi i kontrola aktualności](../../scripts/diagrams/check.ts),
+[raport I-134](../../testing/architecture-I134.md).
 
 ---
 

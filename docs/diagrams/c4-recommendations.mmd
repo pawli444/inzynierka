@@ -1,0 +1,48 @@
+---
+title: C4 — poziom 3 / komponenty recommendations-service
+---
+flowchart LR
+  gateway["Kontener zewnętrzny<br/>api-gateway / REST + JWT"]
+  users["Kontener zewnętrzny<br/>users-service / profil i wersja"]
+  menu["Kontener zewnętrzny<br/>menu-service / oferta i wersja"]
+  subgraph recommendation["Usługa rekomendacji / Node"]
+    http["REST + middleware<br/>app.ts / ai/routes.ts<br/>Walidacja, role, limity i Swagger"]
+    generate["GeneratePlan<br/>plans/generate.ts<br/>Dane, seed, wspólny deadline 8 s"]
+    cbf["CBF i wybór puli<br/>filtering / pool-cache.ts<br/>Filtry twarde i różnorodny Top-N"]
+    queue["Kolejka lokalna<br/>generation-queue.ts<br/>2 aktywne / 8 czekających / do 3 s"]
+    cascade["Kaskada solverów<br/>optimizers/strategy.ts<br/>Pełna pula i fallback w budżecie"]
+    solvers["MILP / GA / Greedy<br/>glpk.js / worker_threads<br/>Przyspieszenie MILP menu dziennych"]
+    evaluation["Niezależna ocena<br/>evaluation/evaluate-plan.ts<br/>C1–C9, Z, kanoniczne posiłki"]
+    plans["Repozytorium i lifecycle<br/>plans/repository.ts / lifecycle.ts<br/>Snapshot, akceptacja i archiwizacja"]
+    ai["Doradca / narracja<br/>ai / plans/explanation.ts<br/>Zgoda, ograniczony kontekst i timeout"]
+    workers["Workery zdarzeń<br/>server.ts / outbox / plans<br/>Publish, invalidacja i projekcja ORDERED"]
+  end
+  pg[("Baza recommendations<br/>PostgreSQL / własny outbox i inbox")]
+  redis[("Redis<br/>Pule, limity, Streams")]
+  groq["System zewnętrzny<br/>Groq / HTTPS"]
+  gateway -->|REST / HTTP| http
+  http -->|generowanie| generate
+  http -->|cykl życia planu| plans
+  http -->|czat i narracja| ai
+  generate -->|REST internal| users & menu
+  generate -->|wybiera pulę| cbf
+  generate -->|zleca pracę CPU| queue
+  queue -->|uruchamia callback| cascade
+  cascade -->|solve / worker| solvers
+  cascade -->|sprawdza kandydata| evaluation
+  generate -->|zapis / po kontroli wersji| plans
+  plans -->|kontrola przed zapisem| evaluation
+  cbf -.->|cache / Redis| redis
+  http -.->|limity / Redis| redis
+  plans -->|SQL| pg
+  ai -->|SQL| pg
+  ai -->|HTTPS / po zgodzie| groq
+  workers -->|SQL| pg
+  workers -.->|Streams / DEL| redis
+  legend["Legenda: niebieski = komponent TypeScript<br/>zielony = magazyn, szary = inny kontener lub system<br/>Strzałka = wywołanie lub dostęp do danych<br/>Workery startuje server.ts niezależnie od HTTP"]
+  classDef component fill:#e8f2ff,stroke:#285c92,color:#102c49
+  classDef data fill:#e0f5f1,stroke:#28786a,color:#123d36
+  classDef external fill:#f0f0f0,stroke:#777,color:#222
+  class http,generate,cbf,queue,cascade,solvers,evaluation,plans,ai,workers component
+  class pg,redis data
+  class gateway,users,menu,groq external
