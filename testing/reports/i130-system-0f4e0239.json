@@ -1,0 +1,29 @@
+{
+  "task": "I-130",
+  "mode": "production-smoke",
+  "date": "2026-11-18T20:40:03.051Z",
+  "project": "nutriplan-system-smoke-0f4e0239",
+  "passed": false,
+  "cleanupAttempted": true,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 503
+    }
+  ],
+  "scenarios": [],
+  "errors": [
+    "POST /api/v1/auth/register: expected 201, received 503 (SERVICE_UNAVAILABLE)"
+  ]
+}

@@ -1,3 +1,4 @@
+import { outboxMetrics } from '@nutriplan/common';
 import { closeRedisClient, createLogger, getRedisClient } from '@nutriplan/common';
 import { createMenuApp } from './app.ts';
 import { config } from './config/env.ts';
@@ -17,6 +18,7 @@ const app = createMenuApp({
   config,
   menuRouter: router,
   logger,
+  readOutbox: () => outboxMetrics(db),
   readinessCheck: async () => {
     await db.$queryRaw`SELECT 1`;
     await redis.ping();

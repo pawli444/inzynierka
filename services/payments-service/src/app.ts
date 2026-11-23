@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { timingSafeEqual } from 'node:crypto';
 import type Redis from 'ioredis';
 import {
+  attachServiceMetrics,
   apiSecurityHeaders,
   validateRequestData,
   apiCors,
@@ -56,6 +57,11 @@ export function createPaymentsApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachServiceMetrics(app, {
+    service: 'payments-service',
+    token: config.serviceToken,
+    readOutbox: () => outboxMetrics(db),
+  });
   app.post(
     '/api/v1/payments/webhook',
     express.raw({ type: 'application/json', limit: '100kb' }),

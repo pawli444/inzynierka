@@ -16,6 +16,8 @@ if (
 )
   throw new Error('Missing notifications configuration');
 const db = new Pool({ connectionString: process.env.DATABASE_URL });
+// pg-pool removes the broken idle client before emitting this event.
+db.on('error', () => logger.warn('Idle PostgreSQL connection lost; the pool will reconnect'));
 const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
 const transport = createMailTransport();
 const consumer = `email-${randomUUID()}`;

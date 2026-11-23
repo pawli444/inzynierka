@@ -63,6 +63,15 @@ export function validateProductionCompose(input: unknown, { tls = false } = {}):
     issues.push('Production must use a different Compose project from development');
   for (const name of ['postgres', 'redis', 'migrations', ...productionApps])
     if (!services[name]) issues.push(`${name}: missing required service`);
+  for (const name of ['postgres', 'redis', 'migrations', ...productionApps]) {
+    if (
+      services[name]?.volumes.some(
+        (volume) =>
+          volume.type === 'bind' && !(volume.target.startsWith('/run/') && volume.read_only),
+      )
+    )
+      issues.push(`${name}: host source/data bind mounts are forbidden`);
+  }
   for (const [name, service] of Object.entries(services)) {
     if (name !== 'api-gateway' && !(tls && name === 'tls-proxy') && service.ports.length)
       issues.push(`${name}: published ports are forbidden`);

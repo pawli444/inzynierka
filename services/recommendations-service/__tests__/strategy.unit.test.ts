@@ -90,6 +90,29 @@ class StubOptimizer implements Optimizer {
   }
 }
 
+it('reports attempt wall time independently of the optimizer native solveTimeMs', async () => {
+  let clock = 0;
+  const observed: Array<{ algorithm: string; wallMs: number; nativeMs: number }> = [];
+  await optimizeWithCascade(
+    profile,
+    selection(true),
+    { configuredStrategy: 'greedy', rules },
+    {
+      now: () => clock,
+      factory: () => ({
+        name: 'GREEDY',
+        solve: async () => {
+          clock += 123;
+          return result('GREEDY', 'FEASIBLE', true);
+        },
+      }),
+      observeAttempt: (attempt, wallMs) =>
+        observed.push({ algorithm: attempt.algorithm, wallMs, nativeMs: attempt.solveTimeMs }),
+    },
+  );
+  expect(observed).toEqual([{ algorithm: 'GREEDY', wallMs: 123, nativeMs: 1 }]);
+});
+
 describe('optimizer factory and authorization', () => {
   it('creates all configured optimizer implementations', () => {
     expect(createOptimizer('milp')).toBeInstanceOf(MilpOptimizer);
@@ -111,6 +134,41 @@ describe('optimizer factory and authorization', () => {
 });
 
 describe('optimization cascade', () => {
+  it('shortens only MILP native attempts while retaining the shared hard deadline and validation', async () => {
+    const calls: StubOptimizer['calls'] = [];
+    const outcome = await optimizeWithCascade(
+      profile,
+      selection(true),
+      { rules, milpAttemptLimitMs: 2000, configuredStrategy: 'milp' },
+      {
+        now: () => 0,
+        factory: () => new StubOptimizer('MILP', [result('MILP', 'FEASIBLE', true)], calls),
+      },
+    );
+    expect(calls[0].options).toMatchObject({ timeLimitMs: 2000, hardTimeoutMs: 8000 });
+    expect(outcome.result.evaluation?.feasible).toBe(true);
+  });
+
+  it('preserves the genetic attempt budget when HTTP supplies a shorter MILP limit', async () => {
+    const calls: StubOptimizer['calls'] = [];
+    await optimizeWithCascade(
+      profile,
+      selection(true),
+      { rules, milpAttemptLimitMs: 2000, configuredStrategy: 'genetic' },
+      {
+        now: () => 0,
+        factory: () => new StubOptimizer('GENETIC', [result('GENETIC', 'FEASIBLE', true)], calls),
+      },
+    );
+    expect(calls[0].options).toMatchObject({ timeLimitMs: 4000, hardTimeoutMs: 8000 });
+  });
+
+  it.each([0, -1, NaN, Infinity, 4001])('rejects invalid native MILP limits: %s', async (limit) => {
+    await expect(
+      optimizeWithCascade(profile, selection(true), { milpAttemptLimitMs: limit }),
+    ).rejects.toThrow('milpAttemptLimitMs');
+  });
+
   it('rejects a false feasibility claim from a solver', async () => {
     const fake = result('MILP', 'FEASIBLE', true);
     fake.plan = { days: [] };

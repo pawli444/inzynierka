@@ -1,3 +1,4 @@
+import { outboxMetrics } from '@nutriplan/common';
 import { Router } from 'express';
 import { createProfileRouter } from './nutrition/routes.ts';
 import { createPasswordRouter } from './auth/passwords.ts';
@@ -12,7 +13,11 @@ import { config } from './config/env.ts';
 
 const logger = createLogger({ service: config.serviceName, level: config.logLevel });
 const db = createUsersDatabase(config.databaseUrl);
-const redis = getRedisClient(config.redisUrl, { logger });
+const redis = getRedisClient(config.redisUrl, {
+  logger,
+  enableOfflineQueue: false,
+  commandTimeout: 250,
+});
 const protection = createLoginProtection(redis);
 const router = Router();
 router.use(await createAuthRouter(db, config, logger, protection));
@@ -22,6 +27,7 @@ const app = createUsersApp({
   config,
   authRouter: router,
   logger,
+  readOutbox: () => outboxMetrics(db),
   readinessCheck: async () => {
     await db.$queryRaw`SELECT 1`;
     await redis.ping();

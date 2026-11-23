@@ -183,18 +183,35 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Cel:** zmierzona poprawa wydajności — rozdział pracy z porównaniem przed/po.
 
 **Zadania:**
-- [ ] Uruchomienie pełnego zestawu k6 → **raport bazowy (przed)**
-- [ ] Zbieranie metryk systemowych równolegle (`docker stats` per kontener)
-- [ ] Identyfikacja wąskich gardeł: wolne zapytania (`pg_stat_statements`), N+1, blokowanie event loopa
-- [ ] Optymalizacje: brakujące indeksy, cache Redis, `connection_limit` w Prisma, `worker_threads` dla solvera
-- [ ] Ponowne uruchomienie k6 → **raport po**
-- [ ] Tabela i wykres porównawczy przed/po per endpoint
+- [x] Uruchomienie pełnego zestawu k6 → **raport bazowy (przed)**
+- [x] Zbieranie metryk systemowych równolegle (`docker stats` per kontener)
+- [x] Identyfikacja wąskich gardeł: wolne zapytania (`pg_stat_statements`), N+1, blokowanie event loopa
+- [x] Optymalizacje wynikające z diagnozy: model MILP HTTP, kolejka solverów, cache klucza JWT i limity proxy; ocena indeksów, cache Redis, limitów Prisma i workerów
+- [x] Ponowne uruchomienie k6 → **raport po**
+- [x] Tabela i wykres porównawczy przed/po per endpoint
 
 **Kryteria akceptacji:**
-- [ ] Zmierzone p95 przy 100 VU CRUD oraz osobno generacji 1 VU; cele i ewentualne odstępstwa opisane
-- [ ] Testy 2/4 generacji i stress 200/500 VU pokazują granicę wydajności, bez ukrywania timeoutów
-- [ ] Zidentyfikowane wąskie gardła i sensowne poprawki udokumentowane, bez wymuszania konkretnej liczby usterek
-- [ ] Wykres przed/po gotowy do pracy
+- [x] Zmierzone p95 przy 100 VU CRUD oraz osobno generacji 1 VU; cele i ewentualne odstępstwa opisane
+- [x] Testy 2/4 generacji i stress 200/500 VU pokazują granicę wydajności, bez ukrywania timeoutów
+- [x] Zidentyfikowane wąskie gardła i sensowne poprawki udokumentowane, bez wymuszania konkretnej liczby usterek
+- [x] Wykres przed/po gotowy do pracy
+
+> Ukończono 2026-11-18: osiem profili przed i osiem po, przy identycznym
+> protokole, danych i limitach zasobów. Generacja 1 VU: p95 186/175 ms
+> zamiast 4271/4218 ms; 4 VU: 584 poprawne plany bez błędów zamiast 23/122
+> timeoutów. Z i odchylenia kalorii/makro zmalały w mierzonej instancji,
+> koszt wzrósł. CRUD: p95 plateau 491 ms zamiast 402 ms, zapis profilu
+> 528 ms; regresję opisano, nie deklaruje się przyspieszenia CRUD.
+> Stress 500 VU: zero błędów, p95 2,57 s. Spike 1000 VU nadal FAIL:
+> 888 timeoutów (3,70%). Model dziennych jadłospisów ma niezależne C1–C9,
+> status FEASIBLE i powrót do pierwotnego MILP; I-039 bez zmian.
+> 844 testy / 86 zestawów / 64 endpointy oraz 43 późniejsze testy, TS i lint
+> przeszły. Próbę z równoległą grą zachowano osobno, pojedyncze EOF
+> docker stats pozostają jawne. Nie dodawano indeksów ani nie zmieniano
+> limitów Prisma bez uzasadnienia; cache Redis i workery już istniały.
+> Trzy wykresy PNG/SVG i tabela per endpoint są gotowe. CI pozostaje wyłączone.
+> [Raport i ograniczenia](../../testing/performance-I125.md),
+> [tabele przed/po](../../testing/reports/i125/measurements.md).
 
 ---
 
@@ -203,16 +220,28 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Etykiety:** `infra` `P3` · **Estymata:** 6 h · **Zależności:** I-005
 
 **Zadania:**
-- [ ] `prom-client` w każdym serwisie → `GET /metrics`
-- [ ] Metryki: liczba żądań, latencja (histogram), błędy, czas solvera, długość kolejki outbox
-- [ ] Prometheus + Grafana w `docker-compose.override.yml`
-- [ ] Dashboard: RPS, latencja p50/p95/p99, wskaźnik błędów, czas generowania planu
+- [x] Klient Prometheus (`@prometheus-io/client`, oficjalny następca wycofanego `prom-client`) w każdym serwisie → `GET /metrics`
+- [x] Metryki: liczba żądań, latencja (histogram), błędy, czas solvera, długość kolejki outbox
+- [x] Prometheus + Grafana w `docker-compose.override.yml`
+- [x] Dashboard: RPS, latencja p50/p95/p99, wskaźnik błędów, czas generowania planu
 - [ ] Alerty (opcjonalnie): wskaźnik błędów > 5 %, p95 > 1 s
 
 **Kryteria akceptacji:**
-- [ ] Grafana pokazuje dane ze wszystkich serwisów
-- [ ] Dashboard eksportowalny do JSON (w repo)
-- [ ] Wykres z okresu testów k6 nadaje się do pracy
+- [x] Grafana pokazuje dane ze wszystkich serwisów
+- [x] Dashboard eksportowalny do JSON (w repo)
+- [x] Wykres z okresu testów k6 nadaje się do pracy
+
+> Ukończono 2026-11-18: chronione `/metrics` w ośmiu aplikacjach, osobne
+> rejestry i etykiety bez danych użytkowników. Outbox mierzą rzeczywiści
+> producenci; awaria bazy daje NaN i wskaźnik błędu odczytu. Solver raportuje
+> czas ścienny każdej próby. Opcjonalny profil Compose ma limity zasobów,
+> retencję 24 h / 128 MB i lokalne sekrety; nie wymaga nowych kluczy API.
+> Dashboard ma dziewięć paneli. Smoke: 200 żądań, 40 planów, 320 sprawdzeń,
+> bez błędów; 8/8 targetów i osiem ramek danych z API Grafany.
+> Pełny run: 858 testów / 88 zestawów / 64 endpointy, TS i lint zaliczone.
+> Wykres PNG/SVG z okresu k6 zapisany. Środowiska usunięte, dane deweloperskie
+> zachowane. Alerty opcjonalne nie zostały wdrożone. I-127 bez zmian statusu.
+> [Instrukcja i wyniki](../../testing/observability-I126.md).
 
 ---
 
@@ -223,14 +252,25 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Cel:** weryfikacja, że architektura znosi awarie pojedynczych komponentów.
 
 **Zadania:**
-- [ ] Wyłączenie menu-service → generowanie planu zwraca 503, reszta działa
-- [ ] Wyłączenie Redis → pominięcie cache, zdarzenia w outboxie, operacje wymagające ochrony limitami zwracają 503 zgodnie z §2.8; po powrocie konsumenci wznawiają obsługę
-- [ ] Wyłączenie recommendations-service → menu i zamówienia dostępne
-- [ ] Niedostępność Groq → czat 503, reszta bez zmian
-- [ ] Restart bazy → serwisy odzyskują połączenie automatycznie
-- [ ] Dokumentacja zachowań w `docs/resilience.md`
+- [x] Wyłączenie menu-service → generowanie planu zwraca 503, reszta działa
+- [x] Wyłączenie Redis → pominięcie cache, zdarzenia w outboxie, operacje wymagające ochrony limitami zwracają 503 zgodnie z §2.8; po powrocie konsumenci wznawiają obsługę
+- [x] Wyłączenie recommendations-service → menu i zamówienia dostępne
+- [x] Niedostępność Groq → czat 503, reszta bez zmian
+- [x] Restart bazy → serwisy odzyskują połączenie automatycznie
+- [x] Dokumentacja zachowań w `docs/resilience.md`
 
 **Kryteria akceptacji:**
-- [ ] Awaria jednego serwisu nie kaskaduje na cały system
-- [ ] Żaden scenariusz nie kończy się utratą danych
-- [ ] Po przywróceniu komponentu system wraca do normalnego działania bez ręcznej ingerencji
+- [x] Awaria jednego serwisu nie kaskaduje na cały system
+- [x] Żaden scenariusz nie kończy się utratą danych
+- [x] Po przywróceniu komponentu system wraca do normalnego działania bez ręcznej ingerencji
+
+> Ukończono 2026-11-18: pięć kontrolowanych awarii na osobnym stosie,
+> z rzeczywistymi klientami HTTPS i produkcyjnymi limitami. Potwierdzono
+> lokalny fallback AI/generatora oraz 503 dla logowania/Checkout bez Redis,
+> PENDING → PUBLISHED, jedno potwierdzenie zamówienia i siedem dostaw.
+> Restart PostgreSQL zachował dane kontrolne siedmiu baz i procesy aplikacji.
+> Poprawiono timeout Redis w users oraz obsługę błędów idle pg.Pool w
+> notifications/delivery. 66 testów celowanych, TS i lint przeszły.
+> Dwie niezaliczone próby zachowano z opisem; końcowy run zaliczony.
+> [Zakres i ograniczenia](../../docs/resilience.md),
+> [raport końcowy](../../testing/reports/resilience-I127-281a1ffb.json).

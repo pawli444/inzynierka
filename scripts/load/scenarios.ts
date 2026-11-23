@@ -6,6 +6,12 @@ import { issueAccessToken } from '../../libs/common/src/security/access-token.ts
 import { productionApps } from '../security/production-compose.ts';
 import type { SystemHarness } from '../security/system-scenarios.ts';
 import type { LoadFixture, LoadUser } from '../../load-tests/types.ts';
+import {
+  startResourceSampling,
+  prepareQuerySampling,
+  finishQuerySampling,
+  collectEventLoops,
+} from './profiler.ts';
 
 export type LoadScenario = 'smoke' | 'load' | 'generate' | 'stress' | 'spike';
 const quote = (value: string) => "'" + value.replaceAll("'", "''") + "'";
@@ -25,6 +31,8 @@ export async function runLoadScenarios(
     jwtSecret: string;
     cache: 'cold' | 'warm';
     verify: boolean;
+    trace: boolean;
+    project: string;
     compose(args: string[]): string;
     execute(args: string[]): Promise<number | null>;
   },
@@ -217,23 +225,41 @@ COMMIT;`,
   await writeFile(join(options.temporary, 'load-users.json'), JSON.stringify(fixture), {
     mode: 0o600,
   });
-  const started = Date.now();
   const cacheBefore = cacheCounters();
-  const exitCode = await options.execute([
-    'run',
-    '--rm',
-    '--no-deps',
-    'fixture-k6',
-    'run',
-    '--summary-mode',
-    'full',
-    '--env',
-    `GENERATION_VUS=${options.vus}`,
-    '--env',
-    `WEEK_START=${weekStart}`,
-    `/scripts/${options.verify ? 'verify' : options.scenario}.ts`,
-  ]);
-  const durationMs = Date.now() - started;
+  if (options.trace) prepareQuerySampling(sql);
+  const stopSampling = options.trace
+    ? startResourceSampling(options.project, options.output)
+    : undefined;
+  const started = Date.now();
+  let exitCode: number | null;
+  let ended: number;
+  let samplingErrors: string[] = [];
+  try {
+    exitCode = await options.execute([
+      'run',
+      '--rm',
+      '--no-deps',
+      'fixture-k6',
+      'run',
+      '--summary-mode',
+      'full',
+      '--env',
+      `GENERATION_VUS=${options.vus}`,
+      '--env',
+      `WEEK_START=${weekStart}`,
+      '--env',
+      `WORKLOAD_PROFILE=${options.scenario}`,
+      `/scripts/${options.verify ? 'verify' : options.scenario}.ts`,
+    ]);
+  } finally {
+    ended = Date.now();
+    if (stopSampling) samplingErrors = await stopSampling();
+  }
+  const durationMs = ended - started;
+  if (options.trace) {
+    await finishQuerySampling(sql, options.output);
+    await collectEventLoops(compose, options.output, started, ended);
+  }
   const cacheAfter = cacheCounters();
   const audit: {
     service: string;
@@ -278,6 +304,9 @@ COMMIT;`,
     auxiliarySeedUsers: 1,
     deterministicFixtureVersion: 'nutriplan-load-v1',
     durationMs,
+    measurementStartedAt: started,
+    measurementEndedAt: ended,
+    profiling: { enabled: options.trace, samplingErrors },
     exitCode,
     externalAttempts,
     networkAudit: audit,

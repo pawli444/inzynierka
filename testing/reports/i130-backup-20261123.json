@@ -1,0 +1,38 @@
+{
+  "issue": "I-130",
+  "test": "scripts/production/test-backup.ts",
+  "startedAt": "2026-11-23T13:20:47.925Z",
+  "finishedAt": "2026-11-23T13:21:40.153Z",
+  "postgres": {
+    "imageBase": "nutriplan-postgres:16-patched",
+    "archiveFormat": "custom",
+    "databasesCompared": [
+      "users",
+      "menu",
+      "orders",
+      "recommendations",
+      "payments",
+      "notifications",
+      "delivery"
+    ]
+  },
+  "redis": {
+    "image": "redis:7-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541",
+    "streamPayloadCompared": true,
+    "consumerGroup": "workers",
+    "pendingEntryCompared": true,
+    "ttlPreservedInDatabase2": true,
+    "acknowledgementPersistedAcrossRestart": true
+  },
+  "controls": {
+    "sourceRunningSetRestored": true,
+    "sourceResumedAndPartialArchiveRemovedAfterFailedDump": true,
+    "operatorCliTested": true,
+    "snapshotHookRunsWithApplicationsStopped": true,
+    "archiveModesVerified": true,
+    "sourceRestoreRejected": true,
+    "modifiedManifestRejectedBeforeCreatingContainers": true,
+    "existingTargetRejected": true
+  },
+  "scope": "Dwa izolowane projekty, syntetyczne dane w rzeczywistym PostgreSQL i Redis. Cykl stop/start sprawdzony z dwoma kontenerami zastępującymi aplikacje."
+}

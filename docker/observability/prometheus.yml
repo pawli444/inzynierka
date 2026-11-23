@@ -1,0 +1,34 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 3s
+scrape_configs:
+  - job_name: nutriplan
+    honor_labels: true
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics-token
+    static_configs:
+      - targets: ['api-gateway:8080']
+        labels:
+          service: api-gateway
+      - targets: ['users-service:3001']
+        labels:
+          service: users-service
+      - targets: ['menu-service:3002']
+        labels:
+          service: menu-service
+      - targets: ['orders-service:3003']
+        labels:
+          service: orders-service
+      - targets: ['payments-service:3005']
+        labels:
+          service: payments-service
+      - targets: ['recommendations-service:3004']
+        labels:
+          service: recommendations-service
+      - targets: ['notifications-service:3006']
+        labels:
+          service: notifications-service
+      - targets: ['delivery-service:3007']
+        labels:
+          service: delivery-service

@@ -6,6 +6,7 @@ export function loadOverride(options: {
   output: string;
   project: string;
   image: string;
+  trace?: boolean;
 }) {
   const q = JSON.stringify;
   return `services:
@@ -14,14 +15,14 @@ ${productionApps
     (name) => `  ${name}:
     environment:
       NODE_OPTIONS: '--import=/fixture/network-audit.ts'
-${
-  ['api-gateway', 'recommendations-service'].includes(name)
-    ? `      NODE_ENV: test
+${options.trace ? "      NUTRIPLAN_PERF_TRACE: '1'\n" : ''}${
+      ['api-gateway', 'recommendations-service'].includes(name)
+        ? `      NODE_ENV: test
       RATE_LIMIT_PROFILE: load
       NUTRIPLAN_LOAD_TEST_ID: ${q(options.project)}
 `
-    : ''
-}    volumes:
+        : ''
+    }    volumes:
       - ${q(resolve('scripts/load/network-audit.ts') + ':/fixture/network-audit.ts:ro')}
 ${name === 'menu-service' ? `      - ${q(resolve('data') + ':/app/data:ro')}\n` : ''}    healthcheck:
       interval: 2s
@@ -30,6 +31,13 @@ ${name === 'menu-service' ? `      - ${q(resolve('data') + ':/app/data:ro')}\n` 
 `,
   )
   .join('')}
+${
+  options.trace
+    ? `  postgres:
+    command: ['postgres', '-c', 'shared_preload_libraries=pg_stat_statements', '-c', 'pg_stat_statements.track=all', '-c', 'track_io_timing=on']
+`
+    : ''
+}
   tls-proxy:
     healthcheck:
       interval: 2s

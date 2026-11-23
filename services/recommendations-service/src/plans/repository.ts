@@ -12,14 +12,18 @@ import {
   type OptimizerRules,
 } from '../domain/types.ts';
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
+import type { OptimizationAttempt } from '../optimizers/strategy.ts';
 import type { OptimizerName } from '../optimizers/types.ts';
 import type { Prisma, PrismaClient } from '../generated/prisma/client.ts';
 import { randomUUID } from 'node:crypto';
+import type { GENERATION_POLICY } from '../config/generation-policy.ts';
 
 const DAY_MS = 86_400_000;
 const detail = { days: { orderBy: { dayOfWeek: 'asc' as const }, include: { items: true } } };
 
 export interface SavePlanInput {
+  optimizationAttempts?: OptimizationAttempt[];
+  generationPolicy?: typeof GENERATION_POLICY;
   rejectedMeals?: Array<{ mealId: string; mealName: string; reasons: string[] }>;
   deadlineAtMs?: number;
   correlationId?: string;
@@ -124,6 +128,10 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
             menuVersion: data.menuVersion,
             configurationId: data.configurationId,
             poolSeed: data.poolSeed,
+            ...(data.generationPolicy ? { generationPolicy: data.generationPolicy } : {}),
+            ...(data.optimizationAttempts
+              ? { optimizationAttempts: data.optimizationAttempts }
+              : {}),
             rejectedMeals: data.rejectedMeals ?? null,
           } as unknown as Prisma.InputJsonValue,
           calorieDeviationPct: evaluation.calorieMape,

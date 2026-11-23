@@ -4,6 +4,8 @@ import type { CandidateMeal, OptimizationProfile, OptimizerRules } from '../doma
 import type { PoolSelectionResult } from '../filtering/content-based.ts';
 import { DEFAULT_OPTIMIZER_RULES } from '../evaluation/config.ts';
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
+import { GENERATION_POLICY } from '../config/generation-policy.ts';
+import { DayMenuMilpOptimizer } from './day-menu-milp.ts';
 import { GeneticOptimizer } from './genetic.ts';
 import { GreedyOptimizer } from './greedy.ts';
 import { MilpOptimizer } from './milp.ts';
@@ -13,6 +15,7 @@ export type OptimizerStrategy = 'milp' | 'genetic' | 'greedy';
 export type RequestRole = 'CLIENT' | 'ADMIN' | 'COURIER';
 
 export interface OptimizationAttempt {
+  modelVariant?: 'ASSIGNMENT' | typeof GENERATION_POLICY.dayMenuMilp.modelVariant;
   algorithm: OptimizerName;
   pool: 'TOP_N' | 'FULL';
   status: OptimizerResult['status'];
@@ -80,11 +83,15 @@ export interface OptimizationCascadeOptions {
   role?: RequestRole;
   fallbackEnabled?: boolean;
   totalTimeLimitMs?: number;
+  /** Override for the HTTP runtime only; direct solver/benchmark defaults stay intact. */
+  milpAttemptLimitMs?: number;
+  tryDayMenuMilp?: boolean;
   seed?: string;
   rules?: OptimizerRules;
 }
 
 export interface OptimizationCascadeDependencies {
+  observeAttempt?: (attempt: OptimizationAttempt, wallTimeMs: number) => void;
   factory?: (strategy: OptimizerStrategy) => Optimizer;
   now?: () => number;
   log?: (entry: {
@@ -127,6 +134,9 @@ export async function optimizeWithCascade(
   const totalTimeLimitMs = options.totalTimeLimitMs ?? 8_000;
   if (!Number.isFinite(totalTimeLimitMs) || totalTimeLimitMs <= 0)
     throw new RangeError('totalTimeLimitMs must be positive');
+  const milpAttemptLimitMs = options.milpAttemptLimitMs ?? 4_000;
+  if (!Number.isFinite(milpAttemptLimitMs) || milpAttemptLimitMs <= 0 || milpAttemptLimitMs > 4_000)
+    throw new RangeError('milpAttemptLimitMs must be in (0, 4000]');
   const fallbackEnabled = options.fallbackEnabled ?? true;
   const configured =
     options.configuredStrategy ?? parseOptimizerStrategy(process.env.OPTIMIZER_STRATEGY);
@@ -160,20 +170,27 @@ export async function optimizeWithCascade(
       });
     }
     const strategyPools = strategyIndex === 0 ? pools : [pools.at(-1)!];
-    for (const pool of strategyPools) {
+    const runs = strategyPools.map((pool) => ({ pool, solver: optimizer, restricted: false }));
+    if (options.tryDayMenuMilp && strategyIndex === 0 && strategy === 'milp' && fallbackEnabled) {
+      runs.unshift({ pool: pools[0], solver: new DayMenuMilpOptimizer(), restricted: true });
+    }
+    for (const { pool, solver, restricted } of runs) {
       const remainingMs = deadline - now();
       if (remainingMs <= 0) throw new OptimizerTimeoutError(attempts);
       const solverBudgetMs =
-        optimizer.name === 'GREEDY' ? remainingMs : Math.min(4_000, remainingMs);
+        optimizer.name === 'GREEDY'
+          ? remainingMs
+          : Math.min(optimizer.name === 'MILP' ? milpAttemptLimitMs : 4_000, remainingMs);
       const solverOptions: OptimizerOptions = {
         rules: options.rules,
         seed: options.seed,
         timeLimitMs: solverBudgetMs,
         hardTimeoutMs: remainingMs,
       };
+      const attemptStartedAt = dependencies.observeAttempt ? now() : 0;
       let result: OptimizerResult;
       try {
-        result = await optimizer.solve(profile, pool.meals, solverOptions);
+        result = await solver.solve(profile, pool.meals, solverOptions);
         if (result.plan) {
           const canonical = new Map(pool.meals.map((meal) => [meal.id, meal]));
           for (const day of result.plan.days) {
@@ -204,12 +221,20 @@ export async function optimizeWithCascade(
         };
       }
       const attempt: OptimizationAttempt = {
+        ...(solver.name === 'MILP'
+          ? {
+              modelVariant: restricted
+                ? GENERATION_POLICY.dayMenuMilp.modelVariant
+                : ('ASSIGNMENT' as const),
+            }
+          : {}),
         algorithm: result.algorithm,
         pool: pool.name,
         status: result.status,
         solveTimeMs: result.solveTimeMs,
       };
       attempts.push(attempt);
+      dependencies.observeAttempt?.(attempt, Math.max(0, now() - attemptStartedAt));
       dependencies.log?.({ event: 'optimizer_attempt', attempt });
       if (now() >= deadline) throw new OptimizerTimeoutError(attempts);
       if (result.feasible && result.plan && result.evaluation?.feasible) {
@@ -220,7 +245,7 @@ export async function optimizeWithCascade(
           pool: pool.name,
         };
       }
-      if (result.status === 'INFEASIBLE' && pool.name === 'FULL') {
+      if (!restricted && result.status === 'INFEASIBLE' && pool.name === 'FULL') {
         throw new OptimizerInfeasibleError(
           result.message ?? 'The full filtered meal pool is infeasible',
           attempts,

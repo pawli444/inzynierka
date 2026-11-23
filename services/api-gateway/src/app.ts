@@ -5,6 +5,7 @@ import { ServerResponse } from 'node:http';
 import type Redis from 'ioredis';
 import type { Logger } from 'pino';
 import {
+  attachServiceMetrics,
   apiSecurityHeaders,
   validateRequestData,
   verifyUtf8,
@@ -117,6 +118,7 @@ export function createGatewayApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachServiceMetrics(app, { service: 'api-gateway', token: config.serviceToken });
   const importParser = express.json({ limit: '1mb' });
   const csvParser = express.raw({
     type: ['text/csv', 'application/csv'],
@@ -180,6 +182,7 @@ export function createGatewayApp({
 
   app.use((req, res, next) => {
     const matchedRoute = matchRoute(req.path);
+    if (matchedRoute) res.locals.metricsRoute = matchedRoute.prefix + '/*';
     if (!matchedRoute) return next();
     if (isInternalPath(req.path)) return next();
 

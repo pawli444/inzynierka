@@ -1,9 +1,14 @@
+# Shared by production and testing builds. Keep tests and plan fixtures available;
+# production Dockerfiles select their runtime sources explicitly.
 .git
 .env
 .env.*
 !.env.example
 !.env.production.example
 .tls
+.observability
+.backups
+**/*.tsbuildinfo
 node_modules
 **/node_modules
 coverage

@@ -1,6 +1,8 @@
 import express, { type Express, type Router } from 'express';
 import type { Logger } from 'pino';
 import {
+  attachServiceMetrics,
+  type OutboxMetrics,
   apiSecurityHeaders,
   validateRequestData,
   verifyUtf8,
@@ -16,9 +18,12 @@ export function createMenuApp({
   config,
   menuRouter,
   readinessCheck,
+  readOutbox,
   logger = createLogger(),
 }: {
-  config: Pick<MenuConfig, 'allowedOrigins' | 'jsonBodyLimit'>;
+  config: Pick<MenuConfig, 'allowedOrigins' | 'jsonBodyLimit'> &
+    Partial<Pick<MenuConfig, 'serviceToken'>>;
+  readOutbox?: () => Promise<OutboxMetrics>;
   menuRouter?: Router;
   readinessCheck?: () => Promise<void>;
   logger?: Pick<Logger, 'info' | 'error'>;
@@ -29,6 +34,7 @@ export function createMenuApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachServiceMetrics(app, { service: 'menu-service', token: config.serviceToken, readOutbox });
   app.use(
     '/api/v1/admin/meals/import',
     express.text({ type: ['text/csv', 'application/csv'], limit: '1mb', verify: verifyUtf8 }),

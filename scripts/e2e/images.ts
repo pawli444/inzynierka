@@ -13,7 +13,7 @@ export function sessionImages(release: string) {
 }
 
 /** Reuse app images only when handwritten runtime sources match this checkout. */
-export async function verifyApplicationSources() {
+export async function verifyApplicationSources(imageTag = 'latest') {
   async function files(directory: string): Promise<string[]> {
     const entries = await readdir(directory, { withFileTypes: true });
     return (
@@ -73,7 +73,7 @@ export async function verifyApplicationSources() {
         '--entrypoint',
         'node',
         '-i',
-        `nutriplan-${service}:latest`,
+        `nutriplan-${service}:${imageTag}`,
         '-e',
         script,
       ],

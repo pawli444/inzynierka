@@ -1,0 +1,14 @@
+[Unit]
+Description=NutriPlan PostgreSQL and Redis backup for %i
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=nutriplan
+SupplementaryGroups=docker
+WorkingDirectory=/opt/nutriplan
+ExecStart=/usr/bin/env node scripts/production-backup.ts backup --project %i --env-file /etc/nutriplan/%i.env --directory /var/backups/nutriplan/%i
+UMask=0077
+TimeoutStartSec=2h
+TimeoutStopSec=12min

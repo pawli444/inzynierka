@@ -80,8 +80,32 @@ adres i protokół. Chroni to limit anonimowego ruchu przed współdzieleniem je
 licznika przez wszystkich klientów proxy.
 
 Testowana topologia to klient → Nginx → gateway. Dodatkowy load balancer wymaga
-osobnej konfiguracji zaufania. Ten wariant obsługuje API; nie dodaje hostingu
-produkcyjnego frontendu.
+osobnej konfiguracji zaufania. Obecny wariant produkcyjny buduje i serwuje
+frontend w ramach I-130; osobny obraz `docker/nginx/Dockerfile` pozostaje
+wariantem samego proxy API dla wcześniejszych testów transportu.
+
+## Publiczny certyfikat — opcjonalne I-131
+
+Po skonfigurowaniu DNS własnej domeny i udostępnieniu portu 80 można użyć
+zainstalowanego na hoście Certbota w trybie standalone. Na czas wystawiania
+i odnowień port 80 musi być wolny, więc ten wariant wymaga okna serwisowego
+i zatrzymania `tls-proxy`. Przykład dla domeny zastępczej:
+
+```sh
+sudo certbot certonly --standalone -d nutriplan.twoja-domena.pl
+sudo install -d -o root -g 101 -m 0750 /etc/nutriplan/tls
+sudo install -o root -g 101 -m 0644 /etc/letsencrypt/live/nutriplan.twoja-domena.pl/fullchain.pem /etc/nutriplan/tls/fullchain.pem
+sudo install -o root -g 101 -m 0640 /etc/letsencrypt/live/nutriplan.twoja-domena.pl/privkey.pem /etc/nutriplan/tls/privkey.pem
+```
+
+Ustaw domenę w `TLS_SERVER_NAME`, origin frontendu i adresy powrotu Stripe,
+a następnie uruchom proxy. Po odnowieniu Certbotem skopiuj nowe pliki
+z tymi samymi prawami i uruchom proxy ponownie. Do automatyzacji służą
+pre/post/deploy hooks Certbota; post hook musi wznowić proxy również wtedy,
+gdy odnowienie się nie powiedzie. Przetestuj konfigurację `certbot renew --dry-run`
+w oknie serwisowym. Nie montuj samych symlinków `live/` bez ich celów.
+Nie instalowano tutaj Certbota, harmonogramu odnowień ani publicznego certyfikatu.
+[Instrukcja Certbota i hooków](https://eff-certbot.readthedocs.io/en/stable/using.html#automated-renewals).
 
 ## Powtarzalny test lokalny
 

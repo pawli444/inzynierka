@@ -1,0 +1,812 @@
+{
+  "task": "I-130",
+  "startedAt": "2026-11-23T13:20:48.728Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 777,
+    "sha256": "d86ef7a6bd7dc4b91b466a0135391f6f7997e489f952ffe2e67121862193db6b",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "bb6c0637-cc51-4421-8668-63e6fc87a97a",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "nestedQuotaVerified": {
+    "memoryBytes": 33554432,
+    "cpus": 0.5
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "system": {
+    "mode": "production-smoke",
+    "date": "2026-11-23T13:26:47.540Z",
+    "startedAt": "2026-11-23T13:21:18.521Z",
+    "elapsedMs": 329019,
+    "infrastructure": {
+      "postgres": {
+        "image": "nutriplan-postgres:16-2026.11.16-smoke-9e4bd250",
+        "imageId": "sha256:b5103ac231e8b12d2cd587f74c849ec8e92cb8ada5b05497d7520c69879ee64a",
+        "restart": "unless-stopped",
+        "mounts": [
+          {
+            "type": "volume",
+            "target": "/var/lib/postgresql/data",
+            "readWrite": true
+          }
+        ]
+      },
+      "redis": {
+        "image": "redis:7-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541",
+        "imageId": "sha256:4df5c34dc41256fc4ed293482cb34281e17d133077e9aa3c6a87fda60a356c65",
+        "restart": "unless-stopped",
+        "mounts": [
+          {
+            "type": "volume",
+            "target": "/data",
+            "readWrite": true
+          }
+        ]
+      },
+      "migrations": {
+        "image": "nutriplan-migrations:2026.11.16-smoke-9e4bd250",
+        "imageId": "sha256:e1b840e669928f20710fdac00d635378e0688a2e032b54ebf4fdd0668db2428f",
+        "restart": "no",
+        "mounts": []
+      },
+      "tls-proxy": {
+        "image": "nutriplan-tls-proxy:1.30.6-2026.11.16-smoke-9e4bd250",
+        "imageId": "sha256:66f77b81dba353690e5921aac10d781d9271edf96ce2d763c7a4b7489d7a0037",
+        "restart": "unless-stopped",
+        "mounts": [
+          {
+            "type": "bind",
+            "target": "/run/tls",
+            "readWrite": false
+          }
+        ]
+      }
+    },
+    "project": "nutriplan-system-smoke-9e4bd250",
+    "scope": "All eight real application entrypoints and workers in production Compose + TLS. Fresh private PostgreSQL/Redis. Controlled HTTPS Stripe endpoint for real SDK, ORS existing mock, email noop; no real providers or user data.",
+    "runtime": [
+      {
+        "service": "api-gateway",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 536870912,
+        "nanoCpus": 1000000000,
+        "imageId": "sha256:4e5fe425c84614e3ab382a1210d9f16c22470c9c16b2ddfa4a9cf693824baca6",
+        "imageBytes": 151663727,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 151663727,
+        "localStoreSize": "152MB",
+        "health": "healthy"
+      },
+      {
+        "service": "users-service",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 536870912,
+        "nanoCpus": 1000000000,
+        "imageId": "sha256:e59dc111061692eb7026bd5d3b58a68cfd2d6697e011daa0f461004c7fca23a8",
+        "imageBytes": 161725040,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 161725040,
+        "localStoreSize": "162MB",
+        "health": "healthy"
+      },
+      {
+        "service": "menu-service",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 536870912,
+        "nanoCpus": 1000000000,
+        "imageId": "sha256:e9c744a7d51cafa03678955c9db93f317f5c9f51c4d27b6ead742f7b0db82934",
+        "imageBytes": 159204839,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 159204839,
+        "localStoreSize": "159MB",
+        "health": "healthy"
+      },
+      {
+        "service": "recommendations-service",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 1073741824,
+        "nanoCpus": 2000000000,
+        "imageId": "sha256:3cc6435660257458202ad733b600820a506fda9179a35d51e656dd914b70f7e5",
+        "imageBytes": 164126584,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 164126584,
+        "localStoreSize": "164MB",
+        "health": "healthy"
+      },
+      {
+        "service": "orders-service",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 536870912,
+        "nanoCpus": 1000000000,
+        "imageId": "sha256:57ac1ea60b9bc4aeb045c15810f6b7b5574bac3e27e4b4dfa44e021184d415b6",
+        "imageBytes": 157724689,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 157724689,
+        "localStoreSize": "158MB",
+        "health": "healthy"
+      },
+      {
+        "service": "payments-service",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 536870912,
+        "nanoCpus": 1000000000,
+        "imageId": "sha256:b33dc71e1ac298329612731c803cbcc5f195794ef250e045b1861ab87c654d15",
+        "imageBytes": 160403563,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 160403563,
+        "localStoreSize": "160MB",
+        "health": "healthy"
+      },
+      {
+        "service": "notifications-service",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 536870912,
+        "nanoCpus": 1000000000,
+        "imageId": "sha256:b29a865df5d50a78edff1a07657f2e44969c16bf838a4fc285c60e01a8235ea0",
+        "imageBytes": 157939748,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 157939748,
+        "localStoreSize": "158MB",
+        "health": "healthy"
+      },
+      {
+        "service": "delivery-service",
+        "nodeEnv": "production",
+        "user": "node",
+        "nodeVersion": "v24.22.3",
+        "pinnedBaseVerified": true,
+        "nodeExecutableSha256": "98bd62c1bbf1074d98f82e6f0733b3ec5ee195986248bb9801e15937e369db0f",
+        "nodeProvenance": "pinned Alpine + stripped executable verified against pinned Node build stage",
+        "readonlyVerified": true,
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 536870912,
+        "nanoCpus": 1000000000,
+        "imageId": "sha256:a70fcbf44fd021a82722f93a11ae5b615f63668d5389f867f91d19c8583c3c45",
+        "imageBytes": 151330230,
+        "imageSizeMetric": "sum of unpacked layer bytes from Docker history API",
+        "inspectImageBytes": 151330230,
+        "localStoreSize": "151MB",
+        "health": "healthy"
+      }
+    ],
+    "task": "I-130",
+    "frontend": {
+      "httpRedirect": true,
+      "spaHistoryFallback": true,
+      "apiSeparated": true,
+      "hashedAssetsCached": true,
+      "missingAsset404": true,
+      "checks": [
+        {
+          "path": "/login?next=%2Fplanner",
+          "status": 308,
+          "contentType": "text/html"
+        },
+        {
+          "path": "/",
+          "status": 200,
+          "contentType": "text/html"
+        },
+        {
+          "path": "/login",
+          "status": 200,
+          "contentType": "text/html"
+        },
+        {
+          "path": "/planner",
+          "status": 200,
+          "contentType": "text/html"
+        },
+        {
+          "path": "/orders/success",
+          "status": 200,
+          "contentType": "text/html"
+        },
+        {
+          "path": "/assets/index-cV3dTOCZ.js",
+          "status": 200,
+          "contentType": "application/javascript"
+        },
+        {
+          "path": "/assets/index-CWN9wh5W.css",
+          "status": 200,
+          "contentType": "text/css"
+        },
+        {
+          "path": "/assets/not-a-real-build.js",
+          "status": 404,
+          "contentType": "text/html"
+        },
+        {
+          "path": "/api/v1/not-a-real-endpoint",
+          "status": 404,
+          "contentType": "application/json; charset=utf-8"
+        },
+        {
+          "path": "/health",
+          "status": 200,
+          "contentType": "application/json; charset=utf-8"
+        }
+      ]
+    },
+    "backup": {
+      "databasesRestored": 7,
+      "businessTableFingerprints": {
+        "users": {
+          "Address": "1:60bf139490e6d7c6d4f37351d8065691",
+          "NutritionProfile": "1:e5e9e8716e97bbbea72d343e4b026494",
+          "OutboxEvent": "4:beacf843590ba1705c449f652879babb",
+          "PasswordResetToken": "0:d751713988987e9331980363e24189ce",
+          "RefreshToken": "4:059ccd46eb769e36c0747f6e44b6e2b7",
+          "User": "3:d9da7249a295c4eed3e1ecfac4127ba7",
+          "UserRestriction": "0:d751713988987e9331980363e24189ce",
+          "_prisma_migrations": "2:90979284641ccc238789818fbd538cf9"
+        },
+        "menu": {
+          "Allergen": "14:9625486f7b2227d89f2ef0efa00c931e",
+          "Ingredient": "1:195870dc5adaa4126bee33c933351751",
+          "Meal": "20:8fd85cac4885df8ab35cbdc649359663",
+          "MealAllergen": "0:d751713988987e9331980363e24189ce",
+          "MealIngredient": "20:caf57e8605873296406772249ba0169d",
+          "MealPriceHistory": "0:d751713988987e9331980363e24189ce",
+          "MenuState": "1:2ac6b08572b3871e49b06920966234ef",
+          "OutboxEvent": "40:0a1995a3ca8d0d63417c26d035d4d8d0",
+          "_prisma_migrations": "3:9728a428b078e802e892e0c92356f316"
+        },
+        "recommendations": {
+          "AiConversation": "0:d751713988987e9331980363e24189ce",
+          "AiMessage": "0:d751713988987e9331980363e24189ce",
+          "BenchmarkRun": "0:d751713988987e9331980363e24189ce",
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "MealPlan": "1:8c655f29bf8d5978c917f68b47d0400c",
+          "MealPlanDay": "7:410ca3d499084c11199861a97319b4b9",
+          "MealPlanItem": "35:319082bd6ae4d8ee5682eacba1d8a1db",
+          "OutboxEvent": "1:35f829bcbe1c07efedf265174406c4d8",
+          "ProcessedEvent": "1:892357039d55d69f545318f03f6fd778",
+          "_prisma_migrations": "5:ddfe624e237901e78fa616b926b3cbf4"
+        },
+        "orders": {
+          "CompletedDelivery": "7:c554c639331c7ed954bb5e346ac59643",
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "Order": "2:06d1816ef9e629b4d7176fe8233e2803",
+          "OrderItem": "70:6c03f54577bd5b1edd28bfdc8ac0bf1e",
+          "OrderStatusHistory": "4:47347dce78a3e1ef50c62edfabe6a7ad",
+          "OutboxEvent": "4:cf36aa4d3865f0072825bb096063bdf2",
+          "ProcessedEvent": "2:be36b35dd559ad032a5279d2e2cdf0c1",
+          "_prisma_migrations": "3:88430ffcfb248f5f6444c29a86670e0b"
+        },
+        "payments": {
+          "OutboxEvent": "1:5454edadc4b7a3024c8a8c0e277c0ccb",
+          "Payment": "1:3ed458d1b40a8cc1b4f919f3c3d5e9bc",
+          "ProcessedWebhook": "1:e4d8c25908a3e023e57bf32005b729d9",
+          "Refund": "0:d751713988987e9331980363e24189ce",
+          "_prisma_migrations": "3:262ca0001ea16f042dc36e968e615316"
+        },
+        "notifications": {
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "Notification": "8:e6c33cc900c54df3dddc07018cd8fdc8",
+          "NotificationMigration": "3:9d13be2df495877239926fbec522f374",
+          "ProcessedEvent": "8:6241d37e5a68753cdf6b134ba4b6dc2e"
+        },
+        "delivery": {
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "Delivery": "14:4eb842e350c6eae925a71c223c0dc827",
+          "DeliveryMigration": "4:5170cf162dcd83c7ef96592ab0081ebf",
+          "DeliveryOrder": "2:eac6b1439c8e51e0df2b0e56374f4cbc",
+          "DeliveryPreference": "1:894eae86b6a666075fa147bd83d914ed",
+          "DistanceMatrixCache": "1:a780d457f0065b682569b532065d0699",
+          "OutboxEvent": "2:d74a8a5dbcee6e508061de3b0287d13e",
+          "ProcessedEvent": "1:4ad08627d1696ccda880ce10347c5b6b",
+          "Route": "1:cd1b772ad512a3ac4fb5d6a84f399ead",
+          "RouteStop": "1:431c2a2f9ab7ec57b7c9f690cf1a81dd"
+        }
+      },
+      "restoredFingerprints": {
+        "users": {
+          "Address": "1:60bf139490e6d7c6d4f37351d8065691",
+          "NutritionProfile": "1:e5e9e8716e97bbbea72d343e4b026494",
+          "OutboxEvent": "4:beacf843590ba1705c449f652879babb",
+          "PasswordResetToken": "0:d751713988987e9331980363e24189ce",
+          "RefreshToken": "4:059ccd46eb769e36c0747f6e44b6e2b7",
+          "User": "3:d9da7249a295c4eed3e1ecfac4127ba7",
+          "UserRestriction": "0:d751713988987e9331980363e24189ce",
+          "_prisma_migrations": "2:90979284641ccc238789818fbd538cf9"
+        },
+        "menu": {
+          "Allergen": "14:9625486f7b2227d89f2ef0efa00c931e",
+          "Ingredient": "1:195870dc5adaa4126bee33c933351751",
+          "Meal": "20:8fd85cac4885df8ab35cbdc649359663",
+          "MealAllergen": "0:d751713988987e9331980363e24189ce",
+          "MealIngredient": "20:caf57e8605873296406772249ba0169d",
+          "MealPriceHistory": "0:d751713988987e9331980363e24189ce",
+          "MenuState": "1:2ac6b08572b3871e49b06920966234ef",
+          "OutboxEvent": "40:0a1995a3ca8d0d63417c26d035d4d8d0",
+          "_prisma_migrations": "3:9728a428b078e802e892e0c92356f316"
+        },
+        "recommendations": {
+          "AiConversation": "0:d751713988987e9331980363e24189ce",
+          "AiMessage": "0:d751713988987e9331980363e24189ce",
+          "BenchmarkRun": "0:d751713988987e9331980363e24189ce",
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "MealPlan": "1:8c655f29bf8d5978c917f68b47d0400c",
+          "MealPlanDay": "7:410ca3d499084c11199861a97319b4b9",
+          "MealPlanItem": "35:319082bd6ae4d8ee5682eacba1d8a1db",
+          "OutboxEvent": "1:35f829bcbe1c07efedf265174406c4d8",
+          "ProcessedEvent": "1:892357039d55d69f545318f03f6fd778",
+          "_prisma_migrations": "5:ddfe624e237901e78fa616b926b3cbf4"
+        },
+        "orders": {
+          "CompletedDelivery": "7:c554c639331c7ed954bb5e346ac59643",
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "Order": "2:06d1816ef9e629b4d7176fe8233e2803",
+          "OrderItem": "70:6c03f54577bd5b1edd28bfdc8ac0bf1e",
+          "OrderStatusHistory": "4:47347dce78a3e1ef50c62edfabe6a7ad",
+          "OutboxEvent": "4:cf36aa4d3865f0072825bb096063bdf2",
+          "ProcessedEvent": "2:be36b35dd559ad032a5279d2e2cdf0c1",
+          "_prisma_migrations": "3:88430ffcfb248f5f6444c29a86670e0b"
+        },
+        "payments": {
+          "OutboxEvent": "1:5454edadc4b7a3024c8a8c0e277c0ccb",
+          "Payment": "1:3ed458d1b40a8cc1b4f919f3c3d5e9bc",
+          "ProcessedWebhook": "1:e4d8c25908a3e023e57bf32005b729d9",
+          "Refund": "0:d751713988987e9331980363e24189ce",
+          "_prisma_migrations": "3:262ca0001ea16f042dc36e968e615316"
+        },
+        "notifications": {
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "Notification": "8:e6c33cc900c54df3dddc07018cd8fdc8",
+          "NotificationMigration": "3:9d13be2df495877239926fbec522f374",
+          "ProcessedEvent": "8:6241d37e5a68753cdf6b134ba4b6dc2e"
+        },
+        "delivery": {
+          "ConsumerFailure": "0:d751713988987e9331980363e24189ce",
+          "Delivery": "14:4eb842e350c6eae925a71c223c0dc827",
+          "DeliveryMigration": "4:5170cf162dcd83c7ef96592ab0081ebf",
+          "DeliveryOrder": "2:eac6b1439c8e51e0df2b0e56374f4cbc",
+          "DeliveryPreference": "1:894eae86b6a666075fa147bd83d914ed",
+          "DistanceMatrixCache": "1:a780d457f0065b682569b532065d0699",
+          "OutboxEvent": "2:d74a8a5dbcee6e508061de3b0287d13e",
+          "ProcessedEvent": "1:4ad08627d1696ccda880ce10347c5b6b",
+          "Route": "1:cd1b772ad512a3ac4fb5d6a84f399ead",
+          "RouteStop": "1:431c2a2f9ab7ec57b7c9f690cf1a81dd"
+        }
+      },
+      "sourceApplicationsQuiesced": true,
+      "referenceCapturedWhileApplicationsStopped": true,
+      "tablesCompared": 54,
+      "excludedColumns": [],
+      "sourceApplicationsResumedHealthy": 8,
+      "targetProject": "nutriplan-restore-78778047-ae70-4aef-9f6e-5b7583ab8a7d"
+    },
+    "freshProjectAndVolumes": true,
+    "migrationCounts": {
+      "users": 2,
+      "menu": 3,
+      "recommendations": 5,
+      "orders": 3,
+      "payments": 3,
+      "notifications": 3,
+      "delivery": 4
+    },
+    "migrationsIdempotent": true,
+    "databasesPublishedPorts": 0,
+    "httpsCertificateValidated": true,
+    "scenarios": [
+      {
+        "scenario": "registration-login-and-rbac",
+        "result": {
+          "roles": [
+            "CLIENT",
+            "ADMIN",
+            "COURIER"
+          ],
+          "secureRefreshCookie": true,
+          "anonymous": 401,
+          "clientAdmin": 403
+        }
+      },
+      {
+        "scenario": "profile-menu-optimization-order-payment-saga",
+        "result": {
+          "mealsCreated": 20,
+          "planDays": 7,
+          "mealsPerDay": 5,
+          "totalPln": 35000,
+          "payment": "SUCCEEDED",
+          "order": "CONFIRMED",
+          "deliveryProjectionCount": 7,
+          "duplicateWebhookAccepted": true,
+          "externalStripe": "isolated HTTPS fixture used by the real Stripe SDK"
+        }
+      },
+      {
+        "scenario": "courier-and-delivery-saga",
+        "result": {
+          "fixture": "Historical order with six earlier receipts, seeded only for the today-only delivery rule",
+          "route": "COMPLETED",
+          "order": "DELIVERED",
+          "realWorkerProjection": true,
+          "ors": "existing local mock mode"
+        }
+      },
+      {
+        "scenario": "notifications",
+        "result": {
+          "transport": "noop",
+          "status": "SKIPPED",
+          "welcomeEventsConsumed": true,
+          "sendGridRequired": false
+        }
+      },
+      {
+        "scenario": "production-session-refresh",
+        "result": {
+          "status": 200,
+          "secureCookieThroughHttps": true
+        }
+      }
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me",
+        "status": 401
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/register",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/register",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/register",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/users",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/users",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/users/me/profile",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/users/me/addresses",
+        "status": 201
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/delivery/preferences",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/meal-plans/generate",
+        "status": 201
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/meal-plans/c1280ab3-8765-49c7-9817-c3db03da31d7/accept",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/payments/checkout",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/payments/webhook",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/payments/webhook",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/payments/8afaa349-68e0-4d24-8e6e-75f5b5f9c6da",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meal-plans/c1280ab3-8765-49c7-9817-c3db03da31d7",
+        "status": 403
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/routes/generate",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/routes/0ccdbbd3-5ef3-4eec-b81e-0cb6278e0fc1",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/routes/0ccdbbd3-5ef3-4eec-b81e-0cb6278e0fc1/start",
+        "status": 200
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/routes/0ccdbbd3-5ef3-4eec-b81e-0cb6278e0fc1/stops/6db45c9e-7eef-44a1-a9cc-f69b6e305e0c/complete",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/routes/0ccdbbd3-5ef3-4eec-b81e-0cb6278e0fc1",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/notifications",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/refresh",
+        "status": 200
+      }
+    ],
+    "cleanupComplete": true,
+    "passed": true
+  },
+  "remainingInnerContainers": "",
+  "remainingInnerVolumes": "",
+  "finishedAt": "2026-11-23T13:26:55.329Z",
+  "elapsedMs": 366601,
+  "peakStoreBytes": 4015464448,
+  "peakWorkspaceBytes": 736489472,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": true,
+  "failures": []
+}

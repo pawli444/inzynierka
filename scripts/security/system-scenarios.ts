@@ -11,6 +11,7 @@ export interface SystemHarness {
       raw?: string;
       headers?: Record<string, string>;
       status?: number;
+      timeoutMs?: number;
     },
   ): Promise<{ data: ReturnType<typeof JSON.parse>; headers: IncomingHttpHeaders; status: number }>;
   sql(database: string, query: string): string;

@@ -1,9 +1,10 @@
 import express from 'express';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import { createHmac, randomUUID } from 'node:crypto';
+import { jest } from '@jest/globals';
+import { createHmac, randomUUID, generateKeyPairSync } from 'node:crypto';
 import { authenticate } from '../../src/middleware/auth.ts';
-import { issueAccessToken } from '../../src/security/access-token.ts';
+import { issueAccessToken, verifyAccessToken } from '../../src/security/access-token.ts';
 import { createErrorHandler } from '../../src/errors.ts';
 const secret = 'audit-secret-at-least-thirty-two-characters';
 const app = express();
@@ -67,6 +68,34 @@ it('rejects a wrong key and role changes that preserve the original signature', 
   forged.role = 'ADMIN';
   original[1] = Buffer.from(JSON.stringify(forged)).toString('base64url');
   await request(app).get('/private').auth(original.join('.'), { type: 'bearer' }).expect(401);
+});
+it('never reuses a parsed key for a different secret, including after rotation back', () => {
+  const alternate = 'another-independent-key-for-rotation';
+  const token = signed(claims());
+  const other = signed(claims(), alternate);
+  expect(verifyAccessToken(token, secret).id).toBe('owner-fixture');
+  expect(() => verifyAccessToken(token, alternate)).toThrow();
+  expect(verifyAccessToken(other, alternate).id).toBe('owner-fixture');
+  expect(() => verifyAccessToken(other, secret)).toThrow();
+  expect(verifyAccessToken(token, secret).id).toBe('owner-fixture');
+});
+it('checks expiration again after the same key has already verified a token', () => {
+  const token = signed(claims());
+  verifyAccessToken(token, secret);
+  const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000_000);
+  try {
+    expect(() => verifyAccessToken(token, secret)).toThrow();
+  } finally {
+    now.mockRestore();
+  }
+});
+it('rejects public-key-as-HMAC confusion even when that parsed key is reused', () => {
+  const { publicKey } = generateKeyPairSync('ed25519');
+  const pem = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+  const forged = signed(claims(), pem);
+  expect(() => verifyAccessToken(forged, pem)).toThrow();
+  expect(() => verifyAccessToken(forged, pem)).toThrow();
+  expect(() => verifyAccessToken(signed(claims(), ''), '')).toThrow();
 });
 it.each(['sub', 'role', 'iss', 'aud', 'iat', 'exp', 'jti'])(
   'requires the %s claim even with a correct signature',

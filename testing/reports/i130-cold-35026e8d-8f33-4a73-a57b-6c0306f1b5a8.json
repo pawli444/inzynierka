@@ -1,0 +1,54 @@
+{
+  "task": "I-130",
+  "startedAt": "2026-11-23T12:55:49.010Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 772,
+    "sha256": "4b8298cb03482d08acbeecfd571653a00ae7b87a280ad05f55ebf41474b0f036",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "114aca43-6000-4f68-80ad-9e87f9a96904",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "helperState": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 2729,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-23T12:55:51.42199429Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "daemonLog": "",
+  "finishedAt": "2026-11-23T13:00:06.952Z",
+  "elapsedMs": 257943,
+  "peakStoreBytes": 3748429824,
+  "peakWorkspaceBytes": 755171328,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": false,
+  "passed": false,
+  "failures": [
+    "Docker exec failed (1): "
+  ]
+}

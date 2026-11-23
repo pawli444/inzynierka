@@ -1,5 +1,6 @@
 import express, { type RequestHandler } from 'express';
 import {
+  attachServiceMetrics,
   apiSecurityHeaders,
   validateRequestData,
   apiCors,
@@ -44,6 +45,11 @@ export function createOrdersApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachServiceMetrics(app, {
+    service: 'orders-service',
+    token: config.serviceToken,
+    readOutbox: () => outboxMetrics(db),
+  });
   // Record before parsing/I/O, so retries never extend the first request's lead time.
   const started = new WeakMap<express.Request, Date>();
   app.use((req, _res, next) => {

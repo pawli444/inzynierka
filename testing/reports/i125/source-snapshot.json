@@ -1,0 +1,13 @@
+{
+  "baseCommit": "2e4204b36b42be3cbf3cbf00ae1af59b84147707",
+  "patch": "optimized-source.patch",
+  "sha256": "15a6e9a81e23d00600c77de72d5fc4191f225096a5518cae9dc58d1dcbe7bab7",
+  "scope": "Runtime and benchmark tooling staged at completion of I-125, before I-126 instrumentation",
+  "apply": "git apply --unidiff-zero optimized-source.patch",
+  "i126Included": false,
+  "validation": {
+    "appliedToIsolatedBaseIndex": true,
+    "filesMatchedStagedI125": 21,
+    "measurementProtocolFilesVerified": 14
+  }
+}

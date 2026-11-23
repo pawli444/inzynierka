@@ -1,0 +1,40 @@
+{
+  "task": "I-125",
+  "complete": false,
+  "classification": "interrupted after phase; host workload contention prevents attribution of latency changes to code",
+  "reason": "Concurrent game, game client and anti-cheat processes observed while Windows reported 100 percent total processor time",
+  "archivedRelativeDirectory": "after-host-contention",
+  "source": "read-only Windows CIM performance counters and Docker resource samples",
+  "hostTotalProcessorTimePercent": 100,
+  "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+  "beforeFixtureStripeMedianCpuPercent": 4.1,
+  "contendedFixtureStripeMedianCpuPercent": 29.9,
+  "controlScope": "150-390 seconds after first Docker sample; unchanged helper image not used by CRUD",
+  "baselineHostLoadWasNotRecorded": true,
+  "afterCaseMetrics": {
+    "http_reqs": {
+      "count": 58681,
+      "rate": 69.77926049859933
+    },
+    "http_req_failed": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 58681
+    },
+    "stage_steady_100_http_ms": {
+      "max": 3904.111922,
+      "p(90)": 2008.1731552000006,
+      "p(95)": 2192.4039933999998,
+      "p(99)": 2662.8387376,
+      "avg": 1188.41945677494,
+      "min": 10.1176,
+      "med": 1370.123219
+    }
+  },
+  "notes": [
+    "The failing k6 result is retained, not retried to select a better SLO result",
+    "No production source or constraints changed during measurement",
+    "A new comparable after series requires available host CPU",
+    "The archived manifest is excluded from the formal before/after report, raw files retained"
+  ]
+}

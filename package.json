@@ -8,6 +8,7 @@
     "doc": "docs"
   },
   "scripts": {
+    "performance:study": "node --import tsx scripts/performance-study.ts",
     "test:load": "node --import tsx scripts/load-test.ts",
     "typecheck:load": "tsc --project load-tests/tsconfig.json",
     "test:e2e": "node --import tsx scripts/e2e.ts",
@@ -69,7 +70,9 @@
     "security:tools": "bash scripts/install-security-tools.sh",
     "security:dependencies": "node --import tsx scripts/security-dependencies.ts",
     "security:images:smoke": "node --import tsx scripts/security-image-smoke.ts",
-    "test:unit": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testPathPatterns=\\.unit\\.test\\.ts$"
+    "test:unit": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testPathPatterns=\\.unit\\.test\\.ts$",
+    "observability:setup": "node --import tsx scripts/setup-observability.ts",
+    "test:resilience": "node --import tsx scripts/security-system-smoke.ts --chaos"
   },
   "workspaces": [
     "services/*",

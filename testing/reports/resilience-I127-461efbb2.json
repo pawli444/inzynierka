@@ -1,0 +1,44 @@
+{
+  "task": "I-127",
+  "mode": "resilience",
+  "date": "2026-11-18T18:28:25.339Z",
+  "project": "nutriplan-chaos-461efbb2",
+  "passed": false,
+  "cleanupAttempted": true,
+  "scenarios": [
+    {
+      "scenario": "production-fixture",
+      "status": "PASS",
+      "users": 2,
+      "meals": 20,
+      "planDays": 7,
+      "planItems": 35,
+      "order": "PENDING_PAYMENT",
+      "groq": "real HTTPS client with local provider",
+      "productionRateLimits": true
+    },
+    {
+      "scenario": "menu-service-outage",
+      "status": "PASS",
+      "startedAt": "2026-11-18T18:27:55.914Z",
+      "generation": 503,
+      "users": 200,
+      "orders": 200,
+      "gatewayHealth": "degraded",
+      "unexpectedPlans": 0,
+      "recoveredGeneration": 201,
+      "durationMs": 17996.090289,
+      "wallDurationMs": 17996
+    },
+    {
+      "scenario": "redis-outage-and-outbox-recovery",
+      "status": "FAIL",
+      "startedAt": "2026-11-18T18:28:13.910Z",
+      "durationMs": 1592.5683750000026,
+      "wallDurationMs": 1593
+    }
+  ],
+  "errors": [
+    "checkout was not rejected by its Redis limiter"
+  ]
+}

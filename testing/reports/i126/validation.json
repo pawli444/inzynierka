@@ -1,0 +1,103 @@
+{
+  "task": "I-126",
+  "complete": true,
+  "fullTestReport": "../nutriplan-tests-38799f59.json",
+  "unitAndIntegrationTests": {
+    "passed": 858,
+    "failed": 0,
+    "pending": 0,
+    "total": 858
+  },
+  "suites": {
+    "passed": 88,
+    "failed": 0,
+    "total": 88
+  },
+  "apiEndpoints": 64,
+  "sources": [
+    {
+      "service": "api-gateway",
+      "filesChecked": 34
+    },
+    {
+      "service": "users-service",
+      "filesChecked": 45
+    },
+    {
+      "service": "menu-service",
+      "filesChecked": 46
+    },
+    {
+      "service": "recommendations-service",
+      "filesChecked": 85
+    },
+    {
+      "service": "orders-service",
+      "filesChecked": 43
+    },
+    {
+      "service": "payments-service",
+      "filesChecked": 43
+    },
+    {
+      "service": "notifications-service",
+      "filesChecked": 41
+    },
+    {
+      "service": "delivery-service",
+      "filesChecked": 47
+    }
+  ],
+  "sourceFilesMatched": 384,
+  "k6": {
+    "http_reqs": {
+      "count": 200,
+      "rate": 3.3072078621581014
+    },
+    "http_req_failed": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 200
+    },
+    "plan_samples": {
+      "count": 40,
+      "rate": 0.6614415724316203
+    },
+    "checks": {
+      "rate": 1,
+      "passes": 320,
+      "fails": 0
+    },
+    "endpoint_generate_ms": {
+      "min": 98.579503,
+      "med": 129.327504,
+      "max": 564.548914,
+      "p(90)": 193.085036,
+      "p(95)": 200.40467074999998,
+      "p(99)": 427.89205092999975,
+      "avg": 147.588467675
+    }
+  },
+  "sourceCommand": "npm run test:load -- --scenario smoke --vus 1 --cache cold --observability --output /home/pawli/projects/inzynierka/testing/load-results/i126-20261118-final",
+  "metricsTargets": 8,
+  "grafanaDatasourceHealthy": true,
+  "grafanaDataFrames": 8,
+  "dashboardPanels": 9,
+  "externalProviderAttempts": 0,
+  "isolation": {
+    "internalNetworkCheckedBeforeSidecarStartup": true,
+    "publishedMonitoringPorts": 0,
+    "sidecarDataStorage": "tmpfs"
+  },
+  "cleanupComplete": true,
+  "validation": [
+    "TypeScript backend/frontend/k6",
+    "ESLint",
+    "new telemetry unit tests",
+    "synthetic idempotent secret setup",
+    "Prometheus promtool parses unavailable outbox data",
+    "real k6 and Grafana datasource query"
+  ],
+  "optionalAlertsImplemented": false,
+  "i125PerformanceMeasurementsRepeated": false
+}

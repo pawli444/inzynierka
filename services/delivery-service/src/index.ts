@@ -18,6 +18,7 @@ if (
 const logger = createLogger({ service: 'delivery-service' }),
   db = new Pool({ connectionString: process.env.DATABASE_URL }),
   redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
+db.on('error', () => logger.warn('Idle PostgreSQL connection lost; the pool will reconnect'));
 await migrateDelivery(db);
 for (const stream of deliveryStreams) {
   try {
@@ -36,6 +37,7 @@ const depot = pointSchema.parse([
   Number(process.env.DEPOT_LAT ?? 52.2297),
 ]);
 const server = createDeliveryApp({
+  serviceToken: process.env.SERVICE_TOKEN,
   db,
   jwtSecret: process.env.JWT_SECRET,
   allowedOrigins: (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')

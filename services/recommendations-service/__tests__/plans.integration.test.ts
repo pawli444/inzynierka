@@ -208,6 +208,11 @@ it('generates and retrieves a plan through HTTP and publishes a valid event to R
     .expect(201);
   const id = response.body.data.id;
   expect(response.body.data.algorithm).toBe('GREEDY');
+  expect(response.body.data.inputSnapshot.generationPolicy).toMatchObject({
+    concurrency: 2,
+    milpAttemptMs: 2000,
+    deadlineMs: 8000,
+  });
   expect(response.body.data.days).toHaveLength(7);
   await request(app).get(`/api/v1/meal-plans/${id}`).auth(token, { type: 'bearer' }).expect(200);
   const other = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, config.jwtSecret);
@@ -243,6 +248,48 @@ it('returns 422 for missing profile, 503 for menu outage and 409 for a changed m
       .expect(status);
     expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
   }
+});
+
+it('queues four HTTP MILP generations behind at most two active solvers and persists the model provenance', async () => {
+  let active = 0,
+    peak = 0;
+  const budgets: number[] = [];
+  const { app, data, token } = httpFixture({
+    optimize: async (profile, selection, options) => {
+      peak = Math.max(peak, ++active);
+      budgets.push(options?.totalTimeLimitMs ?? 0);
+      try {
+        return await optimizeWithCascade(profile, selection, {
+          ...options,
+          configuredStrategy: 'milp',
+        });
+      } finally {
+        active--;
+      }
+    },
+  });
+  const responses = await Promise.all(
+    Array.from({ length: 4 }, () =>
+      request(app)
+        .post('/api/v1/meal-plans/generate')
+        .auth(token, { type: 'bearer' })
+        .send({ weekStart: data.weekStart })
+        .expect(201),
+    ),
+  );
+  expect(peak).toBe(2);
+  expect(budgets.every((budget) => budget > 0 && budget < 8000)).toBe(true);
+  expect(new Set(responses.map((response) => response.body.data.id)).size).toBe(4);
+  expect(responses.every((response) => response.body.data.feasible === true)).toBe(true);
+  for (const response of responses) {
+    expect(response.body.data.algorithm).toBe('MILP');
+    expect(response.body.data.inputSnapshot.optimizationAttempts[0]).toMatchObject({
+      modelVariant: 'SAMPLED_DAY_MENUS_V1',
+      pool: 'FULL',
+      status: 'FEASIBLE',
+    });
+  }
+  expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(4);
 });
 
 it('requires authentication, restricts method override and limits generation to ten attempts per user', async () => {

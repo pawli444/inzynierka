@@ -38,6 +38,7 @@ export {
 export { createRedisRateLimiter } from './rate-limiter.ts';
 export { createInternalClient } from './internal-client.ts';
 export { paginationMeta, paginatedResponse } from './pagination.ts';
+export { attachServiceMetrics } from './metrics.ts';
 
 export { encryptResetToken, decryptResetToken } from './security/email-secrets.ts';
 

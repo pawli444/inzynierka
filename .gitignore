@@ -23,3 +23,5 @@ services/payments-service/src/generated/
 /.tls/
 /testing/e2e-results/
 /testing/load-results/
+/.observability/
+/.backups/

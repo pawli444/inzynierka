@@ -13,7 +13,7 @@ services:
       POSTGRES_MULTIPLE_DATABASES: nutriplan_users,nutriplan_menu,nutriplan_orders,nutriplan_recommendations,nutriplan_payments,nutriplan_notifications,nutriplan_delivery
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./scripts/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init.sh
+      - ./docker/postgres/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nutriplan"]
       interval: 5s

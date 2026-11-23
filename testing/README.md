@@ -124,3 +124,13 @@ bez oceny całego API: `node --import tsx scripts/test.ts --integration --select
 Testy przeglądarkowe uruchamiane osobno: [I-123 — Playwright](e2e-I123.md).
 
 Obciążenie API: [I-124 — profile k6 i izolowane środowisko](../load-tests/README.md).
+
+Pomiar przed/po: [I-125 — protokół](performance-I125-protocol.md),
+[wyniki i ograniczenia](performance-I125.md),
+[tabele endpointów i jakości planów](reports/i125/measurements.md).
+
+Monitoring: [I-126 — metryki, Prometheus i Grafana](observability-I126.md).
+
+Odporność: [I-127 — kontrolowane awarie i odzyskiwanie](../docs/resilience.md).
+
+Wdrożenie i kopie: [I-130 — obrazy, HTTPS, start od zera i odtworzenie danych](production-I130.md).

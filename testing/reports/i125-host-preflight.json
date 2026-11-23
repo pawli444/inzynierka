@@ -1,0 +1,8 @@
+{
+  "scope": "preflight only; no workload launched",
+  "source": "windows-host",
+  "samplesPercent": [47, 60, 61],
+  "averagePercent": 56,
+  "limitPercent": 30,
+  "quiet": false
+}

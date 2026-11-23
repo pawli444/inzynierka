@@ -1,0 +1,55 @@
+{
+  "task": "I-130",
+  "startedAt": "2026-11-23T13:01:22.511Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 773,
+    "sha256": "1a3bfc26d26ef5e41ff64cd703559b456b414f819feb6a37b5e78958cd73f830",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "03ba2939-c473-4d93-87e3-e361b3a2c31f",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "helperState": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 9765,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-23T13:01:24.890172352Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "daemonLog": "time=\"2026-11-23T13:01:25.077359084Z\" level=info msg=\"loading plugin\" id=io.containerd.tracing.processor.v1.otlp type=io.containerd.tracing.processor.v1\ntime=\"2026-11-23T13:01:25.077368084Z\" level=info msg=\"skip loading plugin\" error=\"skip plugin: tracing endpoint not configured\" id=io.containerd.tracing.processor.v1.otlp type=io.containerd.tracing.processor.v1\ntime=\"2026-11-23T13:01:25.077381684Z\" level=info msg=\"loading plugin\" id=io.containerd.internal.v1.tracing type=io.containerd.internal.v1\ntime=\"2026-11-23T13:01:25.077387984Z\" level=info msg=\"skip loading plugin\" error=\"skip plugin: tracing endpoint not configured\" id=io.containerd.internal.v1.tracing type=io.containerd.internal.v1\ntime=\"2026-11-23T13:01:25.077392184Z\" level=info msg=\"loading plugin\" id=io.containerd.ttrpc.v1.otelttrpc type=io.containerd.ttrpc.v1\ntime=\"2026-11-23T13:01:25.077409284Z\" level=info msg=\"loading plugin\" id=io.containerd.grpc.v1.healthcheck type=io.containerd.grpc.v1\ntime=\"2026-11-23T13:01:25.077630884Z\" level=info msg=serving... address=/var/run/docker/containerd/containerd-debug.sock\ntime=\"2026-11-23T13:01:25.077718285Z\" level=info msg=serving... address=/var/run/docker/containerd/containerd.sock.ttrpc\ntime=\"2026-11-23T13:01:25.077783185Z\" level=info msg=serving... address=/var/run/docker/containerd/containerd.sock\ntime=\"2026-11-23T13:01:25.077818285Z\" level=info msg=\"containerd successfully booted in 0.015084s\"\ntime=\"2026-11-23T13:01:25.083241597Z\" level=info msg=\"OTEL tracing is not configured, using no-op tracer provider\"\ntime=\"2026-11-23T13:01:25.083402698Z\" level=info msg=\"CDI directory does not exist, skipping: failed to monitor for changes: no such file or directory\" dir=/etc/cdi\ntime=\"2026-11-23T13:01:25.083426498Z\" level=info msg=\"CDI directory does not exist, skipping: failed to monitor for changes: no such file or directory\" dir=/var/run/cdi\ntime=\"2026-11-23T13:01:25.091674017Z\" level=info msg=\"Creating a containerd client\" address=/var/run/docker/containerd/containerd.sock timeout=1m0s\ntime=\"2026-11-23T13:01:25.092992820Z\" level=info msg=\"Loading containers: start.\"\ntime=\"2026-11-23T13:01:25.093035520Z\" level=info msg=\"[graphdriver] trying configured driver: overlay2\"\ntime=\"2026-11-23T13:01:25.094529023Z\" level=info msg=\"Restoring containers: start.\"\ntime=\"2026-11-23T13:01:25.094923224Z\" level=info msg=\"Deleting nftables IPv4 rules\" error=\"exec: \\\"nft\\\": executable file not found in $PATH\"\ntime=\"2026-11-23T13:01:25.094958224Z\" level=info msg=\"Deleting nftables IPv6 rules\" error=\"exec: \\\"nft\\\": executable file not found in $PATH\"\ntime=\"2026-11-23T13:01:25.221833917Z\" level=info msg=\"Loading containers: done.\"\ntime=\"2026-11-23T13:01:25.227435730Z\" level=info msg=\"Docker daemon\" commit=fbf3ed2 containerd-snapshotter=false storage-driver=overlay2 version=29.1.3\ntime=\"2026-11-23T13:01:25.227497130Z\" level=info msg=\"Initializing buildkit\"\ntime=\"2026-11-23T13:01:25.230363137Z\" level=info msg=\"Completed buildkit initialization\"\ntime=\"2026-11-23T13:01:25.235183648Z\" level=info msg=\"Daemon has completed initialization\"\ntime=\"2026-11-23T13:01:25.235287448Z\" level=info msg=\"API listen on /var/run/docker.sock\"",
+  "finishedAt": "2026-11-23T13:01:48.682Z",
+  "elapsedMs": 26171,
+  "peakStoreBytes": 188416,
+  "peakWorkspaceBytes": 736288768,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": false,
+  "failures": [
+    "Docker exec failed (1): "
+  ]
+}

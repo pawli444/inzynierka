@@ -1,0 +1,211 @@
+{
+  "task": "I-125",
+  "complete": false,
+  "scope": "short functional checks; full after benchmark pending",
+  "generationPolicy": {
+    "deadlineMs": 8000,
+    "persistenceReserveMs": 750,
+    "milpAttemptMs": 2000,
+    "concurrency": 2,
+    "maxQueued": 8,
+    "maxQueueWaitMs": 3000
+  },
+  "unit": {
+    "passed": 31,
+    "suites": 4,
+    "durationSeconds": 0.892
+  },
+  "integration": {
+    "date": "2026-11-17T21:39:07.107Z",
+    "scope": "integration",
+    "seed": 1945813347,
+    "setupDurationMs": 132660,
+    "durationMs": 5968,
+    "passed": true,
+    "suites": {
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    "tests": {
+      "passed": 27,
+      "failed": 0,
+      "pending": 0,
+      "total": 27
+    },
+    "internalNetworkVerified": true,
+    "outboundTcpBlocked": true,
+    "projects": ["/services/recommendations-service"],
+    "failures": [],
+    "cleanupComplete": true
+  },
+  "smoke": {
+    "verificationOnly": true,
+    "passed": true,
+    "requests": 9,
+    "checks": {
+      "fails": 0,
+      "rate": 1,
+      "passes": 13
+    },
+    "businessFailures": 0,
+    "externalAttempts": 0,
+    "generateMs": {
+      "p(90)": 4969.1902025,
+      "p(95)": 5073.9199392499995,
+      "p(99)": 5157.70372865,
+      "avg": 4131.3523085,
+      "min": 3084.054941,
+      "med": 4131.3523085,
+      "max": 5178.649676
+    },
+    "planMetrics": {
+      "plan_solveTimeMs": {
+        "avg": 2149,
+        "min": 2114,
+        "med": 2149,
+        "max": 2184,
+        "p(90)": 2177,
+        "p(95)": 2180.5,
+        "p(99)": 2183.3
+      },
+      "plan_objectiveValue": {
+        "min": 0.0934957099474634,
+        "med": 0.09879278288588171,
+        "max": 0.10408985582430003,
+        "p(90)": 0.10303044123661637,
+        "p(95)": 0.1035601485304582,
+        "p(99)": 0.10398391436553166,
+        "avg": 0.09879278288588171
+      },
+      "plans_MILP": {
+        "count": 2,
+        "rate": 0.32331886593438264
+      },
+      "plan_macroDeviationPct": {
+        "avg": 5.92875,
+        "min": 5.5156,
+        "med": 5.92875,
+        "max": 6.3419,
+        "p(90)": 6.25927,
+        "p(95)": 6.300585,
+        "p(99)": 6.3336369999999995
+      },
+      "plan_diversityScore": {
+        "med": 0.8,
+        "max": 0.828571,
+        "p(90)": 0.8228567999999999,
+        "p(95)": 0.8257139,
+        "p(99)": 0.82799958,
+        "avg": 0.8,
+        "min": 0.771429
+      },
+      "plan_totalCostPln": {
+        "min": 53840,
+        "med": 54695,
+        "max": 55550,
+        "p(90)": 55379,
+        "p(95)": 55464.5,
+        "p(99)": 55532.9,
+        "avg": 54695
+      },
+      "plan_samples": {
+        "count": 2,
+        "rate": 0.32331886593438264
+      },
+      "plan_calorieDeviationPct": {
+        "med": 2.52025,
+        "max": 3.0731,
+        "p(90)": 2.96253,
+        "p(95)": 3.017815,
+        "p(99)": 3.062043,
+        "avg": 2.52025,
+        "min": 1.9674
+      }
+    },
+    "applications": [
+      {
+        "service": "api-gateway",
+        "imageId": "sha256:6581fc295a25902f1df8694904f9a1f3a5e9b7e872c99541297bc1c63ba8b1c4"
+      },
+      {
+        "service": "users-service",
+        "imageId": "sha256:994eeb5d6c9f652d94b7024271d0eb28cb65ab9a21ce8a3012bc62e92a9d4230"
+      },
+      {
+        "service": "menu-service",
+        "imageId": "sha256:38159e91143850a683c66b084db2ec60a099a9456552562290818f2ee7749ee2"
+      },
+      {
+        "service": "recommendations-service",
+        "imageId": "sha256:684af3bb28d32c2d327991cc4f504f8d0ad2676984e19d06a1ccee156e771ad1"
+      },
+      {
+        "service": "orders-service",
+        "imageId": "sha256:3cc2f425feb028e1fde47ca38027e499dccb9440efbf6102ed74528702a4c435"
+      },
+      {
+        "service": "payments-service",
+        "imageId": "sha256:82d3de754a3ce49b594b991487d67d10b8bfe6d4c3b1a5608b1283765c46a4fb"
+      },
+      {
+        "service": "notifications-service",
+        "imageId": "sha256:ccd5919c87e5f2b43e793f381b9e7f282fb7ee0aee67590b72650de1552f29ee"
+      },
+      {
+        "service": "delivery-service",
+        "imageId": "sha256:6e4a00ce23d37c4a05226551405732cafe032721df8dfa128450e413830f4c4f"
+      }
+    ],
+    "sources": [
+      {
+        "service": "api-gateway",
+        "filesChecked": 33
+      },
+      {
+        "service": "users-service",
+        "filesChecked": 44
+      },
+      {
+        "service": "menu-service",
+        "filesChecked": 45
+      },
+      {
+        "service": "recommendations-service",
+        "filesChecked": 83
+      },
+      {
+        "service": "orders-service",
+        "filesChecked": 42
+      },
+      {
+        "service": "payments-service",
+        "filesChecked": 42
+      },
+      {
+        "service": "notifications-service",
+        "filesChecked": 40
+      },
+      {
+        "service": "delivery-service",
+        "filesChecked": 46
+      }
+    ],
+    "proxyLimits": {
+      "softNofile": 8192,
+      "workerConnections": 4096,
+      "ulimits": [
+        {
+          "Name": "nofile",
+          "Hard": 8192,
+          "Soft": 8192
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "No full before/after performance or quality comparison",
+    "Four-request integration checks the queue with GREEDY, not MILP throughput",
+    "Two MILP requests in k6 verification do not establish the 1 VU p95 goal"
+  ]
+}

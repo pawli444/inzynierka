@@ -1,0 +1,88 @@
+{
+  "task": "I-125",
+  "complete": true,
+  "generationPolicy": {
+    "deadlineMs": 8000,
+    "persistenceReserveMs": 750,
+    "milpAttemptMs": 2000,
+    "dayMenuMilp": {
+      "modelVariant": "SAMPLED_DAY_MENUS_V1",
+      "samples": 8192,
+      "maxColumns": 256,
+      "solverLimitMs": 400,
+      "wallLimitMs": 1000
+    },
+    "concurrency": 2,
+    "maxQueued": 8,
+    "maxQueueWaitMs": 3000
+  },
+  "fullTestReport": "nutriplan-tests-6cdff444.json",
+  "fullTests": {
+    "passed": 844,
+    "suites": 86,
+    "api": 64
+  },
+  "followup": {
+    "description": "native timeout diagnostics and host CPU admission",
+    "passed": 43,
+    "suites": 6
+  },
+  "sources": [
+    {
+      "service": "api-gateway",
+      "filesChecked": 33
+    },
+    {
+      "service": "users-service",
+      "filesChecked": 44
+    },
+    {
+      "service": "menu-service",
+      "filesChecked": 45
+    },
+    {
+      "service": "recommendations-service",
+      "filesChecked": 84
+    },
+    {
+      "service": "orders-service",
+      "filesChecked": 42
+    },
+    {
+      "service": "payments-service",
+      "filesChecked": 42
+    },
+    {
+      "service": "notifications-service",
+      "filesChecked": 40
+    },
+    {
+      "service": "delivery-service",
+      "filesChecked": 46
+    }
+  ],
+  "sourceFilesMatched": 376,
+  "benchmark": {
+    "validBefore": true,
+    "validAfter": true,
+    "excludedAttempt": "i125-20261117/after-host-contention",
+    "reason": "Earlier attempt excluded for concurrent host load; complete after phase measured separately on 2026-11-18",
+    "report": "i125/measurements.json",
+    "beforeCases": 8,
+    "afterCases": 8,
+    "afterSloPassed": 7,
+    "afterSloFailed": [
+      "spike-1000-cold"
+    ],
+    "protocolSha256": "4fe992a612cc9934de1e7edee3a0be00e590f9618b2c599239fb2855dbfc3607"
+  },
+  "frozenResearchConfigurationChanged": false,
+  "staticReview": {
+    "model": "gpt-6.2-astra",
+    "reasoning": "medium",
+    "scope": "restricted MILP, independent C1-C9/Z, queue, deadlines, JWT",
+    "blockingRegressionFound": false,
+    "knownDeadlineLimits": "Existing transaction maxWait and transport 503 semantics documented in performance-I125.md"
+  },
+  "sourceSnapshot": "i125/source-snapshot.json"
+}

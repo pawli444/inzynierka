@@ -1,10 +1,25 @@
 import jwt from 'jsonwebtoken';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createPublicKey, createSecretKey, type KeyObject } from 'node:crypto';
 export const ACCESS_TOKEN_ISSUER = 'nutriplan-users';
 export const ACCESS_TOKEN_AUDIENCE = 'nutriplan-api';
 export const ACCESS_TOKEN_TTL_SECONDS = 900;
 const roles = ['CLIENT', 'ADMIN', 'COURIER'];
 const skewSeconds = 5;
+// Keep only the last configured key, never tokens or verification results.
+let parsedKey: { secret: string; key: KeyObject } | undefined;
+function verificationKey(secret: string): KeyObject {
+  if (typeof secret !== 'string' || !secret) throw new TypeError('JWT secret is required');
+  if (parsedKey?.secret === secret) return parsedKey.key;
+  let key: KeyObject;
+  try {
+    // Preserve jsonwebtoken's key-type checks (a public PEM must not become an HMAC secret).
+    key = createPublicKey(secret);
+  } catch {
+    key = createSecretKey(Buffer.from(secret));
+  }
+  parsedKey = { secret, key };
+  return key;
+}
 export function issueAccessToken(user: { id: string; role: string }, secret: string) {
   if (!user.id || user.id.length > 128 || !roles.includes(user.role))
     throw new TypeError('Invalid access token identity');
@@ -18,7 +33,7 @@ export function issueAccessToken(user: { id: string; role: string }, secret: str
   });
 }
 export function verifyAccessToken(token: string, secret: string) {
-  const payload = jwt.verify(token, secret, {
+  const payload = jwt.verify(token, verificationKey(secret), {
     algorithms: ['HS256'],
     issuer: ACCESS_TOKEN_ISSUER,
     audience: ACCESS_TOKEN_AUDIENCE,

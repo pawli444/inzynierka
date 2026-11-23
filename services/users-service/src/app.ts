@@ -2,6 +2,8 @@ import express from 'express';
 import type { Express, Router } from 'express';
 import type { Logger } from 'pino';
 import {
+  attachServiceMetrics,
+  type OutboxMetrics,
   apiSecurityHeaders,
   validateRequestData,
   apiCors,
@@ -15,10 +17,13 @@ import type { UsersConfig } from './config/env.ts';
 export function createUsersApp({
   config,
   readinessCheck,
+  readOutbox,
   authRouter,
   logger = createLogger(),
 }: {
-  config: Pick<UsersConfig, 'allowedOrigins' | 'jsonBodyLimit'>;
+  config: Pick<UsersConfig, 'allowedOrigins' | 'jsonBodyLimit'> &
+    Partial<Pick<UsersConfig, 'serviceToken'>>;
+  readOutbox?: () => Promise<OutboxMetrics>;
   authRouter?: Router;
   readinessCheck?: () => Promise<void>;
   logger?: Pick<Logger, 'info' | 'error'>;
@@ -30,6 +35,7 @@ export function createUsersApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  attachServiceMetrics(app, { service: 'users-service', token: config.serviceToken, readOutbox });
   app.use(express.json({ limit: config.jsonBodyLimit ?? '100kb' }));
   app.use(validateRequestData);
   app.use((req, res, next) => {

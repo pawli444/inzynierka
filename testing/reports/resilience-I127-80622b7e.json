@@ -1,0 +1,42 @@
+{
+  "task": "I-127",
+  "mode": "resilience",
+  "date": "2026-11-18T18:20:17.520Z",
+  "project": "nutriplan-chaos-80622b7e",
+  "passed": false,
+  "cleanupAttempted": true,
+  "scenarios": [
+    {
+      "scenario": "production-fixture",
+      "status": "PASS",
+      "users": 2,
+      "meals": 20,
+      "planDays": 7,
+      "planItems": 35,
+      "order": "PENDING_PAYMENT",
+      "groq": "real HTTPS client with local provider",
+      "productionRateLimits": true
+    },
+    {
+      "scenario": "menu-service-outage",
+      "status": "PASS",
+      "startedAt": "2026-11-18T16:58:06.702Z",
+      "generation": 503,
+      "users": 200,
+      "orders": 200,
+      "gatewayHealth": "degraded",
+      "unexpectedPlans": 0,
+      "recoveredGeneration": 201,
+      "durationMs": 17153
+    },
+    {
+      "scenario": "redis-outage-and-outbox-recovery",
+      "status": "FAIL",
+      "startedAt": "2026-11-18T16:58:23.855Z",
+      "durationMs": 4902894
+    }
+  ],
+  "errors": [
+    "System API timeout"
+  ]
+}

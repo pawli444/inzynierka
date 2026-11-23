@@ -1,0 +1,34 @@
+{
+  "task": "I-125",
+  "scope": "isolated jwt.verify primitive; not HTTP latency",
+  "node": "v24.21.0",
+  "jsonwebtoken": "9.0.3",
+  "iterationsPerRound": 1000,
+  "rounds": [
+    {
+      "stringKeyMs": 66.109907,
+      "parsedKeyMs": 16.40790099999998
+    },
+    {
+      "parsedKeyMs": 11.531700999999998,
+      "stringKeyMs": 45.325005000000004
+    },
+    {
+      "stringKeyMs": 55.78610499999999,
+      "parsedKeyMs": 15.46010199999995
+    },
+    {
+      "parsedKeyMs": 19.434101999999996,
+      "stringKeyMs": 44.136904000000015
+    },
+    {
+      "stringKeyMs": 46.993304999999964,
+      "parsedKeyMs": 15.76670200000001
+    }
+  ],
+  "meanStringKeyMs": 51.6702452,
+  "meanParsedKeyMs": 15.720101599999987,
+  "ratio": 3.2868900287514706,
+  "realKeysUsed": false,
+  "tokenResultsCached": false
+}

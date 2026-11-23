@@ -1,7 +1,8 @@
 /** Test-only observer loaded before application entrypoints through NODE_OPTIONS. */
 import { channel } from 'node:diagnostics_channel';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, appendFileSync } from 'node:fs';
 import { threadId, isMainThread } from 'node:worker_threads';
+import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 
 const file = `/tmp/nutriplan-network-${process.pid}-${threadId}.json`;
 const counts = {
@@ -39,3 +40,38 @@ channel('http.client.request.start').subscribe((message) => {
   const request = (message as { request: { host: string } }).request;
   observe(new URL('http://' + request.host).hostname);
 });
+
+// Opt-in measurement only. Keep five-second windows so setup can be excluded later.
+if (process.env.NUTRIPLAN_PERF_TRACE === '1' && counts.application && isMainThread) {
+  const histogram = monitorEventLoopDelay({ resolution: 20 });
+  histogram.enable();
+  let start = Date.now(),
+    previous = performance.eventLoopUtilization();
+  const loopFile = `/tmp/nutriplan-loop-${process.pid}.jsonl`;
+  const kind = /services\/[^/]+\/src\/(index|server)\.ts$/.test(process.argv[1] ?? '')
+    ? 'application'
+    : 'launcher';
+  const timer = setInterval(() => {
+    const end = Date.now(),
+      current = performance.eventLoopUtilization();
+    const delta = performance.eventLoopUtilization(current, previous);
+    appendFileSync(
+      loopFile,
+      JSON.stringify({
+        start,
+        end,
+        pid: process.pid,
+        kind,
+        p50Ms: histogram.percentile(50) / 1e6,
+        p95Ms: histogram.percentile(95) / 1e6,
+        p99Ms: histogram.percentile(99) / 1e6,
+        maxMs: histogram.max / 1e6,
+        utilization: delta.utilization,
+      }) + '\n',
+    );
+    histogram.reset();
+    previous = current;
+    start = end;
+  }, 5000);
+  timer.unref();
+}

@@ -10,13 +10,24 @@ import { ALLERGENS, DIET_TYPES } from '@nutriplan/contracts';
 import { MEAL_SLOTS, type OptimizationProfile } from '../domain/types.ts';
 import type { RecommendationsConfig } from '../config/http.ts';
 import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
+import { GENERATION_POLICY } from '../config/generation-policy.ts';
+import { GenerationQueue } from './generation-queue.ts';
 import { loadOptimizerRules } from '../evaluation/config.ts';
 import { assertMealPoolReady } from '../filtering/content-based.ts';
 import { cachedMealPool, type PoolCache } from './pool-cache.ts';
-import { optimizeWithCascade, type OptimizerStrategy } from '../optimizers/strategy.ts';
+import {
+  optimizeWithCascade,
+  type OptimizationAttempt,
+  type OptimizerStrategy,
+} from '../optimizers/strategy.ts';
 import { planStartDate, saveGeneratedPlan } from './repository.ts';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import { diagnoseMealPool } from './diagnostics.ts';
+
+const generationQueue = new GenerationQueue(
+  GENERATION_POLICY.concurrency,
+  GENERATION_POLICY.maxQueued,
+);
 
 export const nutrition = z.object({
   targetCalories: z.number().int().positive(),
@@ -56,6 +67,7 @@ export const menu = z.object({
 
 export interface GenerateDependencies {
   cache?: PoolCache;
+  observeSolver?: (attempt: OptimizationAttempt, wallTimeMs: number) => void;
   cacheMetric?: (event: 'hit' | 'miss' | 'error') => void;
   db: PrismaClient;
   config: Pick<RecommendationsConfig, 'serviceToken' | 'usersUrl' | 'menuUrl'>;
@@ -71,6 +83,7 @@ export async function generatePlan(
     optimize = optimizeWithCascade,
     cache,
     cacheMetric,
+    observeSolver,
   }: GenerateDependencies,
   input: {
     userId: string;
@@ -83,7 +96,7 @@ export async function generatePlan(
   planStartDate(input.weekStart);
   if (input.strategy && input.role !== 'ADMIN')
     throw new ForbiddenError('Only ADMIN can override the optimizer strategy');
-  const deadline = Date.now() + 8000;
+  const deadline = Date.now() + GENERATION_POLICY.deadlineMs;
   const checkDeadline = () => {
     if (Date.now() >= deadline)
       throw new AppError('Generation deadline exceeded', {
@@ -165,21 +178,39 @@ export async function generatePlan(
     ),
   );
   checkDeadline();
-  const remaining = deadline - Date.now() - 750;
-  if (remaining <= 0) {
-    checkDeadline();
+  const queueBudget = deadline - Date.now() - GENERATION_POLICY.persistenceReserveMs;
+  if (queueBudget <= 0)
     throw new AppError('Generation deadline exceeded', {
       statusCode: 504,
       code: 'OPTIMIZER_TIMEOUT',
     });
-  }
-  const outcome = await optimize(profile, pool, {
-    rules,
-    requestedStrategy: input.strategy,
-    role: input.role,
-    seed: poolSeed,
-    totalTimeLimitMs: remaining,
-  });
+  const outcome = await generationQueue.run(
+    async () => {
+      // Queuing consumes the original HTTP deadline. Never grant a fresh budget after waiting.
+      checkDeadline();
+      const remaining = deadline - Date.now() - GENERATION_POLICY.persistenceReserveMs;
+      if (remaining <= 0)
+        throw new AppError('Generation deadline exceeded', {
+          statusCode: 504,
+          code: 'OPTIMIZER_TIMEOUT',
+        });
+      return optimize(
+        profile,
+        pool,
+        {
+          rules,
+          requestedStrategy: input.strategy,
+          role: input.role,
+          seed: poolSeed,
+          totalTimeLimitMs: remaining,
+          tryDayMenuMilp: true,
+          milpAttemptLimitMs: GENERATION_POLICY.milpAttemptMs,
+        },
+        { observeAttempt: observeSolver },
+      );
+    },
+    Math.min(GENERATION_POLICY.maxQueueWaitMs, queueBudget),
+  );
   checkDeadline();
   const [latestMenu, latestProfile] = await Promise.all([
     request(config.menuUrl, '/internal/meals/version', 'menu-service'),
@@ -207,6 +238,8 @@ export async function generatePlan(
       menuVersion: catalog.data.menuVersion,
       configurationId: OPTIMIZER_DEFAULTS.configurationId,
       poolSeed,
+      generationPolicy: GENERATION_POLICY,
+      optimizationAttempts: outcome.attempts,
       algorithm: outcome.result.algorithm,
       solveTimeMs: outcome.result.solveTimeMs,
       deadlineAtMs: deadline,

@@ -16,7 +16,9 @@ Osiem aplikacji działa jako `node`, z readonly, tmpfs, `cap_drop: ALL`,
 `no-new-privileges` i limitami pamięci/CPU. PostgreSQL i Redis mają osobne limity.
 Własne obrazy otrzymują konkretny tag `NUTRIPLAN_RELEASE`; bazowe obrazy Node oraz
 obrazy infrastruktury przypięto do digestów. Używany Node to 24.22.3/Alpine 3.24.
-Weryfikacja runtime porównuje również warstwy obrazów z przypiętą bazą.
+Wcześniejsza weryfikacja runtime porównywała warstwy z przypiętą bazą Node.
+W I-130 lżejszy runtime porównuje warstwy przypiętego Alpine oraz hash pliku
+Node z etapem budowania, który usuwa symbole ELF z przypiętego Node.
 
 Jednorazowy kontener `migrations` wykonuje migracje siedmiu baz: pięciu przez
 `prisma migrate deploy`, powiadomień i dostaw przez ich wersjonowane migratory.
@@ -50,8 +52,9 @@ TLS_CERTS_DIR=/home/pawli/projects/inzynierka/.tls/local
 PRODUCTION_ALLOWED_ORIGINS=https://localhost
 ```
 
-Origin musi odpowiadać rzeczywistemu adresowi frontendu. Ten zestaw konfiguruje
-API; hosting frontendu będzie osobną częścią I-130. Uzupełnij też pola integracji
+Origin musi odpowiadać rzeczywistemu adresowi frontendu. W ramach I-130 obraz
+TLS buduje również frontend React i udostępnia go pod tym samym adresem co API.
+[Aktualna instrukcja wdrożenia i backupu](../../docs/production.md). Uzupełnij też pola integracji
 używanych przy zwykłym uruchomieniu (np. klucz testowy Stripe, sekret webhooka,
 adresy powrotu i ORS; nazwy w `.env.example`). `.env.production` nie dziedziczy
 wartości z deweloperskiego `.env`.

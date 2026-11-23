@@ -1,6 +1,9 @@
 import express, { type RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import {
+  attachServiceMetrics,
+  outboxMetrics,
+  createSqlAdapter,
   apiSecurityHeaders,
   validateRequestData,
   apiCors,
@@ -15,12 +18,14 @@ import { createRoutesApi, type DeliveryApiDependencies } from './routes-api.ts';
 export function createDeliveryApp({
   db,
   jwtSecret,
+  serviceToken,
   pingRedis,
   apiDependencies,
   allowedOrigins = [],
 }: {
   db: Pool;
   jwtSecret: string;
+  serviceToken?: string;
   pingRedis: () => Promise<unknown>;
   apiDependencies?: DeliveryApiDependencies;
   allowedOrigins?: string[];
@@ -31,6 +36,11 @@ export function createDeliveryApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(allowedOrigins));
+  attachServiceMetrics(app, {
+    service: 'delivery-service',
+    token: serviceToken,
+    readOutbox: () => outboxMetrics(createSqlAdapter((text, values) => db.query(text, values))),
+  });
   app.use(express.json({ limit: '10kb' }));
   app.use(validateRequestData);
   const route =

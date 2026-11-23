@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-17T21:39:07.107Z",
+  "scope": "integration",
+  "seed": 1945813347,
+  "setupDurationMs": 132660,
+  "durationMs": 5968,
+  "passed": true,
+  "suites": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3
+  },
+  "tests": {
+    "passed": 27,
+    "failed": 0,
+    "pending": 0,
+    "total": 27
+  },
+  "internalNetworkVerified": true,
+  "outboundTcpBlocked": true,
+  "projects": ["/services/recommendations-service"],
+  "failures": [],
+  "cleanupComplete": true
+}

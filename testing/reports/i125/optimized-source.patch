@@ -1,0 +1,1423 @@
+diff --git a/docker-compose.tls.yml b/docker-compose.tls.yml
+index d9a8e21..818a610 100644
+--- a/docker-compose.tls.yml
++++ b/docker-compose.tls.yml
+@@ -21,0 +22,2 @@ services:
++    ulimits:
++      nofile: { soft: 8192, hard: 8192 }
+diff --git a/docker/nginx/nginx.conf.template b/docker/nginx/nginx.conf.template
+index bd6b38a..b31a809 100644
+--- a/docker/nginx/nginx.conf.template
++++ b/docker/nginx/nginx.conf.template
+@@ -4 +4 @@ error_log /dev/stderr warn;
+-events { worker_connections 1024; }
++events { worker_connections 4096; }
+diff --git a/libs/common/src/security/access-token.ts b/libs/common/src/security/access-token.ts
+index fb89ad9..41f3878 100644
+--- a/libs/common/src/security/access-token.ts
++++ b/libs/common/src/security/access-token.ts
+@@ -2 +2 @@ import jwt from 'jsonwebtoken';
+-import { randomUUID } from 'node:crypto';
++import { randomUUID, createPublicKey, createSecretKey, type KeyObject } from 'node:crypto';
+@@ -7,0 +8,15 @@ const skewSeconds = 5;
++// Keep only the last configured key, never tokens or verification results.
++let parsedKey: { secret: string; key: KeyObject } | undefined;
++function verificationKey(secret: string): KeyObject {
++  if (typeof secret !== 'string' || !secret) throw new TypeError('JWT secret is required');
++  if (parsedKey?.secret === secret) return parsedKey.key;
++  let key: KeyObject;
++  try {
++    // Preserve jsonwebtoken's key-type checks (a public PEM must not become an HMAC secret).
++    key = createPublicKey(secret);
++  } catch {
++    key = createSecretKey(Buffer.from(secret));
++  }
++  parsedKey = { secret, key };
++  return key;
++}
+@@ -21 +36 @@ export function verifyAccessToken(token: string, secret: string) {
+-  const payload = jwt.verify(token, secret, {
++  const payload = jwt.verify(token, verificationKey(secret), {
+diff --git a/load-tests/common.ts b/load-tests/common.ts
+index fde4601..ad2811d 100644
+--- a/load-tests/common.ts
++++ b/load-tests/common.ts
+@@ -3,0 +4 @@ import crypto from 'k6/crypto';
++import execution from 'k6/execution';
+@@ -5 +6 @@ import { SharedArray } from 'k6/data';
+-import { Counter, Trend } from 'k6/metrics';
++import { Counter, Trend, Rate } from 'k6/metrics';
+@@ -17,0 +19,42 @@ const failures = new Counter('business_failures');
++const planSamples = new Counter('plan_samples');
++const algorithms = Object.fromEntries(
++  ['MILP', 'GENETIC', 'GREEDY'].map((name) => [name, new Counter(`plans_${name}`)]),
++);
++const responses = Object.fromEntries(
++  [0, 400, 401, 409, 422, 429, 500, 502, 503, 504].map((status) => [
++    status,
++    new Counter(`responses_${status}`),
++  ]),
++);
++const phases = Object.fromEntries(
++  ['steady_100', 'ramp_200', 'ramp_500', 'steady_500', 'steady_1000'].map((name) => [
++    name,
++    {
++      latency: new Trend(`stage_${name}_http_ms`, true),
++      failures: new Rate(`stage_${name}_failures`),
++    },
++  ]),
++);
++function measuredPhase() {
++  const elapsed = execution.instance.currentTestRunDuration;
++  if (__ENV.WORKLOAD_PROFILE === 'load' && elapsed >= 120000 && elapsed < 720000)
++    return 'steady_100';
++  if (__ENV.WORKLOAD_PROFILE === 'stress') {
++    if (elapsed >= 120000 && elapsed < 180000) return 'ramp_200';
++    if (elapsed >= 180000 && elapsed < 240000) return 'ramp_500';
++    if (elapsed >= 240000 && elapsed < 360000) return 'steady_500';
++  }
++  if (__ENV.WORKLOAD_PROFILE === 'spike' && elapsed >= 60000 && elapsed < 90000)
++    return 'steady_1000';
++  return undefined;
++}
++const quality = Object.fromEntries(
++  [
++    'objectiveValue',
++    'calorieDeviationPct',
++    'macroDeviationPct',
++    'diversityScore',
++    'solveTimeMs',
++    'totalCostPln',
++  ].map((name) => [name, new Trend(`plan_${name}`, name === 'solveTimeMs')]),
++);
+@@ -68,0 +112 @@ function call(
++  const phase = measuredPhase();
+@@ -80 +124 @@ function call(
+-      tags: { endpoint, workload, name: `${method} ${endpoint}` },
++      tags: { endpoint, workload, name: `${method} ${endpoint}`, ...(phase ? { phase } : {}) },
+@@ -89,0 +134,5 @@ function call(
++  responses[response.status]?.add(1);
++  if (phase) {
++    phases[phase].latency.add(response.timings.duration);
++    phases[phase].failures.add(!ok);
++  }
+@@ -108,0 +158,7 @@ function plan(account: LoadUser) {
++  planSamples.add(1);
++  algorithms[String(generated.algorithm)]?.add(1);
++  for (const [name, metric] of Object.entries(quality)) {
++    const value = Number(generated[name]);
++    if (generated[name] !== null && generated[name] !== undefined && Number.isFinite(value))
++      metric.add(value);
++  }
+@@ -110,0 +167,7 @@ function plan(account: LoadUser) {
++    'plan: complete finite quality metrics': () =>
++      Object.keys(quality).every(
++        (name) =>
++          generated[name] !== null &&
++          generated[name] !== undefined &&
++          Number.isFinite(Number(generated[name])),
++      ),
+diff --git a/package.json b/package.json
+index d6a3535..8919439 100644
+--- a/package.json
++++ b/package.json
+@@ -10,0 +11 @@
++    "performance:study": "node --import tsx scripts/performance-study.ts",
+diff --git a/scripts/collect-proxy-diagnostics.py b/scripts/collect-proxy-diagnostics.py
+new file mode 100644
+index 0000000..8365d8f
+--- /dev/null
++++ b/scripts/collect-proxy-diagnostics.py
+@@ -0,0 +1,33 @@
++"""Bounded, read-only sample from the currently running private k6 fixture."""
++import datetime
++import json
++import pathlib
++import re
++import subprocess
++import sys
++
++directory = pathlib.Path(sys.argv[1]).resolve()
++root = pathlib.Path("testing/load-results").resolve()
++if not directory.is_relative_to(root):
++    raise ValueError("Only isolated load-results directories are supported")
++log = (directory.parent / (directory.name + ".log")).read_text()
++project = re.search(r'"project":"(nutriplan-load-[a-f0-9]{8})"', log)
++if not project:
++    raise ValueError("Private fixture project missing")
++container = project[1] + "-tls-proxy-1"
++template = '{"state":{{json .State}},"restartCount":{{.RestartCount}},"ulimits":{{json .HostConfig.Ulimits}},"imageId":{{json .Image}}}'
++inspect = subprocess.run(["docker", "inspect", "--format", template, container],
++                         capture_output=True, text=True, check=True, timeout=10)
++logs = subprocess.run(["docker", "logs", "--since", "60s", "--tail", "3000", container],
++                      stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=10)
++if logs.returncode:
++    raise RuntimeError("Cannot read private proxy logs")
++lines = logs.stderr.splitlines()
++record = {"at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
++          "container": container, **json.loads(inspect.stdout),
++          "scope": "last 60 seconds, bounded to 3000 log lines; samples may overlap",
++          "stderrLines": len(lines), "stderrSample": lines[-300:]}
++with (directory / "proxy-diagnostics.jsonl").open("a") as file:
++    file.write(json.dumps(record) + "\n")
++print(json.dumps({"container": container, "stderrLines": len(lines),
++                  "restartCount": record["restartCount"], "oomKilled": record["state"]["OOMKilled"]}))
+diff --git a/scripts/load-test.ts b/scripts/load-test.ts
+index 8efff44..568c8e5 100644
+--- a/scripts/load-test.ts
++++ b/scripts/load-test.ts
+@@ -13,0 +14,2 @@ const { values } = parseArgs({
++    trace: { type: 'boolean', default: false },
++    output: { type: 'string' },
+@@ -22 +24 @@ if (
+-    'Usage: npm run test:load -- --scenario smoke|load|generate|stress|spike [--vus 1|2|4] [--cache cold|warm] [--build]',
++    'Usage: npm run test:load -- --scenario smoke|load|generate|stress|spike [--vus 1|2|4] [--cache cold|warm] [--build] [--trace] [--verify] [--output testing/load-results/NAME]',
+@@ -24 +26,6 @@ if (
+-const directory = resolve('testing/load-results', new Date().toISOString().replaceAll(':', '-'));
++const baseDirectory = resolve('testing/load-results');
++const directory = values.output
++  ? resolve(values.output)
++  : resolve(baseDirectory, new Date().toISOString().replaceAll(':', '-'));
++if (!directory.startsWith(baseDirectory + '/'))
++  throw new Error('Output must be inside testing/load-results');
+@@ -33 +40,2 @@ const sources = values.build ? 'build in isolated Compose' : await verifyApplica
+-await mkdir(directory, { recursive: true });
++await mkdir(resolve(directory, '..'), { recursive: true });
++await mkdir(directory);
+@@ -78,0 +87 @@ try {
++      NUTRIPLAN_LOAD_TRACE: String(values.trace),
+@@ -124,0 +134 @@ await writeFile(
++      errors: errors.map((error) => (error instanceof Error ? error.message : String(error))),
+@@ -126,0 +137 @@ await writeFile(
++      trace: values.trace,
+@@ -129 +140 @@ await writeFile(
+-      sourceCommand: `npm run test:load -- --scenario ${values.scenario} --vus ${values.vus} --cache ${values.cache}${values.verify ? ' --verify' : ''}${values.build ? ' --build' : ''}`,
++      sourceCommand: `npm run test:load -- --scenario ${values.scenario} --vus ${values.vus} --cache ${values.cache}${values.verify ? ' --verify' : ''}${values.build ? ' --build' : ''}${values.trace ? ' --trace' : ''} --output ${directory}`,
+diff --git a/scripts/load/compose.ts b/scripts/load/compose.ts
+index a9c4462..c06f2e2 100644
+--- a/scripts/load/compose.ts
++++ b/scripts/load/compose.ts
+@@ -8,0 +9 @@ export function loadOverride(options: {
++  trace?: boolean;
+@@ -17,3 +18,3 @@ ${productionApps
+-${
+-  ['api-gateway', 'recommendations-service'].includes(name)
+-    ? `      NODE_ENV: test
++${options.trace ? "      NUTRIPLAN_PERF_TRACE: '1'\n" : ''}${
++      ['api-gateway', 'recommendations-service'].includes(name)
++        ? `      NODE_ENV: test
+@@ -23,2 +24,2 @@ ${
+-    : ''
+-}    volumes:
++        : ''
++    }    volumes:
+@@ -32,0 +34,7 @@ ${name === 'menu-service' ? `      - ${q(resolve('data') + ':/app/data:ro')}\n`
++${
++  options.trace
++    ? `  postgres:
++    command: ['postgres', '-c', 'shared_preload_libraries=pg_stat_statements', '-c', 'pg_stat_statements.track=all', '-c', 'track_io_timing=on']
++`
++    : ''
++}
+diff --git a/scripts/load/network-audit.ts b/scripts/load/network-audit.ts
+index 116eeef..161452e 100644
+--- a/scripts/load/network-audit.ts
++++ b/scripts/load/network-audit.ts
+@@ -3 +3 @@ import { channel } from 'node:diagnostics_channel';
+-import { writeFileSync } from 'node:fs';
++import { writeFileSync, appendFileSync } from 'node:fs';
+@@ -4,0 +5 @@ import { threadId, isMainThread } from 'node:worker_threads';
++import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
+@@ -41,0 +43,35 @@ channel('http.client.request.start').subscribe((message) => {
++
++// Opt-in measurement only. Keep five-second windows so setup can be excluded later.
++if (process.env.NUTRIPLAN_PERF_TRACE === '1' && counts.application && isMainThread) {
++  const histogram = monitorEventLoopDelay({ resolution: 20 });
++  histogram.enable();
++  let start = Date.now(),
++    previous = performance.eventLoopUtilization();
++  const loopFile = `/tmp/nutriplan-loop-${process.pid}.jsonl`;
++  const kind = /services\/[^/]+\/src\/(index|server)\.ts$/.test(process.argv[1] ?? '')
++    ? 'application'
++    : 'launcher';
++  const timer = setInterval(() => {
++    const end = Date.now(),
++      current = performance.eventLoopUtilization();
++    const delta = performance.eventLoopUtilization(current, previous);
++    appendFileSync(
++      loopFile,
++      JSON.stringify({
++        start,
++        end,
++        pid: process.pid,
++        kind,
++        p50Ms: histogram.percentile(50) / 1e6,
++        p95Ms: histogram.percentile(95) / 1e6,
++        p99Ms: histogram.percentile(99) / 1e6,
++        maxMs: histogram.max / 1e6,
++        utilization: delta.utilization,
++      }) + '\n',
++    );
++    histogram.reset();
++    previous = current;
++    start = end;
++  }, 5000);
++  timer.unref();
++}
+diff --git a/scripts/load/profiler.ts b/scripts/load/profiler.ts
+new file mode 100644
+index 0000000..deed31d
+--- /dev/null
++++ b/scripts/load/profiler.ts
+@@ -0,0 +1,113 @@
++import { execFile } from 'node:child_process';
++import { promisify } from 'node:util';
++import { appendFile, writeFile } from 'node:fs/promises';
++import { join } from 'node:path';
++import { productionApps } from '../security/production-compose.ts';
++
++const exec = promisify(execFile);
++export function startResourceSampling(project: string, output: string) {
++  let stopped = false;
++  const errors: string[] = [];
++  const done = (async () => {
++    while (!stopped) {
++      try {
++        const containers = (
++          await exec(
++            'docker',
++            [
++              'ps',
++              '--filter',
++              `label=com.docker.compose.project=${project}`,
++              '--format',
++              '{{.ID}}',
++            ],
++            { timeout: 4000 },
++          )
++        ).stdout
++          .trim()
++          .split('\n')
++          .filter(Boolean);
++        if (containers.length) {
++          const result = await exec(
++            'docker',
++            ['stats', '--no-stream', '--no-trunc', '--format', '{{json .}}', ...containers],
++            { timeout: 6000 },
++          );
++          const at = Date.now();
++          const rows = result.stdout
++            .trim()
++            .split('\n')
++            .filter(Boolean)
++            .map((row) => ({ at, ...JSON.parse(row) }));
++          await appendFile(
++            join(output, 'docker-stats.jsonl'),
++            rows.map((row) => JSON.stringify(row)).join('\n') + '\n',
++          );
++        }
++      } catch (error) {
++        errors.push(error instanceof Error ? error.message : 'Docker sampling failed');
++      }
++      if (!stopped) await new Promise((resolve) => setTimeout(resolve, 5000));
++    }
++  })();
++  return async () => {
++    stopped = true;
++    await done;
++    return errors;
++  };
++}
++
++type Sql = (database: string, query: string) => string;
++export function prepareQuerySampling(sql: Sql) {
++  sql('users', 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements');
++  sql('users', 'SELECT pg_stat_statements_reset()');
++}
++export async function finishQuerySampling(sql: Sql, output: string) {
++  const rows = JSON.parse(
++    sql(
++      'users',
++      `SELECT COALESCE(json_agg(s),'[]'::json) FROM (
++SELECT d.datname,q.calls,q.total_exec_time,q.mean_exec_time,q.rows,q.shared_blks_hit,q.shared_blks_read,
++q.temp_blks_written,q.wal_bytes::text,left(q.query,2500) AS query
++FROM pg_stat_statements q JOIN pg_database d ON d.oid=q.dbid
++WHERE q.calls>0 AND q.query NOT ILIKE '%pg_stat_statements%'
++ORDER BY q.total_exec_time DESC LIMIT 50) s`,
++    ),
++  );
++  await writeFile(join(output, 'postgres-statements.json'), JSON.stringify(rows, null, 2) + '\n');
++}
++export async function collectEventLoops(
++  compose: (args: string[]) => string,
++  output: string,
++  start: number,
++  end: number,
++) {
++  const rows = [];
++  for (const service of productionApps) {
++    const records = JSON.parse(
++      compose([
++        'exec',
++        '-T',
++        service,
++        'node',
++        '--input-type=module',
++        '-e',
++        `import{readdirSync,readFileSync}from'node:fs';console.log(JSON.stringify(readdirSync('/tmp').filter(f=>/^nutriplan-loop-.*\\.jsonl$/.test(f)).flatMap(f=>readFileSync('/tmp/'+f,'utf8').trim().split('\\n').filter(Boolean).map(line=>JSON.parse(line)))))`,
++      ]),
++    ) as { start: number; end: number; kind: string }[];
++    rows.push({
++      service,
++      windows: records.filter(
++        (row) => row.kind === 'application' && row.start >= start && row.end <= end,
++      ),
++    });
++  }
++  await writeFile(
++    join(output, 'event-loops.json'),
++    JSON.stringify(
++      { scope: 'complete five-second windows during k6 only', start, end, rows },
++      null,
++      2,
++    ) + '\n',
++  );
++}
+diff --git a/scripts/load/scenarios.ts b/scripts/load/scenarios.ts
+index 0009e50..a5b8dde 100644
+--- a/scripts/load/scenarios.ts
++++ b/scripts/load/scenarios.ts
+@@ -8,0 +9,6 @@ import type { LoadFixture, LoadUser } from '../../load-tests/types.ts';
++import {
++  startResourceSampling,
++  prepareQuerySampling,
++  finishQuerySampling,
++  collectEventLoops,
++} from './profiler.ts';
+@@ -27,0 +34,2 @@ export async function runLoadScenarios(
++    trace: boolean;
++    project: string;
+@@ -220 +227,0 @@ COMMIT;`,
+-  const started = Date.now();
+@@ -222,15 +229,34 @@ COMMIT;`,
+-  const exitCode = await options.execute([
+-    'run',
+-    '--rm',
+-    '--no-deps',
+-    'fixture-k6',
+-    'run',
+-    '--summary-mode',
+-    'full',
+-    '--env',
+-    `GENERATION_VUS=${options.vus}`,
+-    '--env',
+-    `WEEK_START=${weekStart}`,
+-    `/scripts/${options.verify ? 'verify' : options.scenario}.ts`,
+-  ]);
+-  const durationMs = Date.now() - started;
++  if (options.trace) prepareQuerySampling(sql);
++  const stopSampling = options.trace
++    ? startResourceSampling(options.project, options.output)
++    : undefined;
++  const started = Date.now();
++  let exitCode: number | null;
++  let ended: number;
++  let samplingErrors: string[] = [];
++  try {
++    exitCode = await options.execute([
++      'run',
++      '--rm',
++      '--no-deps',
++      'fixture-k6',
++      'run',
++      '--summary-mode',
++      'full',
++      '--env',
++      `GENERATION_VUS=${options.vus}`,
++      '--env',
++      `WEEK_START=${weekStart}`,
++      '--env',
++      `WORKLOAD_PROFILE=${options.scenario}`,
++      `/scripts/${options.verify ? 'verify' : options.scenario}.ts`,
++    ]);
++  } finally {
++    ended = Date.now();
++    if (stopSampling) samplingErrors = await stopSampling();
++  }
++  const durationMs = ended - started;
++  if (options.trace) {
++    await finishQuerySampling(sql, options.output);
++    await collectEventLoops(compose, options.output, started, ended);
++  }
+@@ -280,0 +307,3 @@ COMMIT;`,
++    measurementStartedAt: started,
++    measurementEndedAt: ended,
++    profiling: { enabled: options.trace, samplingErrors },
+diff --git a/scripts/performance-host.ts b/scripts/performance-host.ts
+new file mode 100644
+index 0000000..11a9b4e
+--- /dev/null
++++ b/scripts/performance-host.ts
+@@ -0,0 +1,65 @@
++import { execFile } from 'node:child_process';
++import { cpus } from 'node:os';
++import { promisify } from 'node:util';
++import { setTimeout } from 'node:timers/promises';
++
++const exec = promisify(execFile);
++export const HOST_CPU_LIMIT_PERCENT = 30;
++
++export function assessHostLoad(samples: number[], source: 'windows-host' | 'native-host') {
++  if (
++    !samples.length ||
++    samples.some((sample) => !Number.isFinite(sample) || sample < 0 || sample > 100)
++  )
++    throw new Error('Invalid host CPU measurement');
++  const averagePercent = samples.reduce((sum, sample) => sum + sample, 0) / samples.length;
++  return {
++    source,
++    samplesPercent: samples,
++    averagePercent,
++    limitPercent: HOST_CPU_LIMIT_PERCENT,
++    quiet: averagePercent < HOST_CPU_LIMIT_PERCENT,
++  };
++}
++
++/** Admission only, before starting the SUT; WSL CPU counters omit Windows workloads. */
++export async function readHostLoad() {
++  if (process.env.WSL_DISTRO_NAME) {
++    const command = `$ErrorActionPreference = 'Stop'; $samples = @(); for ($i=0; $i -lt 3; $i++) {
++      $counter = Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'";
++      if ($null -eq $counter.PercentProcessorTime) { throw 'Missing host CPU counter' }
++      $samples += [double]$counter.PercentProcessorTime;
++      if ($i -lt 2) { Start-Sleep -Seconds 1 }
++    }; ConvertTo-Json -Compress -InputObject $samples`;
++    const result = await exec(
++      '/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',
++      ['-NoProfile', '-NonInteractive', '-Command', command],
++      { timeout: 20000 },
++    );
++    const samples: unknown = JSON.parse(result.stdout.trim());
++    if (
++      !Array.isArray(samples) ||
++      samples.length !== 3 ||
++      samples.some((sample) => typeof sample !== 'number')
++    )
++      throw new Error('Windows host CPU measurement unavailable');
++    return assessHostLoad(samples, 'windows-host');
++  }
++  const snapshot = () =>
++    cpus().reduce(
++      (sum, { times }) => ({
++        idle: sum.idle + times.idle,
++        total: sum.total + times.user + times.nice + times.sys + times.idle + times.irq,
++      }),
++      { idle: 0, total: 0 },
++    );
++  const start = snapshot();
++  await setTimeout(1000);
++  const end = snapshot(),
++    elapsed = end.total - start.total;
++  if (elapsed <= 0) throw new Error('Host CPU measurement unavailable');
++  return assessHostLoad(
++    [Math.max(0, Math.min(100, 100 * (1 - (end.idle - start.idle) / elapsed)))],
++    'native-host',
++  );
++}
+diff --git a/scripts/performance-study.ts b/scripts/performance-study.ts
+new file mode 100644
+index 0000000..86922c0
+--- /dev/null
++++ b/scripts/performance-study.ts
+@@ -0,0 +1,233 @@
++import { spawn, spawnSync } from 'node:child_process';
++import { parseArgs } from 'node:util';
++import { createHash } from 'node:crypto';
++import { mkdir, readFile, writeFile, readdir, open, access, appendFile } from 'node:fs/promises';
++import { resolve, join } from 'node:path';
++import { readHostLoad } from './performance-host.ts';
++
++const { values } = parseArgs({
++  options: {
++    phase: { type: 'string' },
++    study: { type: 'string' },
++  },
++});
++if (!['before', 'after'].includes(values.phase ?? '') || !values.study)
++  throw new Error(
++    'Usage: node --import tsx scripts/performance-study.ts --phase before|after --study testing/load-results/NAME',
++  );
++const study = resolve(values.study);
++if (!study.startsWith(resolve('testing/load-results') + '/'))
++  throw new Error('Study must be under testing/load-results');
++const phase = values.phase!;
++const output = join(study, phase);
++await mkdir(output, { recursive: true });
++const cases = [
++  { name: 'load-100-cold', scenario: 'load', vus: 1, cache: 'cold' },
++  { name: 'generate-1-cold', scenario: 'generate', vus: 1, cache: 'cold' },
++  { name: 'generate-1-warm', scenario: 'generate', vus: 1, cache: 'warm' },
++  { name: 'generate-2-warm', scenario: 'generate', vus: 2, cache: 'warm' },
++  { name: 'generate-4-warm', scenario: 'generate', vus: 4, cache: 'warm' },
++  { name: 'stress-500-cold', scenario: 'stress', vus: 1, cache: 'cold' },
++  { name: 'spike-1000-cold', scenario: 'spike', vus: 1, cache: 'cold' },
++  { name: 'smoke-1-cold', scenario: 'smoke', vus: 1, cache: 'cold' },
++];
++const files = ['scripts/load-test.ts', 'scripts/security-system-smoke.ts'];
++for (const directory of ['scripts/load', 'load-tests'])
++  for (const file of (await readdir(directory)).sort())
++    if (file.endsWith('.ts')) files.push(join(directory, file));
++const hashes: Record<string, string> = {};
++for (const file of files)
++  hashes[file] = createHash('sha256')
++    .update(await readFile(file))
++    .digest('hex');
++const protocolSha256 = createHash('sha256').update(JSON.stringify({ cases, hashes })).digest('hex');
++const manifestFile = join(output, 'manifest.json');
++type Result = {
++  name: string;
++  directory: string;
++  exitCode: number | null;
++  k6ExitCode: number;
++  sloPassed: boolean;
++  samplingWarnings: number;
++};
++type Manifest = {
++  phase: string;
++  protocolSha256: string;
++  hashes: Record<string, string>;
++  commit: string;
++  startedAt: string;
++  completedAt?: string;
++  results: Result[];
++};
++let manifest: Manifest;
++try {
++  manifest = JSON.parse(await readFile(manifestFile, 'utf8'));
++} catch (error) {
++  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
++  manifest = {
++    phase,
++    protocolSha256,
++    hashes,
++    commit: spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim(),
++    startedAt: new Date().toISOString(),
++    results: [],
++  };
++}
++if (manifest.protocolSha256 !== protocolSha256)
++  throw new Error('Measurement protocol changed; use a new study directory');
++if (phase === 'after') {
++  const before: Manifest = JSON.parse(await readFile(join(study, 'before/manifest.json'), 'utf8'));
++  if (!before.completedAt || before.protocolSha256 !== protocolSha256)
++    throw new Error('Complete identical before protocol first');
++}
++const save = () => writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
++await save();
++const image =
++  'grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276';
++const imageOwned =
++  spawnSync('docker', ['image', 'inspect', image], { stdio: 'ignore' }).status !== 0;
++let child: ReturnType<typeof spawn> | undefined;
++let interrupted = false;
++let imagePrepared = false;
++const errors: unknown[] = [];
++for (const signal of ['SIGINT', 'SIGTERM'] as const)
++  process.on(signal, () => {
++    interrupted = true;
++    child?.kill(signal);
++  });
++try {
++  for (const scenario of cases) {
++    if (interrupted) throw new Error('Study interrupted');
++    if (manifest.results.some((row) => row.name === scenario.name)) continue;
++    const directory = join(output, scenario.name);
++    const savedRunner = await access(join(directory, 'runner.json')).then(
++      () => true,
++      () => false,
++    );
++    console.log(
++      JSON.stringify({
++        phase,
++        case: scenario.name,
++        status: savedRunner ? 'validating retained run' : 'checking host',
++        directory,
++      }),
++    );
++    let code: number | null;
++    if (savedRunner) {
++      const saved = JSON.parse(await readFile(join(directory, 'runner.json'), 'utf8'));
++      code = saved.passed ? 0 : 1;
++      console.log(
++        JSON.stringify({ case: scenario.name, status: 'validating retained run; no retry' }),
++      );
++    } else {
++      const hostLoad = await readHostLoad();
++      await appendFile(
++        join(output, 'host-load.jsonl'),
++        JSON.stringify({ at: new Date().toISOString(), case: scenario.name, ...hostLoad }) + '\n',
++      );
++      if (!hostLoad.quiet)
++        throw new Error(
++          `Host CPU is ${hostLoad.averagePercent.toFixed(1)}%; close other workloads before performance measurements (limit <${hostLoad.limitPercent}%)`,
++        );
++      if (!imagePrepared) {
++        if (spawnSync('docker', ['pull', image], { stdio: 'inherit' }).status !== 0)
++          throw new Error('Cannot prepare k6 image');
++        imagePrepared = true;
++      }
++      console.log(JSON.stringify({ phase, case: scenario.name, status: 'started', directory }));
++      const log = await open(join(output, scenario.name + '.log'), 'a');
++      code = await new Promise<number | null>((done, reject) => {
++        child = spawn(
++          process.execPath,
++          [
++            '--import',
++            'tsx',
++            'scripts/load-test.ts',
++            '--scenario',
++            scenario.scenario,
++            '--vus',
++            String(scenario.vus),
++            '--cache',
++            scenario.cache,
++            '--trace',
++            '--output',
++            directory,
++          ],
++          { stdio: ['ignore', log.fd, log.fd] },
++        );
++        child.once('error', reject);
++        child.once('exit', done);
++      }).finally(() => log.close());
++    }
++    child = undefined;
++    if (interrupted) throw new Error('Study interrupted; fixture runner cleans its resources');
++    // A failed performance threshold is a valid result; infrastructure failures are not.
++    const metadata = JSON.parse(await readFile(join(directory, 'metadata.json'), 'utf8'));
++    const summary = JSON.parse(await readFile(join(directory, 'summary.json'), 'utf8'));
++    const runner = JSON.parse(await readFile(join(directory, 'runner.json'), 'utf8'));
++    const loops = JSON.parse(await readFile(join(directory, 'event-loops.json'), 'utf8'));
++    const sql = JSON.parse(await readFile(join(directory, 'postgres-statements.json'), 'utf8'));
++    const stats = (await readFile(join(directory, 'docker-stats.jsonl'), 'utf8')).trim();
++    const times = [
++      ...new Set<number>(
++        stats
++          .split('\n')
++          .filter(Boolean)
++          .map((line) => JSON.parse(line).at),
++      ),
++    ]
++      .filter((at) => at >= metadata.measurementStartedAt && at <= metadata.measurementEndedAt)
++      .sort((a, b) => a - b);
++    const edges = [metadata.measurementStartedAt, ...times, metadata.measurementEndedAt];
++    const maxGapMs = Math.max(...edges.slice(1).map((at, index) => at - edges[index]));
++    const adequateSampling =
++      times.length >= Math.floor((metadata.durationMs / 7000) * 0.7) && maxGapMs <= 30000;
++    if (
++      ![0, 99].includes(metadata.exitCode) ||
++      metadata.externalAttempts !== 0 ||
++      !metadata.profiling.enabled ||
++      !adequateSampling ||
++      !runner.summaryAvailable ||
++      !stats ||
++      !sql.length ||
++      loops.rows.length !== 8 ||
++      loops.rows.some((row: { windows: unknown[] }) => !row.windows.length) ||
++      !summary.metrics?.http_reqs?.values?.count
++    )
++      throw new Error(`Invalid measurement ${scenario.name}; inspect retained files`);
++    if (metadata.exitCode === 0 && code !== 0)
++      throw new Error(`Runner or cleanup failed for ${scenario.name}`);
++    if (
++      metadata.exitCode === 99 &&
++      (code !== 1 || runner.errors.length !== 1 || !runner.errors[0].endsWith(' exited 1'))
++    )
++      throw new Error(
++        `Unexpected runner/cleanup failure alongside k6 SLO failure: ${scenario.name}`,
++      );
++    manifest.results.push({
++      name: scenario.name,
++      directory,
++      exitCode: code,
++      k6ExitCode: metadata.exitCode,
++      sloPassed: runner.passed,
++      samplingWarnings: metadata.profiling.samplingErrors.length,
++    });
++    await save();
++    console.log(
++      JSON.stringify({ phase, case: scenario.name, status: 'measured', sloPassed: runner.passed }),
++    );
++  }
++  manifest.completedAt = new Date().toISOString();
++  await save();
++} catch (error) {
++  errors.push(error);
++} finally {
++  if (
++    imageOwned &&
++    imagePrepared &&
++    spawnSync('docker', ['image', 'inspect', image], { stdio: 'ignore' }).status === 0 &&
++    spawnSync('docker', ['image', 'rm', image], { stdio: 'inherit' }).status !== 0
++  )
++    errors.push(new Error('Could not remove owned k6 image'));
++}
++if (errors.length) throw new AggregateError(errors, 'Performance phase did not complete');
+diff --git a/scripts/report-performance-study.py b/scripts/report-performance-study.py
+new file mode 100644
+index 0000000..a259970
+--- /dev/null
++++ b/scripts/report-performance-study.py
+@@ -0,0 +1,242 @@
++"""I-125: aggregate retained k6/profiler output; never infer a passed SLO."""
++import argparse
++import json
++import pathlib
++import re
++import statistics
++
++parser = argparse.ArgumentParser()
++parser.add_argument("study", type=pathlib.Path)
++parser.add_argument("--output", type=pathlib.Path)
++args = parser.parse_args()
++study = args.study.resolve()
++output = args.output or study / "report"
++output.mkdir(parents=True, exist_ok=True)
++
++
++def read(path):
++    return json.loads(path.read_text())
++
++
++def memory_bytes(text):
++    match = re.match(r"([\d.]+)\s*([KMGT]?i?B)", text)
++    if not match:
++        raise ValueError(f"Unrecognized memory value: {text}")
++    unit = match[2]
++    power = {"B": 0, "KB": 1, "MB": 2, "GB": 3, "TB": 4,
++             "KiB": 1, "MiB": 2, "GiB": 3, "TiB": 4}[unit]
++    return float(match[1]) * (1024 if "i" in unit else 1000) ** power
++
++
++def resources(directory):
++    grouped = {}
++    measurement = read(directory / "metadata.json")
++    for line in (directory / "docker-stats.jsonl").read_text().splitlines():
++        row = json.loads(line)
++        if not measurement["measurementStartedAt"] <= row["at"] <= measurement["measurementEndedAt"]:
++            continue
++        name = re.sub(r"^nutriplan-load-[a-f0-9]{8}-", "", row["Name"])
++        name = re.sub(r"-run-[a-f0-9]+$|-\d+$", "", name)
++        grouped.setdefault(name, []).append(row)
++    return {name: {
++        "samples": len(rows),
++        "cpuPercentMean": statistics.mean(float(row["CPUPerc"].rstrip("%")) for row in rows),
++        "cpuPercentMax": max(float(row["CPUPerc"].rstrip("%")) for row in rows),
++        "memoryBytesMax": max(memory_bytes(row["MemUsage"].split("/")[0].strip()) for row in rows),
++    } for name, rows in grouped.items()}
++
++
++def summarize(directory):
++    metadata = read(directory / "metadata.json")
++    runtime = read(directory / "runtime.json")
++    images = {row["service"]: row["imageId"] for row in runtime["runtime"]}
++    # Export immutable identities instead of redundant random Compose release aliases.
++    for service, resource in runtime["resources"].items():
++        if service in images:
++            resource.pop("image", None)
++            resource["imageId"] = images[service]
++    summary = read(directory / "summary.json")
++    metrics = {key: row["values"] for key, row in summary["metrics"].items()}
++    failed = [key + ": " + threshold
++              for key, metric in summary["metrics"].items()
++              for threshold, result in metric.get("thresholds", {}).items() if not result["ok"]]
++    loops = read(directory / "event-loops.json")
++    proxy = directory / "proxy-diagnostics.jsonl"
++    diagnostics = [json.loads(line) for line in proxy.read_text().splitlines()] if proxy.exists() else []
++    for row in diagnostics:
++        row["stderrSample"] = list(dict.fromkeys(row["stderrSample"]))[:10]
++    return {
++        "directory": str(directory.relative_to(study)),
++        "metadata": metadata,
++        "runtime": runtime,
++        "metrics": metrics,
++        "failedThresholds": failed,
++        "resources": resources(directory),
++        "eventLoop": {row["service"]: {
++            "windows": len(row["windows"]),
++            "worstWindowP99Ms": max((window["p99Ms"] for window in row["windows"]), default=None),
++            "maxDelayMs": max((window["maxMs"] for window in row["windows"]), default=None),
++            "utilizationMean": statistics.mean(window["utilization"] for window in row["windows"]) if row["windows"] else None,
++        } for row in loops["rows"]},
++        "postgresTopStatements": read(directory / "postgres-statements.json"),
++        "proxyDiagnosticSamples": diagnostics,
++    }
++
++
++phases = {}
++for phase in ("before", "after"):
++    manifest = study / phase / "manifest.json"
++    if manifest.exists():
++        manifest = read(manifest)
++        phases[phase] = {"manifest": manifest, "cases": {
++            result["name"]: summarize(study / phase / result["name"])
++            for result in manifest["results"]
++        }}
++if not phases:
++    raise ValueError("No measured cases in manifests")
++
++before, after = phases.get("before"), phases.get("after")
++memory_tolerance_bytes = 1024 * 1024
++hardware_differences = []
++if before and after:
++    if before["manifest"]["protocolSha256"] != after["manifest"]["protocolSha256"]:
++        raise ValueError("Before/after measurement protocols differ")
++    for name in set(before["cases"]) & set(after["cases"]):
++        left, right = before["cases"][name]["metadata"], after["cases"][name]["metadata"]
++        for key in ("catalog", "targets", "rates", "generatorDeclaredLimits", "users", "cacheInitialState"):
++            if left[key] != right[key]:
++                raise ValueError(f"Uncontrolled before/after input: {name}/{key}")
++        for key in ("cpu", "logicalCpus", "kernel"):
++            if left["hardware"][key] != right["hardware"][key]:
++                raise ValueError(f"Uncontrolled hardware change: {name}/{key}")
++        memory_delta = right["hardware"]["memoryBytes"] - left["hardware"]["memoryBytes"]
++        if abs(memory_delta) > memory_tolerance_bytes:
++            raise ValueError(f"Uncontrolled hardware memory change: {name}/{memory_delta} bytes")
++        if memory_delta:
++            hardware_differences.append({"case": name, "memoryDeltaBytes": memory_delta})
++
++report = {"task": "I-125", "study": study.name,
++          "complete": bool(before and after and before["manifest"].get("completedAt") and after["manifest"].get("completedAt")),
++          "scope": "single machine and fixed profile; descriptive measurements, no confidence intervals",
++          "hardwareMemoryToleranceBytes": memory_tolerance_bytes,
++          "hardwareDifferences": hardware_differences,
++          "phases": phases}
++(output / "measurements.json").write_text(json.dumps(report, indent=2) + "\n")
++
++
++def value(case, metric, statistic="p(95)"):
++    return case["metrics"].get(metric, {}).get(statistic)
++
++
++def fmt(number):
++    return "—" if number is None else f"{number:.2f}"
++
++
++lines = ["# I-125 — wyniki pomiarów", "",
++         "Status: " + ("pełne pomiary przed/po; interpretacja w osobnym raporcie." if report["complete"] else "częściowe pomiary; I-125 nieukończone."), "",
++         "Przepustowość to HTTP req/s; błędy obejmują także odpowiedzi inne niż oczekiwany kontrakt.",
++         "Statystyki endpointów obejmują cały profil, kolumna plateau tylko stałe 100 VU.", "",
++         "| Faza | Przypadek | Żądania | HTTP req/s | Błędy HTTP % | CRUD plateau p95 ms | Generacja p95 ms | SLO |",
++         "|---|---|---:|---:|---:|---:|---:|---|"]
++for phase, data in phases.items():
++    for name, case in data["cases"].items():
++        lines.append(f"| {phase} | {name} | {value(case, 'http_reqs', 'count')} | {fmt(value(case, 'http_reqs', 'rate'))} | {fmt((value(case, 'http_req_failed', 'rate') or 0) * 100)} | {fmt(value(case, 'stage_steady_100_http_ms'))} | {fmt(value(case, 'endpoint_generate_ms'))} | {'PASS' if not case['failedThresholds'] else 'FAIL'} |")
++lines += ["", "## Endpointy przed/po", "", "| Przypadek | Endpoint | p95 przed ms | p95 po ms | Zmiana % |", "|---|---|---:|---:|---:|"]
++if before and after:
++    for name, left in before["cases"].items():
++        right = after["cases"].get(name)
++        if not right:
++            continue
++        for endpoint in sorted(set(left["metrics"]) | set(right["metrics"])):
++            if not endpoint.startswith("endpoint_"):
++                continue
++            a, b = value(left, endpoint), value(right, endpoint)
++            change = (b / a - 1) * 100 if a and b is not None else None
++            lines.append(f"| {name} | {endpoint.removeprefix('endpoint_').removesuffix('_ms')} | {fmt(a)} | {fmt(b)} | {fmt(change)} |")
++lines += ["", "## Jakość zwróconych planów", "", "Koszt w groszach. Niższe Z i odchylenia są lepsze; wyższa różnorodność jest lepsza.", "",
++          "| Faza | Przypadek | Plany | Z średnie | Kalorie MAPE % | Makro MAPE % | Różnorodność | Koszt średni gr |", "|---|---|---:|---:|---:|---:|---:|---:|"]
++for phase, data in phases.items():
++    for name, case in data["cases"].items():
++        count = value(case, "plan_samples", "count")
++        if count:
++            row = [phase, name, str(count)] + [f"{value(case, 'plan_' + metric, 'avg'):.{digits}f}"
++                for metric, digits in (("objectiveValue", 6), ("calorieDeviationPct", 4), ("macroDeviationPct", 4), ("diversityScore", 4), ("totalCostPln", 2))]
++            lines.append("| " + " | ".join(row) + " |")
++lines += ["", "Pełne zasoby, SQL, pętla zdarzeń, statusy HTTP oraz niezaliczone progi są w `measurements.json`."]
++(output / "measurements.md").write_text("\n".join(lines) + "\n")
++
++if before and after and set(before["cases"]) & set(after["cases"]):
++    import matplotlib
++    matplotlib.use("Agg")
++    import matplotlib.pyplot as plt
++    names = [name for name in before["cases"] if name in after["cases"]]
++    figure, axes = plt.subplots(2, 2, figsize=(15, 10))
++    panels = [("CRUD plateau 100 VU", ["load-100-cold"], "stage_steady_100_http_ms", 500),
++              ("Generacja 1 VU", ["generate-1-cold", "generate-1-warm"], "endpoint_generate_ms", 3000),
++              ("Granica generacji — bez celu 3 s", ["generate-2-warm", "generate-4-warm"], "endpoint_generate_ms", None),
++              ("Przeciążenie — bez celu 500 ms", ["stress-500-cold", "spike-1000-cold"], "http_req_duration", None)]
++    for axis, (title, selected, metric, goal) in zip(axes.flat, panels):
++        selected = [name for name in selected if name in names]
++        for i, phase in enumerate(("before", "after")):
++            vals = [value(phases[phase]["cases"][name], metric) or 0 for name in selected]
++            bars = axis.bar([index + (i - .5) * .36 for index in range(len(selected))], vals, .36, label=phase)
++            labels = [f"{value(phases[phase]['cases'][name], 'http_req_failed', 'rate') * 100:.2f}% błędów" for name in selected]
++            axis.bar_label(bars, labels=labels, fontsize=8, padding=10)
++        axis.set_xticks(range(len(selected)), selected)
++        axis.set_title(title)
++        axis.set_ylabel("p95 [ms]")
++        if goal:
++            axis.axhline(goal, color="#a33232", linestyle="--", label=f"cel {goal} ms")
++        axis.legend()
++        axis.grid(axis="y", alpha=.2)
++        axis.margins(y=.15)
++    figure.suptitle("I-125 — pomiary przed/po na tym samym komputerze; osobne skale")
++    figure.tight_layout()
++    figure.savefig(output / "before-after.png", dpi=170)
++    figure.savefig(output / "before-after.svg")
++    plt.close(figure)
++
++    if "load-100-cold" in names:
++        left, right = before["cases"]["load-100-cold"], after["cases"]["load-100-cold"]
++        endpoints = sorted(key for key in left["metrics"] if key.startswith("endpoint_") and key in right["metrics"])
++        figure, axis = plt.subplots(figsize=(11, 6))
++        for index, (phase, case) in enumerate((("before", left), ("after", right))):
++            bars = axis.barh([i + (index - .5) * .36 for i in range(len(endpoints))],
++                             [value(case, key) for key in endpoints], .36, label=phase)
++            axis.bar_label(bars, fmt="%.1f", padding=3, fontsize=8,
++                           bbox={"facecolor": "white", "edgecolor": "none", "pad": .4})
++        axis.set_yticks(range(len(endpoints)), [key.removeprefix("endpoint_").removesuffix("_ms") for key in endpoints])
++        axis.axvline(500, color="#a33232", linestyle="--", label="cel CRUD 500 ms")
++        axis.set_xlabel("p95 HTTP [ms], cały profil 100 VU 2 + 10 + 2 min")
++        axis.set_title("I-125 — porównanie endpointów CRUD przed/po")
++        axis.legend(); axis.grid(axis="x", alpha=.2); axis.margins(x=.15)
++        figure.tight_layout()
++        figure.savefig(output / "endpoints-before-after.png", dpi=170)
++        figure.savefig(output / "endpoints-before-after.svg")
++        plt.close(figure)
++
++    generation = [name for name in names if name.startswith("generate-") and
++                  value(before["cases"][name], "plan_samples", "count") and
++                  value(after["cases"][name], "plan_samples", "count")]
++    if generation:
++        figure, axes = plt.subplots(1, 3, figsize=(16, 5))
++        for axis, metric, label in zip(axes,
++              ("plan_objectiveValue", "plan_calorieDeviationPct", "plan_macroDeviationPct"),
++              ("Funkcja celu Z", "Kalorie MAPE [%]", "Makro MAPE [%]")):
++            for index, phase in enumerate(("before", "after")):
++                axis.bar([i + (index-.5)*.36 for i in range(len(generation))],
++                         [value(phases[phase]["cases"][name], metric, "avg") for name in generation], .36, label=phase)
++            axis.set_xticks(range(len(generation)), [name.removeprefix("generate-") for name in generation])
++            axis.set_title(label + " — mniej jest lepiej")
++            axis.grid(axis="y", alpha=.2); axis.legend()
++        figure.suptitle("I-125 — średnia jakość zwróconych planów; błędy i liczebności w tabeli")
++        figure.tight_layout()
++        figure.savefig(output / "quality-before-after.png", dpi=170)
++        figure.savefig(output / "quality-before-after.svg")
++        plt.close(figure)
++    # Matplotlib leaves whitespace in SVG path data; keep generated artifacts diff-clean.
++    for name in ("before-after.svg", "endpoints-before-after.svg", "quality-before-after.svg"):
++        svg = output / name
++        if svg.exists():
++            svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
++print(json.dumps({"output": str(output), "complete": report["complete"], "cases": {phase: len(data["cases"]) for phase, data in phases.items()}}))
+diff --git a/scripts/security-system-smoke.ts b/scripts/security-system-smoke.ts
+index 2dc1046..c85b61a 100644
+--- a/scripts/security-system-smoke.ts
++++ b/scripts/security-system-smoke.ts
+@@ -328,0 +329 @@ networks:
++        trace: process.env.NUTRIPLAN_LOAD_TRACE === 'true',
+@@ -618,0 +620,2 @@ networks:
++        trace: process.env.NUTRIPLAN_LOAD_TRACE === 'true',
++        project,
+diff --git a/services/recommendations-service/src/config/generation-policy.ts b/services/recommendations-service/src/config/generation-policy.ts
+new file mode 100644
+index 0000000..93b5862
+--- /dev/null
++++ b/services/recommendations-service/src/config/generation-policy.ts
+@@ -0,0 +1,16 @@
++/** HTTP runtime policy; frozen optimizer/research parameters remain separate. */
++export const GENERATION_POLICY = Object.freeze({
++  deadlineMs: 8_000,
++  persistenceReserveMs: 750,
++  milpAttemptMs: 2_000,
++  dayMenuMilp: Object.freeze({
++    modelVariant: 'SAMPLED_DAY_MENUS_V1',
++    samples: 8192,
++    maxColumns: 256,
++    solverLimitMs: 400,
++    wallLimitMs: 1000,
++  }),
++  concurrency: 2,
++  maxQueued: 8,
++  maxQueueWaitMs: 3_000,
++});
+diff --git a/services/recommendations-service/src/optimizers/day-menu-milp.ts b/services/recommendations-service/src/optimizers/day-menu-milp.ts
+new file mode 100644
+index 0000000..eab3409
+--- /dev/null
++++ b/services/recommendations-service/src/optimizers/day-menu-milp.ts
+@@ -0,0 +1,199 @@
++import { performance } from 'node:perf_hooks';
++import { setImmediate } from 'node:timers/promises';
++import type { LP } from 'glpk.js/node';
++import seedrandom from 'seedrandom';
++import { GENERATION_POLICY } from '../config/generation-policy.ts';
++import type { CandidateMeal, OptimizationProfile, OptimizerRules } from '../domain/types.ts';
++import { DEFAULT_OPTIMIZER_RULES } from '../evaluation/config.ts';
++import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
++import { prepareMilpMealPool } from './milp-model.ts';
++import { solveMilpInWorker } from './milp-worker.ts';
++import type { Optimizer, OptimizerOptions, OptimizerResult } from './types.ts';
++
++interface DayMenu {
++  meals: CandidateMeal[];
++  cost: number;
++  objective: number;
++}
++
++function scoreDay(
++  meals: CandidateMeal[],
++  profile: OptimizationProfile,
++  rules: OptimizerRules,
++): DayMenu | null {
++  let calories = 0;
++  let protein = 0;
++  let carbs = 0;
++  let fat = 0;
++  let cost = 0;
++  for (const meal of meals) {
++    calories += meal.calories;
++    protein += meal.proteinG;
++    carbs += meal.carbsG;
++    fat += meal.fatG;
++    cost += meal.pricePln;
++  }
++  if (
++    calories < profile.targetCalories * (1 - rules.calorieTolerance) ||
++    calories > profile.targetCalories * (1 + rules.calorieTolerance) ||
++    protein < profile.targetProteinG * rules.minimumProteinFactor ||
++    fat > profile.targetFatG * rules.maximumFatFactor
++  )
++    return null;
++
++  const calorieError = Math.abs(calories - profile.targetCalories) / profile.targetCalories;
++  const macroError =
++    (Math.abs(protein - profile.targetProteinG) / profile.targetProteinG +
++      Math.abs(carbs - profile.targetCarbsG) / profile.targetCarbsG +
++      Math.abs(fat - profile.targetFatG) / profile.targetFatG) /
++    3;
++  const objective =
++    (rules.weights.calories * calorieError + rules.weights.macros * macroError) / rules.days +
++    (rules.weights.cost * cost) / profile.weeklyBudgetPln;
++  return { meals, cost, objective };
++}
++
++async function sampleMenus(
++  pool: readonly CandidateMeal[],
++  profile: OptimizationProfile,
++  rules: OptimizerRules,
++  seed: string,
++  deadline: number,
++) {
++  const allowed = prepareMilpMealPool(pool, profile);
++  const slots = rules.slots.map((slot) => allowed.filter((meal) => meal.category === slot));
++  if (slots.some((group) => !group.length)) return [];
++  const random = seedrandom(seed);
++  const candidates = new Map<string, DayMenu>();
++  for (let i = 0; i < GENERATION_POLICY.dayMenuMilp.samples; i++) {
++    if (i % 512 === 0) {
++      await setImmediate();
++      if (performance.now() >= deadline) return [];
++    }
++    const meals = slots.map((group) => group[Math.floor(random() * group.length)]);
++    const candidate = scoreDay(meals, profile, rules);
++    if (candidate) candidates.set(JSON.stringify(meals.map((meal) => meal.id)), candidate);
++  }
++  return [...candidates.values()]
++    .sort((a, b) => a.objective - b.objective)
++    .slice(0, GENERATION_POLICY.dayMenuMilp.maxColumns);
++}
++
++function buildDayMenuProblem(
++  menus: DayMenu[],
++  profile: OptimizationProfile,
++  rules: OptimizerRules,
++): LP {
++  const repeats = new Map<string, { name: string; coef: number }[]>();
++  const names = menus.map((menu, index) => {
++    const name = 'day_menu_' + index;
++    for (const meal of menu.meals) {
++      const terms = repeats.get(meal.id) ?? [];
++      terms.push({ name, coef: 1 });
++      repeats.set(meal.id, terms);
++    }
++    return name;
++  });
++  return {
++    name: 'sampled_day_menus',
++    binaries: names,
++    objective: {
++      direction: 1,
++      name: 'normalized_objective',
++      vars: menus.map((menu, i) => ({ name: names[i], coef: menu.objective })),
++    },
++    subjectTo: [
++      {
++        name: 'week_length',
++        vars: names.map((name) => ({ name, coef: 1 })),
++        bnds: { type: 5, lb: rules.days, ub: rules.days },
++      },
++      {
++        name: 'weekly_budget',
++        vars: menus.map((menu, i) => ({ name: names[i], coef: menu.cost })),
++        bnds: { type: 3, lb: 0, ub: profile.weeklyBudgetPln },
++      },
++      ...[...repeats.values()].map((vars, i) => ({
++        name: 'weekly_repeat_' + i,
++        vars,
++        bnds: { type: 3, lb: 0, ub: rules.maximumMealRepeats },
++      })),
++    ],
++  };
++}
++
++/** Restricted HTTP first attempt. Either outcome leaves the full assignment MILP available. */
++export class DayMenuMilpOptimizer implements Optimizer {
++  readonly name = 'MILP' as const;
++  readonly #runWorker: typeof solveMilpInWorker;
++
++  constructor({ runWorker = solveMilpInWorker }: { runWorker?: typeof solveMilpInWorker } = {}) {
++    this.#runWorker = runWorker;
++  }
++
++  async solve(
++    profile: OptimizationProfile,
++    pool: readonly CandidateMeal[],
++    options: OptimizerOptions = {},
++  ): Promise<OptimizerResult> {
++    const start = performance.now();
++    const rules = options.rules ?? DEFAULT_OPTIMIZER_RULES;
++    const limit = GENERATION_POLICY.dayMenuMilp;
++    const deadline =
++      start + Math.min(limit.wallLimitMs, options.hardTimeoutMs ?? limit.wallLimitMs);
++    const base = { algorithm: this.name, plan: null, feasible: false, evaluation: null };
++    const miss = (status: 'TIMEOUT' | 'NO_FEASIBLE_PLAN'): OptimizerResult => ({
++      ...base,
++      status,
++      solveTimeMs: performance.now() - start,
++    });
++    const menus = await sampleMenus(pool, profile, rules, options.seed ?? '', deadline);
++    if (menus.length < rules.days)
++      return miss(performance.now() >= deadline ? 'TIMEOUT' : 'NO_FEASIBLE_PLAN');
++    const problem = buildDayMenuProblem(menus, profile, rules);
++    const remaining = deadline - performance.now();
++    if (remaining <= 0) return miss('TIMEOUT');
++    const solved = await this.#runWorker(
++      problem,
++      {
++        msglev: 0,
++        presol: true,
++        tmlim:
++          Math.min(limit.solverLimitMs, options.timeLimitMs ?? limit.solverLimitMs, remaining) /
++          1000,
++      },
++      { hardTimeoutMs: remaining },
++    );
++    const raw = solved.result;
++    if (!raw || performance.now() >= deadline) return miss('TIMEOUT');
++    // GLP_UNDEF: the native limit elapsed without a feasible incumbent.
++    if (raw.result.status === 1) return miss('TIMEOUT');
++    // GLP_FEAS or GLP_OPT only certifies a solution within the sampled columns.
++    if (raw.result.status !== 2 && raw.result.status !== 5) return miss('NO_FEASIBLE_PLAN');
++    const chosen = menus.filter((_, i) => raw.result.vars[problem.binaries![i]] > 0.5);
++    const plan = {
++      days: chosen.map((menu, i) => ({
++        day: i + 1,
++        items: menu.meals.map((meal) => ({ slot: meal.category, meal })),
++      })),
++    };
++    const evaluation = evaluatePlan(plan, profile, rules);
++    if (!evaluation.feasible) return miss('NO_FEASIBLE_PLAN');
++    const wallTimeMs = performance.now() - start;
++    return {
++      algorithm: this.name,
++      status: 'FEASIBLE',
++      plan,
++      evaluation,
++      feasible: true,
++      solveTimeMs: wallTimeMs,
++      diagnostics: {
++        wallTimeMs,
++        solverTimeMs: raw.time * 1000,
++        solverStatus: raw.result.status,
++        rawObjective: raw.result.z,
++        objectiveDifference: Math.abs(raw.result.z - evaluation.objectiveValue),
++      },
++    };
++  }
++}
+diff --git a/services/recommendations-service/src/optimizers/strategy.ts b/services/recommendations-service/src/optimizers/strategy.ts
+index dba5c68..6f114b4 100644
+--- a/services/recommendations-service/src/optimizers/strategy.ts
++++ b/services/recommendations-service/src/optimizers/strategy.ts
+@@ -6,0 +7,2 @@ import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
++import { GENERATION_POLICY } from '../config/generation-policy.ts';
++import { DayMenuMilpOptimizer } from './day-menu-milp.ts';
+@@ -15,0 +18 @@ export interface OptimizationAttempt {
++  modelVariant?: 'ASSIGNMENT' | typeof GENERATION_POLICY.dayMenuMilp.modelVariant;
+@@ -82,0 +86,3 @@ export interface OptimizationCascadeOptions {
++  /** Override for the HTTP runtime only; direct solver/benchmark defaults stay intact. */
++  milpAttemptLimitMs?: number;
++  tryDayMenuMilp?: boolean;
+@@ -129,0 +136,3 @@ export async function optimizeWithCascade(
++  const milpAttemptLimitMs = options.milpAttemptLimitMs ?? 4_000;
++  if (!Number.isFinite(milpAttemptLimitMs) || milpAttemptLimitMs <= 0 || milpAttemptLimitMs > 4_000)
++    throw new RangeError('milpAttemptLimitMs must be in (0, 4000]');
+@@ -163 +172,5 @@ export async function optimizeWithCascade(
+-    for (const pool of strategyPools) {
++    const runs = strategyPools.map((pool) => ({ pool, solver: optimizer, restricted: false }));
++    if (options.tryDayMenuMilp && strategyIndex === 0 && strategy === 'milp' && fallbackEnabled) {
++      runs.unshift({ pool: pools[0], solver: new DayMenuMilpOptimizer(), restricted: true });
++    }
++    for (const { pool, solver, restricted } of runs) {
+@@ -167 +180,3 @@ export async function optimizeWithCascade(
+-        optimizer.name === 'GREEDY' ? remainingMs : Math.min(4_000, remainingMs);
++        optimizer.name === 'GREEDY'
++          ? remainingMs
++          : Math.min(optimizer.name === 'MILP' ? milpAttemptLimitMs : 4_000, remainingMs);
+@@ -176 +191 @@ export async function optimizeWithCascade(
+-        result = await optimizer.solve(profile, pool.meals, solverOptions);
++        result = await solver.solve(profile, pool.meals, solverOptions);
+@@ -206,0 +222,7 @@ export async function optimizeWithCascade(
++        ...(solver.name === 'MILP'
++          ? {
++              modelVariant: restricted
++                ? GENERATION_POLICY.dayMenuMilp.modelVariant
++                : ('ASSIGNMENT' as const),
++            }
++          : {}),
+@@ -223 +245 @@ export async function optimizeWithCascade(
+-      if (result.status === 'INFEASIBLE' && pool.name === 'FULL') {
++      if (!restricted && result.status === 'INFEASIBLE' && pool.name === 'FULL') {
+diff --git a/services/recommendations-service/src/plans/generate.ts b/services/recommendations-service/src/plans/generate.ts
+index b1d2419..de78033 100644
+--- a/services/recommendations-service/src/plans/generate.ts
++++ b/services/recommendations-service/src/plans/generate.ts
+@@ -12,0 +13,2 @@ import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
++import { GENERATION_POLICY } from '../config/generation-policy.ts';
++import { GenerationQueue } from './generation-queue.ts';
+@@ -20,0 +23,5 @@ import { diagnoseMealPool } from './diagnostics.ts';
++const generationQueue = new GenerationQueue(
++  GENERATION_POLICY.concurrency,
++  GENERATION_POLICY.maxQueued,
++);
++
+@@ -86 +93 @@ export async function generatePlan(
+-  const deadline = Date.now() + 8000;
++  const deadline = Date.now() + GENERATION_POLICY.deadlineMs;
+@@ -168,3 +175,2 @@ export async function generatePlan(
+-  const remaining = deadline - Date.now() - 750;
+-  if (remaining <= 0) {
+-    checkDeadline();
++  const queueBudget = deadline - Date.now() - GENERATION_POLICY.persistenceReserveMs;
++  if (queueBudget <= 0)
+@@ -175,8 +181,22 @@ export async function generatePlan(
+-  }
+-  const outcome = await optimize(profile, pool, {
+-    rules,
+-    requestedStrategy: input.strategy,
+-    role: input.role,
+-    seed: poolSeed,
+-    totalTimeLimitMs: remaining,
+-  });
++  const outcome = await generationQueue.run(
++    async () => {
++      // Queuing consumes the original HTTP deadline. Never grant a fresh budget after waiting.
++      checkDeadline();
++      const remaining = deadline - Date.now() - GENERATION_POLICY.persistenceReserveMs;
++      if (remaining <= 0)
++        throw new AppError('Generation deadline exceeded', {
++          statusCode: 504,
++          code: 'OPTIMIZER_TIMEOUT',
++        });
++      return optimize(profile, pool, {
++        rules,
++        requestedStrategy: input.strategy,
++        role: input.role,
++        seed: poolSeed,
++        totalTimeLimitMs: remaining,
++        tryDayMenuMilp: true,
++        milpAttemptLimitMs: GENERATION_POLICY.milpAttemptMs,
++      });
++    },
++    Math.min(GENERATION_POLICY.maxQueueWaitMs, queueBudget),
++  );
+@@ -209,0 +230,2 @@ export async function generatePlan(
++      generationPolicy: GENERATION_POLICY,
++      optimizationAttempts: outcome.attempts,
+diff --git a/services/recommendations-service/src/plans/generation-queue.ts b/services/recommendations-service/src/plans/generation-queue.ts
+new file mode 100644
+index 0000000..bb5c164
+--- /dev/null
++++ b/services/recommendations-service/src/plans/generation-queue.ts
+@@ -0,0 +1,53 @@
++import { ServiceUnavailableError } from '@nutriplan/common';
++
++type Waiter = { resolve: () => void; timer: ReturnType<typeof setTimeout> };
++const busy = () =>
++  new ServiceUnavailableError('Generowanie planów jest zajęte. Spróbuj ponownie za chwilę.');
++
++/** Per-process FIFO admission to CPU-bound work, with bounded capacity and wait time. */
++export class GenerationQueue {
++  #active = 0;
++  readonly #waiting: Waiter[] = [];
++
++  constructor(
++    readonly concurrency: number,
++    readonly maxQueued: number,
++  ) {
++    if (
++      !Number.isSafeInteger(concurrency) ||
++      concurrency < 1 ||
++      !Number.isSafeInteger(maxQueued) ||
++      maxQueued < 0
++    )
++      throw new RangeError('Invalid generation queue capacity');
++  }
++
++  async run<T>(work: () => Promise<T>, waitMs: number): Promise<T> {
++    if (!Number.isFinite(waitMs) || waitMs <= 0) throw busy();
++    if (this.#active < this.concurrency) this.#active++;
++    else {
++      if (this.#waiting.length >= this.maxQueued) throw busy();
++      await new Promise<void>((resolve, reject) => {
++        const waiter: Waiter = {
++          resolve,
++          timer: setTimeout(() => {
++            const index = this.#waiting.indexOf(waiter);
++            if (index < 0) return;
++            this.#waiting.splice(index, 1);
++            reject(busy());
++          }, waitMs),
++        };
++        this.#waiting.push(waiter);
++      });
++    }
++    try {
++      return await work();
++    } finally {
++      const next = this.#waiting.shift();
++      if (next) {
++        clearTimeout(next.timer);
++        next.resolve();
++      } else this.#active--;
++    }
++  }
++}
+diff --git a/services/recommendations-service/src/plans/repository.ts b/services/recommendations-service/src/plans/repository.ts
+index 8ee9c59..4c32448 100644
+--- a/services/recommendations-service/src/plans/repository.ts
++++ b/services/recommendations-service/src/plans/repository.ts
+@@ -14,0 +15 @@ import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
++import type { OptimizationAttempt } from '../optimizers/strategy.ts';
+@@ -17,0 +19 @@ import { randomUUID } from 'node:crypto';
++import type { GENERATION_POLICY } from '../config/generation-policy.ts';
+@@ -22,0 +25,2 @@ export interface SavePlanInput {
++  optimizationAttempts?: OptimizationAttempt[];
++  generationPolicy?: typeof GENERATION_POLICY;
+@@ -126,0 +131,4 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput)
++            ...(data.generationPolicy ? { generationPolicy: data.generationPolicy } : {}),
++            ...(data.optimizationAttempts
++              ? { optimizationAttempts: data.optimizationAttempts }
++              : {}),

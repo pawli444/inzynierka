@@ -11,19 +11,30 @@ i materiały do obrony. Publiczne wdrożenie I-131 jest rozszerzeniem P2.
 
 **Etykiety:** `infra` `P1` · **Estymata:** 6 h · **Zależności:** I-118
 
+**Status (2026-11-23): ukończone w zakresie lokalnym.** Zweryfikowano budowanie
+i start z czystej kopii źródeł na świeżym systemie plików Linux oraz osobnym,
+początkowo pustym silniku Docker. Test nie korzystał z zależności, sekretów ani
+cache hosta; współdzielił jego jądro. Porównano wszystkie kolumny 54 publicznych
+tabel po odtworzeniu siedmiu baz. [Zakres i wyniki](../../testing/production-I130.md).
+
 **Zadania:**
-- [ ] `docker-compose.prod.yml`: bez bind mountów, bez wystawionych portów baz, `NODE_ENV=production`
-- [ ] Optymalizacja obrazów: build wieloetapowy, `--omit=dev`, `.dockerignore`
-- [ ] Limity zasobów per serwis (`mem_limit`, `cpus`)
-- [ ] Polityka restartu `unless-stopped`
-- [ ] nginx z TLS: lokalnie certyfikat developerski, publicznie Let's Encrypt/certbot dla własnej domeny
-- [ ] Wolumeny na dane trwałe + skrypt backupu (`pg_dump` z harmonogramem)
+- [x] `docker-compose.prod.yml`: bez bind mountów, bez wystawionych portów baz, `NODE_ENV=production`
+- [x] Optymalizacja obrazów: build wieloetapowy, `--omit=dev`, `.dockerignore`
+- [x] Limity zasobów per serwis (`mem_limit`, `cpus`)
+- [x] Polityka restartu `unless-stopped`
+- [x] nginx z TLS: lokalnie certyfikat developerski, publicznie Let's Encrypt/certbot dla własnej domeny
+- [x] Wolumeny na dane trwałe + skrypt backupu (`pg_dump` z harmonogramem)
+
+Kod i dane nie używają hostowych bind mountów. Nakładka TLS montuje wyłącznie
+certyfikat do odczytu. Publiczny certyfikat opisano jako instrukcję operatora;
+jego faktyczne wystawienie należy do opcjonalnego I-131. Harmonogram systemd
+zweryfikowano, lecz nie instalowano go na komputerze autora.
 
 **Kryteria akceptacji:**
-- [ ] Rozmiar obrazu serwisu < 200 MB
-- [ ] Uruchomienie konfiguracji produkcyjnej na czystej maszynie działa
-- [ ] HTTPS działa, HTTP przekierowuje na HTTPS
-- [ ] Backup i odtworzenie bazy przetestowane
+- [x] Rozmiar obrazu serwisu < 200 MB
+- [x] Uruchomienie konfiguracji produkcyjnej na czystej maszynie działa
+- [x] HTTPS działa, HTTP przekierowuje na HTTPS
+- [x] Backup i odtworzenie bazy przetestowane
 
 ---
 

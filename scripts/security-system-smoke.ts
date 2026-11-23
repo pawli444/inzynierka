@@ -1,3 +1,8 @@
+import { runResilienceScenarios } from './resilience/scenarios.ts';
+import { createResilienceControl } from './resilience/control.ts';
+import { resilienceOverride } from './resilience/compose.ts';
+import { verifyApplicationSources } from './e2e/images.ts';
+import { startObservabilityFixture } from './observability-fixture.ts';
 import { spawnSync, spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
@@ -9,28 +14,46 @@ import { runSystemScenarios, type SystemHarness } from './security/system-scenar
 import { runBrowserScenarios } from './e2e/scenarios.ts';
 import { sessionImages } from './e2e/images.ts';
 import { loadOverride } from './load/compose.ts';
+import { verifyProductionFrontend } from './production/frontend-check.ts';
+import { verifyBusinessBackup } from './production/backup-system-check.ts';
+import { unpackedImageBytes } from './production/image-size.ts';
 import { runLoadScenarios, type LoadScenario } from './load/scenarios.ts';
 
-if (process.argv.slice(2).some((arg) => !['--build', '--e2e', '--load'].includes(arg)))
+if (
+  process.argv
+    .slice(2)
+    .some((arg) => !['--build', '--e2e', '--load', '--chaos', '--production'].includes(arg))
+)
   throw new Error(
-    'Usage: node --import tsx scripts/security-system-smoke.ts [--build] [--e2e|--load]',
+    'Usage: node --import tsx scripts/security-system-smoke.ts [--build] [--e2e|--load|--chaos|--production]',
   );
 const e2e = process.argv.includes('--e2e');
 const load = process.argv.includes('--load');
-if (e2e && load) throw new Error('Select a single system-test mode');
+const chaos = process.argv.includes('--chaos');
+const production = process.argv.includes('--production');
+const startedAt = new Date().toISOString(),
+  startedClock = performance.now();
+if ([e2e, load, chaos, production].filter(Boolean).length > 1)
+  throw new Error('Select a single system-test mode');
 const imageRelease = e2e ? process.env.NUTRIPLAN_E2E_IMAGE_RELEASE : undefined;
 if (imageRelease && !/^\d{4}\.\d{2}\.\d{2}-e2e-[a-f0-9]{8}$/.test(imageRelease))
   throw new Error('Unsafe E2E image release');
 const id = randomUUID().slice(0, 8),
-  project = `${load ? 'nutriplan-load' : 'nutriplan-system-smoke'}-${id}`;
+  project = `${chaos ? 'nutriplan-chaos' : load ? 'nutriplan-load' : 'nutriplan-system-smoke'}-${id}`;
 const release = `2026.11.16-smoke-${id}`,
   temporary = await mkdtemp(join(tmpdir(), project));
 const nodeImage =
   'node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5';
-const proxyImage = 'nutriplan-tls-proxy:1.30.6-patched';
+const proxyImage = production
+  ? 'nutriplan-tls-proxy:1.30.6-i130-check'
+  : 'nutriplan-tls-proxy:1.30.6-patched';
 const output = resolve(
   process.env.NUTRIPLAN_SYSTEM_OUTPUT ??
-    `security/production/system-${new Date().toISOString().replaceAll(':', '-')}.json`,
+    (production
+      ? `testing/reports/i130-system-${id}.json`
+      : chaos
+        ? `testing/reports/resilience-I127-${id}.json`
+        : `security/production/system-${new Date().toISOString().replaceAll(':', '-')}.json`),
 );
 const fixtureEnv: Record<string, string> = {
   POSTGRES_PASSWORD: randomBytes(32).toString('hex'),
@@ -50,7 +73,7 @@ const fixtureEnv: Record<string, string> = {
   TLS_EDGE_SUBNET: `10.252.${randomBytes(1)[0]}.0/24`,
   ORS_MOCK: 'true',
   FIXTURE_CONTROL_TOKEN: randomBytes(32).toString('hex'),
-  GROQ_API_KEY: '',
+  GROQ_API_KEY: chaos ? 'gsk_' + randomBytes(24).toString('hex') : '',
   ORS_API_KEY: '',
   SENDGRID_API_KEY: '',
 };
@@ -68,11 +91,24 @@ for (const key of [
   'DOCKER_TLS_VERIFY',
   'DOCKER_CERT_PATH',
   'XDG_RUNTIME_DIR',
+  'DOCKER_BUILDKIT',
+  'COMPOSE_PARALLEL_LIMIT',
 ])
   if (process.env[key]) env[key] = process.env[key];
+const resilienceEvidence: Record<string, unknown>[] = [];
+let sourceEvidence: Awaited<ReturnType<typeof verifyApplicationSources>> | undefined;
+let frontendEvidence: Awaited<ReturnType<typeof verifyProductionFrontend>> | undefined;
+let failureDiagnostics: string | undefined;
 const failures: unknown[] = [],
   tagged: string[] = [],
-  requests: { method: string; path: string; status: number }[] = [];
+  requests: {
+    method: string;
+    path: string;
+    status: number;
+    correlationId?: string;
+    failureOrigin?: string;
+  }[] = [];
+let monitoring: Awaited<ReturnType<typeof startObservabilityFixture>> | undefined;
 let stackCreated = false,
   cleaningUp = false,
   interrupted = false,
@@ -104,7 +140,7 @@ const files = [
   'docker-compose.prod.yml',
   'docker-compose.tls.yml',
   join(temporary, 'fixture.yml'),
-  ...(load ? [join(temporary, 'load.yml')] : []),
+  ...(load ? [join(temporary, 'load.yml')] : chaos ? [join(temporary, 'chaos.yml')] : []),
 ];
 const composeArguments = (args: string[]) => [
   'compose',
@@ -208,10 +244,22 @@ function migrationCounts() {
 }
 let report: Record<string, unknown> | undefined;
 try {
-  if (!/^(nutriplan-system-smoke|nutriplan-load)-[a-f0-9]{8}$/.test(project))
+  if (!/^(nutriplan-system-smoke|nutriplan-load|nutriplan-chaos)-[a-f0-9]{8}$/.test(project))
     throw new Error('Unsafe fixture project name');
+  if (chaos && !process.argv.includes('--build')) sourceEvidence = await verifyApplicationSources();
   if (process.argv.includes('--build'))
-    run('docker', ['build', '--pull', '-t', proxyImage, 'docker/nginx'], undefined, 600000);
+    run(
+      'docker',
+      [
+        'build',
+        '--pull',
+        '-t',
+        proxyImage,
+        ...(production ? ['-f', 'docker/nginx/production.Dockerfile', '.'] : ['docker/nginx']),
+      ],
+      undefined,
+      600000,
+    );
   await certs(fixtureEnv.TLS_CERTS_DIR, 'localhost', 101);
   const providerCerts = join(temporary, 'provider-certs');
   await certs(providerCerts, 'api.stripe.com', 1000);
@@ -223,6 +271,19 @@ try {
     { mode: 0o600 },
   );
   const q = (value: unknown) => JSON.stringify(value);
+  if (chaos) {
+    const groqCertificates = join(temporary, 'groq-certs');
+    await certs(groqCertificates, 'api.groq.com', 1000);
+    await writeFile(
+      files[4],
+      resilienceOverride({
+        certificates: groqCertificates,
+        nodeImage,
+        key: fixtureEnv.GROQ_API_KEY,
+      }),
+      { mode: 0o600 },
+    );
+  }
   if (e2e) {
     if (!process.env.NUTRIPLAN_E2E_BROWSER_IMAGE || !process.env.NUTRIPLAN_E2E_OUTPUT)
       throw new Error('Use npm run test:e2e');
@@ -326,6 +387,7 @@ networks:
         output: resolve(process.env.NUTRIPLAN_LOAD_OUTPUT),
         project,
         image: process.env.NUTRIPLAN_LOAD_IMAGE,
+        trace: process.env.NUTRIPLAN_LOAD_TRACE === 'true',
       }),
     );
   }
@@ -394,11 +456,17 @@ networks:
         ])
       : [
           ...productionApps.map((name) => [
-            `nutriplan-${name}:latest`,
+            `nutriplan-${name}:${production ? 'i130-check' : 'latest'}`,
             rendered.services[name].image,
           ]),
-          ['nutriplan-migrations:local', rendered.services.migrations.image],
-          ['nutriplan-postgres:16-patched', rendered.services.postgres.image],
+          [
+            `nutriplan-migrations:${production ? 'i130-check' : 'local'}`,
+            rendered.services.migrations.image,
+          ],
+          [
+            `nutriplan-postgres:16-${production ? 'i130-check' : 'patched'}`,
+            rendered.services.postgres.image,
+          ],
           [proxyImage, rendered.services['tls-proxy'].image],
         ];
     for (const [source, target] of map) {
@@ -417,6 +485,18 @@ networks:
   const baseLayers: string[] = JSON.parse(
     run('docker', ['image', 'inspect', nodeImage, '--format', '{{json .RootFS.Layers}}']),
   );
+  const driverStatus: string[][] = JSON.parse(
+    run('docker', ['info', '--format', '{{json .DriverStatus}}']),
+  );
+  const containerdStore = driverStatus.some((row) => row.includes('io.containerd.snapshotter.v1'));
+  let strippedNodeHash: string | undefined;
+  const contextEndpoint = JSON.parse(run('docker', ['context', 'inspect']))[0].Endpoints.docker
+    .Host;
+  const dockerEndpoint = process.env.DOCKER_CONTEXT
+    ? contextEndpoint
+    : (process.env.DOCKER_HOST ?? contextEndpoint);
+  if (production && !dockerEndpoint.startsWith('unix://'))
+    throw new Error('Production image-size evidence requires a local Linux Docker Unix socket');
   for (const name of productionApps) {
     const container = JSON.parse(run('docker', ['inspect', compose(['ps', '-q', name])]))[0];
     const who = compose(['exec', '-T', name, 'whoami']);
@@ -424,8 +504,78 @@ networks:
       run('docker', ['image', 'inspect', container.Image, '--format', '{{json .RootFS.Layers}}']),
     );
     const nodeVersion = compose(['exec', '-T', name, 'node', '--version']);
-    if (nodeVersion !== 'v24.22.3' || !baseLayers.every((layer, index) => layers[index] === layer))
-      throw new Error(`Application image was not built from the pinned Node base: ${name}`);
+    const compressedImageBytes = Number(
+      run('docker', ['image', 'inspect', container.Image, '--format', '{{.Size}}']),
+    );
+    const imageBytes = production
+      ? await unpackedImageBytes(dockerEndpoint.slice(7), container.Image)
+      : compressedImageBytes;
+    if (production) {
+      if (imageBytes >= 200_000_000) throw new Error(`Application image exceeds 200 MB: ${name}`);
+      if (container.HostConfig.RestartPolicy.Name !== 'unless-stopped')
+        throw new Error(`Production restart policy missing: ${name}`);
+      compose([
+        'exec',
+        '-T',
+        name,
+        'node',
+        '-e',
+        "const fs=require('node:fs');for(const p of ['node_modules/prisma','node_modules/jest','node_modules/typescript','node_modules/@playwright/test','libs/testing','/usr/local/lib/node_modules/npm'])if(fs.existsSync(p))throw Error('Development tool in runtime: '+p)",
+      ]);
+    }
+    const fullNodeBase = baseLayers.every((layer, index) => layers[index] === layer);
+    let nodeExecutableSha256: string | undefined;
+    if (!fullNodeBase) {
+      if (!strippedNodeHash) {
+        const helperImage = `nutriplan-node-runtime:${release}`;
+        tagged.push(helperImage);
+        run(
+          'docker',
+          [
+            'build',
+            '--pull=false',
+            '--target',
+            'node-runtime',
+            '-t',
+            helperImage,
+            '-f',
+            'services/api-gateway/Dockerfile',
+            '.',
+          ],
+          undefined,
+          180000,
+        );
+        strippedNodeHash = run('docker', [
+          'run',
+          '--rm',
+          '--network',
+          'none',
+          '--entrypoint',
+          'sha256sum',
+          helperImage,
+          '/usr/local/bin/node',
+        ]).split(' ')[0];
+      }
+      const actualHash = compose(['exec', '-T', name, 'sha256sum', '/usr/local/bin/node']).split(
+        ' ',
+      )[0];
+      nodeExecutableSha256 = actualHash;
+      const alpineLayers: string[] = JSON.parse(
+        run('docker', [
+          'image',
+          'inspect',
+          'alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf',
+          '--format',
+          '{{json .RootFS.Layers}}',
+        ]),
+      );
+      if (
+        actualHash !== strippedNodeHash ||
+        !alpineLayers.every((layer, index) => layers[index] === layer)
+      )
+        throw new Error(`Pinned Alpine / stripped Node provenance failed: ${name}`);
+    }
+    if (nodeVersion !== 'v24.22.3') throw new Error(`Pinned Node version missing: ${name}`);
     if (
       who !== 'node' ||
       !container.HostConfig.ReadonlyRootfs ||
@@ -452,12 +602,35 @@ networks:
       user: who,
       nodeVersion,
       pinnedBaseVerified: true,
+      ...(production
+        ? {
+            nodeExecutableSha256,
+            nodeProvenance: fullNodeBase
+              ? 'pinned complete Node base'
+              : 'pinned Alpine + stripped executable verified against pinned Node build stage',
+          }
+        : {}),
       readonlyVerified: true,
       capDrop: container.HostConfig.CapDrop,
       securityOpt: container.HostConfig.SecurityOpt,
       memory: container.HostConfig.Memory,
       nanoCpus: container.HostConfig.NanoCpus,
       imageId: container.Image,
+      imageBytes,
+      ...(production
+        ? {
+            imageSizeMetric: 'sum of unpacked layer bytes from Docker history API',
+            inspectImageBytes: compressedImageBytes,
+            ...(containerdStore ? { compressedImageBytes } : {}),
+            localStoreSize: run('docker', [
+              'image',
+              'ls',
+              '--format',
+              '{{.Size}}',
+              rendered.services[name].image,
+            ]),
+          }
+        : {}),
       health: container.State.Health?.Status ?? 'running',
     });
   }
@@ -483,6 +656,14 @@ networks:
     keepAlive: true,
     rejectUnauthorized: true,
   });
+  if (production) {
+    frontendEvidence = await verifyProductionFrontend({
+      agent,
+      httpsPort: port,
+      httpPort: Number(proxy.NetworkSettings.Ports['8080/tcp'][0].HostPort),
+    });
+    log('production SPA, static assets, API separation and HTTP to HTTPS verified');
+  }
   const setupApi: SystemHarness['api'] = async (path, options = {}) => {
     // Fully internal Docker networks deliberately have no host-published listener.
     // Only fixture setup uses this local HTTP client; k6 measures HTTPS through Nginx.
@@ -517,6 +698,7 @@ networks:
               (options.body === undefined ? undefined : JSON.stringify(options.body));
           const req = request(
             {
+              signal: AbortSignal.timeout(options.timeoutMs ?? 25000),
               hostname: 'localhost',
               family: 4,
               port,
@@ -541,7 +723,8 @@ networks:
               res.on('data', (chunk) => (raw += chunk));
               res.on('error', reject);
               res.on('end', () => {
-                requests.push({ method, path, status: res.statusCode! });
+                const row: (typeof requests)[number] = { method, path, status: res.statusCode! };
+                requests.push(row);
                 let data;
                 try {
                   data = raw ? JSON.parse(raw) : null;
@@ -550,6 +733,18 @@ networks:
                   return;
                 }
                 if (res.statusCode !== (options.status ?? 200)) {
+                  if (production) {
+                    const correlationId =
+                      res.headers['x-correlation-id'] ?? data?.error?.correlationId;
+                    if (typeof correlationId === 'string' && /^[a-f0-9-]{36}$/i.test(correlationId))
+                      row.correlationId = correlationId;
+                    row.failureOrigin =
+                      data?.error?.message === 'Requested service is temporarily unavailable'
+                        ? 'gateway-proxy'
+                        : data?.error?.message === 'Internal server error'
+                          ? 'application-error-handler'
+                          : 'other';
+                  }
                   reject(
                     new Error(
                       `${method} ${path}: expected ${options.status ?? 200}, received ${res.statusCode} (${data?.error?.code ?? 'unknown'})`,
@@ -561,8 +756,10 @@ networks:
               });
             },
           );
-          req.on('error', reject);
-          req.setTimeout(25000, () => req.destroy(new Error('System API timeout')));
+          req.on('error', (error) => reject(new Error(`${method} ${path}: ${error.message}`)));
+          req.setTimeout(options.timeoutMs ?? 25000, () =>
+            req.destroy(new Error(`System API timeout: ${method} ${path}`)),
+          );
           req.end(body);
         });
   const completeSession = (sessionId: string) =>
@@ -607,43 +804,140 @@ networks:
         2,
       ) + '\n',
     );
-  const scenarios = load
-    ? await runLoadScenarios(harness, {
-        temporary,
-        output: resolve(process.env.NUTRIPLAN_LOAD_OUTPUT!),
-        scenario: process.env.NUTRIPLAN_LOAD_SCENARIO as LoadScenario,
-        vus: Number(process.env.NUTRIPLAN_LOAD_VUS ?? 1),
-        jwtSecret: fixtureEnv.JWT_SECRET,
-        cache: process.env.NUTRIPLAN_LOAD_CACHE === 'warm' ? 'warm' : 'cold',
-        verify: process.env.NUTRIPLAN_LOAD_VERIFY === 'true',
-        compose,
-        execute: executeCompose,
-      })
-    : e2e
-      ? await runBrowserScenarios(harness, {
+  if (load && process.env.NUTRIPLAN_LOAD_OBSERVABILITY === 'true')
+    monitoring = await startObservabilityFixture({
+      project,
+      temporary,
+      token: fixtureEnv.SERVICE_TOKEN,
+      compose,
+    });
+  const scenarios = chaos
+    ? await runResilienceScenarios(
+        harness,
+        createResilienceControl({
+          project,
+          compose,
+          inspect: (ids) => JSON.parse(run('docker', ['inspect', ...ids])),
+          record: (row) => {
+            resilienceEvidence.push(row);
+            log('chaos: ' + String(row.scenario));
+          },
+        }),
+      ).then(() => resilienceEvidence)
+    : load
+      ? await runLoadScenarios(harness, {
           temporary,
-          output: resolve(process.env.NUTRIPLAN_E2E_OUTPUT!),
-          wsEndpoint: `ws://127.0.0.1:${proxy.NetworkSettings.Ports['3000/tcp'][0].HostPort}/`,
+          output: resolve(process.env.NUTRIPLAN_LOAD_OUTPUT!),
+          scenario: process.env.NUTRIPLAN_LOAD_SCENARIO as LoadScenario,
+          vus: Number(process.env.NUTRIPLAN_LOAD_VUS ?? 1),
+          jwtSecret: fixtureEnv.JWT_SECRET,
+          cache: process.env.NUTRIPLAN_LOAD_CACHE === 'warm' ? 'warm' : 'cold',
+          verify: process.env.NUTRIPLAN_LOAD_VERIFY === 'true',
+          trace: process.env.NUTRIPLAN_LOAD_TRACE === 'true',
+          project,
+          compose,
+          execute: executeCompose,
         })
-      : await runSystemScenarios(harness);
+      : e2e
+        ? await runBrowserScenarios(harness, {
+            temporary,
+            output: resolve(process.env.NUTRIPLAN_E2E_OUTPUT!),
+            wsEndpoint: `ws://127.0.0.1:${proxy.NetworkSettings.Ports['3000/tcp'][0].HostPort}/`,
+          })
+        : await runSystemScenarios(harness);
+  const observability = monitoring
+    ? await monitoring.capture(resolve(process.env.NUTRIPLAN_LOAD_OUTPUT!))
+    : undefined;
+  const backupEvidence = production
+    ? await verifyBusinessBackup({ project, envFile: join(temporary, 'fixture.env'), sql })
+    : undefined;
   log('HTTPS business scenarios and real event workers passed');
+  const infrastructure = production
+    ? Object.fromEntries(
+        ['postgres', 'redis', 'migrations', 'tls-proxy'].map((name) => {
+          const ids = compose(['ps', '-aq', name]);
+          const container = JSON.parse(run('docker', ['inspect', ids]))[0];
+          return [
+            name,
+            {
+              image: rendered.services[name].image,
+              imageId: container.Image,
+              restart: container.HostConfig.RestartPolicy.Name,
+              mounts: container.Mounts.map(
+                (mount: { Type: string; Destination: string; RW: boolean }) => ({
+                  type: mount.Type,
+                  target: mount.Destination,
+                  readWrite: mount.RW,
+                }),
+              ),
+            },
+          ];
+        }),
+      )
+    : undefined;
   report = {
-    mode: load ? 'load' : e2e ? 'browser' : 'production-smoke',
+    mode: chaos ? 'resilience' : load ? 'load' : e2e ? 'browser' : 'production-smoke',
     date: new Date().toISOString(),
+    ...(production
+      ? { startedAt, elapsedMs: Math.round(performance.now() - startedClock), infrastructure }
+      : {}),
     project,
     scope: load
       ? 'Eight real services and workers with production Compose resources. Gateway/recommendations use NODE_ENV=test and a guarded rate-limit profile. All networks internal. Fixture setup uses local HTTP, k6 measures HTTPS through Nginx. No real provider keys or user data.'
       : 'All eight real application entrypoints and workers in production Compose + TLS. Fresh private PostgreSQL/Redis. Controlled HTTPS Stripe endpoint for real SDK, ORS existing mock, email noop; no real providers or user data.',
     runtime,
+    ...(production
+      ? {
+          task: 'I-130',
+          frontend: frontendEvidence,
+          backup: backupEvidence,
+          freshProjectAndVolumes: true,
+        }
+      : {}),
+    ...(chaos
+      ? {
+          sources: sourceEvidence,
+          productionRateLimits: true,
+          providers: {
+            stripe: 'isolated HTTPS fixture',
+            groq: 'isolated HTTPS fixture',
+            email: 'noop',
+          },
+        }
+      : {}),
     migrationCounts: after,
     ...(!e2e && !load ? { migrationsIdempotent: true } : { freshMigrationsApplied: true }),
     databasesPublishedPorts: 0,
     httpsCertificateValidated: !load,
     scenarios,
+    ...(observability ? { observability } : {}),
     requests,
   };
 } catch (error) {
   failures.push(error);
+  if (production && stackCreated) {
+    try {
+      failureDiagnostics =
+        compose(['ps', '-a', '--format', 'json']) +
+        '\n' +
+        compose([
+          'logs',
+          '--no-log-prefix',
+          '--no-color',
+          '--tail',
+          '30',
+          ...productionApps,
+          'postgres',
+          'redis',
+          'tls-proxy',
+        ]);
+      for (const [key, value] of Object.entries(fixtureEnv))
+        if (/PASSWORD|SECRET|TOKEN|KEY/.test(key) && value)
+          failureDiagnostics = failureDiagnostics.replaceAll(value, '[redacted]');
+    } catch {
+      failureDiagnostics = 'Failed to collect diagnostics before cleanup';
+    }
+  }
   if (load && stackCreated) {
     try {
       let diagnostics =
@@ -664,6 +958,12 @@ networks:
 } finally {
   cleaningUp = true;
   agent?.destroy();
+  if (monitoring)
+    try {
+      monitoring.stop();
+    } catch (error) {
+      failures.push(error);
+    }
   if (stackCreated)
     try {
       compose(['down', '--volumes', '--remove-orphans', '--timeout', '5']);
@@ -683,6 +983,32 @@ networks:
   } catch (error) {
     failures.push(error);
   }
+}
+if ((chaos || production) && failures.length) {
+  const messages = failures.map((error) =>
+    error instanceof Error ? error.message : String(error),
+  );
+  let serialized = JSON.stringify(
+    {
+      task: production ? 'I-130' : 'I-127',
+      mode: production ? 'production-smoke' : 'resilience',
+      date: new Date().toISOString(),
+      project,
+      passed: false,
+      cleanupAttempted: true,
+      requests,
+      scenarios: resilienceEvidence,
+      errors: messages,
+      ...(production ? { diagnostics: failureDiagnostics } : {}),
+    },
+    null,
+    2,
+  );
+  for (const [key, value] of Object.entries(fixtureEnv))
+    if (/PASSWORD|SECRET|TOKEN|KEY/.test(key) && value)
+      serialized = serialized.replaceAll(value, '[redacted]');
+  await mkdir(resolve(output, '..'), { recursive: true });
+  await writeFile(output, serialized + '\n', { flag: 'wx' });
 }
 if (failures.length)
   throw new AggregateError(

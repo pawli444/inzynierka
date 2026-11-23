@@ -3,6 +3,8 @@ import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type Redis from 'ioredis';
 import {
+  attachServiceMetrics,
+  outboxMetrics,
   apiSecurityHeaders,
   validateRequestData,
   apiCors,
@@ -57,6 +59,11 @@ export function createRecommendationsApp({
   app.use(requestIdMiddleware);
   app.use(apiSecurityHeaders());
   app.use(apiCors(config.allowedOrigins));
+  const metrics = attachServiceMetrics(app, {
+    service: 'recommendations-service',
+    token: config.serviceToken,
+    readOutbox: () => outboxMetrics(db),
+  });
   app.use(express.json({ limit: '100kb' }));
   app.use(validateRequestData);
   app.use(
@@ -132,7 +139,21 @@ export function createRecommendationsApp({
       if (!parsed.success)
         throw new ValidationError('Expected weekStart (YYYY-MM-DD) and optional algorithm');
       const plan = await generatePlan(
-        { db, config, fetchImpl, optimize, cache: redis, cacheMetric },
+        {
+          db,
+          config,
+          fetchImpl,
+          optimize,
+          cache: redis,
+          cacheMetric,
+          observeSolver: (attempt, wallMs) =>
+            metrics.observeSolver(
+              attempt.algorithm,
+              attempt.status,
+              attempt.modelVariant ?? 'OTHER',
+              wallMs,
+            ),
+        },
         {
           userId: req.user!.id,
           role: req.user!.role as 'CLIENT' | 'ADMIN' | 'COURIER',

@@ -72,6 +72,29 @@ it('rejects development origins and a disabled inbox dependency without exposing
 it('fails closed for malformed configuration', () => {
   expect(validateProductionCompose({ services: null })).not.toEqual([]);
 });
+it.each(['users-service', 'postgres', 'migrations'])(
+  'rejects host source/data mounts in %s',
+  (service) => {
+    const config = fixture();
+    config.services[service].volumes = [{ type: 'bind', target: '/app', read_only: true }];
+    expect(validateProductionCompose(config)).toContain(
+      `${service}: host source/data bind mounts are forbidden`,
+    );
+  },
+);
+it('permits a read-only runtime certificate without permitting writable host mounts', () => {
+  const config = fixture();
+  config.services['payments-service'].volumes = [
+    { type: 'bind', target: '/run/provider-ca.pem', read_only: true },
+  ];
+  expect(validateProductionCompose(config)).toEqual([]);
+  config.services['payments-service'].volumes = [
+    { type: 'bind', target: '/run/provider-ca.pem', read_only: false },
+  ];
+  expect(validateProductionCompose(config)).toContain(
+    'payments-service: host source/data bind mounts are forbidden',
+  );
+});
 it('rejects reuse of the development project and missing database resource limits', () => {
   const config = fixture();
   config.name = 'nutriplan';

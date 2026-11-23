@@ -11,6 +11,9 @@ const { values } = parseArgs({
     cache: { type: 'string', default: 'cold' },
     build: { type: 'boolean', default: false },
     verify: { type: 'boolean', default: false },
+    trace: { type: 'boolean', default: false },
+    observability: { type: 'boolean', default: false },
+    output: { type: 'string' },
   },
 });
 if (
@@ -19,9 +22,16 @@ if (
   !['cold', 'warm'].includes(values.cache!)
 )
   throw new Error(
-    'Usage: npm run test:load -- --scenario smoke|load|generate|stress|spike [--vus 1|2|4] [--cache cold|warm] [--build]',
+    'Usage: npm run test:load -- --scenario smoke|load|generate|stress|spike [--vus 1|2|4] [--cache cold|warm] [--build] [--trace] [--verify] [--observability] [--output testing/load-results/NAME]',
   );
-const directory = resolve('testing/load-results', new Date().toISOString().replaceAll(':', '-'));
+if (values.observability && (values.scenario !== 'smoke' || values.verify))
+  throw new Error('--observability requires the full smoke profile without --verify');
+const baseDirectory = resolve('testing/load-results');
+const directory = values.output
+  ? resolve(values.output)
+  : resolve(baseDirectory, new Date().toISOString().replaceAll(':', '-'));
+if (!directory.startsWith(baseDirectory + '/'))
+  throw new Error('Output must be inside testing/load-results');
 const image =
   'grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276';
 const diskPath = process.env.WSL_DISTRO_NAME ? '/mnt/c' : '.';
@@ -30,7 +40,8 @@ const disk = await statfs(diskPath),
 if (freeGiB < (values.build ? 40 : 20))
   throw new Error(`Not enough physical disk space: ${freeGiB.toFixed(1)} GiB`);
 const sources = values.build ? 'build in isolated Compose' : await verifyApplicationSources();
-await mkdir(directory, { recursive: true });
+await mkdir(resolve(directory, '..'), { recursive: true });
+await mkdir(directory);
 let childPid: number | undefined,
   interrupted = false;
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
@@ -76,6 +87,8 @@ try {
       NUTRIPLAN_LOAD_VUS: values.vus,
       NUTRIPLAN_LOAD_CACHE: values.cache,
       NUTRIPLAN_LOAD_VERIFY: String(values.verify),
+      NUTRIPLAN_LOAD_TRACE: String(values.trace),
+      NUTRIPLAN_LOAD_OBSERVABILITY: String(values.observability),
       NUTRIPLAN_SYSTEM_OUTPUT: resolve(directory, 'system.json'),
     },
   );
@@ -122,11 +135,14 @@ await writeFile(
     {
       date: new Date().toISOString(),
       passed: errors.length === 0,
+      errors: errors.map((error) => (error instanceof Error ? error.message : String(error))),
       scenario: values.scenario,
       verificationOnly: values.verify,
+      trace: values.trace,
+      observability: values.observability,
       sources,
       image,
-      sourceCommand: `npm run test:load -- --scenario ${values.scenario} --vus ${values.vus} --cache ${values.cache}${values.verify ? ' --verify' : ''}${values.build ? ' --build' : ''}`,
+      sourceCommand: `npm run test:load -- --scenario ${values.scenario} --vus ${values.vus} --cache ${values.cache}${values.verify ? ' --verify' : ''}${values.build ? ' --build' : ''}${values.trace ? ' --trace' : ''}${values.observability ? ' --observability' : ''} --output ${directory}`,
       summaryAvailable: await readFile(resolve(directory, 'summary.json'), 'utf8').then(
         () => true,
         () => false,
