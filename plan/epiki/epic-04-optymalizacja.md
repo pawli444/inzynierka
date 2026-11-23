@@ -322,6 +322,9 @@ tego, który algorytm go wygenerował.
 > Dodano `benchmark:final`: sekwencyjne pomiary 4 s/10 s, kontrolę kompletności,
 > raporty i analizę, z trwałym statusem oraz logiem. Przed evaluation zapisano
 > również regułę normalizacji punktów wymaganą przez §4.7; I-040 pozostaje otwarte.
+> 2026-11-23: ukończono i zarchiwizowano 4500 pomiarów przy 4 s bez `ERROR`.
+> Przebieg 10 s uruchomił się na tej samej wersji kodu. Metodyka i dane 4 s są
+> w [częściowym rozdziale I-039](../../docs/thesis/badanie-porownawcze.md).
 
 **Zadania:**
 - [ ] Finalne uruchomienie narzędzia z I-036 na evaluation po zamrożeniu I-038; 10 scenariuszy × min. 5 instancji × 3 metody × 30 powtórzeń

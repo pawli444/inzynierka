@@ -1,0 +1,39 @@
+{
+  "task": "I-039",
+  "timeLimitMs": 4000,
+  "measurementState": "complete",
+  "sessionId": "abf95d1f-5d38-4866-8071-fb983380d5b0",
+  "commit": "e095c15783f6cfa47c02e71c82df9c98d02022f3",
+  "sourceHash": "da0ff132aeccbce780abfb6e83a1090f9d6ce9c5417456e69eec21ffa848d27b",
+  "elapsedMs": 9217285,
+  "totalMeasurements": 4500,
+  "independentInstances": 50,
+  "missingRepetitions": 0,
+  "incompleteWarmups": 0,
+  "inconsistentFeasibleRows": 0,
+  "solverErrors": 0,
+  "csvSha256": "3604c5730b3138b64876ed02b5c27e22d0a2d2d10436d81886e32aae464c2368",
+  "methods": {
+    "MILP": {
+      "statuses": { "FEASIBLE": 1199, "TIMEOUT": 151, "INFEASIBLE": 150 },
+      "s8Statuses": { "INFEASIBLE": 150 },
+      "feasibleOnWitnessInstances": 1199,
+      "attemptsOnWitnessInstances": 1350,
+      "watchdog": 0
+    },
+    "GENETIC": {
+      "statuses": { "FEASIBLE": 1350, "INFEASIBLE": 150 },
+      "s8Statuses": { "INFEASIBLE": 150 },
+      "feasibleOnWitnessInstances": 1350,
+      "attemptsOnWitnessInstances": 1350,
+      "watchdog": 0
+    },
+    "GREEDY": {
+      "statuses": { "FEASIBLE": 1320, "NO_FEASIBLE_PLAN": 180 },
+      "s8Statuses": { "NO_FEASIBLE_PLAN": 150 },
+      "feasibleOnWitnessInstances": 1320,
+      "attemptsOnWitnessInstances": 1350,
+      "watchdog": 0
+    }
+  }
+}
