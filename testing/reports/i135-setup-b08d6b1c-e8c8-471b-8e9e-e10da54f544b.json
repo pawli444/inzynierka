@@ -1,0 +1,16 @@
+{
+  "task": "I-135",
+  "scope": "Local database startup/seed helpers, not a full cold machine or human onboarding test",
+  "startedAt": "2026-11-23T15:30:35.618Z",
+  "durationMs": 18784.019323999997,
+  "checks": [
+    "All seven databases migrated, five Prisma clients generated",
+    "Menu and three demo accounts seeded through the documented helper",
+    "Repeated seed preserves users, credentials, roles and creation times",
+    "Credentials remain private (0600) and absent from captured seed output",
+    "Production mode and external demo database rejected before connection",
+    "Existing account collision rejected without replacing users"
+  ],
+  "passed": true,
+  "cleanupComplete": true
+}

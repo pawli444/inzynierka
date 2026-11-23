@@ -1,10 +1,12 @@
 .DEFAULT_GOAL := help
-.PHONY: help up down reset logs seed test bench load zap wait
+.PHONY: help up down reset logs seed frontend test bench load zap wait
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "%-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 up: ## Build and start the development stack
+	docker compose up --build -d --wait postgres redis mailhog adminer
+	node --import tsx scripts/dev-database.ts migrate
 	docker compose up --build -d --wait
 
 down: ## Stop the development stack
@@ -12,27 +14,27 @@ down: ## Stop the development stack
 
 reset: ## Remove development volumes and recreate the stack
 	docker compose down -v
-	docker compose up --build -d
+	$(MAKE) up
 
 logs: ## Follow the last 100 lines from all containers
 	docker compose logs -f --tail=100
 
-seed: ## Import the idempotent menu dataset
-	npm run db:generate --workspace=@nutriplan/menu-service
-	npm run db:migrate:menu
-	npm run seed:menu
-	npm run validate:menu
+seed: ## Seed menu and private development demo accounts
+	node --import tsx scripts/dev-database.ts seed
+
+frontend: ## Run the React development server in the foreground
+	npm run dev:frontend
 
 test: ## Run isolated offline backend tests, frontend tests and frontend build
 	npm test
 	npm run test:frontend
 	npm run build:frontend
 
-bench: ## Run optimizer benchmarks (implemented with EPIC-04)
-	@echo "Optimizer benchmarks are added in EPIC-04."
+bench: ## Show benchmark options (runs require explicit parameters)
+	npm run benchmark -- --help
 
-load: ## Run k6 load scenarios (implemented with EPIC-12)
-	@echo "Load scenarios are added in EPIC-12."
+load: ## Run the isolated k6 smoke (build current application images)
+	npm run test:load -- --scenario smoke --build
 
 zap: ## Run a local passive ZAP baseline (start the local API first)
 	npm run security:zap

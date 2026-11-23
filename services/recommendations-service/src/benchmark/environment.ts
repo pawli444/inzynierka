@@ -55,7 +55,7 @@ export async function benchmarkEnvironment(root: string): Promise<BenchmarkEnvir
     'package-lock.json',
     'tsconfig.json',
     'eslint.config.js',
-    'jest.config.js',
+    'jest.config.ts',
     '.nvmrc',
   );
   const hash = createHash('sha256');

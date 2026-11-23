@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-11-23T15:29:33.196Z",
+  "source": "Actual frontend served by Vite; public pages only; no simulated authenticated business data",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "chromium": "159.0.8154.6",
+  "screenshots": [
+    {
+      "file": "home.png",
+      "route": "/",
+      "sha256": "861f4dbdb7c6f5322a52cfffddfa0f0deea2e3c30824a313d239fe9961983f05"
+    },
+    {
+      "file": "login.png",
+      "route": "/login",
+      "sha256": "3a63ac3233cb8415492b8e6c968775780e1a36670aef543e1398785d3679a51e"
+    },
+    {
+      "file": "how-it-works.png",
+      "route": "/how-it-works",
+      "sha256": "5b5c15ada8a3b6565ea2e503bb22a61281851825759bacc5cf879c7fb2320134"
+    }
+  ]
+}

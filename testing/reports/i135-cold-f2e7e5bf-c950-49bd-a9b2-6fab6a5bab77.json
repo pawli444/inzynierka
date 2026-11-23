@@ -1,0 +1,60 @@
+{
+  "task": "I-135",
+  "startedAt": "2026-11-23T15:43:11.430Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 871,
+    "sha256": "1857ec07b9e6411a0ff0fe450f38335fd3be74b4654b9d991e0acb38bdd2e6f1",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "56677bbc-0809-4e42-98ab-8129205f5951",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "nestedQuotaVerified": {
+    "memoryBytes": 33554432,
+    "cpus": 0.5
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "system": {
+    "task": "I-135",
+    "scope": "Automated README start in a fresh container and empty nested Docker; not an unfamiliar human or separate physical machine",
+    "passed": true,
+    "cleanupComplete": true,
+    "durationMs": 259889.321696,
+    "checks": [
+      "Public env template + secret generator; synthetic Stripe configuration, no provider calls",
+      "Documented make up and make seed; gateway health returns 200",
+      "Three demo roles log in through the real gateway/users-service, with JWT and cookies",
+      "Seeded public menu and aggregated OpenAPI served by the real application",
+      "make frontend serves React entry/module and proxies both API and Swagger"
+    ],
+    "failure": null
+  },
+  "remainingInnerContainers": "",
+  "remainingInnerVolumes": "",
+  "finishedAt": "2026-11-23T15:48:00.740Z",
+  "elapsedMs": 289310,
+  "peakStoreBytes": 4064006144,
+  "peakWorkspaceBytes": 800886784,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": true,
+  "failures": []
+}

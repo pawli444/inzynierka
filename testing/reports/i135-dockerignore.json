@@ -1,0 +1,7 @@
+{
+  "task": "I-135",
+  "scope": "Real Docker build using current .dockerignore and a synthetic credential marker",
+  "passed": true,
+  "privateCredentialsExcluded": true,
+  "publicMarkerIncluded": true
+}

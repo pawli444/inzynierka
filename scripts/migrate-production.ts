@@ -50,8 +50,11 @@ for (const [name, migrate] of [
   try {
     await migrate(db);
     console.log(JSON.stringify({ database: name, migrated: true }));
-  } catch {
-    throw new Error(`Migration failed for ${name}; credentials are omitted`);
+  } catch (error) {
+    const rawCode = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+    const code =
+      typeof rawCode === 'string' && /^[A-Z0-9_]{2,32}$/.test(rawCode) ? rawCode : 'unknown';
+    throw new Error(`Migration failed for ${name} (${code}); credentials are omitted`);
   } finally {
     await db.end();
   }

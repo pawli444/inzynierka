@@ -152,19 +152,25 @@ z JWT, a czysty test Docker potwierdził `/docs` przez HTTPS i zdrowy start usł
 **Cel:** osoba trzecia uruchamia projekt bez pytań do autora — recenzent to sprawdzi.
 
 **Zadania:**
-- [ ] Opis projektu, funkcje, zrzuty ekranu
-- [ ] Wymagania wstępne i lista kluczy API do zdobycia
-- [ ] Instrukcja krok po kroku: klon → `.env` → `make up` → `make seed` → adres
-- [ ] Konta demonstracyjne generowane tylko w środowisku dev/test; sposób ustawienia haseł bez publikowania rzeczywistych sekretów
-- [ ] Instrukcja uruchomienia testów, benchmarków, k6 i ZAP
-- [ ] Sekcja rozwiązywania problemów (typowe błędy: zajęty port, brak klucza API, limit ORS)
-- [ ] Opis struktury repozytorium
-- [ ] Licencja i informacja o źródłach danych żywieniowych
+- [x] Opis projektu, funkcje, zrzuty ekranu
+- [x] Wymagania wstępne i lista kluczy API do zdobycia
+- [x] Instrukcja krok po kroku: klon → `.env` → `make up` → `make seed` → adres
+- [x] Konta demonstracyjne generowane tylko w środowisku dev/test; sposób ustawienia haseł bez publikowania rzeczywistych sekretów
+- [x] Instrukcja uruchomienia testów, benchmarków, k6 i ZAP
+- [x] Sekcja rozwiązywania problemów (typowe błędy: zajęty port, brak klucza API, limit ORS)
+- [x] Opis struktury repozytorium
+- [x] Licencja i informacja o źródłach danych żywieniowych
 
 **Kryteria akceptacji:**
 - [ ] **Weryfikacja na czystej maszynie:** klon → działający system w < 15 min
 - [ ] Osoba nieznająca projektu przechodzi instrukcję bez pytań
 - [ ] Wszystkie polecenia w README faktycznie działają
+
+**Status: częściowe.** README, instrukcje i generator kont są przygotowane.
+Automatyczna próba ze świeżym, odizolowanym silnikiem Docker przeszła w 4 min 49 s.
+Pozostają kryteria odbioru: cały start według nowej instrukcji na czystej
+maszynie w <15 min, próba przez osobę nieznającą projektu i potwierdzenie
+wszystkich poleceń. [Weryfikacja wykonanego zakresu](../../testing/onboarding-I135.md).
 
 ---
 

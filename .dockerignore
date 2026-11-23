@@ -2,6 +2,7 @@
 # production Dockerfiles select their runtime sources explicitly.
 .git
 .env
+.demo-accounts.json
 .env.*
 !.env.example
 !.env.production.example

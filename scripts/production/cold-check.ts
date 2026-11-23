@@ -11,10 +11,17 @@ import { performance } from 'node:perf_hooks';
 const image =
   'docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5';
 const id = randomUUID();
+const onboarding = process.argv.includes('--onboarding');
+if (process.argv.slice(2).some((arg) => arg !== '--onboarding'))
+  throw new Error('Use cold-check.ts [--onboarding]');
 const name = 'nutriplan-cold-' + id;
 const root = resolve(import.meta.dirname, '../..');
 const raw = join(root, 'testing/load-results', name);
-const output = join(root, 'testing/reports', 'i130-cold-' + id + '.json');
+const output = join(
+  root,
+  'testing/reports',
+  (onboarding ? 'i135-cold-' : 'i130-cold-') + id + '.json',
+);
 const temporary = await mkdtemp(join(tmpdir(), name));
 const log = join(raw, 'bootstrap.log');
 await mkdir(raw, { recursive: true });
@@ -35,7 +42,11 @@ let container: string | undefined,
   interrupted = false;
 let peakStoreBytes = 0,
   peakWorkspaceBytes = 0;
-const evidence: Record<string, unknown> = { task: 'I-130', startedAt, helperImage: image };
+const evidence: Record<string, unknown> = {
+  task: onboarding ? 'I-135' : 'I-130',
+  startedAt,
+  helperImage: image,
+};
 const failures: string[] = [];
 const cleanupFailures: string[] = [];
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
@@ -91,7 +102,7 @@ async function captureSystemReport() {
     'exec',
     container!,
     'cat',
-    '/workspace/testing/reports/i130-inner.json',
+    '/workspace/testing/reports/' + (onboarding ? 'i135-inner.json' : 'i130-inner.json'),
   ]);
   const parsed = JSON.parse(contents);
   await writeFile(join(raw, 'system.json'), contents + '\n');
@@ -164,6 +175,7 @@ try {
           '.tls',
           '.observability',
           '.backups',
+          '.demo-accounts.json',
         ].includes(part),
       )
     )
@@ -299,7 +311,14 @@ try {
   await run(['exec', container, 'tar', '-xf', '/source.tar', '-C', '/workspace']);
   await run(['exec', container, 'rm', '/source.tar']);
   await monitored(
-    ['apk', 'add', '--no-cache', 'nodejs', 'npm'],
+    [
+      'apk',
+      'add',
+      '--no-cache',
+      'nodejs',
+      'npm',
+      ...(onboarding ? ['make', 'openssl', 'git'] : []),
+    ],
     'installing clean host prerequisites',
     180000,
   );
@@ -312,7 +331,15 @@ try {
     compose: await run(['exec', container, 'docker', 'compose', 'version', '--short']),
   };
   await monitored(
-    ['-w', '/workspace', 'npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'],
+    [
+      '-w',
+      '/workspace',
+      'npm',
+      'ci',
+      ...(!onboarding ? ['--ignore-scripts'] : []),
+      '--no-audit',
+      '--no-fund',
+    ],
     'npm ci from exported source without host dependencies',
     300000,
   );
@@ -338,14 +365,17 @@ try {
       'COMPOSE_PARALLEL_LIMIT=1',
       '-e',
       'NUTRIPLAN_SYSTEM_OUTPUT=/workspace/testing/reports/i130-inner.json',
+      ...(onboarding ? ['-e', 'NUTRIPLAN_README_FIXTURE=isolated-cold-daemon'] : []),
       'node',
       '--import',
       'tsx',
-      'scripts/security-system-smoke.ts',
-      '--production',
-      '--build',
+      ...(onboarding
+        ? ['scripts/verify-readme-start.ts']
+        : ['scripts/security-system-smoke.ts', '--production', '--build']),
     ],
-    'cold production build, HTTPS journey and restore',
+    onboarding
+      ? 'cold README make up, seed, three logins and frontend'
+      : 'cold production build, HTTPS journey and restore',
   );
   const system = await captureSystemReport();
   if (!system.passed || !system.cleanupComplete)

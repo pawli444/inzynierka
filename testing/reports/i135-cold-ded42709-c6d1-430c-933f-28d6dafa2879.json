@@ -1,0 +1,70 @@
+{
+  "task": "I-135",
+  "startedAt": "2026-11-23T15:37:44.031Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 869,
+    "sha256": "40f35727b440c819f2ce3d91cddcec2be79244a600cacf09e1fdbaac04f0dde5",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "f97276f5-8eb2-4946-9425-027e0aeea4b5",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "nestedQuotaVerified": {
+    "memoryBytes": 33554432,
+    "cpus": 0.5
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "system": {
+    "task": "I-135",
+    "scope": "Automated README start in a fresh container and empty nested Docker; not an unfamiliar human or separate physical machine",
+    "passed": false,
+    "cleanupComplete": true,
+    "durationMs": 241155.500588,
+    "checks": [
+      "Public env template + secret generator; synthetic Stripe configuration, no provider calls"
+    ],
+    "failure": "README step failed: make up"
+  },
+  "helperState": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 148333,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-23T15:37:50.98389105Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "daemonLog": "time=\"2026-11-23T15:42:17.244170597Z\" level=info msg=\"shim disconnected\" id=a0145f258b0cdfc879b9e890f4d03445b4a2b933e8477ec1d5bc0115a5e01c11 namespace=moby\ntime=\"2026-11-23T15:42:17.244201497Z\" level=info msg=\"cleaning up after shim disconnected\" id=a0145f258b0cdfc879b9e890f4d03445b4a2b933e8477ec1d5bc0115a5e01c11 namespace=moby\ntime=\"2026-11-23T15:42:17.244212197Z\" level=info msg=\"cleaning up dead shim\" id=a0145f258b0cdfc879b9e890f4d03445b4a2b933e8477ec1d5bc0115a5e01c11 namespace=moby\ntime=\"2026-11-23T15:42:17.244297897Z\" level=info msg=\"ignoring event\" container=a0145f258b0cdfc879b9e890f4d03445b4a2b933e8477ec1d5bc0115a5e01c11 module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"\ntime=\"2026-11-23T15:42:17.251909193Z\" level=warning msg=\"ShouldRestart failed, container will not be restarted\" container=a0145f258b0cdfc879b9e890f4d03445b4a2b933e8477ec1d5bc0115a5e01c11 daemonShuttingDown=false error=\"restart canceled\" execDuration=17.929776431s exitStatus=\"{0 2026-11-23 15:42:17.2379242 +0000 UTC}\" hasBeenManuallyStopped=true restartCount=0\ntime=\"2026-11-23T15:42:17.481465780Z\" level=info msg=\"shim disconnected\" id=0f4c58caca0be4633e3a38ebd60772b9181e58ef39081c251444fbde73ec034f namespace=moby\ntime=\"2026-11-23T15:42:17.481516479Z\" level=info msg=\"cleaning up after shim disconnected\" id=0f4c58caca0be4633e3a38ebd60772b9181e58ef39081c251444fbde73ec034f namespace=moby\ntime=\"2026-11-23T15:42:17.481530679Z\" level=info msg=\"cleaning up dead shim\" id=0f4c58caca0be4633e3a38ebd60772b9181e58ef39081c251444fbde73ec034f namespace=moby\ntime=\"2026-11-23T15:42:17.481535579Z\" level=info msg=\"ignoring event\" container=0f4c58caca0be4633e3a38ebd60772b9181e58ef39081c251444fbde73ec034f module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"\ntime=\"2026-11-23T15:42:17.485390078Z\" level=info msg=\"shim disconnected\" id=78a051d8285f87dfb971afaf4db4a6095317056ce16d7438e3aa9f934d67171b namespace=moby\ntime=\"2026-11-23T15:42:17.485426978Z\" level=info msg=\"cleaning up after shim disconnected\" id=78a051d8285f87dfb971afaf4db4a6095317056ce16d7438e3aa9f934d67171b namespace=moby\ntime=\"2026-11-23T15:42:17.485437778Z\" level=info msg=\"cleaning up dead shim\" id=78a051d8285f87dfb971afaf4db4a6095317056ce16d7438e3aa9f934d67171b namespace=moby\ntime=\"2026-11-23T15:42:17.485454778Z\" level=info msg=\"ignoring event\" container=78a051d8285f87dfb971afaf4db4a6095317056ce16d7438e3aa9f934d67171b module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"\ntime=\"2026-11-23T15:42:17.489809875Z\" level=warning msg=\"ShouldRestart failed, container will not be restarted\" container=0f4c58caca0be4633e3a38ebd60772b9181e58ef39081c251444fbde73ec034f daemonShuttingDown=false error=\"restart canceled\" execDuration=23.775661408s exitStatus=\"{0 2026-11-23 15:42:17.471170485 +0000 UTC}\" hasBeenManuallyStopped=true restartCount=0\ntime=\"2026-11-23T15:42:17.493629673Z\" level=warning msg=\"ShouldRestart failed, container will not be restarted\" container=78a051d8285f87dfb971afaf4db4a6095317056ce16d7438e3aa9f934d67171b daemonShuttingDown=false error=\"restart canceled\" execDuration=23.779606306s exitStatus=\"{0 2026-11-23 15:42:17.475586582 +0000 UTC}\" hasBeenManuallyStopped=true restartCount=0\ntime=\"2026-11-23T15:42:17.642224100Z\" level=info msg=\"shim disconnected\" id=37496b1b91acbc1213b860b79f6c108d82eb2643fe20fb41dd016593a978e5c0 namespace=moby\ntime=\"2026-11-23T15:42:17.642252600Z\" level=info msg=\"cleaning up after shim disconnected\" id=37496b1b91acbc1213b860b79f6c108d82eb2643fe20fb41dd016593a978e5c0 namespace=moby\ntime=\"2026-11-23T15:42:17.642256600Z\" level=info msg=\"cleaning up dead shim\" id=37496b1b91acbc1213b860b79f6c108d82eb2643fe20fb41dd016593a978e5c0 namespace=moby\ntime=\"2026-11-23T15:42:17.642393700Z\" level=info msg=\"ignoring event\" container=37496b1b91acbc1213b860b79f6c108d82eb2643fe20fb41dd016593a978e5c0 module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"\ntime=\"2026-11-23T15:42:17.650200196Z\" level=warning msg=\"ShouldRestart failed, container will not be restarted\" container=37496b1b91acbc1213b860b79f6c108d82eb2643fe20fb41dd016593a978e5c0 daemonShuttingDown=false error=\"restart canceled\" execDuration=3m26.375940199s exitStatus=\"{0 2026-11-23 15:42:17.636492703 +0000 UTC}\" hasBeenManuallyStopped=true restartCount=0\ntime=\"2026-11-23T15:42:17.680124581Z\" level=info msg=\"shim disconnected\" id=28e39577381a4a360a947944344bae21fa3981b1bb40e56c8914a84d28aa8551 namespace=moby\ntime=\"2026-11-23T15:42:17.680158581Z\" level=info msg=\"cleaning up after shim disconnected\" id=28e39577381a4a360a947944344bae21fa3981b1bb40e56c8914a84d28aa8551 namespace=moby\ntime=\"2026-11-23T15:42:17.680163581Z\" level=info msg=\"cleaning up dead shim\" id=28e39577381a4a360a947944344bae21fa3981b1bb40e56c8914a84d28aa8551 namespace=moby\ntime=\"2026-11-23T15:42:17.680214781Z\" level=info msg=\"ignoring event\" container=28e39577381a4a360a947944344bae21fa3981b1bb40e56c8914a84d28aa8551 module=libcontainerd namespace=moby topic=/tasks/delete type=\"*events.TaskDelete\"\ntime=\"2026-11-23T15:42:17.688194277Z\" level=warning msg=\"ShouldRestart failed, container will not be restarted\" container=28e39577381a4a360a947944344bae21fa3981b1bb40e56c8914a84d28aa8551 daemonShuttingDown=false error=\"restart canceled\" execDuration=3m26.415063378s exitStatus=\"{0 2026-11-23 15:42:17.672998184 +0000 UTC}\" hasBeenManuallyStopped=true restartCount=0",
+  "finishedAt": "2026-11-23T15:42:19.889Z",
+  "elapsedMs": 275857,
+  "peakStoreBytes": 4061523968,
+  "peakWorkspaceBytes": 782409728,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": false,
+  "failures": [
+    "Docker exec failed (1): "
+  ]
+}
