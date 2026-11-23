@@ -1,0 +1,85 @@
+{
+  "sources": [
+    {
+      "path": "/home/pawli/projects/inzynierka/benchmarks/analysis/study-i039-v2/results-4s.csv",
+      "sha256": "3604c5730b3138b64876ed02b5c27e22d0a2d2d10436d81886e32aae464c2368",
+      "rows": 4500
+    }
+  ],
+  "cohort": {
+    "split": "evaluation",
+    "purpose": "final",
+    "timeLimitMs": 4000,
+    "hardTimeoutMs": 5000,
+    "poolMode": "full",
+    "generatorVersion": "synthetic-v1",
+    "masterSeed": "nutriplan-benchmark-v1",
+    "warmups": 3,
+    "genetic": {
+      "populationSize": 300,
+      "maxGenerations": 500,
+      "crossoverRate": 0.7,
+      "mutationRate": 0.03,
+      "targetedMutationRate": 0.2,
+      "eliteCount": 3,
+      "tournamentSize": 3,
+      "stagnationGenerations": 60,
+      "penaltyWeight": 10,
+      "seed": "nutriplan-ga"
+    },
+    "rules": {
+      "days": 7,
+      "slots": [
+        "BREAKFAST",
+        "SECOND_BREAKFAST",
+        "LUNCH",
+        "SNACK",
+        "DINNER"
+      ],
+      "calorieTolerance": 0.08,
+      "minimumProteinFactor": 0.85,
+      "maximumFatFactor": 1.15,
+      "maximumMealRepeats": 2,
+      "weights": {
+        "calories": 0.45,
+        "cost": 0.1,
+        "macros": 0.45
+      }
+    },
+    "configurationId": "i038-4e1e081836dd",
+    "environment": {
+      "codeCommit": "e095c15783f6cfa47c02e71c82df9c98d02022f3",
+      "codeDirty": false,
+      "sourceHash": "da0ff132aeccbce780abfb6e83a1090f9d6ce9c5417456e69eec21ffa848d27b",
+      "nodeVersion": "v24.21.0",
+      "platform": "linux",
+      "architecture": "x64",
+      "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+      "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+      "logicalCpus": 12,
+      "totalMemoryBytes": 16616513536
+    }
+  },
+  "rows": 4500,
+  "warnings": [
+    "Statystyki opisują powtórzenia. Niezależne problemy to instancje; nie używać liczby uruchomień jako liczebności próby w testach parowanych.",
+    "Krzywe GA uśredniają najpierw próby instancji, potem instancje. Po zatrzymaniu próby nie uzupełniamy historii; liczebność przy generacji jest w report-data.json.",
+    "Skalowalność pokazuje osobne scenariusze. Ograniczenia/profil także się różnią; wykres nie izoluje wpływu samego rozmiaru menu. S8 (precheck) jest pominięty.",
+    "S8: część prób GA nie ma historii zbieżności (np. precheck lub watchdog)."
+  ],
+  "scipyVersion": "1.18.1",
+  "analysisSources": [
+    {
+      "path": "scripts/benchmark-analyze.ts",
+      "sha256": "c0e34824acfe2df064cee82600c764d735174aa50996c4aecbfedcf82fa89dbf"
+    },
+    {
+      "path": "scripts/analyze-benchmark.py",
+      "sha256": "d88a6432d14bf62fbda82cc1218abcdcf126c94a6a1e903a40e13facdab34394"
+    },
+    {
+      "path": "benchmarks/requirements-analysis.txt",
+      "sha256": "d1f7608ecf22b7d89a7862b3dab975437b9f5ca61f49221446940eac1f68fa09"
+    }
+  ]
+}

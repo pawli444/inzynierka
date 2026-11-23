@@ -1,0 +1,3904 @@
+{
+  "scipyVersion": "1.18.1",
+  "aggregates": [
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-0-41a4d41cafc0",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1435.330680500003,
+      "objectiveMedian": 0.039257163438050635,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0002743339305408637,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-0-41a4d41cafc0",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.31544999999459833,
+      "objectiveMedian": 0.04094544665263895,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-0-41a4d41cafc0",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4023.489937999999,
+      "objectiveMedian": 0.0566043497665766,
+      "diversityMedian": 0.9142857142857143,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-1-380579762581",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1401.0105310000072,
+      "objectiveMedian": 0.03893639201180432,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.00013111864393724692,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-1-380579762581",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3521000000182539,
+      "objectiveMedian": 0.04171719084904013,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-1-380579762581",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4018.6558179999993,
+      "objectiveMedian": 0.05977377222823969,
+      "diversityMedian": 0.7142857142857143,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-2-7facabd7effa",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1500.7584554999776,
+      "objectiveMedian": 0.040100691520145545,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.00017848101357210153,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-2-7facabd7effa",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3671500000054948,
+      "objectiveMedian": 0.04787300928617717,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-2-7facabd7effa",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4018.677571499982,
+      "objectiveMedian": 0.06125556248024292,
+      "diversityMedian": 0.8,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-3-d0eeb457a7a3",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1786.0984915000154,
+      "objectiveMedian": 0.04011687639624722,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0005560502267506574,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-3-d0eeb457a7a3",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.32289999997010455,
+      "objectiveMedian": 0.05386801222234743,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-3-d0eeb457a7a3",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4019.1059014999773,
+      "objectiveMedian": 0.053748982888744794,
+      "diversityMedian": 0.7714285714285715,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-4-dd1178ba9dd7",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1846.0562679999857,
+      "objectiveMedian": 0.040493321213834595,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0006617644030931482,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-4-dd1178ba9dd7",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3373500000452623,
+      "objectiveMedian": 0.054734533605993514,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S1",
+      "instance": "S1-evaluation-4-dd1178ba9dd7",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4021.3091249999707,
+      "objectiveMedian": 0.06425521405803458,
+      "diversityMedian": 0.7142857142857143,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-0-2e85f8af500e",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 3179.5820959997363,
+      "objectiveMedian": 0.04187376773242709,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0011944046484738508,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-0-2e85f8af500e",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.8179500000551343,
+      "objectiveMedian": 0.05921143231903586,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-0-2e85f8af500e",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 4062.685745500028,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "TIMEOUT": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-1-ae969a81d141",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 3164.3847219990566,
+      "objectiveMedian": 0.03987522413987281,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0012959789067044647,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-1-ae969a81d141",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.9264004994183779,
+      "objectiveMedian": 0.05015490237250095,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-1-ae969a81d141",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.3333333333333333,
+      "timeMedian": 4062.431002999656,
+      "objectiveMedian": 0.05872088874001125,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 7.314236392868128e-18,
+      "statuses": {
+        "FEASIBLE": 10,
+        "TIMEOUT": 20
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-2-a621e53ef97f",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2989.6621969994158,
+      "objectiveMedian": 0.039652612064802514,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.0004922744311767505,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-2-a621e53ef97f",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.8141590002924204,
+      "objectiveMedian": 0.05928510641994026,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-2-a621e53ef97f",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.43333333333333335,
+      "timeMedian": 4062.1935534998775,
+      "objectiveMedian": 0.057133789648078734,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 1.4444459513666495e-17,
+      "statuses": {
+        "FEASIBLE": 13,
+        "TIMEOUT": 17
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-3-f220a3f2493c",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2440.093058999628,
+      "objectiveMedian": 0.04155807385821006,
+      "diversityMedian": 0.6571428571428571,
+      "objectiveStdDev": 0.0006004442108082171,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-3-f220a3f2493c",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6799074998125434,
+      "objectiveMedian": 0.06123328497846091,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-3-f220a3f2493c",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 4055.7852124990895,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "TIMEOUT": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-4-f44b84236b6b",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2276.7240129997954,
+      "objectiveMedian": 0.039989259497776444,
+      "diversityMedian": 0.5857142857142856,
+      "objectiveStdDev": 0.0007323193010477499,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-4-f44b84236b6b",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6059064995497465,
+      "objectiveMedian": 0.048317245213211006,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S10",
+      "instance": "S10-evaluation-4-f44b84236b6b",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.9333333333333333,
+      "timeMedian": 4051.3622340001166,
+      "objectiveMedian": 0.056360400193180664,
+      "diversityMedian": 0.8857142857142857,
+      "objectiveStdDev": 0.002533299323519044,
+      "statuses": {
+        "FEASIBLE": 28,
+        "TIMEOUT": 2
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-0-87bd2cf2eef7",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2244.6406150000403,
+      "objectiveMedian": 0.03896361505348844,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0004242342848221115,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-0-87bd2cf2eef7",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6326499998103827,
+      "objectiveMedian": 0.0485301863567519,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-0-87bd2cf2eef7",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4053.836205499945,
+      "objectiveMedian": 0.05676974330324376,
+      "diversityMedian": 0.8571428571428571,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-1-19017bceea63",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1886.661334500066,
+      "objectiveMedian": 0.0405400680340638,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.0005891878142649455,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-1-19017bceea63",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.7402999999467283,
+      "objectiveMedian": 0.05910028320640643,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-1-19017bceea63",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4054.286351500079,
+      "objectiveMedian": 0.06592624917887613,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-2-4b188fb52d73",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2377.447941499995,
+      "objectiveMedian": 0.041633577715409154,
+      "diversityMedian": 0.6857142857142857,
+      "objectiveStdDev": 0.001010660716323919,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-2-4b188fb52d73",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.6973999999463558,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "NO_FEASIBLE_PLAN": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-2-4b188fb52d73",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4055.4067744999193,
+      "objectiveMedian": 0.053884386656722565,
+      "diversityMedian": 0.7714285714285715,
+      "objectiveStdDev": 2.1172548202813882e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-3-dbe89d28d81d",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2166.4076230000937,
+      "objectiveMedian": 0.04071533428050116,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.00067393469844433,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-3-dbe89d28d81d",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.7246000000741333,
+      "objectiveMedian": 0.06708276652887792,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-3-dbe89d28d81d",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4054.511905499967,
+      "objectiveMedian": 0.07078468679109261,
+      "diversityMedian": 0.8571428571428571,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-4-8f452a71b0a5",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1936.4044385000598,
+      "objectiveMedian": 0.04150431278187584,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0007054092702131981,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-4-8f452a71b0a5",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.7443499999353662,
+      "objectiveMedian": 0.06317409829204007,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S2",
+      "instance": "S2-evaluation-4-8f452a71b0a5",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4057.8483029998606,
+      "objectiveMedian": 0.06119545403658602,
+      "diversityMedian": 0.7428571428571429,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-0-38fed89c4637",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1613.8491900002118,
+      "objectiveMedian": 0.04237400229974284,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0005440504033741378,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-0-38fed89c4637",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3184000002220273,
+      "objectiveMedian": 0.04544278206589443,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-0-38fed89c4637",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4017.879445999977,
+      "objectiveMedian": 0.06193070347082186,
+      "diversityMedian": 0.8,
+      "objectiveStdDev": 0.0008977133072340346,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-1-69f90abcafd2",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 762.081000499893,
+      "objectiveMedian": 0.03765042084847162,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.00013146814557621502,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-1-69f90abcafd2",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.24504999979399145,
+      "objectiveMedian": 0.05111929476956782,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-1-69f90abcafd2",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4018.696786499815,
+      "objectiveMedian": 0.0613901163868607,
+      "diversityMedian": 0.7428571428571429,
+      "objectiveStdDev": 0.0001928686573715662,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-2-b066d72ec937",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1387.516557500232,
+      "objectiveMedian": 0.03937999412403547,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0004508837805859208,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-2-b066d72ec937",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.34110000007785857,
+      "objectiveMedian": 0.05736908105901253,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-2-b066d72ec937",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4017.1404454999138,
+      "objectiveMedian": 0.06257014594521072,
+      "diversityMedian": 0.7714285714285715,
+      "objectiveStdDev": 0.00011681365232111062,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-3-4c4addea238c",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1814.227098000003,
+      "objectiveMedian": 0.04046140042526157,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.00041540699655799064,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-3-4c4addea238c",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.309099999954924,
+      "objectiveMedian": 0.05316095109474227,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 2.1172548202813882e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-3-4c4addea238c",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4019.781326999888,
+      "objectiveMedian": 0.06011942649325815,
+      "diversityMedian": 0.8,
+      "objectiveStdDev": 0.0012613255998864064,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-4-e4c8ea1f0cd0",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1403.6580409999005,
+      "objectiveMedian": 0.03976104883609535,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0003093867258433201,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-4-e4c8ea1f0cd0",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.32775000017136335,
+      "objectiveMedian": 0.05160992323821685,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S3",
+      "instance": "S3-evaluation-4-e4c8ea1f0cd0",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4024.31312549999,
+      "objectiveMedian": 0.06075607513870721,
+      "diversityMedian": 0.7142857142857143,
+      "objectiveStdDev": 0.001150667316331582,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-0-821351e6ab21",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2112.9971784998197,
+      "objectiveMedian": 0.07498373746988674,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0009994646996537284,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-0-821351e6ab21",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.7287500000093132,
+      "objectiveMedian": 0.10261009479687849,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-0-821351e6ab21",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4058.121679500211,
+      "objectiveMedian": 0.10443537259131495,
+      "diversityMedian": 0.7714285714285715,
+      "objectiveStdDev": 0.0059584956514555955,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-1-6a7cd07c3bd1",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1299.8521865000948,
+      "objectiveMedian": 0.07429160821587069,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.000568872854176035,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-1-6a7cd07c3bd1",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.614799999864772,
+      "objectiveMedian": 0.08102714885577417,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-1-6a7cd07c3bd1",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4058.493266500067,
+      "objectiveMedian": 0.09434533434066644,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-2-0a6112004fe5",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1741.1551095000468,
+      "objectiveMedian": 0.07796887264583977,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0005914062037195944,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-2-0a6112004fe5",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6955499998293817,
+      "objectiveMedian": 0.1079266918807732,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-2-0a6112004fe5",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4050.4291514998768,
+      "objectiveMedian": 0.08601937926307551,
+      "diversityMedian": 0.8857142857142857,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-3-cf24eac56273",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2063.201807500096,
+      "objectiveMedian": 0.07721934039929365,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0008466430674274729,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-3-cf24eac56273",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6786499998997897,
+      "objectiveMedian": 0.11392051436829623,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-3-cf24eac56273",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4053.6143770001363,
+      "objectiveMedian": 0.11274624870988667,
+      "diversityMedian": 0.9142857142857143,
+      "objectiveStdDev": 0.002665699841173351,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-4-1ed68075a8df",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1865.3871479998343,
+      "objectiveMedian": 0.07599623284670715,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.0008371022211640591,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-4-1ed68075a8df",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.5970499999821186,
+      "objectiveMedian": 0.09424096940332968,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S4",
+      "instance": "S4-evaluation-4-1ed68075a8df",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4055.0987365001347,
+      "objectiveMedian": 0.11185558117642455,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 0.00030089747774621184,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-0-7df30d8101f1",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1817.0860909998883,
+      "objectiveMedian": 0.039504640590273685,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0006061348517196035,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-0-7df30d8101f1",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6451499999966472,
+      "objectiveMedian": 0.0570063708395584,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 2.1172548202813882e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-0-7df30d8101f1",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4050.985355500132,
+      "objectiveMedian": 0.066482112292085,
+      "diversityMedian": 0.7714285714285715,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-1-da1514da452e",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1935.4427855000831,
+      "objectiveMedian": 0.039713591945950144,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.0004683540130385659,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-1-da1514da452e",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.566300000064075,
+      "objectiveMedian": 0.05676248607025254,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-1-da1514da452e",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4051.221411999548,
+      "objectiveMedian": 0.05544603599789654,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-2-0f9ca8b6e63f",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1452.5330509999767,
+      "objectiveMedian": 0.039647481770341206,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0005001686851490621,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-2-0f9ca8b6e63f",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6044499999843538,
+      "objectiveMedian": 0.04766702664201072,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-2-0f9ca8b6e63f",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4046.04417849984,
+      "objectiveMedian": 0.06505275650067982,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 0.0001435496037242151,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-3-419f2e44f9fc",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1948.2673729993403,
+      "objectiveMedian": 0.038686156353699076,
+      "diversityMedian": 0.6285714285714286,
+      "objectiveStdDev": 0.0005857694042330921,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-3-419f2e44f9fc",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6376000000163913,
+      "objectiveMedian": 0.054207568994892284,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-3-419f2e44f9fc",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4049.2030044998974,
+      "objectiveMedian": 0.054241242077511694,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 0.002386251150663935,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-4-a9d7370643ff",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1527.080399000086,
+      "objectiveMedian": 0.040372549102455274,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.000500558800038746,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-4-a9d7370643ff",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.6096999999135733,
+      "objectiveMedian": 0.051479664767558914,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S5",
+      "instance": "S5-evaluation-4-a9d7370643ff",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4047.7053755000234,
+      "objectiveMedian": 0.059592261794455044,
+      "diversityMedian": 0.8571428571428571,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-0-ba2789f7221b",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1271.9511159998365,
+      "objectiveMedian": 0.039490956663728885,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.00026379657093595764,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-0-ba2789f7221b",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.33224999951198697,
+      "objectiveMedian": 0.046531370583853565,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-0-ba2789f7221b",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4021.8748199995607,
+      "objectiveMedian": 0.0635461481537304,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-1-c6138bdb4343",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1944.4467510003597,
+      "objectiveMedian": 0.04085340374738322,
+      "diversityMedian": 0.5857142857142856,
+      "objectiveStdDev": 0.0009554154417025399,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-1-c6138bdb4343",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3283500000834465,
+      "objectiveMedian": 0.05508011799449698,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 2.1172548202813882e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-1-c6138bdb4343",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4022.695948000066,
+      "objectiveMedian": 0.06292303596309066,
+      "diversityMedian": 0.8571428571428571,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-2-56f0997f686a",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1009.6066984999925,
+      "objectiveMedian": 0.038975132395005746,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0002872194979489029,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-2-56f0997f686a",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3499000002630055,
+      "objectiveMedian": 0.043290590856743194,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-2-56f0997f686a",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4023.035936499946,
+      "objectiveMedian": 0.059004057039735366,
+      "diversityMedian": 0.7714285714285715,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-3-cb60373b4c8f",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1279.9499595002271,
+      "objectiveMedian": 0.0395020334042048,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.00026163434879092676,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-3-cb60373b4c8f",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3255000002682209,
+      "objectiveMedian": 0.046483866571809786,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-3-cb60373b4c8f",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4024.0339445001446,
+      "objectiveMedian": 0.06122897438043759,
+      "diversityMedian": 0.8,
+      "objectiveStdDev": 0.0004773870136527574,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-4-ec00553a53f9",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1780.5615465003066,
+      "objectiveMedian": 0.03948540702071934,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0006114111320831363,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-4-ec00553a53f9",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.3690999997779727,
+      "objectiveMedian": 0.050029537133672725,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S6",
+      "instance": "S6-evaluation-4-ec00553a53f9",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4026.0878894999623,
+      "objectiveMedian": 0.06637539151512728,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-0-ca803dd9affd",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2740.100587000139,
+      "objectiveMedian": 0.039094856384030964,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.00044870795655375223,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-0-ca803dd9affd",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.780449999962002,
+      "objectiveMedian": 0.05279797266378905,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-0-ca803dd9affd",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.9666666666666667,
+      "timeMedian": 4038.525183000136,
+      "objectiveMedian": 0.06631614134440082,
+      "diversityMedian": 0.9142857142857143,
+      "objectiveStdDev": 1.4123431441001795e-17,
+      "statuses": {
+        "FEASIBLE": 29,
+        "TIMEOUT": 1
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-1-4b8eadf0636b",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2783.1298314998858,
+      "objectiveMedian": 0.03908372683435506,
+      "diversityMedian": 0.6,
+      "objectiveStdDev": 0.00041837104018863227,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-1-4b8eadf0636b",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.596649999730289,
+      "objectiveMedian": 0.0651829338986199,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-1-4b8eadf0636b",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4050.040669000242,
+      "objectiveMedian": 0.06851041986215406,
+      "diversityMedian": 0.8857142857142857,
+      "objectiveStdDev": 0.003186314558876566,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-2-8af555fdc542",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1072.041427500546,
+      "objectiveMedian": 0.03875365664460745,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0001573417504006197,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-2-8af555fdc542",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.47930000023916364,
+      "objectiveMedian": 0.04776059204845154,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-2-8af555fdc542",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4044.7395999999717,
+      "objectiveMedian": 0.06452086376890352,
+      "diversityMedian": 0.9142857142857143,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-3-9fd83bec28d3",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1737.5762970000505,
+      "objectiveMedian": 0.03950160815093444,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0004457949380050553,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-3-9fd83bec28d3",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.48610000032931566,
+      "objectiveMedian": 0.049185349139195166,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-3-9fd83bec28d3",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4037.7676810002886,
+      "objectiveMedian": 0.0581361701702589,
+      "diversityMedian": 0.8285714285714286,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-4-1c1991933d39",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2607.1320430003107,
+      "objectiveMedian": 0.03835132818333744,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0005068533591777786,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-4-1c1991933d39",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 0.509249999653548,
+      "objectiveMedian": 0.05387544935366752,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S7",
+      "instance": "S7-evaluation-4-1c1991933d39",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4041.7719195000827,
+      "objectiveMedian": 0.05755226155686508,
+      "diversityMedian": 0.8,
+      "objectiveStdDev": 0.00310849711600615,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-0-bb28d421bf8d",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.08614999987185001,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-0-bb28d421bf8d",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.27824999997392297,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "NO_FEASIBLE_PLAN": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-0-bb28d421bf8d",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.11500000022351742,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-1-b9111c356b68",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.07784999953582883,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-1-b9111c356b68",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.2710000001825392,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "NO_FEASIBLE_PLAN": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-1-b9111c356b68",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.1306999996304512,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-2-624e1ed6d3d4",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.07660000026226044,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-2-624e1ed6d3d4",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.24460000032559037,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "NO_FEASIBLE_PLAN": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-2-624e1ed6d3d4",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.11650000000372529,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-3-16cb02103815",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.07714999979361892,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-3-16cb02103815",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.2459999993443489,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "NO_FEASIBLE_PLAN": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-3-16cb02103815",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.10315000033006072,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-4-ab64e069e382",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.09499999973922968,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-4-ab64e069e382",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.22864999994635582,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "NO_FEASIBLE_PLAN": 30
+      }
+    },
+    {
+      "scenario": "S8",
+      "instance": "S8-evaluation-4-ab64e069e382",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 0.10525000002235174,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "INFEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-0-39b5cf2fedf1",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2904.691848500166,
+      "objectiveMedian": 0.04178839705265931,
+      "diversityMedian": 0.6857142857142857,
+      "objectiveStdDev": 0.0007463623281052527,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-0-39b5cf2fedf1",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1.2005999996326864,
+      "objectiveMedian": 0.06461647262260731,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-0-39b5cf2fedf1",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4117.523997999728,
+      "objectiveMedian": 0.05885952837391917,
+      "diversityMedian": 0.8571428571428571,
+      "objectiveStdDev": 2.1172548202813882e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-1-08dff2c64bb1",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 3438.753603000194,
+      "objectiveMedian": 0.04125549282575385,
+      "diversityMedian": 0.7428571428571429,
+      "objectiveStdDev": 0.0011144927110385632,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-1-08dff2c64bb1",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1.324299999512732,
+      "objectiveMedian": 0.07707300444849316,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-1-08dff2c64bb1",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.3,
+      "timeMedian": 4102.756149500143,
+      "objectiveMedian": 0.07522516557855763,
+      "diversityMedian": 0.9142857142857143,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 9,
+        "TIMEOUT": 21
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-2-c638f77c7bfd",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 3006.6263009998947,
+      "objectiveMedian": 0.042841850094206685,
+      "diversityMedian": 0.6857142857142857,
+      "objectiveStdDev": 0.0008299781114247978,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-2-c638f77c7bfd",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1.12914999993518,
+      "objectiveMedian": 0.07539710455119257,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-2-c638f77c7bfd",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4113.73283499945,
+      "objectiveMedian": 0.07126207728052081,
+      "diversityMedian": 0.7428571428571429,
+      "objectiveStdDev": 1.4115032135209254e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-3-df892fb68532",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 3293.865015500225,
+      "objectiveMedian": 0.04189165482280911,
+      "diversityMedian": 0.7714285714285715,
+      "objectiveStdDev": 0.001511698346298187,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-3-df892fb68532",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1.1303000003099442,
+      "objectiveMedian": 0.08102547545644424,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 2.823006427041851e-17,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-3-df892fb68532",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 0.0,
+      "timeMedian": 4100.826035500038,
+      "objectiveMedian": null,
+      "diversityMedian": null,
+      "objectiveStdDev": null,
+      "statuses": {
+        "TIMEOUT": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-4-f2dabbd8f22c",
+      "algorithm": "GENETIC",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 2811.812765000388,
+      "objectiveMedian": 0.040900666550804377,
+      "diversityMedian": 0.6714285714285715,
+      "objectiveStdDev": 0.0011299927664206462,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-4-f2dabbd8f22c",
+      "algorithm": "GREEDY",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 1.3619999992661178,
+      "objectiveMedian": 0.05960364434916786,
+      "diversityMedian": 0.5714285714285714,
+      "objectiveStdDev": 0.0,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    },
+    {
+      "scenario": "S9",
+      "instance": "S9-evaluation-4-f2dabbd8f22c",
+      "algorithm": "MILP",
+      "runs": 30,
+      "feasibleRate": 1.0,
+      "timeMedian": 4092.9264264996164,
+      "objectiveMedian": 0.05834723207685586,
+      "diversityMedian": 0.8,
+      "objectiveStdDev": 7.057516067604627e-18,
+      "statuses": {
+        "FEASIBLE": 30
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2517.919116000004,
+      "shapiroP": 0.16610595080105445,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.020837380216,
+      "shapiroP": 0.7360282264877078,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.2,
+      "shapiroP": 0.2692823288252191,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4018.783001500007,
+      "shapiroP": 0.13282085158737222,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.013382553194,
+      "shapiroP": 0.45586297929396385,
+      "p": 0.125,
+      "rankBiserial": 0.8666666666666667,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.2,
+      "shapiroP": 0.2692823288252191,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1500.391305499972,
+      "shapiroP": 0.175561779179296,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.007772317766,
+      "shapiroP": 0.2590395946673456,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S1",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1072.531356500462,
+      "shapiroP": 0.16206192960484067,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 2,
+      "n": 3,
+      "nonzeroPairs": 3,
+      "medianDifference": 0.017481177583,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 2,
+      "n": 3,
+      "nonzeroPairs": 3,
+      "medianDifference": 0.228571428571,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.666666666667,
+      "shapiroP": 0.34558387890687625,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4061.379394499585,
+      "shapiroP": 0.083968399447025,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 2,
+      "n": 3,
+      "nonzeroPairs": 3,
+      "medianDifference": 0.00804315498,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 2,
+      "n": 3,
+      "nonzeroPairs": 3,
+      "medianDifference": 0.257142857143,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S10",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.666666666667,
+      "shapiroP": 0.34558387890687625,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2988.848037999124,
+      "shapiroP": 0.16230459299188077,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.017337664587,
+      "shapiroP": 0.14129860753135154,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.057142857143,
+      "shapiroP": 0.7583121105994506,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S10",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1888.104282499873,
+      "shapiroP": 0.5889193659160759,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.019691141255,
+      "shapiroP": 0.9555255164879922,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.228571428571,
+      "shapiroP": 0.33173682139072,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4053.787305499892,
+      "shapiroP": 0.14464430839044795,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 4,
+      "medianDifference": 0.005263943117,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 4,
+      "medianDifference": 0.27142857142849997,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S2",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 1,
+      "medianDifference": 0.0,
+      "shapiroP": 0.00013097817585188158,
+      "p": 1.0,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2165.68302300002,
+      "shapiroP": 0.6131637979784637,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S2",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 4,
+      "medianDifference": -0.020115000341,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S2",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 3,
+      "medianDifference": 0.028571428571,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S2",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 1,
+      "medianDifference": 0.0,
+      "shapiroP": 0.00013097817585188158,
+      "p": 1.0,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2620.65508450009,
+      "shapiroP": 0.46237662075075214,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.020995026303,
+      "shapiroP": 0.2435148231384846,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.2,
+      "shapiroP": 0.42114965608339283,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4018.451736500021,
+      "shapiroP": 0.22130037412653053,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.0091461519,
+      "shapiroP": 0.5684510980064466,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.2,
+      "shapiroP": 0.42114965608339283,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1403.330290999729,
+      "shapiroP": 0.47010680138192895,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.012699550669,
+      "shapiroP": 0.4064330128003693,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S3",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2189.7115885003,
+      "shapiroP": 0.39072462560064625,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.029451635121,
+      "shapiroP": 0.3368270857968485,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.228571428571,
+      "shapiroP": 0.4531605879585823,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4054.501686500152,
+      "shapiroP": 0.6437769906070395,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.001825277794,
+      "shapiroP": 0.5905532613245885,
+      "p": 0.8125,
+      "rankBiserial": 0.2,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.257142857143,
+      "shapiroP": 0.7583121106147798,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1864.790097999852,
+      "shapiroP": 0.4196604065968592,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.027626357327,
+      "shapiroP": 0.7802285279614396,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.057142857143,
+      "shapiroP": 0.00647000075166551,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S4",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2233.899264500244,
+      "shapiroP": 0.2032897691269615,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.019219712692,
+      "shapiroP": 0.2219682739651231,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.228571428571,
+      "shapiroP": 0.3140395571144854,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4048.565404499881,
+      "shapiroP": 0.6218598878855752,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.008112597027,
+      "shapiroP": 0.5980848390938338,
+      "p": 0.1875,
+      "rankBiserial": 0.7333333333333333,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.257142857143,
+      "shapiroP": 0.1350225911363646,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1816.440940999892,
+      "shapiroP": 0.1962544536191927,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.015521412641,
+      "shapiroP": 0.31723860837672635,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 4,
+      "medianDifference": 0.028571428571,
+      "shapiroP": 0.31403955711096726,
+      "p": 0.125,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S5",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2744.083984999918,
+      "shapiroP": 0.47480709794692694,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.022069632216,
+      "shapiroP": 0.7539381374541241,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.257142857143,
+      "shapiroP": 0.07066879941536615,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4022.686036499683,
+      "shapiroP": 0.6098918092441648,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.015713466183,
+      "shapiroP": 0.03519921696227749,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.257142857143,
+      "shapiroP": 0.8139521273487489,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1279.624459499959,
+      "shapiroP": 0.4711676924087772,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.00704041392,
+      "shapiroP": 0.6835677273862542,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 2,
+      "medianDifference": 0.0,
+      "shapiroP": 0.045954318012430384,
+      "p": 0.5,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S6",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1434.639876499772,
+      "shapiroP": 0.13895657984753818,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.025767207124,
+      "shapiroP": 0.28985659874250674,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.285714285714,
+      "shapiroP": 0.9671739359680417,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 1,
+      "medianDifference": 0.0,
+      "shapiroP": 0.00013097817585188052,
+      "p": 1.0,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4041.262669500429,
+      "shapiroP": 0.5249245197584217,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.008950821031,
+      "shapiroP": 0.4504057017367345,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.314285714286,
+      "shapiroP": 0.2538464658880598,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 1,
+      "medianDifference": 0.0,
+      "shapiroP": 0.00013097817585188052,
+      "p": 1.0,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 2606.622793000657,
+      "shapiroP": 0.14713977243738258,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.01370311628,
+      "shapiroP": 0.23618001261041388,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 2,
+      "medianDifference": 0.0,
+      "shapiroP": 0.00647000075166552,
+      "p": 0.5,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S7",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.028850000352,
+      "shapiroP": 0.9717817368756515,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 5,
+      "n": 0,
+      "nonzeroPairs": 0,
+      "medianDifference": null,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 5,
+      "n": 0,
+      "nonzeroPairs": 0,
+      "medianDifference": null,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.140300000552,
+      "shapiroP": 0.6339029589337424,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 5,
+      "n": 0,
+      "nonzeroPairs": 0,
+      "medianDifference": null,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 5,
+      "n": 0,
+      "nonzeroPairs": 0,
+      "medianDifference": null,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S8",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S8",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.168849999551,
+      "shapiroP": 0.2992737938858252,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S8",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 5,
+      "n": 0,
+      "nonzeroPairs": 0,
+      "medianDifference": null,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S8",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 5,
+      "n": 0,
+      "nonzeroPairs": 0,
+      "medianDifference": null,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S8",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 1107.106533999555,
+      "shapiroP": 0.4449513167917528,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "objectiveMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 4,
+      "medianDifference": 0.022933396356000002,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "diversityMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 4,
+      "medianDifference": 0.15000000000000002,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GENETIC",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 2,
+      "medianDifference": 0.0,
+      "shapiroP": 0.03823579834436831,
+      "p": 0.5,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 4101.43184950063,
+      "shapiroP": 0.704728287583713,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 4,
+      "medianDifference": -0.0029914330705,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 1,
+      "n": 4,
+      "nonzeroPairs": 4,
+      "medianDifference": 0.25714285714249996,
+      "shapiroP": null,
+      "p": null,
+      "rankBiserial": null,
+      "reason": "fewer than five independent paired instances"
+    },
+    {
+      "scenario": "S9",
+      "left": "MILP",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 2,
+      "medianDifference": 0.0,
+      "shapiroP": 0.03823579834436831,
+      "p": 0.5,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "timeMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 3005.49715099996,
+      "shapiroP": 0.5635135155933675,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "objectiveMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": -0.032555254457,
+      "shapiroP": 0.5494591073875035,
+      "p": 0.0625,
+      "rankBiserial": -1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "diversityMedian",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 5,
+      "medianDifference": 0.114285714286,
+      "shapiroP": 0.21988086397814693,
+      "p": 0.0625,
+      "rankBiserial": 1.0,
+      "method": "exact sign permutation of signed ranks",
+      "pHolm": 1.0
+    },
+    {
+      "scenario": "S9",
+      "left": "GENETIC",
+      "right": "GREEDY",
+      "metric": "feasibleRate",
+      "excludedInstances": 0,
+      "n": 5,
+      "nonzeroPairs": 0,
+      "medianDifference": 0.0,
+      "shapiroP": null,
+      "p": 1.0,
+      "rankBiserial": 0.0,
+      "reason": "all paired differences are zero",
+      "pHolm": 1.0
+    }
+  ],
+  "limitations": [
+    "Paired tests use per-instance medians, never individual repeats as independent observations.",
+    "Quality is conditional on feasible results; missing pairs are excluded and counted. Read feasibility rates alongside quality.",
+    "Timing excludes watchdog observations; statuses include all attempts.",
+    "Two-sided tests; differences rounded to 12 decimals. Positive rank-biserial means left > right.",
+    "Holm correction across all computable comparisons within this one time-budget cohort.",
+    "Shapiro is diagnostic only, not a data-dependent switch of test. Wilcoxon assumes symmetric differences.",
+    "With five pairs a two-sided exact test has minimal p=0.0625 without ties: do not force significance.",
+    "S8 prechecks are shared by methods; their infeasibility status is not evidence of a MILP-only advantage."
+  ]
+}

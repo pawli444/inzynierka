@@ -1,7 +1,7 @@
 # Badanie porównawcze algorytmów układania jadłospisu
 
-Stan I-039: pomiary 4 s są zakończone i zarchiwizowane. Przebieg 10 s trwa.
-Interpretacja H1–H5 wymaga obu zestawów wyników.
+Stan I-039: pomiary, wykresy i testy dla limitu 4 s są gotowe. Przebieg 10 s
+trwa. Poniższa interpretacja H1–H5 obejmuje pierwszy limit.
 
 ## Cel i metody
 
@@ -71,6 +71,32 @@ W tym przebiegu zewnętrzny watchdog nie zadziałał. W S8 MILP i GA zgłosiły
 stwierdzoną niewykonalność. Greedy zgłosił brak znalezionego planu. Dla H4
 wspólna kontrola budżetu w MILP i GA ogranicza wniosek o samych solverach.
 [Kontrola MILP](../../services/recommendations-service/src/optimizers/milp.ts), [kontrola GA](../../services/recommendations-service/src/optimizers/genetic.ts), [Greedy](../../services/recommendations-service/src/optimizers/greedy.ts).
+
+### Hipotezy dla limitu 4 s
+
+- **H1, wartość funkcji celu.** W 42 instancjach z poprawnymi planami obu
+  metod mediana $Z$ była niższa dla GA. Trzy pozostałe wykonalne instancje nie
+  miały pary jakości. W tym limicie kierunek różnic jest przeciwny do H1.
+- **H2, czas w S9.** Mediana z median czasów instancji wyniosła 3007 ms
+  dla GA i 4103 ms dla MILP. GA znalazł 150/150 dopuszczalnych planów,
+  a MILP 99/150. Mediana sparowanych różnic MILP minus GA wyniosła 1107 ms
+  ($n=5$, $r=1$, $p=0{,}0625$, $p$ Holma $=1$).
+- **H3, różnorodność.** Mediany wskaźnika różnorodności i entropii były
+  wyższe dla MILP we wszystkich 42 dostępnych parach. Ten opisowy wynik
+  ma przeciwny kierunek do H3.
+- **H4, niewykonalność.** MILP i GA zwracały `INFEASIBLE` w S8 po
+  wspólnym dowodzie budżetowym. Greedy zwracał `NO_FEASIBLE_PLAN`.
+  Wynik porównuje zachowanie implementacji w tym scenariuszu.
+- **H5, zmienność GA.** W każdej z 45 wykonalnych instancji odchylenie
+  standardowe $Z$ między próbami GA było dodatnie. Mediana odchyleń to
+  0,000569, a zakres to 0,000131–0,001512. To opis rozrzutu wartości funkcji
+  celu. Ocena jego odczuwalności przez użytkownika wymaga osobnych danych.
+
+W S10 (±3% kalorii) MILP zwrócił 51/150 poprawnych planów przy 99
+przekroczeniach czasu. GA i Greedy osiągnęły po 150/150. Wszystkie 102
+wyliczalne testy miały $p$ Holma równe 1. Obserwowane kierunki opisują
+próbę, przy tej liczbie niezależnych instancji brak podstaw do wnioskowania
+o istotności różnic. [Raport z wykresami 320 dpi](data/i039/4s/report/report.md), [testy parowane](data/i039/4s/analysis/paired-tests.md), [surowe statystyki i Shapiro–Wilk](data/i039/4s/analysis/statistics.json).
 
 ## Ograniczenia
 

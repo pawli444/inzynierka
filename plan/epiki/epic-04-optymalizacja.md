@@ -325,6 +325,8 @@ tego, który algorytm go wygenerował.
 > 2026-11-23: ukończono i zarchiwizowano 4500 pomiarów przy 4 s bez `ERROR`.
 > Przebieg 10 s uruchomił się na tej samej wersji kodu. Metodyka i dane 4 s są
 > w [częściowym rozdziale I-039](../../docs/thesis/badanie-porownawcze.md).
+> Dla limitu 4 s wygenerowano też wykresy, testy parowane i interpretację H1–H5.
+> Odbiór I-039 nadal wymaga pełnych wyników i porównania z limitem 10 s.
 
 **Zadania:**
 - [ ] Finalne uruchomienie narzędzia z I-036 na evaluation po zamrożeniu I-038; 10 scenariuszy × min. 5 instancji × 3 metody × 30 powtórzeń

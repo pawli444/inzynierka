@@ -1,0 +1,151 @@
+{
+  "version": "benchmark-report-v1",
+  "createdAt": "2026-11-23T22:47:22.881Z",
+  "sources": [
+    {
+      "path": "/home/pawli/projects/inzynierka/benchmarks/analysis/study-i039-v2/results-4s.csv",
+      "sha256": "3604c5730b3138b64876ed02b5c27e22d0a2d2d10436d81886e32aae464c2368",
+      "rows": 4500
+    }
+  ],
+  "cohort": {
+    "split": "evaluation",
+    "purpose": "final",
+    "timeLimitMs": 4000,
+    "hardTimeoutMs": 5000,
+    "poolMode": "full",
+    "generatorVersion": "synthetic-v1",
+    "masterSeed": "nutriplan-benchmark-v1",
+    "warmups": 3,
+    "genetic": {
+      "populationSize": 300,
+      "maxGenerations": 500,
+      "crossoverRate": 0.7,
+      "mutationRate": 0.03,
+      "targetedMutationRate": 0.2,
+      "eliteCount": 3,
+      "tournamentSize": 3,
+      "stagnationGenerations": 60,
+      "penaltyWeight": 10,
+      "seed": "nutriplan-ga"
+    },
+    "rules": {
+      "days": 7,
+      "slots": [
+        "BREAKFAST",
+        "SECOND_BREAKFAST",
+        "LUNCH",
+        "SNACK",
+        "DINNER"
+      ],
+      "calorieTolerance": 0.08,
+      "minimumProteinFactor": 0.85,
+      "maximumFatFactor": 1.15,
+      "maximumMealRepeats": 2,
+      "weights": {
+        "calories": 0.45,
+        "cost": 0.1,
+        "macros": 0.45
+      }
+    },
+    "configurationId": "i038-4e1e081836dd",
+    "environment": {
+      "codeCommit": "e095c15783f6cfa47c02e71c82df9c98d02022f3",
+      "codeDirty": false,
+      "sourceHash": "da0ff132aeccbce780abfb6e83a1090f9d6ce9c5417456e69eec21ffa848d27b",
+      "nodeVersion": "v24.21.0",
+      "platform": "linux",
+      "architecture": "x64",
+      "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+      "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+      "logicalCpus": 12,
+      "totalMemoryBytes": 16616513536
+    }
+  },
+  "sessions": [
+    "abf95d1f-5d38-4866-8071-fb983380d5b0"
+  ],
+  "rows": 4500,
+  "reporterSources": [
+    {
+      "path": "scripts/benchmark-report.ts",
+      "sha256": "a097446b465ef3b1cfc6282c7501e4cd2698d46222a5d97a7cfa4c3adfaf5187"
+    },
+    {
+      "path": "scripts/render-benchmark-report.py",
+      "sha256": "16bce73c4c143a6ca1b87daec1de4f1ccfc7fdbf7290e9a67669671abdfbaec2"
+    },
+    {
+      "path": "services/recommendations-service/src/benchmark/report.ts",
+      "sha256": "4b3262b84e6204a778f7f8b410d50e9f422c331aad68ae6750ee3a5335034f55"
+    },
+    {
+      "path": "benchmarks/requirements-report.txt",
+      "sha256": "0c008fa401973b3947d0dcd208832189d9c3903cbc38fad524f507507c69065f"
+    }
+  ],
+  "warnings": [
+    "Statystyki opisują powtórzenia. Niezależne problemy to instancje; nie używać liczby uruchomień jako liczebności próby w testach parowanych.",
+    "Krzywe GA uśredniają najpierw próby instancji, potem instancje. Po zatrzymaniu próby nie uzupełniamy historii; liczebność przy generacji jest w report-data.json.",
+    "Skalowalność pokazuje osobne scenariusze. Ograniczenia/profil także się różnią; wykres nie izoluje wpływu samego rozmiaru menu. S8 (precheck) jest pominięty.",
+    "S8: część prób GA nie ma historii zbieżności (np. precheck lub watchdog)."
+  ],
+  "statistics": {
+    "quantiles": "type 7: linear interpolation at (n-1)*p",
+    "stdDev": "sample, denominator n-1; null for n<2",
+    "quality": "feasible results only; cost in PLN",
+    "timing": "worker-wall, all statuses, completed warmups only"
+  },
+  "state": "complete",
+  "renderer": {
+    "matplotlib": "3.11.2",
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "artifacts": [
+      {
+        "file": "01-runtime.png",
+        "width": 3483,
+        "height": 4820,
+        "dpi": [
+          319.9892,
+          319.9892
+        ]
+      },
+      {
+        "file": "02-objective.png",
+        "width": 3457,
+        "height": 4820,
+        "dpi": [
+          319.9892,
+          319.9892
+        ]
+      },
+      {
+        "file": "03-convergence.png",
+        "width": 3485,
+        "height": 4820,
+        "dpi": [
+          319.9892,
+          319.9892
+        ]
+      },
+      {
+        "file": "04-scalability.png",
+        "width": 4123,
+        "height": 1592,
+        "dpi": [
+          319.9892,
+          319.9892
+        ]
+      },
+      {
+        "file": "05-diversity.png",
+        "width": 3457,
+        "height": 4820,
+        "dpi": [
+          319.9892,
+          319.9892
+        ]
+      }
+    ]
+  }
+}
