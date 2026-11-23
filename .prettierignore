@@ -13,3 +13,6 @@ benchmarks/tuning/runs/
 security/zap/reports/
 testing/e2e-results/
 testing/load-results/
+
+# I-132: original provider exports and reproducible, serialized analysis data.
+docs/thesis/data/i132/

@@ -68,20 +68,28 @@ zweryfikowano, lecz nie instalowano go na komputerze autora.
 
 **Cel:** rozdział pracy z konkretnymi liczbami, nie ogólnikami.
 
+**Status (2026-11-23): ukończone — analiza modelowa, bez wdrożenia chmury.**
+Zapisano trzy rzeczywiste wyceny AWS Pricing Calculator z pełnymi wejściami,
+model Railway i lokalny, skrypt przeliczenia offline oraz diagram Mermaid/SVG.
+[Rozdział](../../docs/thesis/chmura-vs-lokalnie.md) i
+[weryfikacja](../../testing/cloud-I132.md) rozróżniają pomiary, wyceny i założenia;
+pojedynczy host nie spełnia wymagania HA B/C, a strefy Railway nie są potwierdzone.
+Opcjonalne I-131 pozostaje niewykonane.
+
 **Zadania:**
-- [ ] Projekt architektury AWS: ALB → ECS Fargate → RDS Multi-AZ → ElastiCache, Secrets Manager, CloudWatch
-- [ ] **Wyliczenie kosztów z AWS Pricing Calculator** dla 3 wariantów z podanym CPU/RAM, replikami, ruchem RPS, bazą, transferem i regionem; liczba kont nie wystarcza do wyceny
-- [ ] Porównanie z wyceną Railway i kosztem sprzętu/energii lokalnej; koszt rzeczywisty Railway tylko jeśli wykonano opcjonalne I-131
-- [ ] Analiza wg kryteriów z [../08-devops-i-chmura.md §8.5](../08-devops-i-chmura.md): skalowalność, dostępność, bezpieczeństwo, TCO, vendor lock-in
-- [ ] Analiza kosztu siedmiu procesów/usług i ich replik; rozróżnienie mikroserwisu, kontenera i płatnej jednostki platformy
-- [ ] Rekomendacja z uzasadnieniem
-- [ ] Rozdział `docs/thesis/chmura-vs-lokalnie.md`
+- [x] Projekt architektury AWS: ALB → ECS Fargate → RDS Multi-AZ → ElastiCache, Secrets Manager, CloudWatch
+- [x] **Wyliczenie kosztów z AWS Pricing Calculator** dla 3 wariantów z podanym CPU/RAM, replikami, ruchem RPS, bazą, transferem i regionem; liczba kont nie wystarcza do wyceny
+- [x] Porównanie z wyceną Railway i kosztem sprzętu/energii lokalnej; koszt rzeczywisty Railway tylko jeśli wykonano opcjonalne I-131
+- [x] Analiza wg kryteriów z [../08-devops-i-chmura.md §8.5](../08-devops-i-chmura.md): skalowalność, dostępność, bezpieczeństwo, TCO, vendor lock-in
+- [x] Analiza kosztu siedmiu procesów/usług i ich replik; rozróżnienie mikroserwisu, kontenera i płatnej jednostki platformy
+- [x] Rekomendacja z uzasadnieniem
+- [x] Rozdział `docs/thesis/chmura-vs-lokalnie.md`
 
 **Kryteria akceptacji:**
-- [ ] Każde stwierdzenie o kosztach poparte konkretną kwotą i źródłem
-- [ ] Osobne oznaczenie pomiarów lokalnych, rachunków rzeczywistych i wycen modelowych; data cen i założenia w raporcie
-- [ ] Tabela porównawcza min. 10 kryteriów × 3 warianty
-- [ ] Diagram architektury AWS gotowy do pracy
+- [x] Każde stwierdzenie o kosztach poparte konkretną kwotą i źródłem
+- [x] Osobne oznaczenie pomiarów lokalnych, rachunków rzeczywistych i wycen modelowych; data cen i założenia w raporcie
+- [x] Tabela porównawcza min. 10 kryteriów × 3 warianty
+- [x] Diagram architektury AWS gotowy do pracy
 
 ---
 

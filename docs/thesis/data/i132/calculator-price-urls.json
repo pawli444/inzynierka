@@ -1,0 +1,17 @@
+{
+  "observedDuring": "2026-11-23",
+  "note": "Public pricing endpoints observed in browser while configuring official estimates; filenames preserve instance specs omitted by standard JSON export. Not additional billable resources.",
+  "urls": [
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/cloudwatch/USD/current/cloudwatch.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/ec2/USD/current/natgateway.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/ecs/USD/current/fargate-calc.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/elasticache/USD/current/elasticache-calc/EU%20(Frankfurt)/OnDemand/Redis/cache.t4g.medium/Standard/2/3.09%20GiB/Up%20to%205%20Gigabit/index.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/elasticache/USD/current/elasticache-calc/EU%20(Frankfurt)/OnDemand/Redis/cache.t4g.micro/Standard/2/0.5%20GiB/Up%20to%205%20Gigabit/index.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/elasticache/USD/current/elasticache-calc/EU%20(Frankfurt)/OnDemand/Redis/cache.t4g.small/Standard/2/1.37%20GiB/Up%20to%205%20Gigabit/index.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/rds/USD/current/rds-postgresql-calc/EU%20(Frankfurt)/Multi-AZ/db.m6g.large/2/8%20GiB/OnDemand/index.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/rds/USD/current/rds-postgresql-calc/EU%20(Frankfurt)/Multi-AZ/db.t4g.medium/2/4%20GiB/OnDemand/index.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/rds/USD/current/rds-postgresql-calc/EU%20(Frankfurt)/Multi-AZ/db.t4g.small/2/2%20GiB/OnDemand/index.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/secretsmanager/USD/current/secretsmanager.json",
+    "https://calculator.aws/pricing/2.0/meteredUnitMaps/vpc/USD/current/vpc.json"
+  ]
+}

@@ -1,0 +1,209 @@
+{
+	"Name": "My Estimate",
+	"Total Cost": {
+		"monthly": "2441.67",
+		"upfront": "0.00",
+		"12 months": "29300.04"
+	},
+	"Metadata": {
+		"Currency": "USD",
+		"Locale": "en_US",
+		"Created On": "11/23/2026",
+		"Legal Disclaimer": "AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services.",
+		"Share Url": "https://calculator.aws/#/estimate?id=bda0cb02f5ceca8fbc545fd537d4c3e86bd070cc"
+	},
+	"Groups": {
+		"Services": [
+			{
+				"Service Name": "AWS Fargate",
+				"Description": "I-132 C Fargate role 1: 4 replicas per service",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "1160.59",
+					"upfront": "0.00",
+					"12 months": "13927.08"
+				},
+				"Properties": {
+					"Operating system": "Linux",
+					"CPU Architecture": "x86",
+					"Average duration": "730 hours",
+					"Number of tasks or pods": "28 per month",
+					"Amount of memory allocated": "2 GB",
+					"Amount of ephemeral storage allocated for Amazon ECS": "20 GB"
+				}
+			},
+			{
+				"Service Name": "AWS Fargate",
+				"Description": "I-132 C Fargate role 2: 4 replicas per service",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "331.59",
+					"upfront": "0.00",
+					"12 months": "3979.08"
+				},
+				"Properties": {
+					"Operating system": "Linux",
+					"CPU Architecture": "x86",
+					"Average duration": "730 hours",
+					"Number of tasks or pods": "4 per month",
+					"Amount of memory allocated": "4 GB",
+					"Amount of ephemeral storage allocated for Amazon ECS": "20 GB"
+				}
+			},
+			{
+				"Service Name": "AWS Fargate",
+				"Description": "I-132 C Fargate role 3: 4 replicas per service",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "41.45",
+					"upfront": "0.00",
+					"12 months": "497.40"
+				},
+				"Properties": {
+					"Operating system": "Linux",
+					"CPU Architecture": "x86",
+					"Average duration": "730 hours",
+					"Number of tasks or pods": "4 per month",
+					"Amount of ephemeral storage allocated for Amazon ECS": "20 GB"
+				}
+			},
+			{
+				"Service Name": "Amazon RDS for PostgreSQL",
+				"Description": "I-132 C RDS PostgreSQL Multi-AZ",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "358.87",
+					"upfront": "0.00",
+					"12 months": "4306.44"
+				},
+				"Properties": {
+					"Storage amount": "300 GB",
+					"Storage volume": "General Purpose SSD (gp3)",
+					"Nodes": "1",
+					"Instance Type": "db.m6g.large",
+					"Utilization (On-Demand only)": "100 %Utilized/Month",
+					"Deployment Option": "Multi-AZ",
+					"Pricing Model": "OnDemand"
+				}
+			},
+			{
+				"Service Name": "Amazon ElastiCache",
+				"Description": "I-132 C Redis OSS primary and replica",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "105.12",
+					"upfront": "0.00",
+					"12 months": "1261.44"
+				},
+				"Properties": {
+					"Engine": "Redis OSS",
+					"Instance type": "cache.r6gd.12xlarge",
+					"Cache Engine": "Redis",
+					"Nodes": "0",
+					"Utilization (On-Demand only)": "100 %Utilized/Month",
+					"Cache Node Type": "Memory optimized",
+					"Pricing strategy": "OnDemand"
+				}
+			},
+			{
+				"Service Name": "Application Load Balancer",
+				"Description": "I-132 C ALB; 50 avg RPS",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "29.74",
+					"upfront": "0.00",
+					"12 months": "356.88"
+				},
+				"Properties": {
+					"Number of Application Load Balancers": "1"
+				}
+			},
+			{
+				"Service Name": "AWS Secrets Manager",
+				"Description": "I-132 C Secrets Manager; unchanged 12 secrets and 100000 calls",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "5.30",
+					"upfront": "0.00",
+					"12 months": "63.60"
+				},
+				"Properties": {
+					"Number of secrets": "12",
+					"Average duration of each secret": "30 days",
+					"Number of API calls": "100000 per month"
+				}
+			},
+			{
+				"Service Name": "Amazon CloudWatch",
+				"Description": "I-132 C CloudWatch logs and 10 standard alarms",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "159.72",
+					"upfront": "0.00",
+					"12 months": "1916.58"
+				},
+				"Properties": {
+					"Number of mobile OTEL events and spans or spans per visit": "70",
+					"Mobile sampling rate": "1",
+					"Standard Logs: Data Ingested": "250 GB",
+					"Number of Standard Resolution Alarm Metrics": "10"
+				}
+			},
+			{
+				"Service Name": "Public IPv4 Address",
+				"Description": "I-132 C network: regional NAT in 2 AZs, 4 public IPv4, outbound and inter-AZ",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "14.60",
+					"upfront": "0.00",
+					"12 months": "175.20"
+				},
+				"Properties": {
+					"Number of In-use public IPv4 addresses": "4"
+				}
+			},
+			{
+				"Service Name": "Data Transfer",
+				"Description": "I-132 C network: regional NAT in 2 AZs, 4 public IPv4, outbound and inter-AZ",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "132.77",
+					"upfront": "0.00",
+					"12 months": "1593.24"
+				},
+				"Properties": {
+					"DT Inbound: Not selected": "0 GB per month",
+					"DT Outbound: Internet": "1253 GB per month",
+					"DT Intra-Region:": "1000 GB per month",
+					"Data transfer cost": "132.76999999999998"
+				}
+			},
+			{
+				"Service Name": "Network Address Translation (NAT) Gateway",
+				"Description": "I-132 C network: regional NAT in 2 AZs, 4 public IPv4, outbound and inter-AZ",
+				"Region": "Europe (Frankfurt)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "101.92",
+					"upfront": "0.00",
+					"12 months": "1223.04"
+				},
+				"Properties": {
+					"Number of Regional NAT Gateways": "1",
+					"Number of Availability Zones Regional NAT Gateways is active in": "2",
+					"Number of NAT Gateways": "0"
+				}
+			}
+		]
+	}
+}

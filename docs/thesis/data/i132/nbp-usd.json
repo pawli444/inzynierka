@@ -1,0 +1,13 @@
+{
+  "table": "A",
+  "currency": "dolar amerykański",
+  "code": "USD",
+  "rates": [
+    {
+      "no": "227/A/NBP/2026",
+      "effectiveDate": "2026-11-23",
+      "mid": 4.0601
+    }
+  ],
+  "sourceUrl": "https://api.nbp.pl/api/exchangerates/rates/a/usd/2026-11-23/?format=json"
+}

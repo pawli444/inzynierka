@@ -8,6 +8,8 @@
     "doc": "docs"
   },
   "scripts": {
+    "costs:check": "node --import tsx scripts/cloud-costs.ts",
+    "costs:write": "node --import tsx scripts/cloud-costs.ts --write",
     "performance:study": "node --import tsx scripts/performance-study.ts",
     "test:load": "node --import tsx scripts/load-test.ts",
     "typecheck:load": "tsc --project load-tests/tsconfig.json",

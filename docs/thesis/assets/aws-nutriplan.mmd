@@ -1,0 +1,32 @@
+flowchart TB
+  client[Przegladarka / Stripe webhook] -->|HTTPS| alb[Publiczny ALB + certyfikat ACM]
+  subgraph aws["AWS eu-central-1 (projekt)"]
+    subgraph public["Publiczne podsieci / 2 AZ"]
+      alb
+      nat[Regional NAT Gateway / 2 AZ / 2 IPv4]
+    end
+    subgraph private["Prywatne podsieci / 2 AZ"]
+      nginx["ECS Fargate: frontend nginx"]
+      gateway["ECS Fargate: api-gateway"]
+      services["ECS Fargate: users, menu, recommendations, orders, payments, notifications, delivery"]
+      dns["Cloud Map: prywatny DNS"]
+      pg["RDS PostgreSQL 16: primary + standby Multi-AZ / 7 baz logicznych"]
+      redis["ElastiCache Redis OSS 7: primary + replica / cluster mode disabled"]
+    end
+    secrets[Secrets Manager / IAM task roles]
+    logs[CloudWatch: logi 30 dni + alarmy]
+    ecr[ECR: obrazy wydan]
+  end
+  alb -->|pozostale sciezki HTTP| nginx
+  alb -->|/api i health HTTP| gateway
+  gateway --> services
+  services --> dns
+  services -->|TLS / ograniczone SG| pg
+  services -->|TLS / ograniczone SG| redis
+  services --> nat
+  nat --> external[Groq / ORS / Stripe / SendGrid]
+  secrets -.-> gateway
+  secrets -.-> services
+  services -.-> logs
+  gateway -.-> logs
+  ecr -.-> services

@@ -1,0 +1,485 @@
+{
+  "name": "My Estimate",
+  "services": {
+    "awsFargate-688cab87-0b70-4180-816a-9490e36f2f55": {
+      "calculationComponents": {
+        "operatingSystem": {
+          "value": "linux"
+        },
+        "selectArchitecture": {
+          "value": "x86"
+        },
+        "taskDuration": {
+          "value": "730",
+          "unit": "hr"
+        },
+        "vcpuPerTask": {
+          "value": "1"
+        },
+        "numberOfTasks": {
+          "value": "14",
+          "unit": "perMonth"
+        },
+        "memoryStandardFargateOnDemand": {
+          "value": "2",
+          "unit": "gb|NA"
+        },
+        "storageAmountECS": {
+          "value": "20",
+          "unit": "gb|NA"
+        }
+      },
+      "serviceCode": "awsFargate",
+      "region": "eu-central-1",
+      "estimateFor": "template",
+      "version": "0.0.66",
+      "description": "I-132 B Fargate role 1: 2 replicas per service",
+      "serviceCost": {
+        "monthly": 580.29
+      },
+      "serviceName": "AWS Fargate",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Operating system (Linux), CPU Architecture (x86), Average duration (730 hours), Number of tasks or pods (14 per month), Amount of memory allocated (2 GB), Amount of ephemeral storage allocated for Amazon ECS (20 GB)"
+    },
+    "awsFargate-27c136cb-9c9c-4e03-a269-8b7cd5cc34f0": {
+      "calculationComponents": {
+        "operatingSystem": {
+          "value": "linux"
+        },
+        "selectArchitecture": {
+          "value": "x86"
+        },
+        "taskDuration": {
+          "value": "730",
+          "unit": "hr"
+        },
+        "vcpuPerTask": {
+          "value": "2"
+        },
+        "numberOfTasks": {
+          "value": "2",
+          "unit": "perMonth"
+        },
+        "memoryStandardFargateOnDemand": {
+          "value": "4",
+          "unit": "gb|NA"
+        },
+        "storageAmountECS": {
+          "value": "20",
+          "unit": "gb|NA"
+        }
+      },
+      "serviceCode": "awsFargate",
+      "region": "eu-central-1",
+      "estimateFor": "template",
+      "version": "0.0.66",
+      "description": "I-132 B Fargate role 2: 2 replicas per service",
+      "serviceCost": {
+        "monthly": 165.8
+      },
+      "serviceName": "AWS Fargate",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Operating system (Linux), CPU Architecture (x86), Average duration (730 hours), Number of tasks or pods (2 per month), Amount of memory allocated (4 GB), Amount of ephemeral storage allocated for Amazon ECS (20 GB)"
+    },
+    "awsFargate-7e53d8ff-1db2-4795-b147-98f07248b4c7": {
+      "calculationComponents": {
+        "operatingSystem": {
+          "value": "linux"
+        },
+        "selectArchitecture": {
+          "value": "x86"
+        },
+        "taskDuration": {
+          "value": "730",
+          "unit": "hr"
+        },
+        "vcpuPerTask": {
+          "value": "0.25"
+        },
+        "numberOfTasks": {
+          "value": "2",
+          "unit": "perMonth"
+        },
+        "smallMemory": {
+          "value": "0.5"
+        },
+        "storageAmountECS": {
+          "value": "20",
+          "unit": "gb|NA"
+        }
+      },
+      "serviceCode": "awsFargate",
+      "region": "eu-central-1",
+      "estimateFor": "template",
+      "version": "0.0.66",
+      "description": "I-132 B Fargate role 3: 2 replicas per service",
+      "serviceCost": {
+        "monthly": 20.72
+      },
+      "serviceName": "AWS Fargate",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Operating system (Linux), CPU Architecture (x86), Average duration (730 hours), Number of tasks or pods (2 per month), Amount of ephemeral storage allocated for Amazon ECS (20 GB)"
+    },
+    "amazonRDSPostgreSQLDB-51729447-ae9a-4fc8-98f7-ef30124fd397": {
+      "calculationComponents": {
+        "createRDSProxy": {
+          "value": "0"
+        },
+        "storageAmount": {
+          "value": "100",
+          "unit": "gb|NA"
+        },
+        "storageVolume": {
+          "value": "General Purpose-GP3"
+        },
+        "DatabaseInsightsSelected": {
+          "value": "0"
+        },
+        "addRDSExtendedSupport": {
+          "value": "0"
+        },
+        "RDSExtendedSupportYear": {
+          "value": "year12"
+        },
+        "columnFormIPM": {
+          "value": [
+            {
+              "Number of Nodes": {
+                "value": "1"
+              },
+              "Instance Type": {
+                "value": "db.t4g.medium"
+              },
+              "undefined": {
+                "value": {
+                  "unit": "100",
+                  "selectedId": "%Utilized/Month"
+                }
+              },
+              "Deployment Option": {
+                "value": "Multi-AZ"
+              },
+              "TermType": {
+                "value": "OnDemand"
+              }
+            }
+          ]
+        }
+      },
+      "serviceCode": "amazonRDSPostgreSQLDB",
+      "region": "eu-central-1",
+      "estimateFor": "rdsForPostgreSQL",
+      "version": "0.0.111",
+      "description": "I-132 B RDS PostgreSQL Multi-AZ",
+      "serviceCost": {
+        "monthly": 136.17,
+        "upfront": 0
+      },
+      "serviceName": "Amazon RDS for PostgreSQL",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Storage amount (100 GB), Storage volume (General Purpose SSD (gp3)), Nodes (1), Instance Type (db.t4g.medium), Utilization (On-Demand only) (100 %Utilized/Month), Deployment Option (Multi-AZ), Pricing Model (OnDemand)"
+    },
+    "amazonElastiCache-1c1597a3-8436-4d34-ad20-302e2d245260": {
+      "calculationComponents": {
+        "EngineType": {
+          "value": "x4dSskWC2UA5R5dVtIkM0EjZJQKU02zll08quzox15U"
+        },
+        "columnFormIPM": {
+          "value": [
+            {
+              "Instance Type": {
+                "value": "cache.t4g.small"
+              },
+              "Cache Engine": {
+                "value": "Redis"
+              },
+              "Number of Nodes": {
+                "value": "2"
+              },
+              "undefined": {
+                "value": {
+                  "unit": "100",
+                  "selectedId": "%Utilized/Month"
+                }
+              },
+              "Instance Family": {
+                "value": "Standard"
+              },
+              "TermType": {
+                "value": "OnDemand"
+              }
+            }
+          ]
+        },
+        "columnFormIPM_dsp": {
+          "value": [
+            {
+              "TermType": {
+                "value": "OnDemand"
+              },
+              "Cache Engine": {
+                "value": "Memcached"
+              }
+            }
+          ]
+        },
+        "columnFormIPMDT": {
+          "value": [
+            {
+              "Number of Nodes": {
+                "value": "0"
+              },
+              "Instance Type": {
+                "value": "cache.r6gd.12xlarge"
+              },
+              "undefined": {
+                "value": {
+                  "unit": "100",
+                  "selectedId": "%Utilized/Month"
+                }
+              },
+              "Cache Engine": {
+                "value": "Redis"
+              },
+              "Instance Family": {
+                "value": "Memory optimized"
+              },
+              "TermType": {
+                "value": "OnDemand"
+              }
+            }
+          ]
+        }
+      },
+      "serviceCode": "amazonElastiCache",
+      "region": "eu-central-1",
+      "estimateFor": "amazonElastiCache",
+      "version": "0.0.88",
+      "description": "I-132 B Redis OSS primary and replica",
+      "serviceCost": {
+        "monthly": 52.56,
+        "upfront": 0
+      },
+      "serviceName": "Amazon ElastiCache",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Engine (Redis OSS), Instance type (cache.t4g.small), Cache Engine (Redis), Nodes (2), Utilization (On-Demand only) (100 %Utilized/Month), Cache Node Type (Standard), Pricing strategy (OnDemand), Cache Engine (Memcached), Pricing strategy (OnDemand), Nodes (0), Instance type (cache.r6gd.12xlarge), Utilization (On-Demand only) (100 %Utilized/Month), Cache Engine (Redis), Cache Node Type (Memory optimized), Pricing strategy (OnDemand)"
+    },
+    "elasticLoadBalancing-73f0fd80-72e9-439f-877a-42b7d2eaad9b": {
+      "version": "0.0.28",
+      "serviceCode": "elasticLoadBalancing",
+      "estimateFor": "elasticLoadBalancingGroups",
+      "region": "eu-central-1",
+      "description": "I-132 B ALB; 10 avg RPS",
+      "subServices": [
+        {
+          "calculationComponents": {
+            "numberOfApplicationLoadBalancers": {
+              "value": "1"
+            },
+            "sizeOfDataProcessedForEC2InstanceAndIPAddressTargets": {
+              "value": "0.34332275390625",
+              "unit": "gb|hour"
+            },
+            "averageNumberOfNewConnectionsPerALB": {
+              "value": "1",
+              "unit": "perSecond"
+            },
+            "averageConnectionDuration": {
+              "value": "60",
+              "unit": "sec"
+            },
+            "averageNumberOfRequestsPerALBPerSecond": {
+              "value": "10"
+            },
+            "averageNumberOfRuleEvaluationsPerRequest": {
+              "value": "2"
+            }
+          },
+          "serviceCode": "applicationLoadBalancer",
+          "region": "eu-central-1",
+          "estimateFor": "template_0",
+          "version": "0.0.28",
+          "description": "I-132 B ALB; 10 avg RPS",
+          "serviceCost": {
+            "monthly": 21.72
+          }
+        }
+      ],
+      "serviceCost": {
+        "monthly": 21.72
+      },
+      "serviceName": "Elastic Load Balancing",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Number of Application Load Balancers (1)"
+    },
+    "awsSecretsManager-a1ed62ca-4bc8-4cb3-85f1-df9196d1df70": {
+      "calculationComponents": {
+        "NumberOfSecrets": {
+          "value": "12"
+        },
+        "secretDuration": {
+          "value": "30",
+          "unit": "day"
+        },
+        "numberOfAPIs": {
+          "value": "100000",
+          "unit": "perMonth"
+        }
+      },
+      "serviceCode": "awsSecretsManager",
+      "region": "eu-central-1",
+      "estimateFor": "awssecretsmanager",
+      "version": "0.0.24",
+      "description": "I-132 B Secrets Manager",
+      "serviceCost": {
+        "monthly": 5.3
+      },
+      "serviceName": "AWS Secrets Manager",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Number of secrets (12), Average duration of each secret (30 days), Number of API calls (100000 per month)"
+    },
+    "amazonCloudWatch-12648893-5bbd-4a8f-ba64-8c651134e714": {
+      "calculationComponents": {
+        "logStorageOption": {
+          "value": "1"
+        },
+        "logParquetFormatConversionSelect": {
+          "value": "[ZERO_COST]"
+        },
+        "numberOfMobileEvents": {
+          "value": "70"
+        },
+        "percentageOfMobileRumEvents": {
+          "value": "100"
+        },
+        "sizeOfStandardLogsDataIngested": {
+          "value": "50",
+          "unit": "gb|NA"
+        },
+        "numberOfStandardAlarms": {
+          "value": "10"
+        }
+      },
+      "serviceCode": "amazonCloudWatch",
+      "region": "eu-central-1",
+      "estimateFor": "CloudWatch",
+      "version": "0.0.141",
+      "description": "I-132 B CloudWatch logs and 10 standard alarms",
+      "serviceCost": {
+        "monthly": 32.74
+      },
+      "serviceName": "Amazon CloudWatch",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Number of mobile OTEL events and spans or spans per visit (70), Mobile sampling rate (1), Standard Logs: Data Ingested (50 GB), Number of Standard Resolution Alarm Metrics (10)"
+    },
+    "amazonVirtualPrivateCloud-b9e90668-307b-4167-9655-e65583602c20": {
+      "version": "0.0.101",
+      "serviceCode": "amazonVirtualPrivateCloud",
+      "estimateFor": "virtualPrivateCloudSubServiceSelector",
+      "region": "eu-central-1",
+      "description": "I-132 B network: regional NAT in 2 AZs, 4 public IPv4, outbound and inter-AZ",
+      "subServices": [
+        {
+          "calculationComponents": {
+            "numberOfInusepublicipv4address": {
+              "value": "4"
+            }
+          },
+          "serviceCode": "publicIpv4Address",
+          "region": "eu-central-1",
+          "estimateFor": "ipv4publicaddress",
+          "version": "0.0.17",
+          "description": "I-132 B network: regional NAT in 2 AZs, 4 public IPv4, outbound and inter-AZ",
+          "serviceCost": {
+            "monthly": 14.6
+          }
+        },
+        {
+          "calculationComponents": {
+            "dataTransfer": {
+              "value": [
+                {
+                  "entryType": "INBOUND",
+                  "value": "",
+                  "unit": "gb_month",
+                  "fromRegion": ""
+                },
+                {
+                  "entryType": "OUTBOUND",
+                  "value": "251",
+                  "unit": "gb_month",
+                  "toRegion": "External"
+                },
+                {
+                  "entryType": "INTRA_REGION",
+                  "value": "200",
+                  "unit": "gb_month"
+                }
+              ]
+            }
+          },
+          "serviceCode": "dataTransferVpc",
+          "region": "eu-central-1",
+          "estimateFor": "dataTransfer",
+          "version": "0.0.9",
+          "description": "I-132 B network: regional NAT in 2 AZs, 4 public IPv4, outbound and inter-AZ",
+          "serviceCost": {
+            "monthly": 26.59
+          }
+        },
+        {
+          "calculationComponents": {
+            "regionalNatGatewayCount": {
+              "value": "1"
+            },
+            "regionalNatGatewayAzCount": {
+              "value": "2"
+            },
+            "numberOfGateways": {
+              "value": "0"
+            },
+            "dataProcessedPerNATGateway": {
+              "value": "0",
+              "unit": "gb|month"
+            },
+            "regionalNatGatewayDataProcessed": {
+              "value": "100",
+              "unit": "gb|month"
+            }
+          },
+          "serviceCode": "networkAddressTranslationNatGatewayVpc",
+          "region": "eu-central-1",
+          "estimateFor": "networkAddressTranslationGateway",
+          "version": "0.0.19",
+          "description": "I-132 B network: regional NAT in 2 AZs, 4 public IPv4, outbound and inter-AZ",
+          "serviceCost": {
+            "monthly": 81.12
+          }
+        }
+      ],
+      "serviceCost": {
+        "monthly": 122.31
+      },
+      "serviceName": "Amazon Virtual Private Cloud (VPC)",
+      "regionName": "Europe (Frankfurt)",
+      "configSummary": "Number of In-use public IPv4 addresses (4) DT Inbound: Not selected (0 GB per month), DT Outbound: Internet (251 GB per month), DT Intra-Region: (200 GB per month), Data transfer cost (26.59) Number of Regional NAT Gateways (1), Number of Availability Zones Regional NAT Gateways is active in (2), Number of NAT Gateways (0)"
+    }
+  },
+  "groups": {},
+  "groupSubtotal": {
+    "monthly": 1137.61,
+    "upfront": 0
+  },
+  "totalCost": {
+    "monthly": 1137.61,
+    "upfront": 0
+  },
+  "support": {},
+  "metaData": {
+    "locale": "en_US",
+    "currency": "USD",
+    "createdOn": "2026-11-23T14:17:22.342Z",
+    "source": "calculator-platform",
+    "estimateId": "8af23b2e591d1487a5e683bd750a4264872e83f8"
+  }
+}

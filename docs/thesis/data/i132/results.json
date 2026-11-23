@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-23",
+  "hours": 730,
+  "usdPln": 4.0601,
+  "kind": "model, not bills or cloud capacity measurements",
+  "hashes": {
+    "aws-a.json": "fdfc986d7ad470ab89f67a8da0b013f7a8c191186d5329d3c58319146ef8d615",
+    "aws-a-native.json": "bd6a2287958424209ffdf71d42dd7037584c67fd3dbf092a0ff0a130c5c0270d",
+    "aws-b.json": "cac94700b0f38d63afa5d452edfa71388e5c43f475539b08953444fdc95ec0c4",
+    "aws-b-native.json": "3bf5ab05f24d494a7c051e15aa9fe97ff7c24c512df58f8d178ac6f05c6f59bd",
+    "aws-c.json": "c874facfbd3d29923c61b65f8258844d5b8ad92f7d5eeaabb0d0f4b026f4a825",
+    "aws-c-native.json": "98b8357c30c8a41f97868c206a6542f4ad04d2a33334418404bc984320dda31c"
+  },
+  "results": [
+    {
+      "scenario": "A",
+      "avgRps": 1,
+      "peakRps": 5,
+      "appTasks": 9,
+      "fargateVcpu": 9.25,
+      "fargateMemoryGiB": 18.5,
+      "awsCalculatorUsd": 592.35,
+      "awsExtras": {
+        "cloudMap": 0.8,
+        "dns": 1,
+        "ecr": 0.2
+      },
+      "awsUsd": 594.35,
+      "awsPln": 2413.12,
+      "awsShareUrl": "https://calculator.aws/#/estimate?id=d76d28b2ec3a2643a21c503e2cb11d0ac9fd1f7e",
+      "railwayMeanCpu": 0.155,
+      "railwayMeanRamGb": 2.907,
+      "railwayVolumeGb": 21,
+      "railwayVolumeCount": 2,
+      "railwayContainers": 11,
+      "railwayServices": 11,
+      "railwayItems": {
+        "cpu": 3.14,
+        "ram": 29.49,
+        "volumes": 3.31,
+        "egress": 1.3
+      },
+      "railwayUsd": 37.24,
+      "railwayPln": 151.2,
+      "railwaySensitivityUsd": [
+        20.93,
+        53.56
+      ],
+      "localKwh": 21.9,
+      "localEnergyPln": 20.14,
+      "localDepreciationPln": 55.56,
+      "localModelPln": 75.7
+    },
+    {
+      "scenario": "B",
+      "avgRps": 10,
+      "peakRps": 50,
+      "appTasks": 18,
+      "fargateVcpu": 18.5,
+      "fargateMemoryGiB": 37,
+      "awsCalculatorUsd": 1137.61,
+      "awsExtras": {
+        "cloudMap": 1.6,
+        "dns": 1,
+        "ecr": 0.2
+      },
+      "awsUsd": 1140.41,
+      "awsPln": 4630.18,
+      "awsShareUrl": "https://calculator.aws/#/estimate?id=8af23b2e591d1487a5e683bd750a4264872e83f8",
+      "railwayMeanCpu": 1.36,
+      "railwayMeanRamGb": 14.768,
+      "railwayVolumeGb": 309,
+      "railwayVolumeCount": 9,
+      "railwayContainers": 31,
+      "railwayServices": 22,
+      "railwayItems": {
+        "cpu": 27.59,
+        "ram": 149.81,
+        "volumes": 48.72,
+        "egress": 12.55
+      },
+      "railwayUsd": 238.67,
+      "railwayPln": 969.02,
+      "railwaySensitivityUsd": [
+        149.97,
+        327.37
+      ],
+      "localKwh": 43.8,
+      "localEnergyPln": 40.29,
+      "localDepreciationPln": 111.11,
+      "localModelPln": 151.4
+    },
+    {
+      "scenario": "C",
+      "avgRps": 50,
+      "peakRps": 100,
+      "appTasks": 36,
+      "fargateVcpu": 37,
+      "fargateMemoryGiB": 74,
+      "awsCalculatorUsd": 2441.67,
+      "awsExtras": {
+        "cloudMap": 3.2,
+        "dns": 1,
+        "ecr": 0.2
+      },
+      "awsUsd": 2446.07,
+      "awsPln": 9931.29,
+      "awsShareUrl": "https://calculator.aws/#/estimate?id=bda0cb02f5ceca8fbc545fd537d4c3e86bd070cc",
+      "railwayMeanCpu": 5.26,
+      "railwayMeanRamGb": 34.152,
+      "railwayVolumeGb": 915,
+      "railwayVolumeCount": 9,
+      "railwayContainers": 49,
+      "railwayServices": 22,
+      "railwayItems": {
+        "cpu": 106.72,
+        "ram": 346.44,
+        "volumes": 144.28,
+        "egress": 62.65
+      },
+      "railwayUsd": 660.09,
+      "railwayPln": 2680.03,
+      "railwaySensitivityUsd": [
+        433.51,
+        886.67
+      ],
+      "localKwh": 87.6,
+      "localEnergyPln": 80.57,
+      "localDepreciationPln": 222.22,
+      "localModelPln": 302.79
+    }
+  ]
+}

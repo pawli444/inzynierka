@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-23",
+  "currency": "USD",
+  "sources": [
+    {
+      "id": "railway",
+      "url": "https://railway.com/pricing",
+      "retrievedAt": "2026-11-23T14:16:15.184514+00:00",
+      "sha256Response": "0d18d9cf823c17d5b95c780392ced4c6a6ae6863fbaafeae6787217d6b1915fe",
+      "bytes": 307829
+    },
+    {
+      "id": "energy",
+      "url": "https://bip.ure.gov.pl/download/3/20633/InformacjaPURE152026.pdf",
+      "retrievedAt": "2026-11-23T14:16:15.465848+00:00",
+      "sha256Response": "0ab62c083ab63c27f7d586a775d78845ac6df4a290845a41f7f99cad31596533",
+      "bytes": 710281
+    },
+    {
+      "id": "cloud-map",
+      "url": "https://aws.amazon.com/cloud-map/pricing/",
+      "retrievedAt": "2026-11-23T14:16:16.335932+00:00",
+      "sha256Response": "2717debded4352aa4df13be3c5296cf3632d150931f7a06925475a73c889d2f4",
+      "bytes": 332396
+    },
+    {
+      "id": "route53",
+      "url": "https://aws.amazon.com/route53/pricing/",
+      "retrievedAt": "2026-11-23T14:16:16.737158+00:00",
+      "sha256Response": "db099d30318cf22aefb7b7200d25ec4050b933f900d3a63bacbaa767acf3f99e",
+      "bytes": 444155
+    },
+    {
+      "id": "ecr",
+      "url": "https://aws.amazon.com/ecr/pricing/",
+      "retrievedAt": "2026-11-23T14:16:17.059489+00:00",
+      "sha256Response": "e52cd4399f3d11dbaba564f4506cdb7c27bfcb91ede40ecde77a5c92ccdaa3c2",
+      "bytes": 359161
+    }
+  ],
+  "railway": {
+    "ramGbSecond": 3.86e-06,
+    "cpuVcpuSecond": 7.72e-06,
+    "volumeGbSecond": 6e-08,
+    "egressGb": 0.05,
+    "proMinimumMonthly": 20,
+    "source": "railway"
+  },
+  "awsAdditional": {
+    "cloudMapResourceMonth": 0.1,
+    "route53HostedZoneMonth": 0.5,
+    "ecrGbMonth": 0.1,
+    "publicZoneCount": 1,
+    "privateZoneCount": 1,
+    "privateDnsQueryCost": 0,
+    "publicAliasAlbQueryCost": 0,
+    "cloudMapApiDiscoveryCalls": 0
+  },
+  "local": {
+    "energyNetPlnKwh": 0.9198,
+    "energyReferenceYear": 2025,
+    "energySource": "energy",
+    "assumption": "Not a user bill or 2026 tariff: historical household average incl. distribution and excise, excl. VAT. Hardware and watts are model assumptions, no capacity proof."
+  },
+  "railwayWorkload": {
+    "A": {
+      "appMeanCpuPerReplicaSet": 0.125,
+      "appMeanRamGbPerReplicaSet": 2.282,
+      "pgNodes": 1,
+      "pgMeanCpuPerNode": 0.02,
+      "pgMeanRamGbPerNode": 0.5,
+      "redisNodes": 1,
+      "redisMeanCpuPerNode": 0.01,
+      "redisMeanRamGbPerNode": 0.125,
+      "redisVolumeGbPerNode": 1,
+      "etcdNodes": 0,
+      "etcdMeanCpuPerNode": 0.01,
+      "etcdMeanRamGbPerNode": 0.128,
+      "proxyNodes": 0,
+      "proxyMeanCpuPerNode": 0.01,
+      "proxyMeanRamGbPerNode": 0.064
+    },
+    "B": {
+      "appMeanCpuPerReplicaSet": 0.42,
+      "appMeanRamGbPerReplicaSet": 3.314,
+      "pgNodes": 3,
+      "pgMeanCpuPerNode": 0.1,
+      "pgMeanRamGbPerNode": 2,
+      "redisNodes": 3,
+      "redisMeanCpuPerNode": 0.05,
+      "redisMeanRamGbPerNode": 0.5,
+      "redisVolumeGbPerNode": 2,
+      "etcdNodes": 3,
+      "etcdMeanCpuPerNode": 0.01,
+      "etcdMeanRamGbPerNode": 0.128,
+      "proxyNodes": 4,
+      "proxyMeanCpuPerNode": 0.01,
+      "proxyMeanRamGbPerNode": 0.064
+    },
+    "C": {
+      "appMeanCpuPerReplicaSet": 0.98,
+      "appMeanRamGbPerReplicaSet": 4.628,
+      "pgNodes": 3,
+      "pgMeanCpuPerNode": 0.3,
+      "pgMeanRamGbPerNode": 4,
+      "redisNodes": 3,
+      "redisMeanCpuPerNode": 0.1,
+      "redisMeanRamGbPerNode": 1,
+      "redisVolumeGbPerNode": 4,
+      "etcdNodes": 3,
+      "etcdMeanCpuPerNode": 0.02,
+      "etcdMeanRamGbPerNode": 0.128,
+      "proxyNodes": 4,
+      "proxyMeanCpuPerNode": 0.02,
+      "proxyMeanRamGbPerNode": 0.064
+    }
+  }
+}

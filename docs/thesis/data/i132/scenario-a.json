@@ -1,0 +1,41 @@
+{
+  "id": "A",
+  "hours": 730,
+  "regionAws": "eu-central-1",
+  "regionRailway": "europe-west4-drams3a",
+  "avgRps": 1,
+  "peakRps": 5,
+  "generationFraction": 0.01,
+  "replicasPerAppService": 1,
+  "requestBytes": 2048,
+  "responseBytes": 8192,
+  "rds": {
+    "class": "db.t4g.small",
+    "storageGiB": 20,
+    "logicalDatabases": 7,
+    "deployment": "Multi-AZ one standby"
+  },
+  "redis": {
+    "class": "cache.t4g.micro",
+    "nodes": 2,
+    "engine": "Redis OSS 7",
+    "clusterMode": "disabled"
+  },
+  "logsIngestGiB": 5,
+  "logRetentionDays": 30,
+  "standardAlarms": 10,
+  "natProcessedGiB": 10,
+  "publicIpv4Count": 4,
+  "secrets": 12,
+  "secretApiCalls": 100000,
+  "ecrGiB": 2,
+  "local": {
+    "watts": 30,
+    "assumedReplacementPln": 2000,
+    "amortizationMonths": 36
+  },
+  "internetEgressGiB": 26,
+  "interAzTransferGiB": 20,
+  "regionalNatGateways": 1,
+  "natAzCount": 2
+}

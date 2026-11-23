@@ -1,0 +1,28 @@
+{
+  "sourceUrl": "https://calculator.aws/pricing/2.0/meteredUnitMaps/ecs/USD/current/fargate-calc.json",
+  "retrievedAt": "2026-11-23T14:13:48.086387+00:00",
+  "sha256DecodedResponse": "5d7f97e2fc539da1a0c2a618f514bb05c6d4a1e0096fb0c60e62f7a729860300",
+  "manifest": {
+    "serviceId": "ecs",
+    "accessType": "publish",
+    "esIndex": "plc-ecs-usd-20261111234623",
+    "hawkFilePublicationDate": "2026-11-11T23:46:23Z",
+    "ETLIngestionTriggerDate": "2026-11-11T23:46:23Z",
+    "currencyCode": "USD",
+    "source": "fargate-calc",
+    "isMapped": "true"
+  },
+  "region": "EU (Frankfurt)",
+  "selectedRates": {
+    "perCPU per hour": {
+      "rateCode": "CVZB3RCF48N5AH4A.JRTCKXETXF.6YS6EN2CT7",
+      "price": "0.0465600000",
+      "RegionlessRateCode": "wGwRciunxTnOG8YUK-khS9OILkJUIpIejHQKr9hcI84"
+    },
+    "perGB per hour": {
+      "rateCode": "X7HM34A7GZK89N7Y.JRTCKXETXF.6YS6EN2CT7",
+      "price": "0.0051100000",
+      "RegionlessRateCode": "1RUXomxlRehJL4_qDYlAegpNhkpLx07JCZTziaBNdeA"
+    }
+  }
+}
