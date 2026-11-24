@@ -1,10 +1,12 @@
 import express from 'express';
 import request from 'supertest';
 import {
+  AppError,
   ConflictError,
   ForbiddenError,
   NotFoundError,
   RateLimitError,
+  ServiceUnavailableError,
   UnauthorizedError,
   ValidationError,
   createErrorHandler,
@@ -15,20 +17,26 @@ import { requestIdMiddleware } from '../src/middleware/request-id.ts';
 
 describe('shared API errors', () => {
   it.each([
+    [new AppError('Unexpected error'), 500, 'INTERNAL_ERROR'],
     [new ValidationError('Bad input'), 400, 'VALIDATION_ERROR'],
     [new UnauthorizedError(), 401, 'UNAUTHORIZED'],
     [new ForbiddenError(), 403, 'FORBIDDEN'],
     [new NotFoundError(), 404, 'NOT_FOUND'],
     [new ConflictError(), 409, 'CONFLICT'],
     [new RateLimitError(), 429, 'RATE_LIMITED'],
+    [new ServiceUnavailableError(), 503, 'SERVICE_UNAVAILABLE'],
   ])('maps %s to %i / %s', (error, statusCode, code) => {
     expect(error.statusCode).toBe(statusCode);
     expect(error.code).toBe(code);
   });
 
-  it('maps Prisma uniqueness and missing-row errors to public API errors', () => {
-    expect(normalizeError({ code: 'P2002' })).toBeInstanceOf(ConflictError);
-    expect(normalizeError({ code: 'P2025' })).toBeInstanceOf(NotFoundError);
+  it.each([
+    ['P2002', ConflictError],
+    ['23505', ConflictError],
+    ['P2025', NotFoundError],
+    ['02000', NotFoundError],
+  ])('maps database error %s to the public API', (code, errorType) => {
+    expect(normalizeError({ code })).toBeInstanceOf(errorType);
   });
 
   it('returns the common error envelope and correlation id', async () => {
@@ -58,6 +66,7 @@ describe('shared API errors', () => {
     const previousEnvironment = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
     const app = express();
+    const requestId = '4ddc331f-8da4-4c60-bca9-78102ac403a2';
     app.use(requestIdMiddleware);
     app.get('/fail', (_req, _res, next) => next(new Error('database password leaked')));
     app.use(createErrorHandler());
@@ -65,10 +74,14 @@ describe('shared API errors', () => {
     try {
       await request(app)
         .get('/fail')
+        .set('X-Correlation-Id', requestId)
         .expect(500)
-        .expect(({ body }) => {
-          expect(body.error.message).toBe('Internal server error');
-          expect(body.error.stack).toBeUndefined();
+        .expect({
+          error: {
+            code: 'INTERNAL_ERROR',
+            message: 'Internal server error',
+            correlationId: requestId,
+          },
         });
     } finally {
       if (previousEnvironment === undefined) delete process.env.NODE_ENV;

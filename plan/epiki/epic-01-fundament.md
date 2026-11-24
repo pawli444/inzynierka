@@ -108,12 +108,18 @@ brakującej zmiennej.
 - [x] Mapowanie błędów Prisma (`P2002` → 409, `P2025` → 404)
 - [x] Helper paginacji: `{ data, meta: { page, limit, total, totalPages } }`
 - [x] Dokument `docs/api-conventions.md`
-- [ ] Kontrakty DTO w TypeScript i OpenAPI aktualizowane wraz z każdym endpointem; routing zgodny z §2.8 planu architektury
+- [x] Kontrakty DTO w TypeScript i OpenAPI aktualizowane wraz z każdym endpointem; routing zgodny z §2.8 planu architektury
 
 **Kryteria akceptacji:**
-- [ ] Nieobsłużony wyjątek zwraca 500 bez stack trace w trybie produkcyjnym
-- [ ] Naruszenie unikalności w bazie zwraca 409 z kodem `CONFLICT`
-- [ ] Test jednostkowy dla każdego typu błędu
+- [x] Nieobsłużony wyjątek zwraca 500 bez stack trace w trybie produkcyjnym
+- [x] Naruszenie unikalności w bazie zwraca 409 z kodem `CONFLICT`
+- [x] Test jednostkowy dla każdego typu błędu
+
+Odbiór 24.11.2026. Walidator OpenAPI potwierdził 64/64 publicznych operacji
+i 2235 przykładów. Przeszło 14 testów gatewaya, 15 wspólnego kontraktu błędów
+oraz 11 integracyjnych testów kont na odrębnym PostgreSQL i Redis. Powtórzona
+rejestracja zwróciła `409 CONFLICT`, a odpowiedź produkcyjnego `500` zawierała
+wyłącznie publiczny kod, komunikat i identyfikator korelacji.
 
 ---
 

@@ -97,13 +97,11 @@ it('registers a CLIENT and an outbox envelope atomically without logging in', as
   });
 });
 it('rejects a duplicate normalized email', async () => {
-  expect(
-    (
-      await request(app)
-        .post('/api/v1/auth/register')
-        .send({ ...credentials, email: email.toUpperCase() })
-    ).status,
-  ).toBe(409);
+  const result = await request(app)
+    .post('/api/v1/auth/register')
+    .send({ ...credentials, email: email.toUpperCase() })
+    .expect(409);
+  expect(result.body.error.code).toBe('CONFLICT');
 });
 it('rejects short and over-72-byte passwords without leaking their values', async () => {
   for (const password of ['short', 'ą'.repeat(37)]) {
