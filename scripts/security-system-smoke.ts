@@ -497,6 +497,7 @@ networks:
   );
   const containerdStore = driverStatus.some((row) => row.includes('io.containerd.snapshotter.v1'));
   let strippedNodeHash: string | undefined;
+  let alpineLayers: string[] | undefined;
   const contextEndpoint = JSON.parse(run('docker', ['context', 'inspect']))[0].Endpoints.docker
     .Host;
   const dockerEndpoint = process.env.DOCKER_CONTEXT
@@ -567,15 +568,20 @@ networks:
         ' ',
       )[0];
       nodeExecutableSha256 = actualHash;
-      const alpineLayers: string[] = JSON.parse(
-        run('docker', [
-          'image',
-          'inspect',
-          'alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf',
-          '--format',
-          '{{json .RootFS.Layers}}',
-        ]),
-      );
+      if (!alpineLayers) {
+        const alpineImage =
+          'alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf';
+        if (
+          spawnSync('docker', ['image', 'inspect', alpineImage], { env, stdio: 'ignore' })
+            .status !== 0
+        ) {
+          run('docker', ['pull', alpineImage], undefined, 120000);
+          tagged.push(alpineImage);
+        }
+        alpineLayers = JSON.parse(
+          run('docker', ['image', 'inspect', alpineImage, '--format', '{{json .RootFS.Layers}}']),
+        ) as string[];
+      }
       if (
         actualHash !== strippedNodeHash ||
         !alpineLayers.every((layer, index) => layers[index] === layer)

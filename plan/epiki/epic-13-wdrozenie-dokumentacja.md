@@ -209,12 +209,18 @@ dostępnych pomiarów.
 
 **Etykiety:** `docs` `P1` · **Estymata:** 4 h · **Zależności:** I-135, I-136, I-089, I-102, I-103
 
+Stan częściowy. [Materiały demonstracyjne](../../docs/defense/README.md) zawierają
+scenariusz na 9 minut, slajdy, pytania i fragment zapasowy. Dwie próby techniczne
+dały 6/6 testów, a odrębny test potwierdził zmianę algorytmu bez restartu.
+Do odbioru pozostają dwie pełne próby z pomiarem i kompletne nagranie.
+[Raport](../../testing/reports/i137-rehearsal.json).
+
 **Zadania:**
-- [ ] Scenariusz demo (8–10 min): rejestracja → profil → generowanie planu → **przełączenie algorytmu na żywo** → czat AI → zamówienie → płatność → e-mail → trasa dostawy
-- [ ] Przygotowane konta i dane demonstracyjne (bez „pustego” systemu)
+- [x] Scenariusz demo (8–10 min): rejestracja → profil → generowanie planu → **przełączenie algorytmu na żywo** → czat AI → zamówienie → płatność → e-mail → trasa dostawy
+- [x] Przygotowane konta i dane demonstracyjne (bez „pustego” systemu)
 - [ ] **Plan awaryjny: nagranie wideo całego demo** (na wypadek awarii sieci lub środowiska)
-- [ ] Slajdy: problem, architektura, badanie algorytmów, wyniki, wnioski
-- [ ] Lista przewidywanych pytań komisji z przygotowanymi odpowiedziami:
+- [x] Slajdy: problem, architektura, badanie algorytmów, wyniki, wnioski
+- [x] Lista przewidywanych pytań komisji z przygotowanymi odpowiedziami:
   - dlaczego mikroserwisy, a nie monolit?
   - dlaczego ten solver / te parametry GA?
   - jak zapewniono bezpieczeństwo danych zdrowotnych?
@@ -225,5 +231,5 @@ dostępnych pomiarów.
 **Kryteria akceptacji:**
 - [ ] Demo mieści się w limicie czasu (przetestowane co najmniej dwukrotnie)
 - [ ] Nagranie zapasowe gotowe i sprawdzone
-- [ ] Przełączenie algorytmu działa na żywo bez restartu środowiska
-- [ ] Slajdy spójne z treścią pracy
+- [x] Przełączenie algorytmu działa na żywo bez restartu środowiska
+- [x] Slajdy spójne z treścią pracy

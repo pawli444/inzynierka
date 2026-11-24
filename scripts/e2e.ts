@@ -5,9 +5,12 @@ import { resolve } from 'node:path';
 import { sessionImages, verifyApplicationSources } from './e2e/images.ts';
 
 const args = process.argv.slice(2);
-if (args.some((arg) => !['--stability', '--build'].includes(arg)))
-  throw new Error('Usage: npm run test:e2e -- [--stability] [--build]');
-const rounds = args.includes('--stability') ? 10 : 1;
+if (
+  args.some((arg) => !['--stability', '--rehearsal', '--build'].includes(arg)) ||
+  (args.includes('--stability') && args.includes('--rehearsal'))
+)
+  throw new Error('Usage: npm run test:e2e -- [--stability|--rehearsal] [--build]');
+const rounds = args.includes('--stability') ? 10 : args.includes('--rehearsal') ? 2 : 1;
 const build = args.includes('--build');
 const release = '2026.11.17-e2e-' + randomUUID().slice(0, 8);
 const directory = resolve('testing/e2e-results', new Date().toISOString().replaceAll(':', '-'));

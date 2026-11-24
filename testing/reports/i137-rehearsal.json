@@ -1,0 +1,150 @@
+{
+  "task": "I-137",
+  "status": "partial",
+  "date": "2026-11-24T18:14:15.945Z",
+  "sourceCommit": "70be861fa4d6bfc8619a93b69ce34d6b11246aa8",
+  "command": "npm run test:e2e -- --rehearsal --build",
+  "scope": "Technical Chromium rehearsals on fresh isolated Docker stacks, with a local Stripe simulation and real application endpoints, workers and persistence.",
+  "excluded": [
+    "Full timed presentation",
+    "Live Groq chat",
+    "Mailpit inbox",
+    "Delivery route planning in this browser series"
+  ],
+  "firstAttempt": {
+    "status": "failed before browser scenarios",
+    "cause": "Pinned Alpine image was not present locally for runtime image verification",
+    "corrected": true
+  },
+  "testsPassed": 6,
+  "retries": 0,
+  "cleanupComplete": true,
+  "rounds": [
+    {
+      "round": 1,
+      "cleanupComplete": true,
+      "durationMs": 259616,
+      "browserDurationMs": 23787.979,
+      "paymentsCompleted": 1,
+      "cases": [
+        {
+          "title": "Klient: rejestracja → profil → generowanie → zapisany plan",
+          "durationMs": 7118,
+          "video": {
+            "codec_name": "vp9",
+            "width": 1440,
+            "height": 900,
+            "durationSeconds": 7.8,
+            "bytes": 1242279,
+            "sha256": "4b6daac5f947d82f4fe20cb8b2a6cec986b8e8c41a7c51302d5347d30060bef9"
+          }
+        },
+        {
+          "title": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+          "durationMs": 12219,
+          "video": {
+            "codec_name": "vp9",
+            "width": 1440,
+            "height": 900,
+            "durationSeconds": 12.88,
+            "bytes": 1920718,
+            "sha256": "176e90cb1a4fdf8d4d2ecbc98075002cac82a351eaa63688c7e8231b57549f81"
+          }
+        },
+        {
+          "title": "Administrator: logowanie → dodanie posiłku → menu klienta",
+          "durationMs": 3637,
+          "video": {
+            "codec_name": "vp9",
+            "width": 1440,
+            "height": 900,
+            "durationSeconds": 4.4,
+            "bytes": 719506,
+            "sha256": "585eee05fc66f3e6777e948733cfade582c782007a9ec6b6f03562bffb85b415"
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "cleanupComplete": true,
+      "durationMs": 88312,
+      "browserDurationMs": 23901.409,
+      "paymentsCompleted": 1,
+      "cases": [
+        {
+          "title": "Klient: rejestracja → profil → generowanie → zapisany plan",
+          "durationMs": 6623,
+          "video": {
+            "codec_name": "vp9",
+            "width": 1440,
+            "height": 900,
+            "durationSeconds": 7.2,
+            "bytes": 1147264,
+            "sha256": "d726da771489865ccb505ad86540cee9836c3b7f660eed9667b9a49e4cf03379"
+          }
+        },
+        {
+          "title": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+          "durationMs": 13499,
+          "video": {
+            "codec_name": "vp9",
+            "width": 1440,
+            "height": 900,
+            "durationSeconds": 14.12,
+            "bytes": 1866270,
+            "sha256": "082301f47b902faa3aeda271bec9dc0f5eb44b62fc297e1d64f62a42e263efa9"
+          }
+        },
+        {
+          "title": "Administrator: logowanie → dodanie posiłku → menu klienta",
+          "durationMs": 3229,
+          "video": {
+            "codec_name": "vp9",
+            "width": 1440,
+            "height": 900,
+            "durationSeconds": 4,
+            "bytes": 709176,
+            "sha256": "abcc7cc29e2548e98106855b090c01bd48244b48978c5e68b4d31a9f80766f59"
+          }
+        }
+      ]
+    }
+  ],
+  "algorithmSwitch": {
+    "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+    "testsPassed": 23,
+    "default": "GENETIC",
+    "adminOverride": "MILP",
+    "sameProcess": true
+  },
+  "demoData": {
+    "command": "node --import tsx scripts/verify-dev-setup.ts",
+    "startedAt": "2026-11-24T18:11:14.463Z",
+    "durationMs": 27001,
+    "checks": [
+      "All seven databases migrated, five Prisma clients generated",
+      "Menu and three demo accounts seeded through the documented helper",
+      "Repeated seed preserves users, credentials, roles and creation times",
+      "Credentials remain private (0600) and absent from captured seed output",
+      "Production mode and external demo database rejected before connection",
+      "Missing environment mode rejected before connection",
+      "Existing account collision rejected without replacing users"
+    ],
+    "passed": true,
+    "cleanupComplete": true
+  },
+  "backupExcerpt": {
+    "file": "docs/defense/fragment-demo.mp4",
+    "sourceRound": 1,
+    "sourceCase": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+    "playbackSpeed": 0.5,
+    "decodedWithoutErrors": true,
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 800,
+    "durationSeconds": 28.76,
+    "bytes": 515877,
+    "sha256": "5ed028a0c6a003319a9572fff9278e0e029a442feaff50d86c8f07011bd725da"
+  }
+}
