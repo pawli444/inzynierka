@@ -127,13 +127,16 @@ Raport zawiera czasy, statusy, różnice Z i surowe dane. [Pomiar](../../benchma
 - [x] Na instancji o znanym optimum solver zwraca dokładnie to optimum (test jednostkowy)
 - [x] Scenariusz S8 (celowo niedopuszczalny) → status `INFEASIBLE` + komunikat wskazujący, które ograniczenie nie może być spełnione
 - [x] Przekroczenie limitu czasu nie zawiesza requestu — zwraca najlepsze rozwiązanie lub fallback
-- [ ] Solver działający 10 s **nie blokuje** innych żądań do serwisu (test równoległy)
+- [x] Solver działający 10 s **nie blokuje** innych żądań do serwisu (test równoległy)
 - [x] Przerwanie limitem z poprawnym incumbentem zwraca FEASIBLE; brak kandydata nie jest zamieniany w fikcyjny plan
-- [ ] Na bazowych wykonalnych instancjach S1–S7 znajduje poprawny plan; każdy zwrócony plan przechodzi `evaluatePlan`, timeout jest odrębnym wynikiem pomiaru
+- [x] Na bazowych wykonalnych instancjach S1–S7 znajduje poprawny plan; każdy zwrócony plan przechodzi `evaluatePlan`, timeout jest odrębnym wynikiem pomiaru
 
-> Implementacja I-033 jest gotowa i przetestowana jednostkowo. Dwa niezaznaczone testy
-> przekrojowe (pełny timeout/fallback oraz S1–S7) zostaną wykonane na instancjach harnessu
-> I-036 po podłączeniu kaskady I-035; nie są zastępowane krótkim testem syntetycznym.
+Odbiór 24.11.2026. MILP wyznaczył poprawny plan dla pierwszej instancji
+ewaluacyjnej każdego scenariusza S1–S7. Powtórna ewaluacja dała zero naruszeń.
+Podczas natywnego solve S10 trwającego 10,042 s serwis odpowiedział HTTP 200
+na 40 żądań `/health`. Najdłuższa odpowiedź trwała 44,6 ms. Statusy i czasy
+są w [raporcie](../../testing/reports/i033-milp-validation.json), a próbę można
+odtworzyć przez [skrypt](../../scripts/verify-milp-isolation.ts).
 
 ---
 

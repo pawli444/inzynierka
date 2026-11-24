@@ -1,0 +1,79 @@
+{
+  "task": "I-033",
+  "date": "2026-11-24T22:12:42.431Z",
+  "nodeVersion": "v24.21.0",
+  "timeLimitMs": 10000,
+  "hardTimeoutMs": 12000,
+  "benchmarkSeed": "nutriplan-benchmark-v1",
+  "baseline": [
+    {
+      "scenarioId": "S1",
+      "instanceId": "S1-evaluation-0-41a4d41cafc0",
+      "status": "FEASIBLE",
+      "wallMs": 10092.233309000001,
+      "nativeSolverMs": 10027,
+      "objectiveValue": 0.0552235636095258
+    },
+    {
+      "scenarioId": "S2",
+      "instanceId": "S2-evaluation-0-87bd2cf2eef7",
+      "status": "FEASIBLE",
+      "wallMs": 10150.872327000001,
+      "nativeSolverMs": 10049,
+      "objectiveValue": 0.05676974330324376
+    },
+    {
+      "scenarioId": "S3",
+      "instanceId": "S3-evaluation-0-38fed89c4637",
+      "status": "FEASIBLE",
+      "wallMs": 10094.807955999997,
+      "nativeSolverMs": 10033,
+      "objectiveValue": 0.05843412477061318
+    },
+    {
+      "scenarioId": "S4",
+      "instanceId": "S4-evaluation-0-821351e6ab21",
+      "status": "FEASIBLE",
+      "wallMs": 10164.794025,
+      "nativeSolverMs": 10060,
+      "objectiveValue": 0.09261312321061108
+    },
+    {
+      "scenarioId": "S5",
+      "instanceId": "S5-evaluation-0-7df30d8101f1",
+      "status": "FEASIBLE",
+      "wallMs": 10120.687714,
+      "nativeSolverMs": 10039,
+      "objectiveValue": 0.056203449959964714
+    },
+    {
+      "scenarioId": "S6",
+      "instanceId": "S6-evaluation-0-ba2789f7221b",
+      "status": "FEASIBLE",
+      "wallMs": 10095.796262000003,
+      "nativeSolverMs": 10035,
+      "objectiveValue": 0.05790165349334987
+    },
+    {
+      "scenarioId": "S7",
+      "instanceId": "S7-evaluation-0-ca803dd9affd",
+      "status": "FEASIBLE",
+      "wallMs": 10115.426416000002,
+      "nativeSolverMs": 10038,
+      "objectiveValue": 0.06631614134440082
+    }
+  ],
+  "isolation": {
+    "scenarioId": "S10",
+    "instanceId": "S10-evaluation-0-2e85f8af500e",
+    "status": "FEASIBLE",
+    "wallMs": 10142.887849000006,
+    "nativeSolverMs": 10042,
+    "objectiveValue": 0.05289713827339326,
+    "requestPath": "/health",
+    "completedDuringSolve": 40,
+    "firstCompletedAtMs": 73.94987799999944,
+    "lastCompletedAtMs": 9905.104319000005,
+    "maxDurationMs": 44.56875099999888
+  }
+}
