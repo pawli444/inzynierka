@@ -93,13 +93,14 @@ tego, który algorytm go wygenerował.
 **Kryteria akceptacji:**
 - [x] **Zero fałszywych negatywów przy alergenach** — test właściwościowy na 500 losowych kombinacji
 - [x] Użytkownik wegański dostaje wyłącznie posiłki z tagiem `VEGAN`
-- [ ] Pomiar wpływu top-N na czas, jakość i wykonalność; przy równych kategoriach 300 → 5×40 = 200 kandydatów
+- [x] Pomiar wpływu top-N na czas, jakość i wykonalność; przy równych kategoriach 300 → 5×40 = 200 kandydatów
 - [x] Pula 4 posiłków na kategorię nie jest automatycznie odrzucana za rzekomy zakaz powtórzeń
 - [x] Powtórzenie tych samych danych/konfiguracji/seeda zwraca te same unikalne ID; pule obejmują też wysokokaloryczne posiłki
 - [x] Za mała pula → 422 z komunikatem, nie 500
 
-> Mechanizm 300 → 200 ma test jednostkowy. Pomiar wpływu na czas i jakość należy do
-> harnessu badawczego I-036, więc nie jest jeszcze oznaczony jako wykonany.
+Odbiór 24.11.2026. Harness I-036 wykonał 72 sparowane próby dla puli 300 i 200.
+W limicie 2 s MILP uzyskał 16/24 planów na pełnej puli i 24/24 po przycięciu.
+Raport zawiera czasy, statusy, różnice Z i surowe dane. [Pomiar](../../benchmarks/i032-top-n/README.md).
 
 ---
 

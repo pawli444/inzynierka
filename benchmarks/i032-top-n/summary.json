@@ -1,0 +1,311 @@
+{
+  "task": "I-032",
+  "purpose": "exploratory paired comparison of candidate pool sizes",
+  "environment": {
+    "codeCommit": "2b5b5001fbb5ab5d66254e93f1b2f080bf659398",
+    "sourceHash": "bd7010ad644c77d455e199434c93cc4e78cdcca7216beeb1c49fea4df59fffb0",
+    "nodeVersion": "v24.21.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logicalCpus": 12,
+    "totalMemoryBytes": 16616525824
+  },
+  "runOrder": ["S2:full", "S2:top-n", "S5:top-n", "S5:full", "S10:full", "S10:top-n"],
+  "independentInstances": 6,
+  "pairedRuns": 72,
+  "records": 144,
+  "poolSizes": {
+    "full": 300,
+    "top-n": 200
+  },
+  "nativeTimeLimitMs": 2000,
+  "perMethod": {
+    "MILP": {
+      "pairCount": 24,
+      "medianSolveMs": {
+        "full": 2039.391,
+        "top-n": 2020.99
+      },
+      "feasibleCount": {
+        "full": 16,
+        "top-n": 24
+      },
+      "statusCount": {
+        "full": {
+          "FEASIBLE": 16,
+          "TIMEOUT": 8
+        },
+        "top-n": {
+          "FEASIBLE": 24
+        }
+      },
+      "feasibleOnlyFull": 0,
+      "feasibleOnlyTopN": 8,
+      "bothFeasible": 16,
+      "medianObjectiveDeltaTopNMinusFull": -0.00373385
+    },
+    "GENETIC": {
+      "pairCount": 24,
+      "medianSolveMs": {
+        "full": 1582.439,
+        "top-n": 1620.949
+      },
+      "feasibleCount": {
+        "full": 24,
+        "top-n": 24
+      },
+      "statusCount": {
+        "full": {
+          "FEASIBLE": 24
+        },
+        "top-n": {
+          "FEASIBLE": 24
+        }
+      },
+      "feasibleOnlyFull": 0,
+      "feasibleOnlyTopN": 0,
+      "bothFeasible": 24,
+      "medianObjectiveDeltaTopNMinusFull": 0.00405667
+    },
+    "GREEDY": {
+      "pairCount": 24,
+      "medianSolveMs": {
+        "full": 0.496,
+        "top-n": 0.357
+      },
+      "feasibleCount": {
+        "full": 24,
+        "top-n": 24
+      },
+      "statusCount": {
+        "full": {
+          "FEASIBLE": 24
+        },
+        "top-n": {
+          "FEASIBLE": 24
+        }
+      },
+      "feasibleOnlyFull": 0,
+      "feasibleOnlyTopN": 0,
+      "bothFeasible": 24,
+      "medianObjectiveDeltaTopNMinusFull": 0.01167627
+    }
+  },
+  "perScenario": {
+    "S2": {
+      "MILP": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 2044.856,
+          "top-n": 2020.582
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": -0.00373385
+      },
+      "GENETIC": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 1502.308,
+          "top-n": 1378.708
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": 0.00678045
+      },
+      "GREEDY": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 0.5,
+          "top-n": 0.364
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": 0.02055074
+      }
+    },
+    "S5": {
+      "MILP": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 2043.318,
+          "top-n": 2021.289
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": -0.00504018
+      },
+      "GENETIC": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 1704.306,
+          "top-n": 1638.252
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": 0.00349682
+      },
+      "GREEDY": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 0.484,
+          "top-n": 0.37
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": 0.01475757
+      }
+    },
+    "S10": {
+      "MILP": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 2032.928,
+          "top-n": 2021.362
+        },
+        "feasibleCount": {
+          "full": 0,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "TIMEOUT": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 8,
+        "bothFeasible": 0,
+        "medianObjectiveDeltaTopNMinusFull": null
+      },
+      "GENETIC": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 1583.548,
+          "top-n": 1776.634
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": 0.00324592
+      },
+      "GREEDY": {
+        "pairCount": 8,
+        "medianSolveMs": {
+          "full": 0.488,
+          "top-n": 0.331
+        },
+        "feasibleCount": {
+          "full": 8,
+          "top-n": 8
+        },
+        "statusCount": {
+          "full": {
+            "FEASIBLE": 8
+          },
+          "top-n": {
+            "FEASIBLE": 8
+          }
+        },
+        "feasibleOnlyFull": 0,
+        "feasibleOnlyTopN": 0,
+        "bothFeasible": 8,
+        "medianObjectiveDeltaTopNMinusFull": 0.01001852
+      }
+    }
+  }
+}
