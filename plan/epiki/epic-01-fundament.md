@@ -184,8 +184,8 @@ pole `password`.
 
 Odbiór 24.11.2026. Przeszły 42 testy gatewaya i walidacja 64/64 tras OpenAPI.
 Test proxy potwierdził przypisanie limitów 5, 12 i 20 s, a zawieszony odczyt
-zwrócił 503, gdy gateway nadal odpowiadał na inne żądania. Odpowiedź 401 nie
-dotarła do serwisu, 429 zawierała `Retry-After`, a lokalny `curl` dostał 404
+zwrócił 503, gdy gateway nadal odpowiadał na inne żądania. Gateway odrzucił
+żądanie bez JWT przed proxy. Odpowiedź 429 zawierała `Retry-After`, a lokalny `curl` dostał 404
 dla ścieżki wewnętrznej. Po utracie jednego serwisu `/health` zachował HTTP 200
 z informacją o degradacji.
 
@@ -224,8 +224,13 @@ z informacją o degradacji.
 - [x] Skrypt `scripts/generate-secrets.sh` (openssl) wypełniający lokalny `.env`
 
 **Kryteria akceptacji:**
-- [ ] `make reset && make seed` odtwarza pełne środowisko z danymi w < 5 min
+- [x] `make reset && make seed` odtwarza pełne środowisko z danymi w < 5 min
 - [x] `make help` wypisuje wszystkie dostępne cele
+
+Odbiór 24.11.2026. W osobnym klonie i projekcie Compose polecenia zakończyły się
+w 4 min 27,9 s, łącznie z budowaniem obrazów i migracjami. Gateway potwierdził
+zdrowie wszystkich siedmiu usług. W bazie zapisano 180 posiłków i trzy role
+kont demonstracyjnych. Po próbie usunięto jej kontenery i wolumeny.
 
 > Aktualizacja infrastruktury I-117: PostgreSQL 16 i Adminer mają lokalne obrazy
 > z poprawionymi zależnościami (`docker/`), a usługę `mailhog` obsługuje Mailpit.
