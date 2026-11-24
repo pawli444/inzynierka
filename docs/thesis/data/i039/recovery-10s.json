@@ -1,0 +1,16 @@
+{
+  "task": "I-039",
+  "timeLimitMs": 10000,
+  "event": "Interrupted measurement after environment restart",
+  "interruptedSession": "43e22a32-1f89-48cc-8ce6-adcd3fb3c57a",
+  "interruptedRows": 1987,
+  "interruptedLastRecordAt": "2026-11-24T00:46:12.721Z",
+  "interruptedCsvSha256": "6e99728d1715167b5c111041a253109dc83361d691119f7e680875fed5c1dcbc",
+  "interruptedIncludedInAnalysis": false,
+  "rerunSession": "eb246839-ccef-461a-8210-c976dfdadb58",
+  "rerunMeasurementCommit": "5c8f9701337eb2d1abf675fd06679c080e2acf8a",
+  "rerunObservedState": "running",
+  "expectedRerunRows": 4500,
+  "preserved4sSession": "abf95d1f-5d38-4866-8071-fb983380d5b0",
+  "sharedSourceHash": "da0ff132aeccbce780abfb6e83a1090f9d6ce9c5417456e69eec21ffa848d27b"
+}

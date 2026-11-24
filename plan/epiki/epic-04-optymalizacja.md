@@ -327,6 +327,8 @@ tego, który algorytm go wygenerował.
 > w [częściowym rozdziale I-039](../../docs/thesis/badanie-porownawcze.md).
 > Dla limitu 4 s wygenerowano też wykresy, testy parowane i interpretację H1–H5.
 > Odbiór I-039 nadal wymaga pełnych wyników i porównania z limitem 10 s.
+> 2026-11-24: przerwany przebieg 10 s wyłączono z analizy. Uruchomiono pełne
+> ponowienie limitu 10 s z tym samym odciskiem źródeł. Sesja 4 s jest zachowana.
 
 **Zadania:**
 - [ ] Finalne uruchomienie narzędzia z I-036 na evaluation po zamrożeniu I-038; 10 scenariuszy × min. 5 instancji × 3 metody × 30 powtórzeń

@@ -1,7 +1,7 @@
 # Badanie porównawcze algorytmów układania jadłospisu
 
 Stan I-039: pomiary, wykresy i testy dla limitu 4 s są gotowe. Przebieg 10 s
-trwa. Poniższa interpretacja H1–H5 obejmuje pierwszy limit.
+trwa po ponownym uruchomieniu. Poniższa interpretacja H1–H5 obejmuje pierwszy limit.
 
 ## Cel i metody
 
@@ -110,3 +110,16 @@ o istotności różnic. [Raport z wykresami 320 dpi](data/i039/4s/report/report.
   Wyniki jakości odczytujemy razem z wykonalnością i liczbą pominiętych par.
 - Pełna pula testowa i brak kaskady ograniczają porównanie z czasem całego
   żądania użytkownika.
+
+## Przerwanie pierwszego przebiegu 10 s
+
+24 listopada 2026 r. po restarcie środowiska stwierdzono przerwanie sesji 10 s.
+Na dysku pozostało 1987 rekordów. Kolejna próba dostała własny identyfikator
+i obejmuje od początku pełne 4500 pomiarów. Przerwany plik zachowano lokalnie
+jako zapis awarii i wyłączono z analizy. Ukończona sesja 4 s pozostaje bez zmian.
+
+Obie sesje przeznaczone do porównania mają ten sam SHA-256 mierzonych źródeł,
+wersję Node, jądro i model procesora. Identyfikatory commitów różnią się
+o opublikowaną dokumentację i dane 4 s. Ponowienie uruchomiono w oddzielnym
+przedziale czasu po restarcie, co może wpływać na pomiary czasu.
+[Metadane przerwania i ponowienia](data/i039/recovery-10s.json).
