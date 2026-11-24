@@ -118,17 +118,18 @@ describe('optimizer factory and authorization', () => {
     expect(createOptimizer('milp')).toBeInstanceOf(MilpOptimizer);
     expect(createOptimizer('genetic')).toBeInstanceOf(GeneticOptimizer);
     expect(createOptimizer('greedy')).toBeInstanceOf(GreedyOptimizer);
-    expect(parseOptimizerStrategy(undefined)).toBe('milp');
+    expect(parseOptimizerStrategy(undefined)).toBe('genetic');
+    expect(parseOptimizerStrategy('MILP')).toBe('milp');
     expect(parseOptimizerStrategy('GENETIC')).toBe('genetic');
     expect(() => parseOptimizerStrategy('random')).toThrow('must be milp, genetic, or greedy');
   });
 
   it('allows only ADMIN to override the configured strategy', () => {
     expect(
-      resolveOptimizerStrategy({ configured: 'milp', requested: 'genetic', role: 'ADMIN' }),
-    ).toBe('genetic');
+      resolveOptimizerStrategy({ configured: 'genetic', requested: 'milp', role: 'ADMIN' }),
+    ).toBe('milp');
     expect(() =>
-      resolveOptimizerStrategy({ configured: 'milp', requested: 'genetic', role: 'CLIENT' }),
+      resolveOptimizerStrategy({ configured: 'genetic', requested: 'milp', role: 'CLIENT' }),
     ).toThrow(expect.objectContaining({ statusCode: 403, code: 'FORBIDDEN' }));
   });
 });

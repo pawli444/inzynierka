@@ -1,5 +1,5 @@
 {
-  "reviewedOn": "2026-11-23",
+  "reviewedOn": "2026-11-24",
   "scope": "Source review of six architecture/process diagrams; ERD/event catalogs checked separately",
   "limitation": "Hash checks detect drift; they do not replace reading and reviewing changed code",
   "reviews": {
@@ -61,7 +61,7 @@
   "sourceHashes": {
     "docker-compose.prod.yml": "c69b915ab25c77b27d963a5aff3250bcca87cf5978403626271bc0fe86c47d87",
     "docker-compose.tls.yml": "371476cb95eacd7c9e539a7a20fd42b57ace1e9066c8a0b008a1bb8174b109a8",
-    "docker-compose.yml": "e1bd901d8973cad92f7d983611082cba64510cbccdb9eeb1a0a09c9394c17bbf",
+    "docker-compose.yml": "d7cda7e278e8605f2bedd3fbac1cf8784efef33418e1af3018358748d496efaa",
     "docker/nginx/frontend.conf": "463e2e125dd0ac6594ee90beb627e0362d6e08eddf698711e8ab3a8518733207",
     "docker/nginx/nginx.conf.template": "49f57f6f6f5fd4e53628d3abbf82017327a8851672b544a63819a1a3c38f75a4",
     "frontend/src/App.tsx": "54819d901a80e0541d2b8818778603a007c3ca5a636d36bb681b62d8dc2dce96",
@@ -88,7 +88,7 @@
     "services/recommendations-service/src/config/generation-policy.ts": "bd4f1913251dc14d636373daf738eeb6cd0f68eb417cc1db19a635665d2796d8",
     "services/recommendations-service/src/evaluation/evaluate-plan.ts": "9cc1977b1e873526faed6a0e5e19947abada7a6c5ab6914c4849488decad3461",
     "services/recommendations-service/src/filtering/content-based.ts": "2f187214ce4c40ac950459f3f9cc619a5d62907b39c52a2387fa09d824d10fa1",
-    "services/recommendations-service/src/optimizers/strategy.ts": "7fc25567064f6786019bbf7a8231aee69ea1ee8706419fdff8db5315127f4d18",
+    "services/recommendations-service/src/optimizers/strategy.ts": "1f08ccd4947ec6e381e39c0689eaaad8b646b5f5e59c92c6c00fdabd9434376a",
     "services/recommendations-service/src/plans/cache-invalidation.ts": "79c73a63da53be129dbbb094260165d9abd02674c176f115b9684026d5242f55",
     "services/recommendations-service/src/plans/diagnostics.ts": "b378b4b733348d471ce391e8ab1f266f75bf72a1998c933cc36cd608b4e7ff11",
     "services/recommendations-service/src/plans/generate.ts": "786d2b0a30110d23896505c67cd089e8ddeceabea576d6bd0926054981e3d7ed",

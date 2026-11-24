@@ -231,7 +231,7 @@ DEPOT_LAT=52.2297
 DEPOT_LNG=21.0122
 
 # --- Optymalizacja ---
-OPTIMIZER_STRATEGY=milp          # milp | genetic | greedy
+OPTIMIZER_STRATEGY=genetic       # milp | genetic | greedy
 GENERATION_DEADLINE_MS=8000
 OPTIMIZER_TIME_LIMIT_MS=4000     # metoda główna aplikacji; badanie ustawia 10000
 BENCHMARK_TIME_LIMIT_MS=10000    # równy limit wszystkich metod, bez fallbacku

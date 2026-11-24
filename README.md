@@ -49,6 +49,11 @@ Frontend przekierowuje do Checkout i nie potrzebuje klucza `pk_test_…`.
 Pozostaw `EMAIL_TRANSPORT=mailhog`: wiadomości odbierze lokalny **Mailpit**.
 Nazwy `mailhog` i `MAILHOG_*` zachowano dla zgodności konfiguracji.
 
+Domyślną strategią generowania planu jest `genetic`. Wartość
+`OPTIMIZER_STRATEGY` zapisana wcześniej w `.env` nadal obowiązuje. Administrator
+może dla pojedynczego żądania wybrać MILP bez restartu.
+[Decyzja i wyniki pomiarów](docs/adr/ADR-008-default-optimizer.md).
+
 Klucze pozostają w ignorowanym `.env`; nie dodawaj ich do plików TSX ani zmiennych
 `VITE_*`. Pełna lista ustawień znajduje się w [.env.example](.env.example).
 

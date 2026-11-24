@@ -50,7 +50,7 @@ export class OptimizerInfeasibleError extends AppError {
 }
 
 export function parseOptimizerStrategy(value: string | undefined): OptimizerStrategy {
-  const strategy = (value ?? 'milp').toLowerCase();
+  const strategy = (value ?? 'genetic').toLowerCase();
   if (strategy === 'milp' || strategy === 'genetic' || strategy === 'greedy') return strategy;
   throw new Error(`OPTIMIZER_STRATEGY must be milp, genetic, or greedy; received ${value}`);
 }

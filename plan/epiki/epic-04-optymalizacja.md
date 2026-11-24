@@ -357,17 +357,22 @@ tego, który algorytm go wygenerował.
 
 **Cel:** realizacja wymogu „zaimplementowany zostanie lepszy z algorytmów”.
 
+> **I-040 ukończone 2026-11-24.** Dla budżetu 4 s GA znalazł 1350/1350
+> dopuszczalnych planów na wykonalnych instancjach, a MILP 1199/1350.
+> GA jest domyślny. Test HTTP potwierdza zarówno domyślny GA, jak i MILP na
+> żądanie administratora. [ADR-008](../../docs/adr/ADR-008-default-optimizer.md).
+
 **Zadania:**
-- [ ] Wybór na podstawie wariantu aplikacyjnego 4 s: poprawność i odsetek planów, przy remisie ocena z §4.7; wyniki 10 s opisane osobno
-- [ ] Tabela punktacji w dokumentacji
-- [ ] Ustawienie zwycięzcy jako `OPTIMIZER_STRATEGY` domyślnego
-- [ ] Zachowanie drugiego algorytmu w kodzie (przełączalny — demo na obronie)
-- [ ] ADR-008 dokumentujący decyzję i jej uzasadnienie
+- [x] Wybór na podstawie wariantu aplikacyjnego 4 s: poprawność i odsetek planów, przy remisie ocena z §4.7; wyniki 10 s opisane osobno
+- [x] Tabela punktacji w dokumentacji
+- [x] Ustawienie zwycięzcy jako `OPTIMIZER_STRATEGY` domyślnego
+- [x] Zachowanie drugiego algorytmu w kodzie (przełączalny — demo na obronie)
+- [x] ADR-008 dokumentujący decyzję i jej uzasadnienie
 
 **Kryteria akceptacji:**
-- [ ] Decyzja udokumentowana liczbami, nie intuicją
-- [ ] Domyślna konfiguracja używa wybranego algorytmu
-- [ ] Przełączenie na drugi algorytm nadal działa (test)
+- [x] Decyzja udokumentowana liczbami, nie intuicją
+- [x] Domyślna konfiguracja używa wybranego algorytmu
+- [x] Przełączenie na drugi algorytm nadal działa (test)
 
 ---
 

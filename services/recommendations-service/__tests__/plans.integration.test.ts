@@ -250,6 +250,37 @@ it('returns 422 for missing profile, 503 for menu outage and 409 for a changed m
   }
 });
 
+it('uses GA by default and lets an admin select MILP for one generation', async () => {
+  const configured = process.env.OPTIMIZER_STRATEGY;
+  delete process.env.OPTIMIZER_STRATEGY;
+  try {
+    const { app, data, token } = httpFixture({ optimize: optimizeWithCascade });
+    const adminToken = issueAccessToken({ id: data.userId, role: 'ADMIN' }, config.jwtSecret);
+    const generate = (authToken: string, algorithm?: 'milp') =>
+      request(app)
+        .post('/api/v1/meal-plans/generate')
+        .auth(authToken, { type: 'bearer' })
+        .send({ weekStart: data.weekStart, algorithm })
+        .expect(201);
+
+    const standard = await generate(token);
+    const override = await generate(adminToken, 'milp');
+    for (const [response, algorithm] of [
+      [standard, 'GENETIC'],
+      [override, 'MILP'],
+    ] as const) {
+      expect(response.body.data).toMatchObject({ algorithm, feasible: true });
+      expect(response.body.data.inputSnapshot.optimizationAttempts[0]).toMatchObject({ algorithm });
+      expect(
+        await db.mealPlan.findUniqueOrThrow({ where: { id: response.body.data.id } }),
+      ).toMatchObject({ algorithm });
+    }
+  } finally {
+    if (configured === undefined) delete process.env.OPTIMIZER_STRATEGY;
+    else process.env.OPTIMIZER_STRATEGY = configured;
+  }
+});
+
 it('queues four HTTP MILP generations behind at most two active solvers and persists the model provenance', async () => {
   let active = 0,
     peak = 0;
