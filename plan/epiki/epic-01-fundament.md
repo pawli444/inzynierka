@@ -21,15 +21,20 @@ gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka 
 - [x] ESLint + Prettier + `eslint-config-prettier`, wspólna konfiguracja w katalogu głównym
 - [x] `.gitignore` (`.env`, `node_modules`, `coverage`, `dist`, `*.log`)
 - [x] `.editorconfig`, `.nvmrc` (bazowa konfiguracja wersji Node)
-- [ ] Ujednolicenie `.nvmrc`, CI i obrazów Docker do Node.js 24 LTS zgodnie z aktualnym planem
+- [x] Ujednolicenie `.nvmrc`, CI i obrazów Docker do Node.js 24 LTS zgodnie z aktualnym planem
 - [x] Struktura katalogów: `services/`, `libs/`, `frontend/`, `docs/adr/`, `scripts/`, `benchmarks/`, `load-tests/`, `security/`
 - [x] Commitlint + husky (konwencja `feat(scope): ...`)
 - [x] README z opisem projektu i instrukcją uruchomienia
 
 **Kryteria akceptacji:**
 - [x] `npm run lint` przechodzi na pustym repo
-- [ ] Commit niezgodny z konwencją jest odrzucany przez hook
+- [x] Commit niezgodny z konwencją jest odrzucany przez hook
 - [x] Repo na GitHubie, pierwszy commit wypchnięty
+
+Odbiór 24.11.2026. W oddzielnym klonie `npm run prepare` zainstalował Husky.
+Próba błędnego commita zakończyła się odrzuceniem bez zmiany `HEAD`, a poprawny
+Conventional Commit przeszedł. Node 24 potwierdzono w `.nvmrc`, wyłączonym pliku
+CI i 21 etapach bazowych 12 Dockerfile'i. Przypięty obraz uruchomił Node v24.22.3.
 
 ---
 
