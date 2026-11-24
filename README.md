@@ -15,7 +15,8 @@ wybór posiłków wykonują algorytmy, a wynik sprawdza niezależny walidator C1
 [Logowanie](docs/screenshots/login.png) ·
 [Jak to działa](docs/screenshots/how-it-works.png) ·
 [Architektura i 13 diagramów](docs/diagrams/README.md) ·
-[API / Postman](docs/api-documentation.md)
+[API / Postman](docs/api-documentation.md) ·
+[Materiały do pracy](docs/thesis/README.md)
 
 Zrzuty pokazują rzeczywiste publiczne strony Reacta. Nie są dowodem wykonania
 płatności ani wygenerowania planu; pochodzenie opisuje [manifest](docs/screenshots/manifest.json).

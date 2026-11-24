@@ -180,22 +180,28 @@ wszystkich poleceń. [Weryfikacja wykonanego zakresu](../../testing/onboarding-I
 
 **Cel:** skompletowanie wszystkich wyników w formie gotowej do włączenia do pracy.
 
+**Status: ukończone.** [Pakiet I-136](../../docs/thesis/README.md) łączy
+rozdziały i dane źródłowe. Zweryfikowano zgodność liczb z wynikami, odsyłacze
+i wykresy drukarskie. Rozdział bezpieczeństwa opisuje wykonaną część lokalną
+I-115. Porównanie tras z 2-opt i zbiorczy koszt AI pozostają poza zakresem
+dostępnych pomiarów.
+
 **Zadania:**
-- [ ] Zestawienie wszystkich raportów (tabela w [../07-testy-i-wydajnosc.md §7.8](../07-testy-i-wydajnosc.md))
-- [ ] Rozdział o badaniu porównawczym algorytmów (z I-039)
-- [ ] Rozdział o bezpieczeństwie (raporty ZAP przed/po, pentest)
-- [ ] Rozdział o wydajności (k6 przed/po)
-- [ ] Rozdział o chmurze (z I-132)
-- [ ] Zbiór ADR jako uzasadnienie decyzji projektowych
-- [ ] Wykaz źródeł: publikacje o problemie diety, dokumentacja narzędzi, tabele żywieniowe
-- [ ] Wnioski i kierunki dalszego rozwoju
-- [ ] **Załączniki:** surowe dane `results.csv`, raporty HTML, zrzuty ekranu
+- [x] Zestawienie wszystkich raportów (tabela w [../07-testy-i-wydajnosc.md §7.8](../07-testy-i-wydajnosc.md))
+- [x] Rozdział o badaniu porównawczym algorytmów (z I-039)
+- [x] Rozdział o bezpieczeństwie (raporty ZAP przed/po, pentest)
+- [x] Rozdział o wydajności (k6 przed/po)
+- [x] Rozdział o chmurze (z I-132)
+- [x] Zbiór ADR jako uzasadnienie decyzji projektowych
+- [x] Wykaz źródeł: publikacje o problemie diety, dokumentacja narzędzi, tabele żywieniowe
+- [x] Wnioski i kierunki dalszego rozwoju
+- [x] **Załączniki:** surowe dane `results.csv`, raporty HTML, zrzuty ekranu
 
 **Kryteria akceptacji:**
-- [ ] Każda liczba w pracy ma pokrycie w surowych danych z repozytorium
-- [ ] Wykresy w jakości drukarskiej (≥ 300 dpi)
-- [ ] Bibliografia w jednolitym formacie
-- [ ] Opisane ograniczenia badania i zagrożenia trafności wyników
+- [x] Każda liczba w pracy ma pokrycie w surowych danych z repozytorium
+- [x] Wykresy w jakości drukarskiej (≥ 300 dpi)
+- [x] Bibliografia w jednolitym formacie
+- [x] Opisane ograniczenia badania i zagrożenia trafności wyników
 
 ---
 

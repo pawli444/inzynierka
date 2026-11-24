@@ -12,6 +12,12 @@ dopuszczalnych jadłospisów, czas obliczeń, koszt, odchylenia żywieniowe i
 różnorodność jadłospisów. Niższa wartość funkcji celu $Z$ oznacza lepszy wynik
 według zdefiniowanych wag.
 
+Problem kosztu jadłospisu ma klasyczny przykład u Stiglera. Prace nad
+ograniczeniem budżetu pokazują znaczenie jawnych celów żywieniowych w modelu.
+W prototypie dodano pory posiłków, kalendarz i ograniczenia powtórzeń. MILP
+korzysta z GLPK. Metoda GA opiera się na populacji i operatorach dziedzinowych.
+[Bibl. 1–3 i 8–9](bibliografia.md).
+
 Algorytmy otrzymują ten sam profil, ograniczenia i pełną pulę po filtrach
 twardych. Badanie omija aplikacyjne przycinanie puli i kaskadę awaryjną.
 Niezależny ewaluator sprawdza plany według C1–C9. `OPTIMAL` oznacza dowiedzione

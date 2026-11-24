@@ -8,7 +8,10 @@ import statistics
 parser = argparse.ArgumentParser()
 parser.add_argument("study", type=pathlib.Path)
 parser.add_argument("--output", type=pathlib.Path)
+parser.add_argument("--dpi", type=int, default=170, help="Raster resolution for PNG figures")
 args = parser.parse_args()
+if args.dpi <= 0:
+    parser.error("--dpi must be positive")
 study = args.study.resolve()
 output = args.output or study / "report"
 output.mkdir(parents=True, exist_ok=True)
@@ -192,7 +195,7 @@ if before and after and set(before["cases"]) & set(after["cases"]):
         axis.margins(y=.15)
     figure.suptitle("I-125 — pomiary przed/po na tym samym komputerze; osobne skale")
     figure.tight_layout()
-    figure.savefig(output / "before-after.png", dpi=170)
+    figure.savefig(output / "before-after.png", dpi=args.dpi)
     figure.savefig(output / "before-after.svg")
     plt.close(figure)
 
@@ -211,7 +214,7 @@ if before and after and set(before["cases"]) & set(after["cases"]):
         axis.set_title("I-125 — porównanie endpointów CRUD przed/po")
         axis.legend(); axis.grid(axis="x", alpha=.2); axis.margins(x=.15)
         figure.tight_layout()
-        figure.savefig(output / "endpoints-before-after.png", dpi=170)
+        figure.savefig(output / "endpoints-before-after.png", dpi=args.dpi)
         figure.savefig(output / "endpoints-before-after.svg")
         plt.close(figure)
 
@@ -231,7 +234,7 @@ if before and after and set(before["cases"]) & set(after["cases"]):
             axis.grid(axis="y", alpha=.2); axis.legend()
         figure.suptitle("I-125 — średnia jakość zwróconych planów; błędy i liczebności w tabeli")
         figure.tight_layout()
-        figure.savefig(output / "quality-before-after.png", dpi=170)
+        figure.savefig(output / "quality-before-after.png", dpi=args.dpi)
         figure.savefig(output / "quality-before-after.svg")
         plt.close(figure)
     # Matplotlib leaves whitespace in SVG path data; keep generated artifacts diff-clean.

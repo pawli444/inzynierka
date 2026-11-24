@@ -244,6 +244,8 @@ Solvery mają wyższy próg — to najważniejszy i najbardziej podatny na błę
 
 ## 7.8. Zestawienie raportów do pracy dyplomowej
 
+Wersjonowane dowody, rozdziały i załączniki są zebrane w [pakiecie I-136](../docs/thesis/README.md).
+
 | Raport | Źródło | Rozdział pracy |
 |---|---|---|
 | Porównanie MILP vs. GA vs. baseline | `benchmarks/results.csv` + wykresy | Badanie własne — rdzeń |
