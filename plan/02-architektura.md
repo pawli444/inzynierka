@@ -263,11 +263,11 @@ services/users-service/
 |---|---|
 | `/api/v1/auth/*`, `/api/v1/users/*`, `/api/v1/admin/users/*` | users-service |
 | `/api/v1/meals/*`, `/api/v1/admin/meals/*` | menu-service |
-| `/api/v1/meal-plans/*`, `/api/v1/ai/*`, `/api/v1/admin/benchmarks/*` | recommendations-service |
+| `/api/v1/meal-plans/*`, `/api/v1/ai/*`, `/api/v1/admin/benchmarks/*`, `/api/v1/recommendations/*` | recommendations-service |
 | `/api/v1/orders/*`, `/api/v1/admin/orders/*` | orders-service |
 | `/api/v1/payments/*`, `/api/v1/admin/payments/*` | payments-service |
 | `/api/v1/notifications/*`, `/api/v1/admin/notifications/*` | notifications-service |
-| `/api/v1/routes/*`, `/api/v1/deliveries/*`, `/api/v1/admin/routes/*` | delivery-service |
+| `/api/v1/routes/*`, `/api/v1/deliveries/*`, `/api/v1/delivery/*`, `/api/v1/admin/routes/*`, `/api/v1/admin/deliveries/*` | delivery-service |
 
 Prefiks obejmuje również sam zasób, np. `/api/v1/meals`. Trasy administracyjne mają
 konkretne mapowania; `/api/v1/admin/*` nie jest kierowane zbiorczo do jednego serwisu.
@@ -282,7 +282,8 @@ ważnego access JWT — identyfikuje i unieważnia sesję na podstawie refresh c
 `/internal/*` zawsze pozostaje zablokowane na gatewayu.
 
 Timeouty gatewaya: 5 s dla CRUD, 12 s dla generowania (limit aplikacji 8 s),
-20 s dla czatu AI (całe żądanie do dostawcy do 15 s). Cele p95 dotyczą konkretnych
+20 s dla czatu AI i narracji zamówionej przy wyjaśnieniu planu. Żądanie do
+dostawcy AI ma limit 15 s. Cele p95 dotyczą konkretnych
 zestawów pomiarowych z dokumentu 07; timeout jest granicą awaryjną, nie celem wydajności.
 
 ### Kontrakt konta i sesji — I-010/I-011/I-096

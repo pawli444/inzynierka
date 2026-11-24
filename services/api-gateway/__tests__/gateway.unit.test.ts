@@ -1,7 +1,7 @@
 import { createLogger, issueAccessToken } from '@nutriplan/common';
 import { Router } from 'express';
 import request from 'supertest';
-import { createServer } from 'node:http';
+import { ClientRequest, createServer } from 'node:http';
 import { jest } from '@jest/globals';
 import { createGatewayApp } from '../src/app.ts';
 import { createUsersApp } from '../../users-service/src/app.ts';
@@ -112,7 +112,9 @@ it('forwards a webhook without JWT preserving every signed body byte', async () 
 });
 
 it('authenticates checkout and forwards its JSON body and the verified user to payments', async () => {
+  let upstreamRequests = 0;
   const upstream = createServer((req, res) => {
+    upstreamRequests++;
     let raw = '';
     req.on('data', (chunk) => {
       raw += chunk;
@@ -139,6 +141,7 @@ it('authenticates checkout and forwards its JSON body and the verified user to p
     const path = '/api/v1/payments/checkout';
     const body = { orderId: 'order-fixture' };
     await request(app).post(path).send(body).expect(401);
+    expect(upstreamRequests).toBe(0);
     const access = issueAccessToken({ id: 'verified-owner', role: 'CLIENT' }, config.jwtSecret);
     const response = await request(app)
       .post(path)
@@ -147,6 +150,7 @@ it('authenticates checkout and forwards its JSON body and the verified user to p
       .send(body)
       .expect(201);
     expect(response.body).toEqual({ path, userId: 'verified-owner', body });
+    expect(upstreamRequests).toBe(1);
   } finally {
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
   }
@@ -154,8 +158,14 @@ it('authenticates checkout and forwards its JSON body and the verified user to p
 
 it.each([
   { service: 'orders', path: '/api/v1/admin/orders/test/status', method: 'patch' },
+  { service: 'payments', path: '/api/v1/admin/payments', method: 'get' },
+  { service: 'payments', path: '/api/v1/admin/payments/test', method: 'get' },
+  { service: 'recommendations', path: '/api/v1/admin/benchmarks', method: 'get' },
+  { service: 'recommendations', path: '/api/v1/admin/benchmarks/test', method: 'get' },
   { service: 'notifications', path: '/api/v1/admin/notifications/test/retry', method: 'post' },
   { service: 'delivery', path: '/api/v1/admin/routes/generate', method: 'post' },
+  { service: 'delivery', path: '/api/v1/deliveries', method: 'get' },
+  { service: 'delivery', path: '/api/v1/deliveries/test', method: 'get' },
   { service: 'menu', path: '/api/v1/admin/meals/import/preview', method: 'post' },
   { service: 'menu', path: '/api/v1/admin/meals/import', method: 'post' },
   { service: 'delivery', path: '/api/v1/routes/test/stops/stop/complete', method: 'patch' },
@@ -218,8 +228,9 @@ describe('API gateway', () => {
       config,
       redis: { eval: jest.fn(async () => [1, 10000]) },
       logger,
-      fetchImpl: async () => {
-        throw new Error('not running');
+      fetchImpl: async (input) => {
+        if (new URL(String(input)).hostname === 'orders.test') throw new Error('not running');
+        return new Response(null, { status: 200 });
       },
     });
 
@@ -229,6 +240,9 @@ describe('API gateway', () => {
       .expect(({ body }) => {
         expect(body.status).toBe('degraded');
         expect(body.services).toHaveLength(7);
+        expect(body.services.filter(({ status }) => status !== 'ok')).toEqual([
+          { service: 'orders', status: 'unavailable' },
+        ]);
       });
   });
 
@@ -251,9 +265,22 @@ describe('API gateway', () => {
       .expect(401)
       .expect(({ body }) => expect(body.error.code).toBe('UNAUTHORIZED'));
   });
+
+  it('answers with 429 and Retry-After when the shared limit is reached', async () => {
+    const app = createGatewayApp({
+      config,
+      redis: { eval: jest.fn(async () => [101, 1700]) },
+      logger,
+    });
+    await request(app)
+      .get('/api/v1/meals')
+      .expect(429)
+      .expect('Retry-After', '2')
+      .expect(({ body }) => expect(body.error.code).toBe('RATE_LIMITED'));
+  });
 });
 
-it('forwards cookie logout without an access JWT', async () => {
+it.each(['refresh', 'logout'])('forwards cookie %s without an access JWT', async (operation) => {
   const upstream = createServer((req, res) => {
     expect(req.headers.cookie).toBe('refresh_token=test');
     expect(req.headers['x-forwarded-for']).not.toBe('203.0.113.7');
@@ -274,12 +301,74 @@ it('forwards cookie logout without an access JWT', async () => {
       logger,
     });
     await request(app)
-      .post('/api/v1/auth/logout')
+      .post(`/api/v1/auth/${operation}`)
       .set('Cookie', 'refresh_token=test')
       .set('X-Forwarded-For', '203.0.113.7')
       .set('X-CSRF-Token', 'signed-token')
       .expect(204);
   } finally {
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
+});
+
+it('sets the outgoing socket limit for CRUD, plan generation and AI', async () => {
+  const upstream = createServer((_req, res) => res.writeHead(204).end());
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('Missing test port');
+  const timeout = jest.spyOn(ClientRequest.prototype, 'setTimeout');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, recommendations: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger,
+    });
+    const access = issueAccessToken({ id: 'fixture', role: 'CLIENT' }, config.jwtSecret);
+    for (const [method, path, milliseconds] of [
+      ['get', '/api/v1/meal-plans/test', 5000],
+      ['post', '/api/v1/meal-plans/generate', 12000],
+      ['post', '/api/v1/ai/conversations/test/messages', 20000],
+      ['get', '/api/v1/meal-plans/test/explanation?narrative=true', 20000],
+      ['get', '/api/v1/meal-plans/test/explanation?narrative=false', 5000],
+    ] as const) {
+      timeout.mockClear();
+      await request(app)[method](path).auth(access, { type: 'bearer' }).expect(204);
+      expect(timeout.mock.calls.map(([value]) => value)).toContain(milliseconds);
+    }
+  } finally {
+    timeout.mockRestore();
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
+});
+
+it('returns 503 for stalled CRUD while the gateway keeps handling requests', async () => {
+  const upstream = createServer(() => {});
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('Missing test port');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, menu: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger,
+    });
+    const received = new Promise<void>((resolve) => upstream.once('request', () => resolve()));
+    const stalled = request(app)
+      .get('/api/v1/meals')
+      .expect(503)
+      .expect(({ body }) => expect(body.error.code).toBe('SERVICE_UNAVAILABLE'))
+      .then(() => {});
+    await received;
+    await request(app).get('/api/v1/users/internal/private').expect(404);
+    await stalled;
+  } finally {
+    upstream.closeAllConnections();
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
   }
 });

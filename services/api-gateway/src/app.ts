@@ -1,6 +1,6 @@
 import express from 'express';
 import type { Express, Request } from 'express';
-import { createProxyMiddleware, fixRequestBody } from 'http-proxy-middleware';
+import { createProxyMiddleware, fixRequestBody, type Options } from 'http-proxy-middleware';
 import { ServerResponse } from 'node:http';
 import type Redis from 'ioredis';
 import type { Logger } from 'pino';
@@ -26,6 +26,8 @@ const routes = [
   { prefix: '/api/v1/admin/users', service: 'users' },
   { prefix: '/api/v1/admin/meals', service: 'menu' },
   { prefix: '/api/v1/admin/orders', service: 'orders' },
+  { prefix: '/api/v1/admin/payments', service: 'payments' },
+  { prefix: '/api/v1/admin/benchmarks', service: 'recommendations' },
   { prefix: '/api/v1/admin/notifications', service: 'notifications' },
   { prefix: '/api/v1/admin/routes', service: 'delivery' },
   { prefix: '/api/v1/admin/deliveries', service: 'delivery' },
@@ -39,6 +41,7 @@ const routes = [
   { prefix: '/api/v1/payments', service: 'payments' },
   { prefix: '/api/v1/notifications', service: 'notifications' },
   { prefix: '/api/v1/delivery', service: 'delivery' },
+  { prefix: '/api/v1/deliveries', service: 'delivery' },
   { prefix: '/api/v1/routes', service: 'delivery' },
 ] as const;
 
@@ -198,16 +201,12 @@ export function createGatewayApp({
     });
   });
 
-  const proxy = createProxyMiddleware({
+  const proxyOptions: Options = {
     pathFilter: (path) => Boolean(matchRoute(path)) && !isInternalPath(path),
     router: (req) => (req as typeof req & { proxyTarget?: string }).proxyTarget ?? '',
     changeOrigin: true,
-    proxyTimeout: 12000,
-    timeout: 12000,
     on: {
       proxyReq(proxyReq, req) {
-        if (req.url?.startsWith('/api/v1/ai/')) proxyReq.setTimeout(20000);
-        if (req.url?.startsWith('/api/v1/ai/')) req.setTimeout(20000);
         const gatewayReq = req as Request;
         proxyReq.removeHeader('Forwarded');
         proxyReq.removeHeader('X-Forwarded-Host');
@@ -249,9 +248,21 @@ export function createGatewayApp({
         );
       },
     },
-  });
+  };
 
-  app.use(proxy);
+  const standardProxy = createProxyMiddleware({ ...proxyOptions, proxyTimeout: 5000 });
+  const generationProxy = createProxyMiddleware({ ...proxyOptions, proxyTimeout: 12000 });
+  const aiProxy = createProxyMiddleware({ ...proxyOptions, proxyTimeout: 20000 });
+  app.use((req, res, next) => {
+    if (req.method === 'POST' && /^\/api\/v1\/meal-plans\/generate\/?$/.test(req.path))
+      return generationProxy(req, res, next);
+    const narrative =
+      req.method === 'GET' &&
+      req.query.narrative === 'true' &&
+      /^\/api\/v1\/meal-plans\/[^/]+\/explanation\/?$/.test(req.path);
+    if (req.path.startsWith('/api/v1/ai/') || narrative) return aiProxy(req, res, next);
+    return standardProxy(req, res, next);
+  });
   app.use(notFoundHandler);
   app.use(createErrorHandler({ logger }));
   return app;

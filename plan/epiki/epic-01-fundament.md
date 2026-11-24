@@ -172,15 +172,22 @@ pole `password`.
 - [x] **Blokada tras `/internal/*`** — gateway nigdy ich nie proxuje
 - [x] Agregujący `GET /health` odpytujący wszystkie serwisy
 - [x] Obsługa niedostępności serwisu → 503 z czytelnym komunikatem (bez ujawniania topologii)
-- [ ] Docelowe mapowania tras zasobów i `/admin/*` według tabeli §2.8; obsługa bazowej ścieżki i podścieżek
-- [ ] Jawne wyjątki JWT dla refresh/logout i webhooka, z ich własnymi zabezpieczeniami; webhook przekazywany z niezmienionym body
-- [ ] Timeouty per trasa: CRUD 5 s, generowanie 12 s, czat 20 s; blokada `/internal/*` dla każdego prefiksu
+- [x] Docelowe mapowania tras zasobów i `/admin/*` według tabeli §2.8; obsługa bazowej ścieżki i podścieżek
+- [x] Jawne wyjątki JWT dla refresh/logout i webhooka, z ich własnymi zabezpieczeniami; webhook przekazywany z niezmienionym body
+- [x] Timeouty per trasa: CRUD 5 s, generowanie 12 s, czat 20 s; blokada `/internal/*` dla każdego prefiksu
 
 **Kryteria akceptacji:**
-- [ ] Żądanie bez tokenu na chronioną trasę → 401 **z gatewaya**, bez dotarcia do serwisu
-- [ ] `curl localhost:8080/api/v1/users/internal/...` → 404
-- [ ] Przekroczenie limitu → 429 z nagłówkiem `Retry-After`
-- [ ] Wyłączenie jednego serwisu nie wywraca gatewaya
+- [x] Żądanie bez tokenu na chronioną trasę → 401 **z gatewaya**, bez dotarcia do serwisu
+- [x] `curl localhost:8080/api/v1/users/internal/...` → 404
+- [x] Przekroczenie limitu → 429 z nagłówkiem `Retry-After`
+- [x] Wyłączenie jednego serwisu nie wywraca gatewaya
+
+Odbiór 24.11.2026. Przeszły 42 testy gatewaya i walidacja 64/64 tras OpenAPI.
+Test proxy potwierdził przypisanie limitów 5, 12 i 20 s, a zawieszony odczyt
+zwrócił 503, gdy gateway nadal odpowiadał na inne żądania. Odpowiedź 401 nie
+dotarła do serwisu, 429 zawierała `Retry-After`, a lokalny `curl` dostał 404
+dla ścieżki wewnętrznej. Po utracie jednego serwisu `/health` zachował HTTP 200
+z informacją o degradacji.
 
 ---
 
