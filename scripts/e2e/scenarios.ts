@@ -13,6 +13,7 @@ export async function runBrowserScenarios(
     temporary: string;
     output: string;
     wsEndpoint: string;
+    rehearsal: boolean;
   },
 ) {
   const { api, sql, completeSession, webhookSecret } = harness;
@@ -20,15 +21,31 @@ export async function runBrowserScenarios(
     email: `admin-${randomUUID()}@example.test`,
     password: `Browser-${randomBytes(16).toString('hex')}Aa1!`,
   };
-  const user = (
-    await api('/api/v1/auth/register', {
+  const createStaff = async (credentials: typeof admin, role: 'ADMIN' | 'COURIER') => {
+    const { data } = await api('/api/v1/auth/register', {
       method: 'POST',
       status: 201,
-      body: { ...admin, firstName: 'Test', lastName: 'Administrator' },
-    })
-  ).data.data.user;
-  if (!/^[a-f0-9-]{36}$/.test(user.id)) throw new Error('Invalid fixture user');
-  sql('users', `UPDATE "User" SET role='ADMIN' WHERE id='${user.id}'`);
+      body: {
+        ...credentials,
+        firstName: 'Test',
+        lastName: role === 'ADMIN' ? 'Administrator' : 'Kurier',
+      },
+    });
+    const { id } = data.data.user;
+    if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Invalid fixture user');
+    sql('users', `UPDATE "User" SET role='${role}' WHERE id='${id}'`);
+    return id as string;
+  };
+  await createStaff(admin, 'ADMIN');
+  const courierId = options.rehearsal
+    ? await createStaff(
+        {
+          email: `courier-${randomUUID()}@example.test`,
+          password: `Browser-${randomBytes(16).toString('hex')}Aa1!`,
+        },
+        'COURIER',
+      )
+    : undefined;
   const token = (await api('/api/v1/auth/login', { method: 'POST', body: admin })).data.data
     .accessToken;
   const profile = (
@@ -77,12 +94,15 @@ export async function runBrowserScenarios(
 
   // Host-only controller. The browser cannot reach it; no production test endpoint exists.
   const controlToken = randomBytes(32).toString('hex');
-  let paymentsCompleted = 0;
+  let paymentsCompleted = 0,
+    milpGenerations = 0;
+  let paidOrderId: string | undefined;
   const server = createServer(async (req, res) => {
     try {
       if (
         req.method !== 'POST' ||
-        req.url !== '/pay' ||
+        (req.url !== '/pay' &&
+          !(options.rehearsal && (req.url === '/milp' || req.url === '/seed-route'))) ||
         req.headers.authorization !== `Bearer ${controlToken}`
       ) {
         res.writeHead(403).end();
@@ -93,9 +113,46 @@ export async function runBrowserScenarios(
         body += chunk;
         if (body.length > 256) throw new Error('Oversized fixture request');
       }
-      const { orderId } = JSON.parse(body);
+      const payload = JSON.parse(body);
+      if (req.url === '/milp') {
+        if (typeof payload.weekStart !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(payload.weekStart))
+          throw new Error('Invalid plan start date');
+        const result = await api('/api/v1/meal-plans/generate', {
+          method: 'POST',
+          token,
+          status: 201,
+          body: { weekStart: payload.weekStart, algorithm: 'milp' },
+        });
+        const plan = result.data.data;
+        const attempted = plan.inputSnapshot.optimizationAttempts[0]?.algorithm;
+        if (plan.algorithm !== 'MILP' || !plan.feasible || attempted !== 'MILP')
+          throw new Error('Expected a feasible plan generated with MILP');
+        milpGenerations++;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ algorithm: plan.algorithm, feasible: plan.feasible, attempted }));
+        return;
+      }
+      const { orderId } = payload;
       if (typeof orderId !== 'string' || !/^[a-f0-9-]{36}$/.test(orderId))
         throw new Error('Invalid fixture order');
+      if (req.url === '/seed-route') {
+        if (orderId !== paidOrderId) throw new Error('Expected the paid fixture order');
+        const deliveries = sql(
+          'delivery',
+          `SELECT count(*) FROM "Delivery" WHERE "orderId"='${orderId}' AND status='SCHEDULED' AND address->>'street'='Testowa 1' AND address->>'city'='Warszawa' AND address->>'postalCode'='00-001'`,
+        );
+        if (deliveries !== '7') {
+          res.writeHead(409).end();
+          return;
+        }
+        // ORS_MOCK models the route matrix only. Use coordinates solely for the synthetic address.
+        sql(
+          'delivery',
+          `UPDATE "Delivery" SET longitude=21.0122,latitude=52.2297,"geocodingStatus"='VERIFIED' WHERE "orderId"='${orderId}' AND status='SCHEDULED' AND address->>'street'='Testowa 1' AND address->>'city'='Warszawa' AND address->>'postalCode'='00-001'`,
+        );
+        res.writeHead(204).end();
+        return;
+      }
       const sessionId = sql(
         'payments',
         `SELECT "stripeSessionId" FROM "Payment" WHERE "orderId"='${orderId}'`,
@@ -118,6 +175,7 @@ export async function runBrowserScenarios(
         headers: { 'Stripe-Signature': signature },
       });
       paymentsCompleted++;
+      paidOrderId = orderId;
       res.setHeader('Content-Type', 'application/json');
       res.end('{}');
     } catch {
@@ -133,6 +191,7 @@ export async function runBrowserScenarios(
       admin,
       controlToken,
       controlUrl: `http://127.0.0.1:${address.port}`,
+      ...(courierId ? { rehearsal: { courierId, inboxUrl: 'http://fixture-inbox:8025' } } : {}),
     };
     const contextPath = join(options.temporary, 'browser-context.json');
     await writeFile(contextPath, JSON.stringify(context), { mode: 0o600 });
@@ -181,6 +240,8 @@ export async function runBrowserScenarios(
     }
     if (paymentsCompleted !== 1)
       throw new Error('Browser did not complete exactly one real payment saga');
+    if (options.rehearsal && milpGenerations !== 1)
+      throw new Error('Rehearsal did not exercise exactly one admin MILP request');
     return {
       tests: 3,
       retries: 0,
@@ -190,6 +251,9 @@ export async function runBrowserScenarios(
       playwrightStats: report.stats,
       videosVerified: specs.length,
       applicationResponsesMocked: false,
+      ...(options.rehearsal
+        ? { rehearsal: { milpGenerations, chat: true, mailpit: true, route: true } }
+        : {}),
       artifacts: options.output,
     };
   } finally {

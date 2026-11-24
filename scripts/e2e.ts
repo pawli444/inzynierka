@@ -11,6 +11,7 @@ if (
 )
   throw new Error('Usage: npm run test:e2e -- [--stability|--rehearsal] [--build]');
 const rounds = args.includes('--stability') ? 10 : args.includes('--rehearsal') ? 2 : 1;
+const rehearsal = args.includes('--rehearsal');
 const build = args.includes('--build');
 const release = '2026.11.17-e2e-' + randomUUID().slice(0, 8);
 const directory = resolve('testing/e2e-results', new Date().toISOString().replaceAll(':', '-'));
@@ -88,6 +89,7 @@ try {
       {
         ...process.env,
         NUTRIPLAN_E2E_BROWSER_IMAGE: browserImage,
+        NUTRIPLAN_E2E_REHEARSAL: String(rehearsal),
         NUTRIPLAN_E2E_OUTPUT: output,
         NUTRIPLAN_SYSTEM_OUTPUT: resolve(output, 'system.json'),
         ...(build ? { NUTRIPLAN_E2E_IMAGE_RELEASE: release } : {}),

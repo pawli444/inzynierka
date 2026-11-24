@@ -7,7 +7,8 @@
    `localhost:8025`. Dane i hasła testowe po `make seed` są w lokalnym
    `.demo-accounts.json`. Używaj wyłącznie kont i adresów demonstracyjnych.
 2. Przygotuj dwa okna z odrębnymi profilami przeglądarek. W pierwszym pokażesz
-   rejestrację nowego klienta. W drugim zaloguj administratora i zapisz jego
+   rejestrację nowego klienta. Po wygenerowaniu planu zachowaj adres z `?id=`,
+   aby wrócić do tego samego planu po czacie. W drugim oknie zaloguj administratora i zapisz jego
    profil żywieniowy przed demonstracją. Przygotuj autoryzację w Swaggerze przed
    rozpoczęciem nagrywania. Zapamiętaj nazwę kuriera do wyboru w panelu tras.
 3. Wybierz poniedziałek oddalony co najmniej o 48 godzin. Dla próby płatności
@@ -15,8 +16,10 @@
    Tryb `mailhog` kieruje wiadomości do dostarczonego Mailpita. Zewnętrzne wysyłki
    i rzeczywiste karty pozostają poza demonstracją.
 4. Sprawdź odpowiedź czatu z Groq na syntetycznym profilu, jeśli integracja jest
-   dostępna. `ORS_MOCK=true` umożliwia lokalny podgląd trasy; powiedz, że czasy są
-   z symulacji. Otwórz slajdy i raport offline jako zakładki zastępcze.
+   dostępna. Do geokodowania nowego adresu podczas pokazu potrzebny jest ORS.
+   `ORS_MOCK=true` wylicza czasy przejazdu dla wcześniej zweryfikowanych
+   współrzędnych. W próbie offline współrzędne fikcyjnego adresu zapewnia
+   fixture. Otwórz slajdy i raport offline jako zakładki zastępcze.
 
 ## Przebieg
 
@@ -41,11 +44,10 @@ Drugi proces aplikacji ani zmiana `.env` nie są potrzebne. [ADR-008](../adr/ADR
 Zmierz przebieg od pierwszego slajdu do wniosków w dwóch próbach. Odnotuj osobno
 czas przygotowania środowiska i czas prezentacji. Dwie automatyczne próby
 techniczne można uruchomić poleceniem `npm run test:e2e -- --rehearsal --build`.
-Ich raporty obejmują przeglądarkę i lokalne potwierdzenie płatności. Czas
-automatyzacji nie odpowiada czasowi wystąpienia.
+Ich raport obejmuje rejestrację, GA i MILP, czat, płatność, Mailpit i trasę
+tego samego zamówienia. Czas techniczny mierzy pracę przeglądarki i usług.
 
-Przy braku sieci przełącz na slajdy i nagranie. Fragment z lokalnym Stripe
-opisz jako symulację. Gdy brakuje potwierdzenia e-maila lub odpowiedzi Groq,
-pokaż zapisany stan zamówienia oraz wyjaśnij zakres danego materiału. Przygotuj
-jedno nagranie kompletnej próby na kontach testowych. Przed użyciem sprawdź
-odtwarzanie i usuń z kadru tokeny, hasła, prywatne adresy oraz konfigurację.
+Przy braku sieci przełącz na slajdy i [nagranie offline](demo-offline.mp4).
+Warstwa opisowa filmu wskazuje symulacje Stripe, Groq i ORS. Przy ponownym
+nagrywaniu używaj kont testowych. Przed użyciem sprawdź odtwarzanie i usuń
+z kadru tokeny, hasła, prywatne adresy oraz konfigurację.

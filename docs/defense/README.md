@@ -3,20 +3,21 @@
 - [Scenariusz na 9 minut](scenariusz.md) z przygotowaniem danych i wersją awaryjną.
 - [Slajdy PDF](slajdy.pdf) i [generator](../../scripts/render-defense-slides.py).
 - [Pytania komisji i odpowiedzi](pytania.md).
-- [Fragment zapasowy MP4](fragment-demo.mp4) pokazuje rejestrację, profil, plan,
-  zamówienie i potwierdzenie po symulowanej płatności. Trwa 29 sekund po spowolnieniu.
+- [Nagranie zapasowe MP4](demo-offline.mp4) zawiera slajdy i pełną ścieżkę techniczną
+  w 1 min 38 s. Film korzysta z lokalnych symulacji Stripe, Groq i ORS oraz
+  skrzynki Mailpit. Skrócona forma służy do pokazu awaryjnego offline.
 - [Decyzja o domyślnym GA](../adr/ADR-008-default-optimizer.md) i [wyniki badania](../thesis/badanie-porownawcze.md).
 
-Dwie próby techniczne z aktualnych źródeł przeszły łącznie **6/6 testów** w
-Chromium. Obie użyły świeżych baz i zakończyły się potwierdzeniem płatności z
-lokalnej symulacji Stripe. Test integracyjny potwierdził domyślne GA i wybór MILP
-w jednym żądaniu administratora do tego samego procesu. Osobno sprawdzono seed
-menu i trzech kont z rolami klienta, administratora i kuriera.
-[Raport z prób](../../testing/reports/i137-rehearsal.json).
+Dwie próby techniczne przeszły łącznie **6/6 testów** w Chromium. W każdej
+świeży stos potwierdził domyślne GA, wybór MILP przez administratora, odpowiedź
+doradcy, płatność, e-mail oraz trasę dla tego samego zamówienia. Próba
+dostarcza współrzędne wyłącznie fikcyjnego adresu klienta. Aplikacja wyznacza
+trasę i zapisuje przystanek z ETA. [Raport pełnej próby](../../testing/reports/i137-full-rehearsal.json).
 
-Do odbioru I-137 pozostają dwie pełne próby z pomiarem czasu oraz kompletne nagranie
-od slajdów do trasy. Próby automatyczne opisane w raporcie obejmują ścieżkę od konta
-do płatności oraz edycję menu. Czat, wiadomość w Mailpit i trasa są ujęte w scenariuszu.
+Do odbioru I-137 pozostaje dwukrotny pomiar limitu 8–10 minut w próbie
+prowadzonej na żywo. Dane startowe trzech ról opisuje
+[raport wstępnych prób](../../testing/reports/i137-rehearsal.json). Z tej serii
+pochodzi [krótki fragment zamówienia](fragment-demo.mp4).
 
 Slajdy są przeznaczone do wyświetlania offline. Można je odtworzyć z repozytorium
 po przygotowaniu środowiska wykresów zgodnie z [I-037](../../benchmarks/reporting.md).

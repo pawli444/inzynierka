@@ -1,0 +1,98 @@
+{
+  "task": "I-137",
+  "status": "technical rehearsals and backup verified; live presentation timing pending",
+  "applicationCommit": "489d7864b8e6ccb731d5129cce8b2c9be2b6fc86",
+  "reproduce": "npm run test:e2e -- --rehearsal --build",
+  "recordedExecution": "Two fresh runs of the same smoke harness, reusing isolated release images and the Vite bundle after correcting the browser assertions.",
+  "providedTestData": "Coordinates for the synthetic address only, after the paid order projected seven scheduled deliveries. Application API responses were real.",
+  "testsPassed": 6,
+  "retriesWithinSuccessfulRounds": 0,
+  "earlierDiagnostics": [
+    "Docker edge address collision with local inbox",
+    "Return from advisor lost the displayed plan id",
+    "Inbox subject matched two visible elements",
+    "ORS mock requires coordinates for the synthetic delivery"
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "date": "2026-11-24T18:37:10.217Z",
+      "project": "nutriplan-system-smoke-6d44d243",
+      "runtimeSeconds": 114,
+      "browserDurationMs": 39872.877,
+      "paymentsCompleted": 1,
+      "verified": {
+        "milpGenerations": 1,
+        "chat": true,
+        "mailpit": true,
+        "route": true
+      },
+      "providers": {
+        "stripe": "isolated HTTPS fixture",
+        "groq": "isolated HTTPS fixture",
+        "email": "isolated Mailpit",
+        "routing": "ORS mock"
+      },
+      "cleanupComplete": true,
+      "cases": [
+        {
+          "title": "Klient: rejestracja → profil → generowanie → zapisany plan",
+          "durationMs": 6913
+        },
+        {
+          "title": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+          "durationMs": 27972
+        },
+        {
+          "title": "Administrator: logowanie → dodanie posiłku → menu klienta",
+          "durationMs": 3940
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "date": "2026-11-24T18:39:09.808Z",
+      "project": "nutriplan-system-smoke-03d7fc09",
+      "runtimeSeconds": 119,
+      "browserDurationMs": 44750.756,
+      "paymentsCompleted": 1,
+      "verified": {
+        "milpGenerations": 1,
+        "chat": true,
+        "mailpit": true,
+        "route": true
+      },
+      "providers": {
+        "stripe": "isolated HTTPS fixture",
+        "groq": "isolated HTTPS fixture",
+        "email": "isolated Mailpit",
+        "routing": "ORS mock"
+      },
+      "cleanupComplete": true,
+      "cases": [
+        {
+          "title": "Klient: rejestracja → profil → generowanie → zapisany plan",
+          "durationMs": 7461
+        },
+        {
+          "title": "Klient: plan → zamówienie → lokalny Stripe → potwierdzenie",
+          "durationMs": 33056
+        },
+        {
+          "title": "Administrator: logowanie → dodanie posiłku → menu klienta",
+          "durationMs": 3444
+        }
+      ]
+    }
+  ],
+  "offlineVideo": {
+    "file": "docs/defense/demo-offline.mp4",
+    "sourceRound": 1,
+    "durationSeconds": 98.08,
+    "bytes": 1465504,
+    "width": 1280,
+    "height": 800,
+    "sha256": "386b8e032e3c4123c45dabf8f8ca0d4f61d965b5b0ccda17519d5c652e8dcfab",
+    "decodedWithoutErrors": true
+  }
+}

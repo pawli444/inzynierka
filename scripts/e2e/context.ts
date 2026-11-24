@@ -5,6 +5,7 @@ export interface BrowserContext {
   controlUrl: string;
   controlToken: string;
   admin: { email: string; password: string };
+  rehearsal?: { courierId: string; inboxUrl: string };
 }
 
 export function readBrowserContext(): BrowserContext {

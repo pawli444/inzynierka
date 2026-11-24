@@ -28,6 +28,7 @@ if (
     'Usage: node --import tsx scripts/security-system-smoke.ts [--build] [--e2e|--load|--chaos|--production]',
   );
 const e2e = process.argv.includes('--e2e');
+const rehearsal = e2e && process.env.NUTRIPLAN_E2E_REHEARSAL === 'true';
 const load = process.argv.includes('--load');
 const chaos = process.argv.includes('--chaos');
 const production = process.argv.includes('--production');
@@ -73,7 +74,7 @@ const fixtureEnv: Record<string, string> = {
   TLS_EDGE_SUBNET: `10.252.${randomBytes(1)[0]}.0/24`,
   ORS_MOCK: 'true',
   FIXTURE_CONTROL_TOKEN: randomBytes(32).toString('hex'),
-  GROQ_API_KEY: chaos ? 'gsk_' + randomBytes(24).toString('hex') : '',
+  GROQ_API_KEY: chaos || rehearsal ? 'gsk_' + randomBytes(24).toString('hex') : '',
   ORS_API_KEY: '',
   SENDGRID_API_KEY: '',
 };
@@ -147,7 +148,12 @@ const files = [
   'docker-compose.prod.yml',
   'docker-compose.tls.yml',
   join(temporary, 'fixture.yml'),
-  ...(load ? [join(temporary, 'load.yml')] : chaos ? [join(temporary, 'chaos.yml')] : []),
+  ...(load
+    ? [join(temporary, 'load.yml')]
+    : chaos || rehearsal
+      ? [join(temporary, 'groq.yml')]
+      : []),
+  ...(rehearsal ? [join(temporary, 'inbox.yml')] : []),
 ];
 const composeArguments = (args: string[]) => [
   'compose',
@@ -278,7 +284,7 @@ try {
     { mode: 0o600 },
   );
   const q = (value: unknown) => JSON.stringify(value);
-  if (chaos) {
+  if (chaos || rehearsal) {
     const groqCertificates = join(temporary, 'groq-certs');
     await certs(groqCertificates, 'api.groq.com', 1000);
     await writeFile(
@@ -291,6 +297,38 @@ try {
       { mode: 0o600 },
     );
   }
+  if (rehearsal)
+    await writeFile(
+      join(temporary, 'inbox.yml'),
+      `services:
+  notifications-service:
+    environment:
+      EMAIL_TRANSPORT: mailhog
+      SMTP_HOST: fixture-inbox
+    depends_on:
+      fixture-inbox: { condition: service_healthy }
+  fixture-inbox:
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    user: '1000:1000'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m,mode=1777']
+    mem_limit: 128m
+    cpus: 0.5
+    environment:
+      MP_DATABASE: /tmp/mailpit.db
+    networks:
+      default: {}
+      tls-edge:
+        ipv4_address: ${fixtureEnv.TLS_EDGE_SUBNET.split('/')[0].replace(/\.0$/, '.4')}
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 2s
+      retries: 20
+`,
+      { mode: 0o600 },
+    );
   if (e2e) {
     if (!process.env.NUTRIPLAN_E2E_BROWSER_IMAGE || !process.env.NUTRIPLAN_E2E_OUTPUT)
       throw new Error('Use npm run test:e2e');
@@ -402,6 +440,19 @@ networks:
     compose([...(load ? ['--profile', 'load-generator'] : []), 'config', '--format', 'json']),
   );
   const validationConfig = structuredClone(rendered);
+  if (rehearsal) {
+    const { environment } = rendered.services['notifications-service'];
+    if (
+      environment.EMAIL_TRANSPORT !== 'mailhog' ||
+      environment.SMTP_HOST !== 'fixture-inbox' ||
+      rendered.services['fixture-inbox'].ports?.length ||
+      rendered.services['fixture-groq'].ports?.length ||
+      !rendered.networks.default.internal
+    )
+      throw new Error('Defense providers must be isolated');
+    // Validate the production settings with the rehearsal-only SMTP override removed.
+    validationConfig.services['notifications-service'].environment.EMAIL_TRANSPORT = 'noop';
+  }
   if (load) {
     for (const name of ['api-gateway', 'recommendations-service']) {
       const actual = rendered.services[name].environment;
@@ -856,6 +907,7 @@ networks:
             temporary,
             output: resolve(process.env.NUTRIPLAN_E2E_OUTPUT!),
             wsEndpoint: `ws://127.0.0.1:${proxy.NetworkSettings.Ports['3000/tcp'][0].HostPort}/`,
+            rehearsal,
           })
         : await runSystemScenarios(harness);
   const observability = monitoring
@@ -897,7 +949,17 @@ networks:
     project,
     scope: load
       ? 'Eight real services and workers with production Compose resources. Gateway/recommendations use NODE_ENV=test and a guarded rate-limit profile. All networks internal. Fixture setup uses local HTTP, k6 measures HTTPS through Nginx. No real provider keys or user data.'
-      : 'All eight real application entrypoints and workers in production Compose + TLS. Fresh private PostgreSQL/Redis. Controlled HTTPS Stripe endpoint for real SDK, ORS existing mock, email noop; no real providers or user data.',
+      : 'All eight real application entrypoints and workers in production Compose + TLS. Fresh private PostgreSQL/Redis. Controlled HTTPS Stripe endpoint for real SDK, ORS existing mock; no real providers or user data.',
+    ...(rehearsal
+      ? {
+          rehearsalProviders: {
+            stripe: 'isolated HTTPS fixture',
+            groq: 'isolated HTTPS fixture',
+            email: 'isolated Mailpit',
+            routing: 'ORS mock',
+          },
+        }
+      : {}),
     runtime,
     ...(production
       ? {

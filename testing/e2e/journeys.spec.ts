@@ -9,6 +9,7 @@ test.beforeEach(async ({ context }) => {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === 'https://localhost:8443') return route.continue();
+    if (url.origin === fixture.rehearsal?.inboxUrl) return route.continue();
     if (url.href === 'https://checkout.stripe.com/c/pay/system-fixture')
       return route.fulfill({
         contentType: 'text/html; charset=utf-8',
@@ -27,7 +28,8 @@ async function login(page: Page, email: string, password: string) {
 
 async function generatePlan(page: Page) {
   const email = `client-${randomUUID()}@example.test`,
-    password = `Plan-${randomUUID()}Aa1!`;
+    password = `Plan-${randomUUID()}Aa1!`,
+    weekStart = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
   await test.step('Rejestracja i logowanie przez formularze', async () => {
     await page.goto('/register');
     await page.getByLabel('Imię', { exact: true }).fill('Anna');
@@ -56,10 +58,17 @@ async function generatePlan(page: Page) {
   });
   await test.step('Generowanie i odczyt siedmiu dni po pięć posiłków', async () => {
     await page.goto('/meal-plan');
-    await page
-      .getByLabel('Pierwszy dzień planu')
-      .fill(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
-    await page.getByRole('button', { name: 'Generuj nowy plan', exact: true }).click();
+    await page.getByLabel('Pierwszy dzień planu').fill(weekStart);
+    const [generation] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/api/v1/meal-plans/generate')),
+      page.getByRole('button', { name: 'Generuj nowy plan', exact: true }).click(),
+    ]);
+    expect(generation.status()).toBe(201);
+    if (fixture.rehearsal)
+      expect((await generation.json()).data).toMatchObject({
+        algorithm: 'GENETIC',
+        feasible: true,
+      });
     const week = page.getByRole('region', { name: 'Jadłospis na siedem dni' });
     await expect(week).toBeVisible({ timeout: 25000 });
     await expect(week.getByRole('article')).toHaveCount(7);
@@ -71,6 +80,7 @@ async function generatePlan(page: Page) {
     await page.reload();
     await expect(week.getByRole('listitem')).toHaveCount(35);
   });
+  return weekStart;
 }
 
 test('Klient: rejestracja → profil → generowanie → zapisany plan', async ({ page }) => {
@@ -78,7 +88,47 @@ test('Klient: rejestracja → profil → generowanie → zapisany plan', async (
 });
 
 test('Klient: plan → zamówienie → lokalny Stripe → potwierdzenie', async ({ page }) => {
-  await generatePlan(page);
+  const weekStart = await generatePlan(page);
+  const planUrl = page.url();
+  const rehearsal = fixture.rehearsal;
+  if (rehearsal)
+    await test.step('Administrator wybiera MILP bez restartu, a klient rozmawia o planie', async () => {
+      const override = await fetch(fixture.controlUrl + '/milp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${fixture.controlToken}`,
+        },
+        body: JSON.stringify({ weekStart }),
+      });
+      expect(override.status).toBe(200);
+      const result = await override.json();
+      expect(result).toEqual({ algorithm: 'MILP', feasible: true, attempted: 'MILP' });
+      await test.info().attach('Algorytmy', {
+        body: JSON.stringify({ clientDefault: 'GENETIC', administratorRequest: result }, null, 2),
+        contentType: 'application/json',
+      });
+      // Keep the actual API result visible long enough to read in the recording.
+      await page.evaluate(async (result) => {
+        const output = document.createElement('pre');
+        output.textContent = `Dowód z API · GA domyślnie dla klienta\nŻądanie administratora\n${JSON.stringify(result, null, 2)}`;
+        output.style.cssText =
+          'position:fixed;top:1rem;right:1rem;z-index:1000;background:#102b2d;color:white;padding:1.5rem;border-radius:8px;font-size:18px';
+        document.body.append(output);
+        await new Promise((done) => setTimeout(done, 1750));
+        output.remove();
+      }, result);
+      await page.getByRole('link', { name: 'Omów ten jadłospis z doradcą AI' }).click();
+      await page.getByRole('checkbox', { name: /Akceptuję przekazanie wiadomości/ }).check();
+      await page.getByRole('button', { name: 'Rozpocznij rozmowę', exact: true }).click();
+      await page.getByLabel('Twoja wiadomość').fill('Dlaczego mam jeść tyle białka?');
+      await page.getByRole('button', { name: 'Wyślij wiadomość', exact: true }).click();
+      await expect(page.getByRole('list', { name: 'Wiadomości rozmowy' })).toContainText(
+        'Uwzględniaj różnorodne warzywa w jadłospisie.',
+      );
+      await page.waitForTimeout(1750);
+      await page.goto(planUrl);
+    });
   await page.getByRole('button', { name: 'Akceptuję jadłospis', exact: true }).click();
   await page.getByRole('link', { name: 'Przejdź do zamówienia', exact: true }).click();
   await page.getByText('Dodaj nowy adres', { exact: true }).click();
@@ -127,6 +177,54 @@ test('Klient: plan → zamówienie → lokalny Stripe → potwierdzenie', async 
   await page.getByRole('link', { name: 'Szczegóły zamówienia', exact: true }).click();
   await expect(page.getByText(order.orderNumber, { exact: false }).first()).toBeVisible();
   await expect(page.getByText('Testowa 1', { exact: false }).first()).toBeVisible();
+  if (rehearsal)
+    await test.step('Wiadomość w Mailpit i trasa dla dostawy opłaconego zamówienia', async () => {
+      await page.goto(rehearsal.inboxUrl);
+      await page
+        .locator('b')
+        .filter({ hasText: /^NutriPlan — płatność otrzymana$/ })
+        .click({ timeout: 30000 });
+      await expect(
+        page.getByRole('strong').filter({ hasText: /^NutriPlan — płatność otrzymana$/ }),
+      ).toBeVisible();
+      await page.waitForTimeout(1750);
+      await expect
+        .poll(async () => {
+          const seed = await fetch(fixture.controlUrl + '/seed-route', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${fixture.controlToken}`,
+            },
+            body: JSON.stringify({ orderId: order.id }),
+          });
+          return seed.status;
+        })
+        .toBe(204);
+      await page.context().clearCookies();
+      await page.goto('/login');
+      await login(page, fixture.admin.email, fixture.admin.password);
+      await page.goto('/admin/routes');
+      await page.getByLabel('Dzień dostaw (UTC)').fill(weekStart);
+      await page.getByLabel('Kurier', { exact: true }).selectOption(rehearsal.courierId);
+      const button = page.getByRole('button', { name: 'Wygeneruj trasę', exact: true });
+      await expect(button).toBeEnabled({ timeout: 35000 });
+      const [saved] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.url().endsWith('/api/v1/admin/routes/generate'),
+        ),
+        button.click(),
+      ]);
+      expect(saved.status()).toBe(201);
+      const route = (await saved.json()).data;
+      expect(route.stops).toHaveLength(1);
+      expect(route.stops[0].orderId).toBe(order.id);
+      expect(route.stops[0].estimatedAt).toBeTruthy();
+      await expect(
+        page.getByRole('heading', { name: 'Trasa zapisana', exact: true }),
+      ).toBeVisible();
+      await page.waitForTimeout(1750);
+    });
 });
 
 test('Administrator: logowanie → dodanie posiłku → menu klienta', async ({ page }) => {
