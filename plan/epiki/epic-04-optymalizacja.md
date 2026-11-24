@@ -166,11 +166,11 @@ odtworzyć przez [skrypt](../../scripts/verify-milp-isolation.ts).
 - [x] Każdy gen zawsze wskazuje posiłek właściwej kategorii (test właściwościowy, 1000 mutacji)
 - [x] Test operatorów osobno: selekcja, krzyżowanie, mutacja
 - [x] Historia zbieżności eksportowalna do CSV
-- [ ] Dla bazowej instancji S2 znajduje poprawny plan w budżecie aplikacyjnym 4 s na opisanym sprzęcie; raportuje także nieudane próby
+- [x] Dla bazowej instancji S2 znajduje poprawny plan w budżecie aplikacyjnym 4 s na opisanym sprzęcie; raportuje także nieudane próby
 
-> Implementacja I-034 i testy jednostkowe są gotowe. Test S2 pozostaje częścią
-> kontrolowanego pilota I-036, aby wynik czasu pochodził z opisanej instancji i sprzętu,
-> a nie z uproszczonego fixture testowego.
+Odbiór 24.11.2026. Próba I-036 na bazowej instancji S2 dała 5/5 poprawnych
+planów GA w limicie 4 s. Najwolniejszy wynik trwał 1710,20 ms. Raport
+zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../benchmarks/i034-s2/README.md).
 
 ---
 

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "06708470-04ba-43de-b533-93a787e55a08",
+  "startedAt": "2026-11-24T22:13:27.308Z",
+  "storage": "csv",
+  "config": {
+    "scenarios": [
+      "S2"
+    ],
+    "split": "evaluation",
+    "instancesPerScenario": 1,
+    "runs": 5,
+    "warmups": 3,
+    "timeLimitMs": 4000,
+    "hardTimeoutMs": 5000,
+    "masterSeed": "nutriplan-benchmark-v1",
+    "purpose": "pilot",
+    "poolMode": "full",
+    "genetic": {
+      "populationSize": 300,
+      "maxGenerations": 500,
+      "crossoverRate": 0.7,
+      "mutationRate": 0.03,
+      "targetedMutationRate": 0.2,
+      "eliteCount": 3,
+      "tournamentSize": 3,
+      "stagnationGenerations": 60,
+      "penaltyWeight": 10,
+      "seed": "nutriplan-ga"
+    },
+    "rules": {
+      "days": 7,
+      "slots": [
+        "BREAKFAST",
+        "SECOND_BREAKFAST",
+        "LUNCH",
+        "SNACK",
+        "DINNER"
+      ],
+      "calorieTolerance": 0.08,
+      "minimumProteinFactor": 0.85,
+      "maximumFatFactor": 1.15,
+      "maximumMealRepeats": 2,
+      "weights": {
+        "calories": 0.45,
+        "cost": 0.1,
+        "macros": 0.45
+      }
+    },
+    "configurationId": "i038-4e1e081836dd"
+  },
+  "environment": {
+    "codeCommit": "db26025921a2b538a13c83c41560c945c9ce6d0c",
+    "codeDirty": false,
+    "sourceHash": "0fdd515dd84d4c88dd1a350c9fef079b9e50b56cd9dff69e997a8a51fae5ec38",
+    "nodeVersion": "v24.21.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logicalCpus": 12,
+    "totalMemoryBytes": 16616525824
+  },
+  "state": "complete",
+  "completedAt": "2026-11-24T22:14:11.938Z",
+  "summary": {
+    "sessionId": "06708470-04ba-43de-b533-93a787e55a08",
+    "measured": 15,
+    "errors": 0,
+    "elapsedMs": 44627.759973
+  }
+}
