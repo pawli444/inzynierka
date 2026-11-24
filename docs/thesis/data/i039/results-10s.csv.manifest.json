@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "eb246839-ccef-461a-8210-c976dfdadb58",
+  "startedAt": "2026-11-24T11:10:52.898Z",
+  "storage": "both",
+  "config": {
+    "scenarios": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10"
+    ],
+    "split": "evaluation",
+    "instancesPerScenario": 5,
+    "runs": 30,
+    "warmups": 3,
+    "timeLimitMs": 10000,
+    "hardTimeoutMs": 11000,
+    "masterSeed": "nutriplan-benchmark-v1",
+    "purpose": "final",
+    "poolMode": "full",
+    "genetic": {
+      "populationSize": 300,
+      "maxGenerations": 500,
+      "crossoverRate": 0.7,
+      "mutationRate": 0.03,
+      "targetedMutationRate": 0.2,
+      "eliteCount": 3,
+      "tournamentSize": 3,
+      "stagnationGenerations": 60,
+      "penaltyWeight": 10,
+      "seed": "nutriplan-ga"
+    },
+    "rules": {
+      "days": 7,
+      "slots": [
+        "BREAKFAST",
+        "SECOND_BREAKFAST",
+        "LUNCH",
+        "SNACK",
+        "DINNER"
+      ],
+      "calorieTolerance": 0.08,
+      "minimumProteinFactor": 0.85,
+      "maximumFatFactor": 1.15,
+      "maximumMealRepeats": 2,
+      "weights": {
+        "calories": 0.45,
+        "cost": 0.1,
+        "macros": 0.45
+      }
+    },
+    "configurationId": "i038-4e1e081836dd"
+  },
+  "environment": {
+    "codeCommit": "5c8f9701337eb2d1abf675fd06679c080e2acf8a",
+    "codeDirty": false,
+    "sourceHash": "da0ff132aeccbce780abfb6e83a1090f9d6ce9c5417456e69eec21ffa848d27b",
+    "nodeVersion": "v24.21.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logicalCpus": 12,
+    "totalMemoryBytes": 16616529920
+  },
+  "state": "complete",
+  "completedAt": "2026-11-24T15:49:24.467Z",
+  "summary": {
+    "sessionId": "eb246839-ccef-461a-8210-c976dfdadb58",
+    "measured": 4500,
+    "errors": 0,
+    "elapsedMs": 16711568.668412
+  }
+}

@@ -1,6 +1,6 @@
 # I-039 — protokół końcowej analizy
 
-Stan: narzędzie analizy przygotowane; końcowe pomiary i wnioski nie są jeszcze wykonane.
+Pomiary 4 s i 10 s zakończono. [Wyniki, interpretacja i archiwa](../docs/thesis/badanie-porownawcze.md).
 Konfiguracja zamrożona w I-038: `i038-4e1e081836dd`.
 
 Automatyczne wykonanie obu przebiegów oraz raportów, po zapisaniu kodu w commicie:
@@ -75,12 +75,12 @@ ponowione indeksy prób tych samych instancji w wielu sesjach.
 - H1: porównać Z MILP/GA na parach z planami; podać OPTIMAL/FEASIBLE i braki.
 - H2: porównać czasy w S9 oraz odsetki planów i timeoutów.
 - H3: porównać różnorodność oraz entropię wśród poprawnych planów.
-- H4: sprawdzić S8. Wspólny precheck dowodzi niewykonalności także dla GA/greedy,
-  więc nie wolno przypisać jego wyniku wyłącznie zdolności solvera MILP.
+- H4: sprawdzić S8. Kontrola budżetu dowodzi niewykonalności w MILP i GA.
+  Greedy raportuje brak znalezionego planu. Wynik S8 obejmuje zachowanie tych kontroli.
 - H5: rozrzut Z między próbami GA raportować per niezależna instancja, wraz
   z odsetkiem niepowodzeń. Sama niezerowa wariancja nie dowodzi istotności.
 
-To przygotowanie I-039, nie wybór zwycięzcy I-040. Ograniczenia obejmują
+Ograniczenia obejmują
 syntetyczne menu ze świadkami wykonalności, małą liczbę niezależnych instancji,
 warunkową ocenę jakości i wpływ procesów działających na komputerze.
 

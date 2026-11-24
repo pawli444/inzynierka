@@ -317,8 +317,6 @@ tego, który algorytm go wygenerował.
 > 2026-11-11: przygotowano analizę sparowanych agregatów instancji (`benchmark:analyze`),
 > Shapiro–Wilk, Wilcoxon, efekt rangowo-dwuseryjny i korektę Holma.
 > [Protokół i uruchomienie](../../benchmarks/analysis-protocol.md).
-> To częściowa implementacja I-039. Checkboxy pozostają otwarte do końcowych
-> pomiarów evaluation oraz oceny rzeczywistych wyników i opracowania wniosków.
 > Dodano `benchmark:final`: sekwencyjne pomiary 4 s/10 s, kontrolę kompletności,
 > raporty i analizę, z trwałym statusem oraz logiem. Przed evaluation zapisano
 > również regułę normalizacji punktów wymaganą przez §4.7; I-040 pozostaje otwarte.
@@ -326,28 +324,30 @@ tego, który algorytm go wygenerował.
 > Przebieg 10 s uruchomił się na tej samej wersji kodu. Metodyka i dane 4 s są
 > w [częściowym rozdziale I-039](../../docs/thesis/badanie-porownawcze.md).
 > Dla limitu 4 s wygenerowano też wykresy, testy parowane i interpretację H1–H5.
-> Odbiór I-039 nadal wymaga pełnych wyników i porównania z limitem 10 s.
 > 2026-11-24: przerwany przebieg 10 s wyłączono z analizy. Uruchomiono pełne
 > ponowienie limitu 10 s z tym samym odciskiem źródeł. Sesja 4 s jest zachowana.
+> **I-039 ukończone 2026-11-24.** Oba przebiegi mają po 4500 pomiarów bez
+> `ERROR`, na tych samych 50 instancjach. Zweryfikowano raporty, wykresy 320 dpi,
+> testy i odtworzenie bazy. [Rozdział i artefakty końcowe](../../docs/thesis/badanie-porownawcze.md).
 
 **Zadania:**
-- [ ] Finalne uruchomienie narzędzia z I-036 na evaluation po zamrożeniu I-038; 10 scenariuszy × min. 5 instancji × 3 metody × 30 powtórzeń
-- [ ] Osobny przebieg przy 4 s obok podstawowego 10 s; oddzielne agregaty, bez fallbacku i bez strojenia do evaluation
-- [ ] Wygenerowanie finalnych tabel/wykresów narzędziem z I-037; pilot nie zastępuje końcowego badania
-- [ ] Test normalności rozkładów (Shapiro-Wilk)
-- [ ] Test istotności różnic: Wilcoxon signed-rank (lub t-Studenta przy normalności)
-- [ ] Wielkość efektu dobrana do testu i parowania instancji; założenia i definicja podane w raporcie
-- [ ] Weryfikacja hipotez H1–H5 z [§4.6](../04-optymalizacja-badanie.md)
-- [ ] Analiza zachowania na scenariuszach brzegowych (S8 niedopuszczalny, S9 skalowalność, S10 wąski korytarz)
-- [ ] Analiza powtarzalności GA (rozrzut między uruchomieniami) i jej konsekwencji dla UX
-- [ ] **Rzetelny opis wyników negatywnych** — jeśli hipoteza się nie potwierdziła, opisz to wprost
-- [ ] Rozdział `docs/thesis/badanie-porownawcze.md`
+- [x] Finalne uruchomienie narzędzia z I-036 na evaluation po zamrożeniu I-038; 10 scenariuszy × min. 5 instancji × 3 metody × 30 powtórzeń
+- [x] Osobny przebieg przy 4 s obok podstawowego 10 s; oddzielne agregaty, bez fallbacku i bez strojenia do evaluation
+- [x] Wygenerowanie finalnych tabel/wykresów narzędziem z I-037; pilot nie zastępuje końcowego badania
+- [x] Test normalności rozkładów (Shapiro-Wilk)
+- [x] Test istotności różnic: Wilcoxon signed-rank (lub t-Studenta przy normalności)
+- [x] Wielkość efektu dobrana do testu i parowania instancji; założenia i definicja podane w raporcie
+- [x] Weryfikacja hipotez H1–H5 z [§4.6](../04-optymalizacja-badanie.md)
+- [x] Analiza zachowania na scenariuszach brzegowych (S8 niedopuszczalny, S9 skalowalność, S10 wąski korytarz)
+- [x] Analiza powtarzalności GA (rozrzut między uruchomieniami) i jej konsekwencji dla UX
+- [x] **Rzetelny opis wyników negatywnych** — jeśli hipoteza się nie potwierdziła, opisz to wprost
+- [x] Rozdział `docs/thesis/badanie-porownawcze.md`
 
 **Kryteria akceptacji:**
-- [ ] Każda hipoteza omówiona z danymi i ograniczeniami; test istotności tylko tam, gdzie ma sens, bez wymuszania rozstrzygnięcia
-- [ ] Testy parowane na agregatach niezależnych instancji, nie na 30 powtórzeniach tego samego menu udających niezależne problemy
-- [ ] Wnioski oparte na danych z `results.csv`, każda liczba w tekście ma pokrycie w danych
-- [ ] Opisane ograniczenia badania (walidacja zagrożeń dla trafności wyników)
+- [x] Każda hipoteza omówiona z danymi i ograniczeniami; test istotności tylko tam, gdzie ma sens, bez wymuszania rozstrzygnięcia
+- [x] Testy parowane na agregatach niezależnych instancji, nie na 30 powtórzeniach tego samego menu udających niezależne problemy
+- [x] Wnioski oparte na danych z `results.csv`, każda liczba w tekście ma pokrycie w danych
+- [x] Opisane ograniczenia badania (walidacja zagrożeń dla trafności wyników)
 
 ---
 

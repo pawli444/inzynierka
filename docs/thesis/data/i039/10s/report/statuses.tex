@@ -1,0 +1,47 @@
+% Requires: \usepackage{booktabs,longtable,pdflscape}; UTF-8 / LuaLaTeX.
+\begin{landscape}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lllllllllllll}
+\caption{Statusy i skuteczność metod (OPT=optymalny, FEAS=poprawny, INF=niewykonalny, T/O=timeout, NP=brak planu, IP=brak puli, ERR=błąd, WD=czas zewnętrzny: watchdog/awaria)}\label{tab:benchmark-statuses}\\
+\toprule
+Scenariusz & Metoda & Próby & Instancje & Poprawne [\%] & OPT & FEAS & INF & T/O & NP & IP & ERR & WD \\
+\midrule
+\endfirsthead
+\toprule
+Scenariusz & Metoda & Próby & Instancje & Poprawne [\%] & OPT & FEAS & INF & T/O & NP & IP & ERR & WD \\
+\midrule
+\endhead
+S1 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S1 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S1 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S2 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S2 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S2 & GREEDY & 150 & 5 & 80.0000 & 0 & 120 & 0 & 0 & 30 & 0 & 0 & 0 \\
+S3 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S3 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S3 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S4 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S4 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S4 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S5 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S5 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S5 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S6 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S6 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S6 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S7 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S7 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S7 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S8 & MILP & 150 & 5 & 0.0000 & 0 & 0 & 150 & 0 & 0 & 0 & 0 & 0 \\
+S8 & GENETIC & 150 & 5 & 0.0000 & 0 & 0 & 150 & 0 & 0 & 0 & 0 & 0 \\
+S8 & GREEDY & 150 & 5 & 0.0000 & 0 & 0 & 0 & 0 & 150 & 0 & 0 & 0 \\
+S9 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S9 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S9 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S10 & MILP & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S10 & GENETIC & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+S10 & GREEDY & 150 & 5 & 100.0000 & 0 & 150 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
