@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
 
@@ -215,6 +216,22 @@ export async function runSystemScenarios({
   );
   const paid = (await api(`/api/v1/payments/${order.id}`, { token: client.token })).data.data;
   if (paid.status !== 'SUCCEEDED') throw new Error('Payment did not settle');
+
+  assert.equal(order.addressSnapshot.id, address.id);
+  assert.equal(order.addressSnapshot.street, address.street);
+  const changedStreet = 'Zmieniona 2';
+  const editedAddress = (
+    await api(`/api/v1/users/me/addresses/${address.id}`, {
+      method: 'PATCH',
+      token: client.token,
+      body: { street: changedStreet },
+    })
+  ).data.data;
+  assert.equal(editedAddress.id, address.id);
+  assert.equal(editedAddress.street, changedStreet);
+  const storedOrder = (await api(`/api/v1/orders/${order.id}`, { token: client.token })).data.data;
+  assert.deepEqual(storedOrder.addressSnapshot, order.addressSnapshot);
+
   await api(`/api/v1/meal-plans/${generated.id}`, { token: admin.token, status: 403 });
   evidence.push({
     scenario: 'profile-menu-optimization-order-payment-saga',
@@ -226,6 +243,7 @@ export async function runSystemScenarios({
       payment: paid.status,
       order: 'CONFIRMED',
       deliveryProjectionCount: 7,
+      addressSnapshotPreserved: true,
       duplicateWebhookAccepted: true,
       externalStripe: 'isolated HTTPS fixture used by the real Stripe SDK',
     },

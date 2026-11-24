@@ -144,8 +144,12 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 **Kryteria akceptacji:**
 - [x] Adres można zapisać i użyć w zamówieniu bez dostępu do ORS
-- [ ] Zmiana adresu użytkownika nie zmienia jego migawki w istniejącym zamówieniu — test przekrojowy po wdrożeniu E06 (orders-service jeszcze nie istnieje)
+- [x] Zmiana adresu użytkownika nie zmienia jego migawki w istniejącym zamówieniu
 - [x] Ustawienie nowego domyślnego adresu odznacza poprzedni
+
+Odbiór 24.11.2026. Test systemowy HTTPS zmienił ulicę przez users-service po
+potwierdzeniu zamówienia. Odczyt przez orders-service zwrócił całą pierwotną
+migawkę. [Scenariusz](../../scripts/security/system-scenarios.ts).
 
 ---
 
