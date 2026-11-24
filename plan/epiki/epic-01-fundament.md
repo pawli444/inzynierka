@@ -56,8 +56,14 @@ CI i 21 etapach bazowych 12 Dockerfile'i. Przypięty obraz uruchomił Node v24.2
 **Kryteria akceptacji:**
 - [x] `docker compose up -d` → wszystkie kontenery `healthy` w < 60 s
 - [x] `docker compose exec postgres psql -U nutriplan -l` pokazuje 7 baz
-- [ ] Adminer na `:8081` łączy się z bazą, MailHog na `:8025` odpowiada
-- [ ] `docker compose down -v && docker compose up -d` odtwarza środowisko od zera
+- [x] Adminer na `:8081` łączy się z bazą, MailHog na `:8025` odpowiada
+- [x] `docker compose down -v && docker compose up -d` odtwarza środowisko od zera
+
+Odbiór 24.11.2026 na osobnym projekcie Compose z aktualnie zbudowanym obrazem
+PostgreSQL. Adminer na `8081` wyświetlił tabelę utworzoną w bazie `users`, a
+Mailpit na `8025` zwrócił skrzynkę. Start trwał 17 s. Po `down -v` start trwał
+16 s i odtworzył siedem baz. Tabela i klucz Redis z poprzedniego uruchomienia
+zniknęły wraz z wolumenami próby.
 
 ---
 
