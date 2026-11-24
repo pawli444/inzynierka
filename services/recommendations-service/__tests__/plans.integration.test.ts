@@ -3,6 +3,8 @@ import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { benchmarkDatabaseUrl } from '../../../scripts/benchmark-database.ts';
+import { benchmarkEnvironment } from '../src/benchmark/environment.ts';
+import { benchmarkSolverInput, generateBenchmarkInstance } from '../src/benchmark/instances.ts';
 import { benchmarkPgPool } from '../src/benchmark/storage.ts';
 import { createRecommendationsDatabase } from '../src/database.ts';
 import { DEFAULT_OPTIMIZER_RULES } from '../src/evaluation/config.ts';
@@ -128,6 +130,7 @@ function httpFixture({
   mealPricePln,
   redisClient = redis,
   catalogSize,
+  benchmarkInput,
 }: {
   missingProfile?: boolean;
   menuOffline?: boolean;
@@ -137,22 +140,26 @@ function httpFixture({
   mealPricePln?: number;
   redisClient?: typeof redis;
   catalogSize?: number;
+  benchmarkInput?: ReturnType<typeof benchmarkSolverInput>;
 } = {}) {
   const data = input();
+  if (benchmarkInput) data.profile = benchmarkInput.profile;
   if (weeklyBudgetPln !== undefined) data.profile.weeklyBudgetPln = weeklyBudgetPln;
   if (mealPricePln !== undefined)
     for (const day of data.candidate.days)
       for (const item of day.items) item.meal.pricePln = mealPricePln;
   let versionReads = 0;
   const sourceMeals = data.candidate.days.flatMap((day) => day.items.map(({ meal }) => meal));
-  const sourceCatalog = catalogSize
-    ? MEAL_SLOTS.flatMap((category) =>
-        Array.from({ length: catalogSize / 5 }, () => ({
-          ...sourceMeals.find((meal) => meal.category === category)!,
-          id: randomUUID(),
-        })),
-      )
-    : sourceMeals;
+  const sourceCatalog =
+    benchmarkInput?.mealPool ??
+    (catalogSize
+      ? MEAL_SLOTS.flatMap((category) =>
+          Array.from({ length: catalogSize / 5 }, () => ({
+            ...sourceMeals.find((meal) => meal.category === category)!,
+            id: randomUUID(),
+          })),
+        )
+      : sourceMeals);
   const fetchImpl = (async (resource: string | URL | Request) => {
     const url = new URL(String(resource));
     if (url.host === 'menu.test' && menuOffline) throw new Error('Menu offline');
@@ -214,6 +221,13 @@ it('generates and retrieves a plan through HTTP and publishes a valid event to R
     deadlineMs: 8000,
   });
   expect(response.body.data.days).toHaveLength(7);
+  const firstDate = planStartDate(data.weekStart);
+  expect(response.body.data.weekStart).toBe(firstDate.toISOString());
+  expect(response.body.data.days.map(({ date }) => date)).toEqual(
+    Array.from({ length: 7 }, (_, offset) =>
+      new Date(firstDate.getTime() + offset * 86_400_000).toISOString(),
+    ),
+  );
   await request(app).get(`/api/v1/meal-plans/${id}`).auth(token, { type: 'bearer' }).expect(200);
   const other = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, config.jwtSecret);
   await request(app).get(`/api/v1/meal-plans/${id}`).auth(other, { type: 'bearer' }).expect(403);
@@ -438,6 +452,97 @@ it('measures cold/hit full HTTP generations for a 300-meal catalog after warmup'
   if (process.env.CACHE_MEASUREMENT_OUT)
     await writeFile(process.env.CACHE_MEASUREMENT_OUT, JSON.stringify(measurement, null, 2));
 });
+
+const generationMeasurementOutput = process.env.I045_MEASUREMENT_OUT;
+if (generationMeasurementOutput)
+  it('measures sequential GA plan generation over HTTP for I-045', async () => {
+    const instance = generateBenchmarkInstance({
+      scenarioId: 'S2',
+      split: 'evaluation',
+      instanceIndex: 0,
+      masterSeed: 'nutriplan-benchmark-v1',
+    });
+    const benchmarkInput = benchmarkSolverInput(instance);
+    const profile = benchmarkInput.profile;
+    profile.targetProteinG = Math.round(profile.targetProteinG);
+    profile.targetCarbsG = Math.round(profile.targetCarbsG);
+    profile.targetFatG = Math.round(profile.targetFatG);
+    benchmarkInput.mealPool = benchmarkInput.mealPool.map((meal, index) => ({
+      ...meal,
+      id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    }));
+    expect(benchmarkInput.mealPool).toHaveLength(300);
+    const samples: Array<{
+      cache: 'cold' | 'warm';
+      durationMs: number;
+      status: number;
+      algorithm?: string;
+      feasible?: boolean;
+    }> = [];
+    for (let user = 0; user < 3; user++) {
+      const { app, data, token, cacheEvents } = httpFixture({
+        benchmarkInput,
+        optimize: (profile, selection, options) =>
+          optimizeWithCascade(profile, selection, { ...options, configuredStrategy: 'genetic' }),
+      });
+      const generate = () =>
+        request(app)
+          .post('/api/v1/meal-plans/generate')
+          .auth(token, { type: 'bearer' })
+          .send({ weekStart: data.weekStart });
+      await generate().expect(201);
+      for (let pair = 0; pair < 4; pair++) {
+        await invalidatePlanCache(redis, data.userId);
+        for (const cache of ['cold', 'warm'] as const) {
+          const started = performance.now();
+          const response = await generate();
+          samples.push({
+            cache,
+            durationMs: performance.now() - started,
+            status: response.status,
+            algorithm: response.body.data?.algorithm,
+            feasible: response.body.data?.feasible,
+          });
+        }
+      }
+      expect(cacheEvents).toEqual([
+        'miss',
+        'miss',
+        'hit',
+        'miss',
+        'hit',
+        'miss',
+        'hit',
+        'miss',
+        'hit',
+      ]);
+    }
+    const durations = samples.map(({ durationMs }) => durationMs).sort((a, b) => a - b);
+    const p95Ms = durations[Math.ceil(0.95 * durations.length) - 1];
+    await writeFile(
+      generationMeasurementOutput,
+      JSON.stringify(
+        {
+          task: 'I-045',
+          date: new Date().toISOString(),
+          instance: instance.id,
+          catalogSize: 300,
+          concurrency: 1,
+          warmups: 3,
+          targetMs: 3000,
+          p95Ms,
+          environment: await benchmarkEnvironment(process.cwd()),
+          samples,
+        },
+        null,
+        2,
+      ) + '\n',
+    );
+    expect(samples).toHaveLength(24);
+    for (const sample of samples)
+      expect(sample).toMatchObject({ status: 201, algorithm: 'GENETIC', feasible: true });
+    expect(p95Ms).toBeLessThan(3000);
+  }, 120000);
 
 it('generates with Redis offline and still enforces ten attempts in memory', async () => {
   const offline = createRedisClient('redis://127.0.0.1:1', {

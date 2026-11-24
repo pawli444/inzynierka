@@ -15,7 +15,7 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 
 **Zadania:**
 - [x] Modele `MealPlan`, `MealPlanDay`, `MealPlanItem` + migracja
-- [ ] Wejście generacji zawiera pierwszy dzień planu; zamówienie obejmuje dokładnie te 7 dni × 5 slotów, bez zmiany zakresu w checkout
+- [x] Wejście generacji zawiera pierwszy dzień planu; zamówienie obejmuje dokładnie te 7 dni × 5 slotów, bez zmiany zakresu w checkout
 - [x] Snapshot profilu, C1–C9, wag, wersji menu i budżetu użytych do generacji
 - [x] `POST /api/v1/meal-plans/generate` — pobranie profilu (users-service) i puli (menu-service) → CBF → solver → zapis
 - [x] **Snapshot danych posiłku** w `MealPlanItem` (nazwa, makro, cena) — plan czytelny bez menu-service
@@ -32,20 +32,20 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 - [x] Nawet przy cache sprawdzenie aktualnej wersji oferty w menu-service; awaria menu w MVP daje 503, bez tworzenia zamawialnego planu ze starej oferty
 
 **Kryteria akceptacji:**
-- [ ] Pomiar dla menu 300 i 1 równoległej generacji, cel p95 < 3 s; wynik i sprzęt zapisane w raporcie
+- [x] Pomiar dla menu 300 i 1 równoległej generacji, cel p95 < 3 s; wynik i sprzęt zapisane w raporcie
 - [x] Odpowiedź zawiera metryki jakości i nazwę użytego algorytmu
 - [x] Próba pobrania cudzego planu → 403
 - [x] Brak profilu żywieniowego → 422 z komunikatem „uzupełnij profil"
 - [x] Wyłączenie menu-service → 503 z czytelnym komunikatem, nie 500
 
-> 2026-11-11: po decyzji użytkownika badania I-039 odłożono, trwają prace nad
-> aplikacją. Gotowa jest warstwa trwałego zapisu I-045: modele, migracja,
-> snapshoty, ewaluacja i atomowy wpis PENDING w Outbox. Podłączono endpointy,
-> generator, publisher Streams, JWT, kontrolę właściciela, limit generowań i
-> wersjonowanie oferty/profilu. Testy HTTP używają rzeczywistej bazy i Redis,
-> kontrolowanych odpowiedzi usług i algorytmu greedy. Do pełnego zamknięcia I-045
-> pozostaje pomiar p95 dla 300 posiłków oraz sprawdzenie zakresu dat w checkout,
-> gdy powstanie orders-service. Daty 7 dni i 35 slotów są już egzekwowane przy zapisie.
+Odbiór 24.11.2026. Dla 24 kolejnych żądań HTTP GA zwrócił 24 poprawne plany,
+a p95 wyniósł 1,700 s. Próba użyła katalogu 300 posiłków z instancji S2,
+identyfikatorów UUID, docelowego makro zaokrąglonego zgodnie z kontraktem
+profilu i 12 żądań na zimnym oraz 12 na rozgrzanym cache. Działał rzeczywisty
+PostgreSQL i Redis. Serwisy menu i profilu miały kontrolowane odpowiedzi
+lokalne. Sprzęt i czasy są w [raporcie](../../testing/reports/i045-generation-p95.json).
+Testy potwierdziły dzień początkowy z żądania oraz zachowanie dat, slotów
+i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 

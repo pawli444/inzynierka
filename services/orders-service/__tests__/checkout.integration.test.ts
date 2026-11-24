@@ -225,8 +225,21 @@ it('creates a full verified order with frozen prices/address, history and transa
   expect(order.orderNumber).toMatch(/^NP-\d{4}-\d{6,}$/);
   expect(order.totalPln).toBe(35000);
   expect(order.items).toHaveLength(35);
-  expect(new Set(order.items.map((item: { deliveryDate: string }) => item.deliveryDate)).size).toBe(
-    7,
+  expect(order.startDate).toBe(f.plan.weekStart.toISOString());
+  expect(order.endDate).toBe(f.plan.days.at(-1)?.date.toISOString());
+  expect(
+    order.items
+      .map(
+        (item: { deliveryDate: string; slot: string; mealId: string }) =>
+          `${item.deliveryDate}/${item.slot}/${item.mealId}`,
+      )
+      .sort(),
+  ).toEqual(
+    f.plan.days
+      .flatMap((day) =>
+        day.items.map((item) => `${day.date.toISOString()}/${item.slot}/${item.mealId}`),
+      )
+      .sort(),
   );
   expect(order.history).toMatchObject([{ from: null, to: 'PENDING_PAYMENT' }]);
   expect(order.addressSnapshot.street).toBe('Testowa 1');

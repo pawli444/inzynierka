@@ -1,0 +1,192 @@
+{
+  "task": "I-045",
+  "date": "2026-11-24T22:17:50.672Z",
+  "instance": "S2-evaluation-0-87bd2cf2eef7",
+  "catalogSize": 300,
+  "concurrency": 1,
+  "warmups": 3,
+  "targetMs": 3000,
+  "p95Ms": 1700.3147690000005,
+  "environment": {
+    "codeCommit": "30e4a99c65cc43ca089b2ceece56cae2db346644",
+    "codeDirty": true,
+    "sourceHash": "ff08d1b8540f9feb8bf1456bed87cc37fc383b151347e22b8a48d8c80499d73f",
+    "nodeVersion": "v24.21.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logicalCpus": 12,
+    "totalMemoryBytes": 16616525824
+  },
+  "samples": [
+    {
+      "cache": "cold",
+      "durationMs": 1283.0389919999998,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1397.001405,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1329.410871000001,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1571.9837609999995,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1600.5790390000002,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1465.7018229999994,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1307.0400499999996,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1376.9482979999993,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1778.110378999998,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1700.3147690000005,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1583.9953610000011,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1582.4539750000004,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1557.5004690000023,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1492.0544850000006,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1546.886469000001,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1538.8798050000005,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1568.766104000002,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1577.1586150000003,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1622.8626519999962,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1509.2533729999996,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1622.6087170000028,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1531.612463999998,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "cold",
+      "durationMs": 1684.029911000005,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    },
+    {
+      "cache": "warm",
+      "durationMs": 1585.898887999996,
+      "status": 201,
+      "algorithm": "GENETIC",
+      "feasible": true
+    }
+  ]
+}
