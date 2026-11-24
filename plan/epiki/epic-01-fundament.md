@@ -76,16 +76,22 @@ zniknęły wraz z wolumenami próby.
 **Zadania:**
 - [x] Katalog `templates/service/` ze strukturą: `src/{routes,controllers,services,repositories,middleware,config,events}`, `prisma/`, `__tests__/`
 - [x] Dockerfile wieloetapowy (`USER node`, `HEALTHCHECK`)
-- [ ] Docelowy obraz bazowy `node:24-alpine` oraz kompilacja TypeScript do `dist/`
+- [x] Docelowy obraz bazowy `node:24-alpine` oraz kompilacja TypeScript do `dist/`
 - [x] `src/config/env.ts` — walidacja zmiennych środowiskowych z fail-fast przy starcie
 - [x] `src/app.ts` z helmet, cors, json limit, `GET /health` i `GET /health/ready`
 - [x] Skrypt `scripts/create-service.ts <nazwa> <port>` kopiujący i parametryzujący szablon
 - [x] Konfiguracja Jest w szablonie
 
 **Kryteria akceptacji:**
-- [ ] `npm run create-service -- demo 3099` tworzy działający serwis
-- [ ] Wygenerowany serwis startuje w Dockerze i zwraca 200 na `/health`
-- [ ] Brak zmiennej wymaganej → serwis nie startuje i loguje czytelny błąd
+- [x] `npm run create-service -- demo 3099` tworzy działający serwis
+- [x] Wygenerowany serwis startuje w Dockerze i zwraca 200 na `/health`
+- [x] Brak zmiennej wymaganej → serwis nie startuje i loguje czytelny błąd
+
+Odbiór 24.11.2026. W oddzielnym klonie wygenerowano `demo-service` i zbudowano
+go na Node v24.22.3. Proces uruchomiony jako `node` korzystał z `dist/index.js`.
+`/health` i `/health/ready` zwróciły HTTP 200 na porcie 3099 z izolowanym
+PostgreSQL i Redis. Bez `DATABASE_URL` obraz zakończył start komunikatem o
+brakującej zmiennej.
 
 ---
 
