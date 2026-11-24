@@ -1,8 +1,10 @@
-import { issueAccessToken } from '@nutriplan/common';
+import { createLogger, issueAccessToken } from '@nutriplan/common';
+import { Router } from 'express';
 import request from 'supertest';
 import { createServer } from 'node:http';
 import { jest } from '@jest/globals';
 import { createGatewayApp } from '../src/app.ts';
+import { createUsersApp } from '../../users-service/src/app.ts';
 
 const config = {
   nodeEnv: 'test',
@@ -24,6 +26,51 @@ const config = {
 };
 
 const logger = { error() {}, info() {}, warn() {} };
+
+it('logs the same correlation id in the gateway and the users service', async () => {
+  const correlationId = '1bd17521-d5e0-4b45-b55d-45a9fbb2da86';
+  const path = '/api/v1/auth/login';
+  const entries: unknown[] = [];
+  const destination = {
+    write(line: string) {
+      entries.push(JSON.parse(line));
+    },
+  };
+  const route = Router().post(path, (_req, res) => {
+    res.status(204).end();
+  });
+  const users = createUsersApp({
+    config,
+    authRouter: route,
+    logger: createLogger({ service: 'users-service', level: 'info', destination }),
+  });
+  const upstream = createServer(users);
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('No users service port');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, users: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger: createLogger({ service: 'api-gateway', level: 'info', destination }),
+    });
+    await request(app)
+      .post(path)
+      .set('X-Correlation-Id', correlationId)
+      .expect('X-Correlation-Id', correlationId)
+      .expect(204);
+    for (const service of ['api-gateway', 'users-service']) {
+      expect(entries).toContainEqual(
+        expect.objectContaining({ service, path, correlationId, statusCode: 204 }),
+      );
+    }
+  } finally {
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
+});
 
 it('forwards a webhook without JWT preserving every signed body byte', async () => {
   const raw = '{\n  "test": "zażółć", "value":  2\n}\n';

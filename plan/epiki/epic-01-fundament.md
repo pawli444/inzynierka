@@ -136,17 +136,24 @@ wyłącznie publiczny kod, komunikat i identyfikator korelacji.
 - [x] Middleware `requireOwnership(getOwnerId)` — ochrona przed IDOR
 - [x] Klient Redis (singleton, reconnect, obsługa błędów)
 - [x] `EventBus`: `publish(type, payload)` i `subscribe(type, handler)` z kopertą zdarzenia
-- [ ] Docelowy adapter Redis Streams: `XADD`, osobne grupy per serwis, ACK po transakcji, odzyskiwanie pending, retry i DLQ (§2.5)
-- [ ] Wspólne narzędzia outbox/ProcessedEvent; producent i konsument przechowują własny stan w swoich bazach
+- [x] Docelowy adapter Redis Streams: `XADD`, osobne grupy per serwis, ACK po transakcji, odzyskiwanie pending, retry i DLQ (§2.5)
+- [x] Wspólne narzędzia outbox/ProcessedEvent; producent i konsument przechowują własny stan w swoich bazach
 - [x] Fabryka rate limitera opartego na Redis
 - [x] Klient HTTP do wywołań `/internal/*` z nagłówkiem `X-Service-Token` i timeoutem
 - [x] `libs/contracts` — typy DTO i schematy zdarzeń
 
 **Kryteria akceptacji:**
-- [ ] Testy jednostkowe dla `EventBus`, `authenticate`, redakcji logów
-- [ ] Test integracyjny Streams: odbiorca wyłączony w chwili publikacji odbiera zdarzenie po powrocie; duplikat nie powiela efektu
-- [ ] Log z polem `password` nie zawiera jego wartości (test)
-- [ ] `correlationId` przechodzi przez gateway do serwisu i pojawia się w logach obu
+- [x] Testy jednostkowe dla `EventBus`, `authenticate`, redakcji logów
+- [x] Test integracyjny Streams: odbiorca wyłączony w chwili publikacji odbiera zdarzenie po powrocie; duplikat nie powiela efektu
+- [x] Log z polem `password` nie zawiera jego wartości (test)
+- [x] `correlationId` przechodzi przez gateway do serwisu i pojawia się w logach obu
+
+Odbiór 24.11.2026. Przeszły 44 testy jednostkowe oraz 10 testów na izolowanych
+PostgreSQL i Redis. Potwierdzono odbiór przez później uruchomionego konsumenta,
+odzyskanie `pending` po utracie ACK, zapis DLQ, odtworzenie z Outbox i pojedynczy
+efekt po duplikacie. Nowy test odczytał ten sam `correlationId` z odpowiedzi
+HTTP i logów JSON gatewaya oraz serwisu użytkowników. Test redakcji sprawdził
+pole `password`.
 
 ---
 
