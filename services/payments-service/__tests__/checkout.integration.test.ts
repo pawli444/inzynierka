@@ -15,7 +15,7 @@ import { createOrdersApp } from '../../orders-service/src/app.ts';
 import { createPaymentsDatabase } from '../src/database.ts';
 import { createPaymentsApp } from '../src/app.ts';
 import { MockProvider } from '../src/mock-provider.ts';
-import { STRIPE_API_VERSION } from '../src/stripe.ts';
+import { STRIPE_API_VERSION, type PaymentProvider } from '../src/stripe.ts';
 import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from '../src/reconciliation.ts';
 import { createSagaConsumer, SAGA_GROUP } from '../../orders-service/src/saga-consumer.ts';
 import { publishPaymentEvents } from '../src/outbox.ts';
@@ -58,11 +58,16 @@ const config = {
 type FakeSession = Record<string, unknown> & { id: string };
 const sessions = new Map<string, FakeSession>();
 const intents = new Map<string, { body: string; session: FakeSession }>();
+const refunds = new Map<string, Stripe.Refund>();
+const refundKeys = new Map<string, string>();
 const calls: { method: string; path: string; key?: string; body: string; version?: string }[] = [];
 let providerFailure = false;
 let badAmount = false;
 let onCreate: (() => Promise<void>) | undefined;
-let stripe: Stripe['checkout']['sessions'];
+let onRefund: (() => Promise<void>) | undefined;
+let loseRefundResponse = false;
+let nextRefundStatus: Stripe.Refund['status'] = 'succeeded';
+let stripe: PaymentProvider;
 const makeApp = (overrides: Partial<typeof config> = {}, fetchImpl?: typeof fetch) =>
   createPaymentsApp({
     db,
@@ -100,6 +105,7 @@ beforeAll(async () => {
               '202611110001_payments',
               '202611110002_webhook_sequence',
               '202611110003_payment_card_summary',
+              '202611250001_refund_requests',
             ]
           : [
               '202611110001_orders',
@@ -154,6 +160,38 @@ beforeAll(async () => {
       );
       return;
     }
+    const pathname = new URL(req.url!, 'http://localhost').pathname;
+    if (pathname.startsWith('/v1/refunds')) {
+      if (req.method === 'GET') {
+        const refund = refunds.get(pathname.split('/').at(-1)!);
+        res.writeHead(refund ? 200 : 404);
+        res.end(JSON.stringify(refund ?? { error: { message: 'missing' } }));
+        return;
+      }
+      const existing = refundKeys.get(key!);
+      if (existing) {
+        res.end(JSON.stringify(refunds.get(existing)));
+        return;
+      }
+      const params = new URLSearchParams(raw);
+      const refund = {
+        id: `re_test_${randomUUID().replaceAll('-', '')}`,
+        object: 'refund',
+        amount: Number(params.get('amount')),
+        currency: 'pln',
+        status: nextRefundStatus,
+        payment_intent: params.get('payment_intent'),
+        metadata: { refundId: params.get('metadata[refundId]') },
+      } as Stripe.Refund;
+      refundKeys.set(key!, refund.id);
+      refunds.set(refund.id, refund);
+      if (onRefund) await onRefund();
+      if (loseRefundResponse) {
+        // The processor accepted the request but the caller received no refund object.
+        res.writeHead(503).end(JSON.stringify({ error: { type: 'api_error' } }));
+      } else res.end(JSON.stringify(refund));
+      return;
+    }
     if (req.method === 'GET') {
       const session = sessions.get(
         new URL(req.url!, 'http://localhost').pathname.split('/').at(-1)!,
@@ -206,14 +244,19 @@ beforeAll(async () => {
     res.end(JSON.stringify(session));
   });
   const port = await listen(stripeServer);
-  stripe = new Stripe('sk_test_fixture', {
+  const sdk = new Stripe('sk_test_fixture', {
     host: '127.0.0.1',
     port,
     protocol: 'http',
     apiVersion: STRIPE_API_VERSION,
     maxNetworkRetries: 0,
     telemetry: false,
-  }).checkout.sessions;
+  });
+  stripe = {
+    create: sdk.checkout.sessions.create.bind(sdk.checkout.sessions),
+    retrieve: sdk.checkout.sessions.retrieve.bind(sdk.checkout.sessions),
+    refunds: sdk.refunds,
+  };
   await redis.ping();
 });
 
@@ -223,11 +266,16 @@ beforeEach(async () => {
   await redis.flushdb();
   sessions.clear();
   intents.clear();
+  refunds.clear();
+  refundKeys.clear();
   time = new Date();
   calls.length = 0;
   providerFailure = false;
   badAmount = false;
   onCreate = undefined;
+  onRefund = undefined;
+  loseRefundResponse = false;
+  nextRefundStatus = 'succeeded';
   for (const method of Object.values(logs)) method.mockClear();
 });
 afterAll(async () => {
@@ -887,7 +935,8 @@ it('rejects amount mismatches and records a full refund once after a confirmed p
   await sendWebhook(event).expect(200);
   await sendWebhook(event).expect(200);
   const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
-  expect(payment.status).toBe('REFUNDED');
+  expect(payment.status).toBe('SUCCEEDED');
+  expect(payment.observedRefundedPln).toBe(order.totalPln);
   expect(alerts()).toEqual([
     [
       expect.objectContaining({ orderId: order.id, refundAmount: 150_000 }),
@@ -901,9 +950,167 @@ it('rejects amount mismatches and records a full refund once after a confirmed p
   expect(JSON.stringify(Object.values(logs).map((method) => method.mock.calls))).not.toMatch(
     /4111111111111111|sk_test_audit_canary|stripe-signature/,
   );
+  const external = {
+    id: 're_test_external',
+    object: 'refund',
+    amount: order.totalPln,
+    currency: 'pln',
+    payment_intent: 'pi_test_refund',
+    status: 'pending',
+    metadata: {},
+  } as Stripe.Refund;
+  refunds.set(external.id, external);
+  await sendWebhook(webhook('refund.created', external)).expect(200);
+  expect((await db.payment.findUniqueOrThrow({ where: { id: payment.id } })).status).toBe(
+    'SUCCEEDED',
+  );
+  external.status = 'succeeded';
+  await sendWebhook(webhook('refund.updated', external)).expect(200);
+  await sendWebhook(webhook('refund.updated', external)).expect(200);
+  expect((await db.payment.findUniqueOrThrow({ where: { id: payment.id } })).status).toBe(
+    'REFUNDED',
+  );
+  expect(await db.refund.count({ where: { paymentId: payment.id } })).toBe(1);
   expect(
     await db.outboxEvent.count({ where: { aggregateId: payment.id, type: 'payment.refunded' } }),
   ).toBe(1);
+});
+
+async function paidFixture() {
+  const order = await fixture();
+  const checkout = await pay(makeApp(), order).expect(201);
+  const session = sessions.get(checkout.body.data.sessionId)!;
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  session.payment_intent = 'pi_test_admin_refund';
+  await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+  const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+  return { order, payment };
+}
+
+const refundPost = (id: string, key: string, role = 'ADMIN') =>
+  request(makeApp())
+    .post(`/api/v1/admin/payments/${id}/refund`)
+    .auth(token(randomUUID(), role), { type: 'bearer' })
+    .set('Idempotency-Key', key);
+
+it('restricts refunds to admins and rejects malformed or excessive amounts', async () => {
+  const { payment } = await paidFixture();
+  const key = randomUUID();
+  await request(makeApp()).post(`/api/v1/admin/payments/${payment.id}/refund`).send({}).expect(401);
+  for (const role of ['CLIENT', 'COURIER'])
+    await refundPost(payment.id, key, role).send({}).expect(403);
+  await refundPost(payment.id, 'invalid').send({}).expect(400);
+  await refundPost(payment.id, key).send({ amountPln: 1.1 }).expect(400);
+  await refundPost(payment.id, key)
+    .send({ amountPln: payment.amountPln + 1 })
+    .expect(400);
+  await refundPost(payment.id, key).send({ stripeRefundId: 'injected' }).expect(400);
+  await refundPost(payment.id, key).send({}).expect(400);
+  await refundPost(payment.id, key).send({ amountPln: 100, full: true }).expect(400);
+  await refundPost(payment.id, key).type('text').send('{"amountPln":100}').expect(400);
+  expect(refunds.size).toBe(0);
+});
+
+it('applies two partial refunds, publishes one final event and updates the order through Streams', async () => {
+  const { payment, order } = await paidFixture();
+  const firstKey = randomUUID();
+  const secondKey = randomUUID();
+  const first = await refundPost(payment.id, firstKey).send({ amountPln: 15000 }).expect(201);
+  expect(first.body.data).toMatchObject({ amountPln: 15000, status: 'SUCCEEDED' });
+  expect((await db.payment.findUniqueOrThrow({ where: { id: payment.id } })).status).toBe(
+    'SUCCEEDED',
+  );
+  expect(await db.outboxEvent.count({ where: { type: 'payment.refunded' } })).toBe(0);
+  const second = await refundPost(payment.id, secondKey).send({ amountPln: 20000 }).expect(201);
+  expect(second.body.data).toMatchObject({ amountPln: 20000, status: 'SUCCEEDED' });
+  const replay = await refundPost(payment.id, secondKey).send({ amountPln: 20000 }).expect(200);
+  expect(replay.body).toEqual(second.body);
+  await refundPost(payment.id, firstKey).send({ amountPln: 16000 }).expect(409);
+  await refundPost(payment.id, randomUUID()).send({ amountPln: 1 }).expect(400);
+  expect(refunds.size).toBe(2);
+  const emitted = await db.outboxEvent.findFirstOrThrow({ where: { type: 'payment.refunded' } });
+  const server = createServer(makeApp());
+  const paymentsUrl = `http://127.0.0.1:${await listen(server)}`;
+  try {
+    const pump = createSagaConsumer(
+      orders,
+      redis,
+      { ...config, usersUrl: '', recommendationsUrl: '', paymentsUrl },
+      'saga-refund',
+      () => {},
+    );
+    await publishPaymentEvents(db, redis);
+    await pump();
+    const bus = new EventBus({ publisher: redis });
+    await bus.publishStored(emitted.payload);
+    await pump();
+    expect((await orders.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'REFUNDED',
+    );
+    expect(
+      await orders.orderStatusHistory.count({ where: { orderId: order.id, to: 'REFUNDED' } }),
+    ).toBe(1);
+    expect(
+      await orders.outboxEvent.count({ where: { aggregateId: order.id, type: 'order.confirmed' } }),
+    ).toBe(0);
+  } finally {
+    await close(server);
+  }
+});
+
+it('reserves a refund before calling Stripe and retries a lost response with the same provider key', async () => {
+  const { payment } = await paidFixture();
+  const key = randomUUID();
+  const received = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  onRefund = async () => {
+    received.resolve();
+    await resume.promise;
+  };
+  loseRefundResponse = true;
+  const first = refundPost(payment.id, key)
+    .send({ amountPln: 30000 })
+    .then((response) => response);
+  try {
+    await Promise.race([
+      received.promise,
+      first.then(() => {
+        throw new Error('Stripe not called');
+      }),
+    ]);
+    await refundPost(payment.id, randomUUID()).send({ amountPln: 10000 }).expect(400);
+  } finally {
+    resume.resolve();
+  }
+  expect((await first).status).toBe(503);
+  expect(await db.refund.findFirst({ where: { paymentId: payment.id } })).toMatchObject({
+    status: 'REQUESTED',
+    stripeRefundId: null,
+    amountPln: 30000,
+  });
+  loseRefundResponse = false;
+  const replay = await refundPost(payment.id, key).send({ amountPln: 30000 }).expect(200);
+  expect(replay.body.data.status).toBe('SUCCEEDED');
+  const requests = calls.filter((call) => call.method === 'POST' && call.path === '/v1/refunds');
+  expect(requests).toHaveLength(2);
+  expect(requests[0].key).toBe(requests[1].key);
+  expect(refunds.size).toBe(1);
+});
+
+it('waits for confirmed refund status before publishing and blocks another refund while pending', async () => {
+  const { payment } = await paidFixture();
+  nextRefundStatus = 'pending';
+  const key = randomUUID();
+  const request = await refundPost(payment.id, key).send({ full: true }).expect(202);
+  expect(request.body.data.status).toBe('PENDING');
+  const providerRefund = refunds.get(request.body.data.stripeRefundId)!;
+  await refundPost(payment.id, randomUUID()).send({ amountPln: 1 }).expect(400);
+  expect(await db.outboxEvent.count({ where: { type: 'payment.refunded' } })).toBe(0);
+  providerRefund.status = 'succeeded';
+  await sendWebhook(webhook('refund.updated', providerRefund)).expect(200);
+  await refundPost(payment.id, key).send({ full: true }).expect(200);
+  expect(await db.outboxEvent.count({ where: { type: 'payment.refunded' } })).toBe(1);
 });
 
 it('scopes payment history to the JWT owner with stable pagination and status filtering', async () => {

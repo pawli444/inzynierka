@@ -18,6 +18,14 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum RefundStatus {
+  REQUESTED
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELED
+}
+
 model Payment {
   id                    String        @id @default(uuid())
   orderId               String        @unique
@@ -39,6 +47,7 @@ model Payment {
   cardLast4             String?
   cardBrand             String?
   eventSequence         Int @default(0)
+  observedRefundedPln   Int           @default(0)
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
   refunds               Refund[]
@@ -50,11 +59,21 @@ model Payment {
 model Refund {
   id             String   @id @default(uuid())
   paymentId      String
-  stripeRefundId String   @unique
+  stripeRefundId String?  @unique
   amountPln      Int
   reason         String?
+  requestKey     String?
+  requestedAmountPln Int?
+  requestedBy    String?
+  retryUntil     DateTime?
+  status         RefundStatus @default(SUCCEEDED)
+  providerObservedAt DateTime?
+  lastAttemptAt DateTime?
   createdAt      DateTime @default(now())
   payment        Payment @relation(fields: [paymentId], references: [id])
+
+  @@unique([paymentId, requestKey])
+  @@index([status, lastAttemptAt, id])
 }
 
 model ProcessedWebhook {

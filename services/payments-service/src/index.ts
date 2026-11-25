@@ -7,6 +7,7 @@ import { createStripeProvider } from './stripe.ts';
 import { MockProvider } from './mock-provider.ts';
 import { publishPaymentEvents } from './outbox.ts';
 import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from './reconciliation.ts';
+import { reconcileRefunds } from './refunds.ts';
 
 const config = loadPaymentsConfig();
 const logger = createLogger({ service: 'payments-service' });
@@ -42,6 +43,7 @@ const reconcile = async () => {
   try {
     const result = await reconcilePayments({ db, stripe, config, logger });
     logger.info(result, 'Payment reconciliation sweep completed');
+    await reconcileRefunds(db, stripe);
   } catch {
     logger.error({}, 'Payment reconciliation sweep failed');
   } finally {

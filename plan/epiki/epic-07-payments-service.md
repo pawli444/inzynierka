@@ -65,7 +65,7 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 - [x] `checkout.session.expired` → EXPIRED + payment.expired, o ile płatność nie jest już potwierdzona
 - [x] `payment_intent.payment_failed` → zapis nieudanej próby i payment.failed, bez zamykania sesji, bez anulowania zamówienia i bez cofania SUCCEEDED
 - [x] Wspólna idempotentna funkcja uzgodnienia stanu dla webhooka i I-071: blokada/warunkowa aktualizacja Payment, pojedynczy efekt i outbox nawet dla różnych event.id tego samego sukcesu
-- [x] Obsługa `charge.refunded` → aktualizacja statusu
+- [x] Obsługa zdarzeń refundacji. Od I-068 `charge.refunded` dostarcza kwotę obserwowaną, a `refund.*` potwierdza status zwrotu
 - [x] Zwrot 200 dopiero po poprawnej weryfikacji i trwałym zapisie transakcji; wysyłka do Streams oraz dalsze efekty poza requestem
 - [x] Brak możliwości zapisu → 5xx, żeby Stripe mógł ponowić; restart po odpowiedzi nie gubi zdarzenia
 - [x] Konfiguracja `stripe listen --forward-to` dla developmentu
@@ -120,17 +120,23 @@ opisuje decyzje przed wdrożeniem, w tym przypadek utraty odpowiedzi Stripe.
 
 **Zadania:**
 - [ ] Przed dodaniem ręcznego cancel: protokół zamknięcia otwartej sesji Stripe i rozstrzygnięcia wyścigu z zapłatą; zapłacona sesja wymaga jawnej kompensacji
-- [ ] `POST /api/v1/admin/payments/:id/refund` — pełny lub częściowy
+- [x] `POST /api/v1/admin/payments/:id/refund` — pełny lub częściowy
 - [ ] Konsument `order.cancelled` dla zamówień opłaconych → automatyczny zwrot (kompensacja sagi)
-- [ ] Zapis `Refund` z `stripeRefundId`
-- [ ] Walidacja: suma zwrotów ≤ kwota płatności
-- [ ] Publikacja `payment.refunded`
-- [ ] E-mail potwierdzający zwrot
+- [x] Zapis `Refund` z `stripeRefundId`
+- [x] Walidacja: suma zwrotów ≤ kwota płatności
+- [x] Publikacja `payment.refunded` po potwierdzeniu pełnej sumy
+- [x] E-mail potwierdzający pełny zwrot
 
 **Kryteria akceptacji:**
-- [ ] Zwrot większy niż kwota płatności → 400
-- [ ] Dwa częściowe zwroty sumujące się do pełnej kwoty działają poprawnie
-- [ ] Zamówienie po zwrocie ma status `REFUNDED`
+- [x] Zwrot większy niż kwota płatności → 400
+- [x] Dwa częściowe zwroty sumujące się do pełnej kwoty działają poprawnie
+- [x] Zamówienie po pełnym zwrocie ma status `REFUNDED`
+
+> Stan częściowy. Zewnętrzne żądania Stripe w testach kierowano do lokalnej
+> symulacji. Rezerwacja zabezpiecza równoległe żądania, a ponowienie po niepewnym
+> wyniku używa pierwotnego klucza. Potwierdzony pełny zwrot przechodzi przez
+> outbox, Streams i sagę zamówienia. Pozostają zamykanie aktywnego Checkout
+> na żądanie i automatyczny zwrot po `order.cancelled`.
 
 ---
 

@@ -115,7 +115,7 @@ Klucze pozostają w ignorowanym `.env`; nie dodawaj ich do plików TSX ani zmien
 | ------------------------------ | ------------------------------------------------------------------ |
 | <http://localhost:5173>        | Aplikacja React                                                    |
 | <http://localhost:8080/health> | Zdrowie gatewaya                                                   |
-| <http://localhost:8080/docs/>  | Swagger UI: 90 publicznych operacji                                |
+| <http://localhost:8080/docs/>  | Swagger UI: 91 publicznych operacji                                |
 | <http://localhost:8025>        | Mailpit: lokalne wiadomości, także reset hasła                     |
 | <http://localhost:8081>        | Adminer: serwer `postgres`, użytkownik `nutriplan`, hasło z `.env` |
 

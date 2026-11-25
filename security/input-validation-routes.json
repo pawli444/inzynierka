@@ -195,6 +195,14 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/admin/payments/:id/refund",
+      "file": "services/payments-service/src/app.ts",
+      "line": 209,
+      "validation": "UUID parametru i nagłówka Idempotency-Key, ścisłe JSON, dodatnie całkowite grosze i rezerwacja kwoty.",
+      "evidence": "services/payments-service/__tests__/checkout.integration.test.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/payments/checkout",
       "file": "services/payments-service/src/app.ts",
       "line": 143,

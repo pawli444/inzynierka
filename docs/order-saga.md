@@ -37,7 +37,7 @@ siedmiu różnych dniach. Historia końcowej zmiany wskazuje zdarzenie dostawy.
 Producent dostaw i planowanie tras pozostają do zbudowania w epiku 09.
 
 EVENT_CONSUMERS_PAUSED=true wstrzymuje odbiorcę. Narzędzie replay odtwarza
-cztery strumienie/grupy Sagi i sprawdza rzeczywistą pauzę orders-service.
+strumienie/grupy Sagi i sprawdza rzeczywistą pauzę orders-service.
 Retencja ProcessedEvent wynosi 31 dni, outboxu 30 dni; starsze nieznane
 zdarzenia są kierowane do ręcznej analizy. Naprawione wpisy DLQ można wznowić:
 
@@ -50,6 +50,11 @@ Testy używają PostgreSQL, Redis, HTTP obu serwisów i SDK Stripe z kontrolowan
 API. Sprawdzają POST zamówienia → order.created → Checkout → podpisany webhook
 → outbox → Streams → CONFIRMED, odrzuconą próbę i sukces, utracony webhook
 rozstrzygnięty przez I-071, duplikaty, wyścigi, rollback, DLQ oraz dostawy.
+
+W I-068 saga odczytuje dowód `payment.refunded` z payments-service przed
+zmianą zamówienia na `REFUNDED`. Sprawdza właściciela, identyfikatory, kwotę
+i walutę. Potwierdzony pełny zwrot zapobiega późniejszemu wznowieniu zamówienia
+przez spóźnione `payment.succeeded`. Szczegóły są w [dokumentacji zwrotów](payments-service.md#zwroty-administracyjne).
 
 11.11.2026 wykonano też rzeczywisty test sandboxa Stripe z oficjalnymi
 fixtures CLI: tok_visa (4242) → CONFIRMED; tok_chargeDeclined → nadal

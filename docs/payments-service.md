@@ -129,14 +129,36 @@ STRIPE_WEBHOOK_SECRET jest potrzebny dopiero przy podłączeniu webhooka;
 lokalnie uzyskuje się go z `stripe listen`, osobno od klucza API.
 Potwierdzony sukces ustawia CONFIRMED przez Sagę, o ile termin realizacji nie minął.
 
-ProcessedWebhook jest używane przy atomowym przyjęciu zdarzeń. Model Refund
-pozostaje do podłączenia w I-068. Lokalny outbox ma wspólny publisher
+ProcessedWebhook jest używane przy atomowym przyjęciu zdarzeń. Lokalny outbox ma wspólny publisher
 co 2 s, chronione metryki i rejestrację w narzędziu replay. Tworzenie sesji nie
 jest zdarzeniem payment.succeeded i samo nie zapisuje takiego zdarzenia.
 
 Logi checkoutu zawierają wyłącznie identyfikatory, kwotę, correlationId i stałe
 kody przyczyn. Nie logujemy błędów SDK, nagłówków, klucza, URL sesji, adresu
 dostawy ani danych karty.
+
+## Zwroty administracyjne
+
+`POST /api/v1/admin/payments/:id/refund` wymaga JWT roli ADMIN i nagłówka
+`Idempotency-Key` z UUID. Pole `amountPln` podaje kwotę w groszach, np.
+`{"amountPln":15000}` oznacza 150 zł. `{"full":true}` zleca zwrot całego
+dostępnego salda. Puste żądanie jest odrzucane.
+Ponowienie po timeout wymaga tego samego klucza i tej samej treści. Zmiana
+klucza tworzy odrębną operację. 202 oznacza oczekiwanie na potwierdzenie, 400
+niepoprawną kwotę, a 409 konflikt klucza, nieopłaconą płatność albo konieczność
+uzgodnienia stanu. Końcowy status jest w `data.status`.
+
+Rezerwację zapisujemy przed żądaniem do Stripe. Po nieznanym wyniku worker
+ponawia je z zapisanym kluczem maksymalnie w ciągu 23 godzin. Potem zachowuje
+rezerwację do uzgodnienia. Znany zwrot oczekujący odczytuje po jego ID.
+Webhook `refund.*` oraz uzgadnianie zapisują wyniki potwierdzone przez Stripe.
+Jeśli `charge.refunded` wskazuje większą kwotę niż zapisane zwroty, API wstrzymuje
+nowe rezerwacje do uzgodnienia.
+
+Po potwierdzeniu pełnej sumy publikujemy `payment.refunded`. Saga ustawia
+zamówienie na `REFUNDED`, kolejka wysyła jeden e-mail, a delivery zatrzymuje
+niewykonane dostawy od bieżącego dnia. Zwrot częściowy nie zamyka zamówienia.
+Zakres anulowania opisuje [I-068](payment-cancellation-protocol.md).
 
 ## Weryfikacja
 

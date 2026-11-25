@@ -4,15 +4,14 @@ import { AppError, NotFoundError, ValidationError } from '@nutriplan/common';
 import { eventEnvelopeSchema, type OrderStatus } from '@nutriplan/contracts';
 import type { Prisma, PrismaClient } from './generated/prisma/client.ts';
 
-// Refund/cancellation of a paid order belongs to the explicit I-068 extension.
 export const nextStates: Record<OrderStatus, readonly OrderStatus[]> = {
-  PENDING_PAYMENT: ['PAID', 'CANCELLED'],
-  PAID: ['CONFIRMED'],
-  CONFIRMED: ['IN_PREPARATION'],
-  IN_PREPARATION: ['OUT_FOR_DELIVERY'],
-  OUT_FOR_DELIVERY: ['DELIVERED'],
-  DELIVERED: [],
-  CANCELLED: [],
+  PENDING_PAYMENT: ['PAID', 'CANCELLED', 'REFUNDED'],
+  PAID: ['CONFIRMED', 'REFUNDED'],
+  CONFIRMED: ['IN_PREPARATION', 'REFUNDED'],
+  IN_PREPARATION: ['OUT_FOR_DELIVERY', 'REFUNDED'],
+  OUT_FOR_DELIVERY: ['DELIVERED', 'REFUNDED'],
+  DELIVERED: ['REFUNDED'],
+  CANCELLED: ['REFUNDED'],
   REFUNDED: [],
 };
 export const adminNextStates = (status: OrderStatus): readonly OrderStatus[] =>
@@ -41,6 +40,7 @@ const expiredPayload = z.object({
   sessionId: z.string().min(1),
   expiredAt: z.string().datetime(),
 });
+const refundedPayload = succeededPayload.omit({ paidAt: true });
 
 /** The saga can call this inside its own effect + ProcessedEvent transaction (I-058). */
 export async function transitionInTransaction(
@@ -76,6 +76,16 @@ export async function transitionInTransaction(
       const proof = expiredPayload.safeParse(event.data.payload);
       if (event.data.type !== 'payment.expired' || !proof.success || proof.data.orderId !== id)
         throw invalid('Anulowanie wymaga potwierdzenia payment.expired');
+    } else if (to === 'REFUNDED') {
+      const proof = refundedPayload.safeParse(event.data.payload);
+      if (
+        event.data.type !== 'payment.refunded' ||
+        !proof.success ||
+        proof.data.orderId !== id ||
+        proof.data.amount !== order.totalPln ||
+        proof.data.currency !== order.currency
+      )
+        throw invalid('Zwrot wymaga potwierdzenia payment.refunded');
     } else if (to === 'PAID' || to === 'CONFIRMED') {
       const proof = succeededPayload.safeParse(event.data.payload);
       if (

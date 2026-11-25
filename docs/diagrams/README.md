@@ -118,11 +118,11 @@ subskrypcje pięciu grup. Pełna macierz jest poniżej.
 | user.account.locked           | users-service           | notifications-email                            |
 | user.profile.updated          | users-service           | recommendations-cache-v1                       |
 | order.created                 | orders-service          | notifications-email, recommendations-orders-v1 |
-| order.status.changed          | orders-service          | brak                                           |
+| order.status.changed          | orders-service          | delivery-orders-v1                             |
 | payment.succeeded             | payments-service        | orders-saga-v1, notifications-email            |
 | payment.failed                | payments-service        | orders-saga-v1, notifications-email            |
 | payment.expired               | payments-service        | orders-saga-v1, notifications-email            |
-| payment.refunded              | payments-service        | brak                                           |
+| payment.refunded              | payments-service        | orders-saga-v1, notifications-email            |
 | order.confirmed               | orders-service          | delivery-orders-v1                             |
 | order.cancelled               | orders-service          | delivery-orders-v1, notifications-email        |
 | delivery.scheduled            | delivery-service        | notifications-email                            |

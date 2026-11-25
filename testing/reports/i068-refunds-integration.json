@@ -1,0 +1,3283 @@
+{
+  "date": "2026-11-25T21:51:15.427Z",
+  "scope": "integration",
+  "seed": 2015251549,
+  "setupDurationMs": 43870,
+  "durationMs": 146647,
+  "passed": true,
+  "apiCoverage": {
+    "total": 91,
+    "complete": 91,
+    "missingPositive": [],
+    "missingNegative": [],
+    "malformedErrors": [],
+    "missingStatuses": [],
+    "operations": [
+      {
+        "method": "GET",
+        "path": "/api/v1/delivery/preferences",
+        "file": "services/delivery-service/src/app.ts",
+        "line": 70,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/delivery/preferences",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/orders.integration.test.ts",
+            "test": "exposes own configurable windows and snapshots them only into new deliveries",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/delivery/preferences",
+            "status": 401,
+            "file": "services/delivery-service/__tests__/orders.integration.test.ts",
+            "test": "exposes own configurable windows and snapshots them only into new deliveries",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/delivery/preferences",
+        "file": "services/delivery-service/src/app.ts",
+        "line": 82,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/delivery/preferences",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/orders.integration.test.ts",
+            "test": "exposes own configurable windows and snapshots them only into new deliveries",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/delivery/preferences",
+            "status": 400,
+            "file": "services/delivery-service/__tests__/orders.integration.test.ts",
+            "test": "exposes own configurable windows and snapshots them only into new deliveries",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/deliveries",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 87,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/deliveries",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "lists administrator deliveries only for the requested day",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/deliveries",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/routes/allocate",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 157,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/allocate",
+            "status": 201,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/allocate",
+            "status": 401,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/allocate",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/allocate",
+            "status": 400,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/allocate",
+            "status": 409,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "rolls back every route when one courier already has a route on the requested day",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/routes/compare",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 189,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/routes/compare",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "only exposes route maps to their owner or admin and compares routes without assigning stops",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/routes/compare",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "only exposes route maps to their owner or admin and compares routes without assigning stops",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v1/admin/routes/couriers/{id}",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 143,
+        "positive": [
+          {
+            "method": "PUT",
+            "path": "/api/v1/admin/routes/couriers/{id}",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "rolls back every route when one courier already has a route on the requested day",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PUT",
+            "path": "/api/v1/admin/routes/couriers/{id}",
+            "status": 401,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PUT",
+            "path": "/api/v1/admin/routes/couriers/{id}",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PUT",
+            "path": "/api/v1/admin/routes/couriers/{id}",
+            "status": 400,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/routes/generate",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 101,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/generate",
+            "status": 201,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts generation to admins and route reads to the assigned courier or an admin",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/generate",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/generate",
+            "status": 400,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "checks the algorithm and stores the administrator’s NEAREST_NEIGHBOR_MULTI_START choice",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/routes/generate",
+            "status": 401,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts generation to admins and route reads to the assigned courier or an admin",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/routes/{id}",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 254,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/routes/{id}",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts generation to admins and route reads to the assigned courier or an admin",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/routes/{id}",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts generation to admins and route reads to the assigned courier or an admin",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/routes/{id}/map",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 239,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/routes/{id}/map",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "only exposes route maps to their owner or admin and compares routes without assigning stops",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/routes/{id}/map",
+            "status": 401,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "only exposes route maps to their owner or admin and compares routes without assigning stops",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/routes/{id}/map",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "only exposes route maps to their owner or admin and compares routes without assigning stops",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/routes/{id}/start",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 263,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/routes/{id}/start",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "completes stops in sequence, adjusts delayed ETA, and persists exactly one completion event on retries",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/routes/{id}/start",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/routes/{id}/start",
+            "status": 409,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "requires prepared orders and the current route date, including canonical UUID validation",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/routes/{id}/start",
+            "status": 400,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "requires prepared orders and the current route date, including canonical UUID validation",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/routes/{id}/stops/{stopId}/complete",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 277,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/routes/{id}/stops/{stopId}/complete",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "completes stops in sequence, adjusts delayed ETA, and persists exactly one completion event on retries",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/routes/{id}/stops/{stopId}/complete",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/routes/{id}/stops/{stopId}/complete",
+            "status": 404,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/routes/{id}/stops/{stopId}/complete",
+            "status": 409,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "requires prepared orders and the current route date, including canonical UUID validation",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/routes/{id}/stops/{stopId}/complete",
+            "status": 400,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "requires prepared orders and the current route date, including canonical UUID validation",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/routes/today",
+        "file": "services/delivery-service/src/routes-api.ts",
+        "line": 206,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/routes/today",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts generation to admins and route reads to the assigned courier or an admin",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/routes/today",
+            "status": 403,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "restricts generation to admins and route reads to the assigned courier or an admin",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/deliveries",
+        "file": "services/delivery-service/src/tracking.ts",
+        "line": 22,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/deliveries",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "shows only the customer’s deliveries and reads ETA from the generated route",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/deliveries",
+            "status": 401,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "shows only the customer’s deliveries and reads ETA from the generated route",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/deliveries",
+            "status": 400,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "shows only the customer’s deliveries and reads ETA from the generated route",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/deliveries/{id}",
+        "file": "services/delivery-service/src/tracking.ts",
+        "line": 47,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/deliveries/{id}",
+            "status": 200,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "shows only the customer’s deliveries and reads ETA from the generated route",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/deliveries/{id}",
+            "status": 404,
+            "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+            "test": "shows only the customer’s deliveries and reads ETA from the generated route",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/meals",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 115,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/meals",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API lists unavailable meals and dictionaries only for ADMIN",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/meals",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/meals",
+            "status": 401,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API lists unavailable meals and dictionaries only for ADMIN",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 233,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals",
+            "status": 201,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "updates a selected batch atomically and removes unavailable meals from the public offer",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API requires ADMIN and rejects inconsistent nutrition",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals",
+            "status": 400,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API requires ADMIN and rejects inconsistent nutrition",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v1/admin/meals/{id}",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 263,
+        "positive": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/admin/meals/{id}",
+            "status": 204,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API soft-deletes meals and records price history",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/admin/meals/{id}",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/admin/meals/{id}",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 242,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/{id}",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API soft-deletes meals and records price history",
+            "errorFormatValid": false
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/{id}",
+            "status": 200,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "keeps historical order totals and item prices unchanged after a menu API price edit",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/{id}",
+            "status": 400,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "stores hostile-looking text as inert values and rejects invalid writes without partial effects",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/{id}",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/admin/meals/{id}/availability",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 251,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/{id}/availability",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "public and internal menu API invalidates the snapshot immediately after availability changes",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/{id}/availability",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/admin/meals/availability",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 209,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/availability",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "updates a selected batch atomically and removes unavailable meals from the public offer",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/meals/availability",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/meals/dictionaries",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 145,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/meals/dictionaries",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API lists unavailable meals and dictionaries only for ADMIN",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/meals/dictionaries",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/meals/dictionaries",
+            "status": 401,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API lists unavailable meals and dictionaries only for ADMIN",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals/import",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 191,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals/import",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "rejects ambiguous CSV headers and reports invalid row values without inserting meals",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals/import",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals/import",
+            "status": 400,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "rejects ambiguous CSV headers and reports invalid row values without inserting meals",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/meals/import/preview",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 177,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals/import/preview",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API imports 150 valid CSV rows and returns a row-level report",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals/import/preview",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API imports 150 valid CSV rows and returns a row-level report",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/meals/import/preview",
+            "status": 400,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API imports 150 valid CSV rows and returns a row-level report",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meals",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 338,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "public and internal menu API filters excluded allergens and rejects malformed filters with 400",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals",
+            "status": 400,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "public and internal menu API combines paginated text search with category, nutrition, diet and price filters",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meals/{id}",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 404,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/{id}",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API denies all menu mutations and administrator reads to CLIENT and COURIER",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/{id}",
+            "status": 404,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "menu database and admin API soft-deletes meals and records price history",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meals/allergens",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 280,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/allergens",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "serves the public allergens dictionary and enforces its origin boundary",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/allergens",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "serves the public allergens dictionary and enforces its origin boundary",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meals/categories",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 273,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/categories",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "serves the public categories dictionary and enforces its origin boundary",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/categories",
+            "status": 403,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "serves the public categories dictionary and enforces its origin boundary",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meals/search",
+        "file": "services/menu-service/src/menu/routes.ts",
+        "line": 288,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/search",
+            "status": 200,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "public and internal menu API searches ingredients with PostgreSQL full-text search and handles symbols safely",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meals/search",
+            "status": 400,
+            "file": "services/menu-service/__tests__/menu.integration.test.ts",
+            "test": "rejects a search term below the documented minimum length",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/notifications",
+        "file": "services/notifications-service/src/app.ts",
+        "line": 195,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/notifications",
+            "status": 200,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/notifications",
+            "status": 401,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/notifications",
+            "status": 403,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/notifications",
+            "status": 400,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/notifications/{id}/retry",
+        "file": "services/notifications-service/src/app.ts",
+        "line": 235,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/notifications/{id}/retry",
+            "status": 202,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/notifications/{id}/retry",
+            "status": 403,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/notifications/{id}/retry",
+            "status": 409,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/notifications/{id}/retry",
+            "status": 400,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/notifications/{id}/retry",
+            "status": 404,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "authorizes admin filters and retries atomically without exposing encrypted bodies",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/notifications/unsubscribe",
+        "file": "services/notifications-service/src/app.ts",
+        "line": 179,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/notifications/unsubscribe",
+            "status": 200,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "puts the one-use unsubscribe link in the footer and consumes it without sign-in",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/notifications/unsubscribe",
+            "status": 400,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "puts the one-use unsubscribe link in the footer and consumes it without sign-in",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me/notification-preferences",
+        "file": "services/notifications-service/src/app.ts",
+        "line": 155,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/notification-preferences",
+            "status": 200,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "protects notification preferences and checks consent again before queued marketing delivery",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/notification-preferences",
+            "status": 401,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "protects notification preferences and checks consent again before queued marketing delivery",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/users/me/notification-preferences",
+        "file": "services/notifications-service/src/app.ts",
+        "line": 165,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/notification-preferences",
+            "status": 200,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "puts the one-use unsubscribe link in the footer and consumes it without sign-in",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/notification-preferences",
+            "status": 400,
+            "file": "services/notifications-service/__tests__/queue.integration.test.ts",
+            "test": "protects notification preferences and checks consent again before queued marketing delivery",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/orders",
+        "file": "services/orders-service/src/app.ts",
+        "line": 305,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders",
+            "status": 200,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders",
+            "status": 401,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders",
+            "status": 403,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders",
+            "status": 400,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/admin/orders/{id}/status",
+        "file": "services/orders-service/src/app.ts",
+        "line": 344,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/orders/{id}/status",
+            "status": 200,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "allows a single concurrent administrator transition and rejects a stale form",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/orders/{id}/status",
+            "status": 401,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/orders/{id}/status",
+            "status": 403,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/orders/{id}/status",
+            "status": 400,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/orders/{id}/status",
+            "status": 409,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/orders/discounts",
+        "file": "services/orders-service/src/app.ts",
+        "line": 231,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/discounts",
+            "status": 200,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/discounts",
+            "status": 403,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/orders/discounts",
+        "file": "services/orders-service/src/app.ts",
+        "line": 250,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/orders/discounts",
+            "status": 201,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/orders/discounts",
+            "status": 403,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/orders/discounts",
+            "status": 400,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/orders/discounts",
+            "status": 409,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v1/admin/orders/discounts/{id}",
+        "file": "services/orders-service/src/app.ts",
+        "line": 292,
+        "positive": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 204,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 403,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 400,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/orders/discounts/{id}",
+        "file": "services/orders-service/src/app.ts",
+        "line": 265,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 200,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 403,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v1/admin/orders/discounts/{id}",
+        "file": "services/orders-service/src/app.ts",
+        "line": 278,
+        "positive": [
+          {
+            "method": "PUT",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 200,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PUT",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 403,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PUT",
+            "path": "/api/v1/admin/orders/discounts/{id}",
+            "status": 400,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/orders/stats",
+        "file": "services/orders-service/src/app.ts",
+        "line": 322,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/stats",
+            "status": 200,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/stats",
+            "status": 401,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/stats",
+            "status": 403,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/orders/stats",
+            "status": 400,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists, filters and groups orders for admins using inclusive UTC days without address snapshots",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/orders",
+        "file": "services/orders-service/src/app.ts",
+        "line": 145,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/orders",
+            "status": 200,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "validates list input and returns a useful empty collection instead of exposing other users",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/orders",
+            "status": 401,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "lists only the authenticated user orders with pagination and status filtering",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/orders",
+            "status": 400,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "validates list input and returns a useful empty collection instead of exposing other users",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "file": "services/orders-service/src/app.ts",
+        "line": 186,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/orders",
+            "status": 201,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "runs order creation, signed card attempt/success, durable Streams and saga through real service HTTP APIs",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/orders",
+            "status": 201,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "creates a full verified order with frozen prices/address, history and transactional event, then projects ORDERED",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/orders",
+            "status": 200,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "creates a full verified order with frozen prices/address, history and transactional event, then projects ORDERED",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/orders",
+            "status": 400,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "enforces the individual coupon limit across different plans",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/orders",
+            "status": 409,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "prices coupons atomically across concurrent orders and preserves idempotent replay",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/orders",
+            "status": 403,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "rejects foreign and unaccepted plans, past dates and less than 48 hours lead time",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/orders",
+            "status": 401,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "requires JWT, a valid key and a strict body before querying dependencies",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/{id}",
+        "file": "services/orders-service/src/app.ts",
+        "line": 162,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}",
+            "status": 200,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "does not change status from a checkout redirect query and provides no manual cancellation endpoint",
+            "errorFormatValid": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}",
+            "status": 200,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "keeps historical order totals and item prices unchanged after a menu API price edit",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}",
+            "status": 401,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "returns frozen order details grouped into seven delivery days and enforces ownership",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}",
+            "status": 403,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "returns frozen order details grouped into seven delivery days and enforces ownership",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}",
+            "status": 400,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "returns frozen order details grouped into seven delivery days and enforces ownership",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}",
+            "status": 404,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "returns frozen order details grouped into seven delivery days and enforces ownership",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/{id}/history",
+        "file": "services/orders-service/src/app.ts",
+        "line": 209,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}/history",
+            "status": 200,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}/history",
+            "status": 401,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}/history",
+            "status": 403,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/orders/{id}/history",
+            "status": 404,
+            "file": "services/orders-service/__tests__/states.integration.test.ts",
+            "test": "protects history ownership and administrator API and validates strict request input",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/orders/validate-discount",
+        "file": "services/orders-service/src/app.ts",
+        "line": 170,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/orders/validate-discount",
+            "status": 200,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "manages discounts only for admins and rejects expired and fully discounted orders",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/orders/validate-discount",
+            "status": 400,
+            "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+            "test": "enforces the individual coupon limit across different plans",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/payments/{id}/refund",
+        "file": "services/payments-service/src/app.ts",
+        "line": 208,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/payments/{id}/refund",
+            "status": 201,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "applies two partial refunds, publishes one final event and updates the order through Streams",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/payments/{id}/refund",
+            "status": 200,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "waits for confirmed refund status before publishing and blocks another refund while pending",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/payments/{id}/refund",
+            "status": 202,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "waits for confirmed refund status before publishing and blocks another refund while pending",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/payments/{id}/refund",
+            "status": 409,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "applies two partial refunds, publishes one final event and updates the order through Streams",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/payments/{id}/refund",
+            "status": 400,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "applies two partial refunds, publishes one final event and updates the order through Streams",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/payments/{id}/refund",
+            "status": 401,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "restricts refunds to admins and rejects malformed or excessive amounts",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/payments/{id}/refund",
+            "status": 403,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "restricts refunds to admins and rejects malformed or excessive amounts",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/payments",
+        "file": "services/payments-service/src/app.ts",
+        "line": 181,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/payments",
+            "status": 200,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "scopes payment history to the JWT owner with stable pagination and status filtering",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/payments",
+            "status": 401,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "protects payment details and internal lookups, including canonical UUIDs and missing records",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/payments",
+            "status": 400,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "scopes payment history to the JWT owner with stable pagination and status filtering",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/payments/{orderId}",
+        "file": "services/payments-service/src/app.ts",
+        "line": 198,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/payments/{orderId}",
+            "status": 200,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "stores and exposes only card brand and last4 while status reads work during a Stripe outage",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/payments/{orderId}",
+            "status": 401,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "protects payment details and internal lookups, including canonical UUIDs and missing records",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/payments/{orderId}",
+            "status": 403,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "protects payment details and internal lookups, including canonical UUIDs and missing records",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/payments/{orderId}",
+            "status": 404,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "protects payment details and internal lookups, including canonical UUIDs and missing records",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/payments/{orderId}",
+            "status": 400,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "protects payment details and internal lookups, including canonical UUIDs and missing records",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/payments/checkout",
+        "file": "services/payments-service/src/app.ts",
+        "line": 237,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 201,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "confirms an order through reconciliation and Streams when its success webhook is lost",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 200,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "recovers a Stripe success followed by a failed local ID save using the identical persisted parameters",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 400,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "accepts exactly 5000 PLN and rejects an over-limit snapshot before creating an intent",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 409,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "rejects paid/cancelled orders and rechecks authoritative state before reopening a session",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 429,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "enforces ten checkout requests per user per hour across service instances",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 401,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "requires access JWT and verifies ownership even for ADMIN",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 403,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "requires access JWT and verifies ownership even for ADMIN",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 404,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "returns 404 for a missing order and 503 for unavailable or malformed authoritative data",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 400,
+            "file": "libs/common/__tests__/security/rate-limits.integration.test.ts",
+            "test": "shares the payments user quota across instances, token renewal and client IP changes",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/checkout",
+            "status": 429,
+            "file": "libs/common/__tests__/security/rate-limits.integration.test.ts",
+            "test": "shares the payments user quota across instances, token renewal and client IP changes",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/payments/webhook",
+        "file": "services/payments-service/src/app.ts",
+        "line": 105,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/webhook",
+            "status": 200,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "restricts refunds to admins and rejects malformed or excessive amounts",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/payments/webhook",
+            "status": 400,
+            "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+            "test": "rejects amount mismatches and records a full refund once after a confirmed payment",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/ai/conversations",
+        "file": "services/recommendations-service/src/ai/routes.ts",
+        "line": 85,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/ai/conversations",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/ai/conversations",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "exposes the AI disclosure to signed-in clients and requires authentication for both read endpoints",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ai/conversations",
+        "file": "services/recommendations-service/src/ai/routes.ts",
+        "line": 58,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations",
+            "status": 201,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "denies every foreign plan operation and linked AI conversation before changing state",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/ai/conversations/{id}",
+        "file": "services/recommendations-service/src/ai/routes.ts",
+        "line": 103,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/ai/conversations/{id}",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/ai/conversations/{id}",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ai/conversations/{id}/messages",
+        "file": "services/recommendations-service/src/ai/routes.ts",
+        "line": 115,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations/{id}/messages",
+            "status": 201,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations/{id}/messages",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "returns 503 on a provider outage and keeps the plan API operational",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations/{id}/messages",
+            "status": 400,
+            "file": "libs/common/__tests__/security/rate-limits.integration.test.ts",
+            "test": "shares the ai user quota across instances, token renewal and client IP changes",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations/{id}/messages",
+            "status": 429,
+            "file": "libs/common/__tests__/security/rate-limits.integration.test.ts",
+            "test": "shares the ai user quota across instances, token renewal and client IP changes",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations/{id}/messages",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "refuses injection and medication questions locally, bounds input and rate-limits the 21st message",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations/{id}/messages",
+            "status": 429,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "refuses injection and medication questions locally, bounds input and rate-limits the 21st message",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/ai/conversations/{id}/messages",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "requires external-processing acceptance, sends only safe context and stores redacted conversation with usage",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/ai/disclosure",
+        "file": "services/recommendations-service/src/ai/routes.ts",
+        "line": 55,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/ai/disclosure",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "exposes the AI disclosure to signed-in clients and requires authentication for both read endpoints",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/ai/disclosure",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "exposes the AI disclosure to signed-in clients and requires authentication for both read endpoints",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meal-plans",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 202,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "generates and retrieves a plan through HTTP and publishes a valid event to Redis Streams",
+            "errorFormatValid": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/ai.integration.test.ts",
+            "test": "returns 503 on a provider outage and keeps the plan API operational",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "requires authentication before listing stored plans",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v1/meal-plans/{id}",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 239,
+        "positive": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/meal-plans/{id}",
+            "status": 204,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "generates and retrieves a plan through HTTP and publishes a valid event to Redis Streams",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/meal-plans/{id}",
+            "status": 409,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "accepts a current plan, validates its order offer and projects order.created idempotently",
+            "errorFormatValid": true
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/v1/meal-plans/{id}",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "denies every foreign plan operation and linked AI conversation before changing state",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meal-plans/{id}",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 226,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "generates and retrieves a plan through HTTP and publishes a valid event to Redis Streams",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "denies every foreign plan operation and linked AI conversation before changing state",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/meal-plans/{id}/accept",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 247,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/meal-plans/{id}/accept",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "accepts a current plan, validates its order offer and projects order.created idempotently",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/meal-plans/{id}/accept",
+            "status": 409,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "refuses acceptance/order validation after a profile or offer change without changing the snapshot price",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/meal-plans/{id}/accept",
+            "status": 422,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "refuses acceptance of a corrupted or incomplete saved plan with 422",
+            "errorFormatValid": true
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/v1/meal-plans/{id}/accept",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "denies every foreign plan operation and linked AI conversation before changing state",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meal-plans/{id}/explanation",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 330,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}/explanation",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "serves a deterministic explanation over HTTP without a provider and requires acceptance for narrative processing",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}/explanation",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "serves a deterministic explanation over HTTP without a provider and requires acceptance for narrative processing",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}/explanation",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "denies every foreign plan operation and linked AI conversation before changing state",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}/explanation",
+            "status": 429,
+            "file": "libs/common/__tests__/security/rate-limits.integration.test.ts",
+            "test": "shares the ai user quota across instances, token renewal and client IP changes",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meal-plans/{id}/items/{itemId}/alternatives",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 279,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}/items/{itemId}/alternatives",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}/items/{itemId}/alternatives",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/{id}/items/{itemId}/alternatives",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/meal-plans/{id}/items/{itemId}/swap",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 291,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/items/{itemId}/swap",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/items/{itemId}/swap",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/items/{itemId}/swap",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/items/{itemId}/swap",
+            "status": 409,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/meal-plans/{id}/reoptimize",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 262,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/reoptimize",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/reoptimize",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/reoptimize",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/reoptimize",
+            "status": 409,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/meal-plans/{id}/undo",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 309,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/undo",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/undo",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/undo",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/{id}/undo",
+            "status": 409,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/meal-plans/current",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 134,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/current",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "accepts a current plan, validates its order offer and projects order.created idempotently",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/meal-plans/current",
+            "status": 404,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "accepts a current plan, validates its order offer and projects order.created idempotently",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/meal-plans/generate",
+        "file": "services/recommendations-service/src/app.ts",
+        "line": 156,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 201,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "queues four HTTP MILP generations behind at most two active solvers and persists the model provenance",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "generates with Redis offline and still enforces ten attempts in memory",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 429,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "generates with Redis offline and still enforces ten attempts in memory",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 422,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "returns 422 for missing profile, 503 for menu outage and 409 for a changed menu without saving",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 409,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "returns 422 for missing profile, 503 for menu outage and 409 for a changed menu without saving",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "requires authentication, restricts method override and limits generation to ten attempts per user",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+            "test": "requires authentication, restricts method override and limits generation to ten attempts per user",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 400,
+            "file": "libs/common/__tests__/security/rate-limits.integration.test.ts",
+            "test": "shares the plans user quota across instances, token renewal and client IP changes",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/meal-plans/generate",
+            "status": 429,
+            "file": "libs/common/__tests__/security/rate-limits.integration.test.ts",
+            "test": "shares the plans user quota across instances, token renewal and client IP changes",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/benchmarks",
+        "file": "services/recommendations-service/src/benchmark/routes.ts",
+        "line": 28,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/benchmarks/jobs/{id}",
+        "file": "services/recommendations-service/src/benchmark/routes.ts",
+        "line": 124,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks/jobs/{id}",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks/jobs/{id}",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks/jobs/{id}",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/admin/benchmarks/run",
+        "file": "services/recommendations-service/src/benchmark/routes.ts",
+        "line": 114,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/benchmarks/run",
+            "status": 202,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/benchmarks/run",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/benchmarks/run",
+            "status": 400,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/admin/benchmarks/run",
+            "status": 409,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/benchmarks/summary",
+        "file": "services/recommendations-service/src/benchmark/routes.ts",
+        "line": 71,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks/summary",
+            "status": 200,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks/summary",
+            "status": 401,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/benchmarks/summary",
+            "status": 403,
+            "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+            "test": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/password-reset/confirm",
+        "file": "services/users-service/src/auth/passwords.ts",
+        "line": 78,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/password-reset/confirm",
+            "status": 204,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "sends encrypted reset events to real Mailpit, deduplicates, and consumes the reset once",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/password-reset/confirm",
+            "status": 400,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "sends encrypted reset events to real Mailpit, deduplicates, and consumes the reset once",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/password-reset/request",
+        "file": "services/users-service/src/auth/passwords.ts",
+        "line": 35,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/password-reset/request",
+            "status": 202,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "rejects expired reset tokens and atomically invalidates sessions after password change",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/password-reset/request",
+            "status": 429,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "returns the same reset response for missing accounts and limits email to three per hour",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/users/me/password",
+        "file": "services/users-service/src/auth/passwords.ts",
+        "line": 119,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/password",
+            "status": 204,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "rejects expired reset tokens and atomically invalidates sessions after password change",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/password",
+            "status": 401,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "rejects an unauthenticated password change before touching the stored hash",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "file": "services/users-service/src/auth/routes.ts",
+        "line": 191,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/login",
+            "status": 200,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "protects /me and internal contact information",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/login",
+            "status": 200,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "rejects expired reset tokens and atomically invalidates sessions after password change",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/login",
+            "status": 200,
+            "file": "services/users-service/__tests__/refresh.integration.test.ts",
+            "test": "sets production cookie attributes and clears the same host-only paths on logout",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/login",
+            "status": 403,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "rejects hostile origins and logout without signed session CSRF",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/login",
+            "status": 401,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "returns identical errors for wrong password and missing account",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/login",
+            "status": 401,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "locks the account after ten failures across IPs and writes one notification",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/login",
+            "status": 429,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "limits the sixth login attempt and supplies Retry-After; success resets the window",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/logout",
+        "file": "services/users-service/src/auth/routes.ts",
+        "line": 264,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/logout",
+            "status": 204,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "logs out, revokes the family and allows repeated logout",
+            "errorFormatValid": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/logout",
+            "status": 204,
+            "file": "services/users-service/__tests__/refresh.integration.test.ts",
+            "test": "sets production cookie attributes and clears the same host-only paths on logout",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/logout",
+            "status": 403,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "rejects hostile origins and logout without signed session CSRF",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/refresh",
+        "file": "services/users-service/src/auth/routes.ts",
+        "line": 107,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/refresh",
+            "status": 200,
+            "file": "services/users-service/__tests__/refresh.integration.test.ts",
+            "test": "rejects missing CSRF and hostile origins without consuming the session",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/refresh",
+            "status": 401,
+            "file": "services/users-service/__tests__/refresh.integration.test.ts",
+            "test": "logout of a consumed token also revokes its current successor",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/refresh",
+            "status": 403,
+            "file": "services/users-service/__tests__/refresh.integration.test.ts",
+            "test": "rejects missing CSRF and hostile origins without consuming the session",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/register",
+        "file": "services/users-service/src/auth/routes.ts",
+        "line": 146,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/register",
+            "status": 201,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "protects /me and internal contact information",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/register",
+            "status": 400,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "rejects short and over-72-byte passwords without leaking their values",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/register",
+            "status": 409,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "rejects a duplicate normalized email",
+            "errorFormatValid": true
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/auth/register",
+            "status": 400,
+            "file": "services/users-service/__tests__/security.integration.test.ts",
+            "test": "rejects common passwords and fails closed when login or registration protection loses Redis",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me",
+        "file": "services/users-service/src/auth/routes.ts",
+        "line": 277,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me",
+            "status": 200,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "protects /me and internal contact information",
+            "errorFormatValid": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me",
+            "status": 200,
+            "file": "services/users-service/__tests__/refresh.integration.test.ts",
+            "test": "rotates cookies and returns only accessToken and expiresIn without a bearer token",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me",
+            "status": 401,
+            "file": "services/users-service/__tests__/auth.integration.test.ts",
+            "test": "protects /me and internal contact information",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/admin/users",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 392,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/users",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "protects the admin endpoints and never lists secrets",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/admin/users",
+            "status": 403,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "protects the admin endpoints and never lists secrets",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/admin/users/{id}",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 423,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/users/{id}",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "protects the admin endpoints and never lists secrets",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/admin/users/{id}",
+            "status": 403,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "protects the admin endpoints and never lists secrets",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me/addresses",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 286,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/addresses",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "lists only the authenticated owner addresses and rejects an anonymous listing",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/addresses",
+            "status": 401,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "lists only the authenticated owner addresses and rejects an anonymous listing",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/users/me/addresses",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 298,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/users/me/addresses",
+            "status": 201,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "lists only the authenticated owner addresses and rejects an anonymous listing",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/users/me/addresses",
+            "status": 400,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "keeps exactly one default with concurrent address creation and rejects forged verification",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v1/users/me/addresses/{id}",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 362,
+        "positive": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/users/me/addresses/{id}",
+            "status": 204,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "keeps exactly one default with concurrent address creation and rejects forged verification",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "DELETE",
+            "path": "/api/v1/users/me/addresses/{id}",
+            "status": 404,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "keeps exactly one default with concurrent address creation and rejects forged verification",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/users/me/addresses/{id}",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 298,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/addresses/{id}",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "keeps exactly one default with concurrent address creation and rejects forged verification",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/addresses/{id}",
+            "status": 404,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "keeps exactly one default with concurrent address creation and rejects forged verification",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me/profile",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 204,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/profile",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "recalculates weight changes and serializes versions and outbox sequence",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/profile",
+            "status": 404,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "creates a profile with frozen targets and documented defaults",
+            "errorFormatValid": true
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/profile",
+            "status": 401,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "protects the admin endpoints and never lists secrets",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/users/me/profile",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 126,
+        "positive": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/profile",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "recalculates weight changes and serializes versions and outbox sequence",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PATCH",
+            "path": "/api/v1/users/me/profile",
+            "status": 400,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "validates adult range, real dates, meals and budget",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/users/me/profile",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 126,
+        "positive": [
+          {
+            "method": "POST",
+            "path": "/api/v1/users/me/profile",
+            "status": 201,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "replaces restrictions with shared allergen validation and versioning",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "POST",
+            "path": "/api/v1/users/me/profile",
+            "status": 409,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "creates a profile with frozen targets and documented defaults",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me/profile/config",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 116,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/profile/config",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "exposes authenticated calculation settings matching the server formula",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/me/profile/config",
+            "status": 401,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "exposes authenticated calculation settings matching the server formula",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v1/users/me/restrictions",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 210,
+        "positive": [
+          {
+            "method": "PUT",
+            "path": "/api/v1/users/me/restrictions",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "replaces restrictions with shared allergen validation and versioning",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "PUT",
+            "path": "/api/v1/users/me/restrictions",
+            "status": 400,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "replaces restrictions with shared allergen validation and versioning",
+            "errorFormatValid": true
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/nutrition-config",
+        "file": "services/users-service/src/nutrition/routes.ts",
+        "line": 80,
+        "positive": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/nutrition-config",
+            "status": 200,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "exposes authenticated calculation settings matching the server formula",
+            "errorFormatValid": false
+          }
+        ],
+        "negative": [
+          {
+            "method": "GET",
+            "path": "/api/v1/users/nutrition-config",
+            "status": 400,
+            "file": "services/users-service/__tests__/profile.integration.test.ts",
+            "test": "exposes authenticated calculation settings matching the server formula",
+            "errorFormatValid": true
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  "suites": {
+    "passed": 26,
+    "failed": 0,
+    "total": 26
+  },
+  "tests": {
+    "passed": 273,
+    "failed": 0,
+    "pending": 0,
+    "total": 273
+  },
+  "internalNetworkVerified": true,
+  "outboundTcpBlocked": true,
+  "projects": [
+    "/services/payments-service",
+    "/services/recommendations-service",
+    "/services/orders-service",
+    "/services/delivery-service",
+    "/services/menu-service",
+    "/services/notifications-service",
+    "/libs/common",
+    "/services/users-service",
+    "/libs/testing"
+  ],
+  "failures": [],
+  "cleanupComplete": true
+}

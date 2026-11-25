@@ -41,9 +41,10 @@ export async function applyOrderEvent(
   if (
     event.version !== 1 ||
     event.producer !== 'orders-service' ||
-    !['order.confirmed', 'order.cancelled'].includes(event.type)
+    !['order.confirmed', 'order.cancelled', 'order.status.changed'].includes(event.type)
   )
     throw new Error('Invalid delivery order event');
+  if (event.type === 'order.status.changed' && event.payload.to !== 'REFUNDED') return;
   const payload = z
     .object({
       orderId: z.uuid(),
@@ -85,13 +86,20 @@ export async function applyOrderEvent(
       JSON.stringify([...payload.deliveryDates].sort()) !== JSON.stringify(dates))
   )
     throw new Error('Delivery dates mismatch');
-  if (event.type === 'order.cancelled' && order.status !== 'CANCELLED')
+  if (event.type === 'order.cancelled' && !['CANCELLED', 'REFUNDED'].includes(order.status))
     throw new Error('Cancellation is not confirmed');
+  if (event.type === 'order.status.changed' && order.status !== 'REFUNDED')
+    throw new Error('Refund is not confirmed');
   if (
     event.type === 'order.confirmed' &&
-    !['CONFIRMED', 'IN_PREPARATION', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'].includes(
-      order.status,
-    )
+    ![
+      'CONFIRMED',
+      'IN_PREPARATION',
+      'OUT_FOR_DELIVERY',
+      'DELIVERED',
+      'CANCELLED',
+      'REFUNDED',
+    ].includes(order.status)
   )
     throw new Error('Order is not confirmed');
   const client = await db.connect();
@@ -105,7 +113,7 @@ export async function applyOrderEvent(
       await client.query('COMMIT');
       return;
     }
-    const cancelled = event.type === 'order.cancelled' || order.status === 'CANCELLED';
+    const cancelled = ['CANCELLED', 'REFUNDED'].includes(order.status);
     await client.query(
       'INSERT INTO "DeliveryOrder" ("orderId","userId","status") VALUES ($1,$2,$3) ON CONFLICT ("orderId") DO UPDATE SET "status"=CASE WHEN "DeliveryOrder"."status"=\'CANCELLED\' THEN \'CANCELLED\' ELSE EXCLUDED."status" END',
       [payload.orderId, payload.userId, cancelled ? 'CANCELLED' : 'CONFIRMED'],

@@ -40,8 +40,11 @@ Potwierdzona zapłata daje SUCCEEDED i payment.succeeded. Potwierdzone wygaszeni
 nieopłaconej sesji daje EXPIRED i payment.expired. Nieudana próba zapisuje
 payment.failed i stały kod przyczyny, pozostawiając sesję otwartą. Późniejszy
 sukces jest akceptowany; spóźniona porażka lub wygaśnięcie nie cofa SUCCEEDED.
-Pełny charge.refunded zmienia SUCCEEDED na REFUNDED raz. Inicjowanie zwrotów,
-rejestr częściowych zwrotów i kompensacja nadal należą do I-068.
+`charge.refunded` rejestruje kwotę obserwowaną na obciążeniu. W I-068
+dodano `refund.created`, `refund.updated` i `refund.failed`. Odczyt stanu
+konkretnego zwrotu ze Stripe rozstrzyga o jego potwierdzeniu. Po potwierdzeniu
+pełnej sumy serwis jednokrotnie zmienia SUCCEEDED na REFUNDED. Listener
+`npm run stripe:listen` obejmuje oba rodzaje zdarzeń.
 
 Testy integracyjne sprawdzają podpisy, odzyskanie brakującego ID, duplikaty,
 równoległe potwierdzenia, nieudaną próbę i późniejszy sukces, niezgodne kwoty,

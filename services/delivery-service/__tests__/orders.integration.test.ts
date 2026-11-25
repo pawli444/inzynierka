@@ -140,6 +140,25 @@ it('cancels future undelivered days, preserves completed delivery and cannot res
   expect(rows.map((row) => row.status)).toEqual(['DELIVERED', ...Array(6).fill('CANCELLED')]);
 });
 
+it('stops unserved deliveries after a confirmed full refund and preserves completed days', async () => {
+  await apply();
+  await db.query('UPDATE "Delivery" SET status=\'DELIVERED\' WHERE "deliveryDate"=$1', [
+    dates[0].slice(0, 10),
+  ]);
+  const change = event('order.status.changed');
+  await apply({ ...change, payload: { ...change.payload, to: 'IN_PREPARATION' } } as typeof change);
+  expect(calls).toBe(1);
+  order.status = 'REFUNDED';
+  const refund = event('order.status.changed');
+  await apply({ ...refund, payload: { ...refund.payload, to: 'REFUNDED' } } as typeof refund);
+  await apply();
+  const result = await db.query('SELECT status FROM "Delivery" ORDER BY "deliveryDate"');
+  expect(result.rows.map((row) => row.status)).toEqual([
+    'DELIVERED',
+    ...Array(6).fill('CANCELLED'),
+  ]);
+});
+
 it('records a cancellation tombstone even before the confirmation consumer has created deliveries', async () => {
   order.status = 'CANCELLED';
   await apply(event('order.cancelled'));

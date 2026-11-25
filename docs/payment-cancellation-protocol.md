@@ -1,6 +1,8 @@
 # I-068 — protokół anulowania i zwrotów
 
-Projekt do implementacji. Zamówienie i płatność mają osobne bazy. Decyzję
+Zwroty administracyjne działają przez API. Automatyczna kompensacja
+oraz procedura anulowania aktywnego Checkout pozostają w planie.
+Zamówienie i płatność mają osobne bazy. Decyzję
 o zamknięciu płatności podejmuje payments-service na podstawie potwierdzonego
 stanu Stripe. Orders-service stosuje ją po odczytaniu i zweryfikowaniu dowodu.
 

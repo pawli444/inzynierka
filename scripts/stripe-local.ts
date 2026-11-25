@@ -42,7 +42,7 @@ if (process.argv.includes('--setup')) {
       'listen',
       '--latest',
       '--events',
-      'checkout.session.completed,checkout.session.expired,payment_intent.payment_failed,charge.refunded',
+      'checkout.session.completed,checkout.session.expired,payment_intent.payment_failed,charge.refunded,refund.created,refund.updated,refund.failed',
       '--forward-to',
       `http://127.0.0.1:${process.env.GATEWAY_PORT ?? '8080'}/api/v1/payments/webhook`,
     ],

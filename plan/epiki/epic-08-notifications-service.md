@@ -66,7 +66,7 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 **Cel:** powiadomienia wysyłane automatycznie w reakcji na zdarzenia domenowe.
 
 **Zadania:**
-- [x] Subskrypcje: `user.registered`, `order.created`, `payment.succeeded`, `payment.failed`, `payment.expired`, `order.cancelled`, `delivery.scheduled`, `delivery.completed`, `mealplan.generated`; payment.refunded dopiero z I-068
+- [x] Subskrypcje: `user.registered`, `order.created`, `payment.succeeded`, `payment.failed`, `payment.expired`, `order.cancelled`, `delivery.scheduled`, `delivery.completed`, `mealplan.generated` oraz `payment.refunded` z I-068
 - [x] Mapowanie zdarzenie → szablon → odbiorca
 - [x] Komunikat payment.failed dotyczy próby i możliwości ponowienia, nie twierdzi, że zamówienie anulowano; wygaśnięcie/cancelled to osobny komunikat
 - [x] **Idempotencja** — zapis Notification i ProcessedEvent w jednej transakcji przed XACK; duplikat nie tworzy drugiego zadania wysyłki

@@ -211,6 +211,17 @@
       }
     },
     {
+      "method": "POST",
+      "path": "/api/v1/admin/payments/:id/refund",
+      "file": "services/payments-service/src/app.ts",
+      "line": 209,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+        "title": "restricts refunds to admins and rejects malformed or excessive amounts"
+      }
+    },
+    {
       "method": "GET",
       "path": "/api/v1/payments/:orderId",
       "file": "services/payments-service/src/app.ts",

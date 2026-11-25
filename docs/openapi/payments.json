@@ -536,6 +536,366 @@
           }
         }
       }
+    },
+    "/api/v1/admin/payments/{id}/refund": {
+      "post": {
+        "operationId": "issuePaymentRefund",
+        "summary": "Zleć pełny lub częściowy zwrot",
+        "description": "Wymaga roli ADMIN i klucza Idempotency-Key. Tryb testowy Stripe. Podaj amountPln lub jawne full: true, aby zwrócić dostępne saldo. Po 503 ponawiaj tym samym kluczem i z tą samą kwotą. Odpowiedź 202 oznacza oczekiwanie na wynik Stripe.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID płatności",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amountPln"
+                    ],
+                    "properties": {
+                      "amountPln": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Kwota w groszach"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "full"
+                    ],
+                    "properties": {
+                      "full": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "example": {
+                "amountPln": 20000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Odczyt ponowionego zwrotu",
+            "headers": {
+              "Idempotency-Replayed": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "paymentId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "stripeRefundId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "REQUESTED",
+                            "PENDING",
+                            "SUCCEEDED",
+                            "FAILED",
+                            "CANCELED"
+                          ]
+                        },
+                        "amountPln": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Kwota w groszach"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "PLN"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "paymentId",
+                        "stripeRefundId",
+                        "status",
+                        "amountPln",
+                        "currency"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "paymentId": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "stripeRefundId": "re_test_example",
+                    "status": "SUCCEEDED",
+                    "amountPln": 20000,
+                    "currency": "PLN"
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Nowa operacja zwrotu, zakończony status po stronie dostawcy",
+            "headers": {
+              "Idempotency-Replayed": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "paymentId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "stripeRefundId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "REQUESTED",
+                            "PENDING",
+                            "SUCCEEDED",
+                            "FAILED",
+                            "CANCELED"
+                          ]
+                        },
+                        "amountPln": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Kwota w groszach"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "PLN"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "paymentId",
+                        "stripeRefundId",
+                        "status",
+                        "amountPln",
+                        "currency"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "paymentId": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "stripeRefundId": "re_test_example",
+                    "status": "SUCCEEDED",
+                    "amountPln": 20000,
+                    "currency": "PLN"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Zlecenie zwrotu oczekuje na potwierdzenie Stripe",
+            "headers": {
+              "Idempotency-Replayed": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "paymentId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "stripeRefundId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "REQUESTED",
+                            "PENDING",
+                            "SUCCEEDED",
+                            "FAILED",
+                            "CANCELED"
+                          ]
+                        },
+                        "amountPln": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Kwota w groszach"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "PLN"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "paymentId",
+                        "stripeRefundId",
+                        "status",
+                        "amountPln",
+                        "currency"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "paymentId": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "stripeRefundId": "re_test_example",
+                    "status": "PENDING",
+                    "amountPln": 20000,
+                    "currency": "PLN"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
     }
   },
   "components": {

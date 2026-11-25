@@ -15,6 +15,7 @@ type MockOutcome = (typeof mockOutcomes)[number];
 
 export class MockProvider implements PaymentProvider {
   readonly #sessions = new Map<string, Stripe.Checkout.Session>();
+  readonly #refunds = new Map<string, Stripe.Refund>();
   readonly #now: () => Date;
 
   constructor(now: () => Date = () => new Date()) {
@@ -59,6 +60,46 @@ export class MockProvider implements PaymentProvider {
   async retrieve(id: string) {
     return structuredClone(this.#session(id));
   }
+
+  readonly refunds: NonNullable<PaymentProvider['refunds']> = {
+    create: async (params, options) => {
+      if (!options?.idempotencyKey || !params.amount || !params.payment_intent)
+        throw new Error('Incomplete test refund request');
+      const id = `re_mock_${createHash('sha256').update(options.idempotencyKey).digest('hex')}`;
+      const previous = this.#refunds.get(id);
+      if (previous) {
+        if (previous.amount !== params.amount || previous.payment_intent !== params.payment_intent)
+          throw new ConflictError('Dane testowego zwrotu się zmieniły');
+        return structuredClone(previous);
+      }
+      const session = [...this.#sessions.values()].find(
+        (value) =>
+          value.payment_intent === params.payment_intent && value.payment_status === 'paid',
+      );
+      if (!session?.amount_total) throw new ConflictError('Brak opłaconej sesji testowej');
+      const refunded = [...this.#refunds.values()]
+        .filter((value) => value.payment_intent === params.payment_intent)
+        .reduce((sum, value) => sum + value.amount, 0);
+      if (params.amount > session.amount_total - refunded)
+        throw new ConflictError('Zwrot przekracza kwotę testowej płatności');
+      const refund = {
+        id,
+        object: 'refund',
+        payment_intent: params.payment_intent,
+        amount: params.amount,
+        currency: 'pln',
+        metadata: params.metadata ?? {},
+        status: 'succeeded',
+      } as Stripe.Refund;
+      this.#refunds.set(id, refund);
+      return structuredClone(refund);
+    },
+    retrieve: async (id) => {
+      const refund = this.#refunds.get(id);
+      if (!refund) throw new NotFoundError('Testowy zwrot nie istnieje');
+      return structuredClone(refund);
+    },
+  };
 
   observe(id: string, userId: string, outcome: MockOutcome): StripeObservation {
     const session = this.#session(id);

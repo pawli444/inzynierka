@@ -18,13 +18,17 @@ type Row = {
   status: string;
 };
 export const replayGroups = [
-  ...['order.confirmed', 'order.cancelled'].map((type) => ({
+  ...['order.confirmed', 'order.cancelled', 'order.status.changed'].map((type) => ({
     stream: `events:${type}`,
     group: 'delivery-orders-v1',
   })),
-  ...['payment.succeeded', 'payment.failed', 'payment.expired', 'delivery.completed'].map(
-    (type) => ({ stream: `events:${type}`, group: 'orders-saga-v1' }),
-  ),
+  ...[
+    'payment.succeeded',
+    'payment.failed',
+    'payment.expired',
+    'payment.refunded',
+    'delivery.completed',
+  ].map((type) => ({ stream: `events:${type}`, group: 'orders-saga-v1' })),
   { stream: 'events:order.created', group: 'recommendations-orders-v1' },
   { stream: 'events:user.profile.updated', group: 'recommendations-cache-v1' },
   { stream: 'events:menu.updated', group: 'recommendations-cache-v1' },
@@ -37,6 +41,7 @@ export const replayGroups = [
     'payment.succeeded',
     'payment.failed',
     'payment.expired',
+    'payment.refunded',
     'order.cancelled',
     'delivery.scheduled',
     'delivery.reminder',

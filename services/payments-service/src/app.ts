@@ -15,6 +15,7 @@ import {
   notFoundHandler,
   normalizeError,
   outboxMetrics,
+  requireRole,
   requestIdMiddleware,
   ValidationError,
   logger as defaultLogger,
@@ -27,6 +28,7 @@ import { applyStripeEvent, verifyWebhook } from './webhook.ts';
 import { paymentByOrder, listPayments } from './repository.ts';
 import { PaymentStatus } from './generated/prisma/enums.ts';
 import { MockProvider, mockOutcomes } from './mock-provider.ts';
+import { issueRefund, refundBody } from './refunds.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -79,7 +81,11 @@ export function createPaymentsApp({
       const path: unknown = req.route?.path;
       if (
         typeof path !== 'string' ||
-        !(path.startsWith('/api/v1/payments') || path === '/internal/payments/:orderId')
+        !(
+          path.startsWith('/api/v1/payments') ||
+          path.startsWith('/api/v1/admin/payments') ||
+          path === '/internal/payments/:orderId'
+        )
       )
         return;
       logger.info(
@@ -197,6 +203,35 @@ export function createPaymentsApp({
       if (payment.userId !== req.user!.id) throw new ForbiddenError();
       res.set('Cache-Control', 'no-store');
       res.json({ data: payment.data });
+    }),
+  );
+  app.post(
+    '/api/v1/admin/payments/:id/refund',
+    authenticate({ secret: config.jwtSecret }),
+    requireRole('ADMIN'),
+    route(async (req, res) => {
+      const body = refundBody.safeParse(req.body);
+      const paymentId = z.uuid().safeParse(req.params.id);
+      const key = z.uuid().safeParse(req.get('Idempotency-Key'));
+      if (!body.success || !paymentId.success || !key.success)
+        throw new ValidationError(
+          'Podaj UUID płatności, Idempotency-Key oraz amountPln albo full: true',
+        );
+      const result = await issueRefund({
+        db,
+        stripe,
+        paymentId: paymentId.data.toLowerCase(),
+        requestKey: key.data.toLowerCase(),
+        actorId: req.user!.id,
+        amount: 'amountPln' in body.data ? body.data.amountPln : undefined,
+        correlationId: req.correlationId!,
+        clock: now,
+      });
+      res.set('Cache-Control', 'no-store');
+      res.set('Idempotency-Replayed', String(result.replayed));
+      res
+        .status(result.data.status === 'PENDING' ? 202 : result.replayed ? 200 : 201)
+        .json({ data: result.data });
     }),
   );
   app.post(

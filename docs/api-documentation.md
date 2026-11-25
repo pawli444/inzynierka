@@ -2,7 +2,7 @@
 
 Każda z ośmiu aplikacji serwerowych udostępnia lokalny Swagger UI pod `/docs/`
 i specyfikację pod `/docs/openapi.json`. `/docs` przekierowuje na `/docs/`.
-Dokumentacja gatewaya agreguje **90 publicznych operacji biznesowych** siedmiu serwisów.
+Dokumentacja gatewaya agreguje **91 publicznych operacji biznesowych** siedmiu serwisów.
 Dane dokumentów są statyczne; odczyt dokumentacji nie łączy się z bazą.
 
 | Aplikacja       | Adres lokalny po uruchomieniu aplikacji | Zakres                                                 |
@@ -29,7 +29,7 @@ dozwolone. W produkcji używaj originu wpisanego w `PRODUCTION_ALLOWED_ORIGINS`.
 
 `GET /health` opisuje stan procesu; `GET /health/ready` sprawdza wymagane
 zależności siedmiu serwisów. Gateway ma własny agregujący `/health`.
-To trasy operacyjne poza liczbą 90. `/metrics` i `/internal/*` pozostają chronione
+To trasy operacyjne poza liczbą 91. `/metrics` i `/internal/*` pozostają chronione
 według istniejących reguł i nie są publikowane w specyfikacji publicznego API.
 
 ## Wywołanie z tokenem
@@ -102,7 +102,7 @@ serwery, a raport nie zawiera JWT. [Wynik](../testing/reports/i133-swagger-brows
 ## Kolekcja Postmana
 
 Zaimportuj [nutriplan.postman_collection.json](postman/nutriplan.postman_collection.json).
-To 90 żądań z przykładami odpowiedzi i polami identyfikatorów jako zmiennymi.
+To 91 żądań z przykładami odpowiedzi i polami identyfikatorów jako zmiennymi.
 Ustaw lokalnie `baseUrl`, np. `http://localhost:8080` lub własny adres HTTPS.
 Wybieraj pojedyncze żądania; kolekcja zawiera także zmiany i usuwanie danych.
 

@@ -36,6 +36,7 @@ erDiagram
     int4 eventSequence "not-null"
     text cardLast4 "nullable"
     text cardBrand "nullable"
+    int4 observedRefundedPln "not-null"
   }
   ProcessedWebhook {
     text stripeEventId PK "not-null"
@@ -45,9 +46,16 @@ erDiagram
   Refund {
     text id PK "not-null"
     text paymentId FK "not-null"
-    text stripeRefundId UK "not-null"
+    text stripeRefundId UK "nullable"
     int4 amountPln "not-null"
     text reason "nullable"
     timestamp createdAt "not-null"
+    text requestKey "nullable"
+    int4 requestedAmountPln "nullable"
+    text requestedBy "nullable"
+    timestamp retryUntil "nullable"
+    RefundStatus status "not-null"
+    timestamp providerObservedAt "nullable"
+    timestamp lastAttemptAt "nullable"
   }
   Payment ||--o{ Refund : "paymentId"

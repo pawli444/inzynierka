@@ -104,6 +104,9 @@ beforeAll(async () => {
     if (!(error instanceof Error) || !error.message.includes('BUSYGROUP')) throw error;
   }
 });
+beforeEach(async () => {
+  await db.query('TRUNCATE "Notification","ProcessedEvent","ConsumerFailure"');
+});
 afterAll(async () => {
   await new Promise<void>((resolve, reject) =>
     server.close((error) => (error ? reject(error) : resolve())),
@@ -215,6 +218,22 @@ it.each(notificationEventTypes)(
     await dispatchQueuedNotifications(db, noop, secret, redis);
   },
 );
+
+it('sends one confirmation email for a replayed full refund event', async () => {
+  const envelope = event('payment.refunded');
+  const raw = JSON.stringify(envelope);
+  await Promise.all([
+    enqueueDomainEvent(raw, db, smtp, config),
+    enqueueDomainEvent(raw, db, smtp, config),
+  ]);
+  await dispatchQueuedNotifications(db, smtp, secret, redis);
+  await dispatchQueuedNotifications(db, smtp, secret, redis);
+  expect(
+    (await inboxMessages()).filter(
+      (item) => item.MessageID.replace(/^<|>$/g, '') === `${envelope.eventId}@nutriplan.local`,
+    ),
+  ).toEqual([expect.objectContaining({ Subject: 'NutriPlan — zwrot płatności' })]);
+});
 
 it('rolls back the job if the ledger cannot commit, then allows a safe retry', async () => {
   const envelope = event('user.registered');

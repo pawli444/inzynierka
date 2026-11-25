@@ -2,7 +2,11 @@ import type { Pool } from 'pg';
 import type Redis from 'ioredis';
 import { consumeStoredEvent, createSqlAdapter } from '@nutriplan/common';
 import { applyOrderEvent, type DeliveryConfig } from './orders.ts';
-export const deliveryStreams = ['events:order.confirmed', 'events:order.cancelled'];
+export const deliveryStreams = [
+  'events:order.confirmed',
+  'events:order.cancelled',
+  'events:order.status.changed',
+];
 export const deliveryGroup = 'delivery-orders-v1';
 const adapters = new WeakMap<Pool, ReturnType<typeof createSqlAdapter>>();
 export async function processDeliveryEntry(

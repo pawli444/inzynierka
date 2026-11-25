@@ -9,6 +9,7 @@ export const sagaEventTypes = [
   'payment.succeeded',
   'payment.failed',
   'payment.expired',
+  'payment.refunded',
   'delivery.completed',
 ] as const;
 const paymentPayload = z.object({
@@ -60,8 +61,9 @@ export async function applySagaEvent(
   if (!delivery) {
     const proof = paymentPayload.parse(payload);
     if (
-      event.type !== 'payment.failed' &&
-      (!proof.sessionId || (event.type === 'payment.succeeded' ? !proof.paidAt : !proof.expiredAt))
+      (event.type !== 'payment.failed' && !proof.sessionId) ||
+      (event.type === 'payment.succeeded' && !proof.paidAt) ||
+      (event.type === 'payment.expired' && !proof.expiredAt)
     )
       throw new ValidationError('Incomplete payment proof');
     try {
@@ -92,8 +94,10 @@ export async function applySagaEvent(
       (proof.sessionId !== null && verified.stripeSessionId !== proof.sessionId)
     )
       throw new ValidationError('Payment proof mismatch');
-    if (event.type === 'payment.succeeded' && verified.status !== 'SUCCEEDED')
+    if (event.type === 'payment.succeeded' && !['SUCCEEDED', 'REFUNDED'].includes(verified.status))
       throw new ValidationError('Payment is not confirmed');
+    if (event.type === 'payment.refunded' && verified.status !== 'REFUNDED')
+      throw new ServiceUnavailableError('Pełny zwrot nie został potwierdzony');
     if (
       event.type === 'payment.expired' &&
       !['EXPIRED', 'SUCCEEDED', 'REFUNDED'].includes(verified.status)
@@ -166,7 +170,17 @@ export async function applySagaEvent(
         order.currency !== proof.currency
       )
         throw new ValidationError('Payment does not match order');
-      if (event.type === 'payment.succeeded') {
+      if (event.type === 'payment.refunded' && order.status !== 'REFUNDED') {
+        await transitionInTransaction(
+          tx,
+          order.id,
+          'REFUNDED',
+          'Potwierdzono pełny zwrot płatności',
+          { kind: 'payment', event },
+          event.correlationId,
+          now,
+        );
+      } else if (event.type === 'payment.succeeded' && verified!.status === 'SUCCEEDED') {
         if (order.status === 'CANCELLED' || order.status === 'REFUNDED')
           throw new ValidationError('Paid closed order requires manual review');
         if (order.status === 'PENDING_PAYMENT')

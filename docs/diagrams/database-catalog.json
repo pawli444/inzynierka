@@ -27,7 +27,8 @@
     "services/payments-service/prisma/migrations/202611110001_payments/migration.sql": "0573a5566e6b64c9c54557d8a4997478f2ef4b446db11e54307cc7b31489c597",
     "services/payments-service/prisma/migrations/202611110002_webhook_sequence/migration.sql": "bc8ca1af24a65b0f360aa254efe18fa74d4aa6fea59eb02ff3952c7937d9a382",
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
-    "services/payments-service/prisma/schema.prisma": "9f4dec53bcbf48e70318badbccc5b54257a05c486f30928f9690be485067dad8",
+    "services/payments-service/prisma/migrations/202611250001_refund_requests/migration.sql": "f15209065c80434826eacc933713728f917d2d85b8d4f492fd564c93ede741c0",
+    "services/payments-service/prisma/schema.prisma": "52b3208f5aad176716605ee2b84993ef7d31ebb82af80c1d9f4b5655ff9e0be8",
     "services/recommendations-service/prisma/migrations/202611100001_benchmark_runs/migration.sql": "899f4a16a6328dc43ad559c98a099da7458fa087e43ad5c65140eafbf56a3a29",
     "services/recommendations-service/prisma/migrations/202611110001_meal_plans/migration.sql": "33473af691255310d3c4f6fc6b1c649e99894207540e55f1f9aa0759c01e5f7e",
     "services/recommendations-service/prisma/migrations/202611110002_ai_conversations/migration.sql": "dfa0107f4cb4a32857e12b81c6f769dc3a378013609bed7f2034dd344e25ff48",
@@ -40,7 +41,7 @@
     "services/users-service/prisma/schema.prisma": "0105ddea3c77c2d14909649e22e6f9de6c6705037e85c7afbf3810058f9e2036"
   },
   "postgresVersion": "16.16",
-  "imageId": "sha256:6d510921554a677635c99a0715c1e2be2ee075509c7f5485892d13c811f5d560",
+  "imageId": "sha256:a1a939c9b12db554185819ab932323c5cfa334f2df12347cb3b987c5c5e416d8",
   "databases": {
     "users": {
       "columns": [
@@ -5881,6 +5882,18 @@
           "ordinal_position": 22
         },
         {
+          "table_name": "Payment",
+          "column_name": "observedRefundedPln",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 23
+        },
+        {
           "table_name": "ProcessedWebhook",
           "column_name": "stripeEventId",
           "data_type": "text",
@@ -5945,7 +5958,7 @@
           "column_name": "stripeRefundId",
           "data_type": "text",
           "udt_name": "text",
-          "is_nullable": "NO",
+          "is_nullable": "YES",
           "column_default": null,
           "character_maximum_length": null,
           "numeric_precision": null,
@@ -5987,6 +6000,90 @@
           "numeric_precision": null,
           "numeric_scale": null,
           "ordinal_position": 6
+        },
+        {
+          "table_name": "Refund",
+          "column_name": "requestKey",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 7
+        },
+        {
+          "table_name": "Refund",
+          "column_name": "requestedAmountPln",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 8
+        },
+        {
+          "table_name": "Refund",
+          "column_name": "requestedBy",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 9
+        },
+        {
+          "table_name": "Refund",
+          "column_name": "retryUntil",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 10
+        },
+        {
+          "table_name": "Refund",
+          "column_name": "status",
+          "data_type": "USER-DEFINED",
+          "udt_name": "RefundStatus",
+          "is_nullable": "NO",
+          "column_default": "'SUCCEEDED'::\"RefundStatus\"",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 11
+        },
+        {
+          "table_name": "Refund",
+          "column_name": "providerObservedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 12
+        },
+        {
+          "table_name": "Refund",
+          "column_name": "lastAttemptAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 13
         }
       ],
       "constraints": [
@@ -6047,6 +6144,18 @@
           ],
           "referenced_columns": [],
           "definition": "CHECK ((((\"cardLast4\" IS NULL) AND (\"cardBrand\" IS NULL)) OR ((\"cardLast4\" IS NOT NULL) AND (\"cardBrand\" IS NOT NULL) AND (\"cardLast4\" ~ '^[0-9]{4}$'::text) AND (\"cardBrand\" ~ '^[a-z_]{1,32}$'::text))))"
+        },
+        {
+          "table_name": "Payment",
+          "name": "Payment_observed_refund_amount_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "observedRefundedPln",
+            "amountPln"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK (((\"observedRefundedPln\" >= 0) AND (\"observedRefundedPln\" <= \"amountPln\")))"
         },
         {
           "table_name": "Payment",
@@ -6117,6 +6226,31 @@
           ],
           "referenced_columns": [],
           "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "Refund",
+          "name": "Refund_positive_amount_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "amountPln"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((\"amountPln\" > 0))"
+        },
+        {
+          "table_name": "Refund",
+          "name": "Refund_requested_identity_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "requestKey",
+            "requestedBy",
+            "retryUntil",
+            "stripeRefundId"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((((\"requestKey\" IS NOT NULL) AND (\"requestedBy\" IS NOT NULL) AND (\"retryUntil\" IS NOT NULL)) OR ((\"requestKey\" IS NULL) AND (\"requestedBy\" IS NULL) AND (\"retryUntil\" IS NULL) AND (\"stripeRefundId\" IS NOT NULL))))"
         }
       ],
       "indexes": [
@@ -6258,6 +6392,18 @@
         },
         {
           "table_name": "Refund",
+          "name": "Refund_paymentId_requestKey_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "paymentId",
+            "requestKey"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Refund_paymentId_requestKey_key\" ON public.\"Refund\" USING btree (\"paymentId\", \"requestKey\")"
+        },
+        {
+          "table_name": "Refund",
           "name": "Refund_pkey",
           "is_unique": true,
           "is_primary": true,
@@ -6266,6 +6412,19 @@
             "id"
           ],
           "definition": "CREATE UNIQUE INDEX \"Refund_pkey\" ON public.\"Refund\" USING btree (id)"
+        },
+        {
+          "table_name": "Refund",
+          "name": "Refund_status_lastAttemptAt_id_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "status",
+            "lastAttemptAt",
+            "id"
+          ],
+          "definition": "CREATE INDEX \"Refund_status_lastAttemptAt_id_idx\" ON public.\"Refund\" USING btree (status, \"lastAttemptAt\", id)"
         },
         {
           "table_name": "Refund",

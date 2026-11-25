@@ -17,6 +17,7 @@ const mapping: Record<string, { template: TemplateName; producer: string }> = {
   'payment.succeeded': { template: 'PAYMENT_SUCCESS', producer: 'payments-service' },
   'payment.failed': { template: 'PAYMENT_FAILED', producer: 'payments-service' },
   'payment.expired': { template: 'PAYMENT_EXPIRED', producer: 'payments-service' },
+  'payment.refunded': { template: 'REFUND_PROCESSED', producer: 'payments-service' },
   'order.cancelled': { template: 'ORDER_CANCELLED', producer: 'orders-service' },
   'delivery.scheduled': { template: 'DELIVERY_TOMORROW', producer: 'delivery-service' },
   'delivery.reminder': { template: 'DELIVERY_REMINDER', producer: 'delivery-service' },
@@ -55,7 +56,9 @@ export async function enqueueDomainEvent(
     const order = await loadInternal(config, config.ordersUrl, `/internal/orders/${orderId}`);
     if (!order || order.id !== orderId) throw new Error('Delivery order unavailable');
     userId = order.userId;
-    orderCancelled = event.type === 'delivery.reminder' && order.status === 'CANCELLED';
+    orderCancelled =
+      event.type === 'delivery.reminder' &&
+      (order.status === 'CANCELLED' || order.status === 'REFUNDED');
   }
   const recipientId = z.uuid().parse(userId);
   const recipient = orderCancelled ? null : await findRecipient(config, recipientId);
@@ -83,7 +86,7 @@ export async function enqueueDomainEvent(
       event.type.startsWith('delivery.')
     )
       data.orderId = z.uuid().parse(payload.orderId);
-    if (event.type === 'payment.succeeded') {
+    if (event.type === 'payment.succeeded' || event.type === 'payment.refunded') {
       data.amount = payload.amount;
       data.currency = payload.currency;
     }

@@ -50,4 +50,13 @@ sequenceDiagram
     Note over Orders: PAID i ręczna weryfikacja, bez automatycznego CONFIRMED
   end
   Note over Pay,Delivery: payment.expired po potwierdzeniu Stripe może anulować nieopłacone<br/>zamówienie. Sam payment.failed nie anuluje zamówienia.
+  Operator->>Pay: POST admin/payments/id/refund z Idempotency-Key
+  Note over Pay: TX: rezerwacja zwrotu i kontrola dostępnej kwoty
+  Pay->>Stripe: Zwrot z trwałym kluczem idempotencji
+  Stripe-->>Pay: Wynik operacji lub podpisane zdarzenie refund.*
+  Note over Pay: TX: zapis Refund, pełny zwrot → Outbox(payment.refunded)
+  Pay->>Stream: XADD payment.refunded
+  Stream->>Orders: Weryfikacja pełnego zwrotu i stan REFUNDED
+  Orders->>Stream: XADD order.status.changed z REFUNDED
+  Stream->>Delivery: Zatrzymanie niezrealizowanych dostaw
   Note over Stream,Delivery: Powiadomienia: osobna grupa.<br/>Zdarzenia co najmniej raz.<br/>Efekty SQL idempotentne.

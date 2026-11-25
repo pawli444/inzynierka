@@ -9,6 +9,7 @@ import { eventEnvelopeSchema } from '@nutriplan/contracts';
 import type { CheckoutLogger } from './checkout.ts';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentProvider } from './stripe.ts';
+import { observeRefund } from './refunds.ts';
 
 const verifier = new Stripe('sk_test_signature_verification_only');
 const REFUND_ALERT_PLN = 100_000;
@@ -46,6 +47,17 @@ export async function applyStripeEvent(
   logger: CheckoutLogger = defaultLogger,
 ) {
   const object = event.data.object;
+  if (['refund.created', 'refund.updated', 'refund.failed'].includes(event.type)) {
+    if (event.livemode || object.object !== 'refund')
+      throw new ValidationError('Nieprawidłowe zdarzenie zwrotu Stripe');
+    await observeRefund(
+      db,
+      stripe,
+      { id: event.id, type: event.type, refund: object },
+      correlationId,
+    );
+    return;
+  }
   const observation = supportedEvents.find((type) => type === event.type);
   if (!observation) return;
   const metadata = 'metadata' in object ? object.metadata : null;
@@ -86,8 +98,7 @@ export async function applyStripeEvent(
     };
     if (metadata?.userId !== payment.userId || metadata?.orderId !== payment.orderId)
       throw mismatch();
-    let type:
-      'payment.succeeded' | 'payment.expired' | 'payment.failed' | 'payment.refunded' | undefined;
+    let type: 'payment.succeeded' | 'payment.expired' | 'payment.failed' | undefined;
     let status = payment.status;
     let intentId = payment.stripePaymentIntentId;
     let failureReason = payment.failureReason;
@@ -167,15 +178,10 @@ export async function applyStripeEvent(
       )
         throw mismatch('STRIPE_AMOUNT_MISMATCH');
       if (charge.currency !== 'pln' || !intentId || chargeIntent !== intentId) throw mismatch();
-      if (status === 'SUCCEEDED') refundAmount = charge.amount_refunded;
-      if (
-        charge.refunded &&
-        charge.amount_refunded === payment.amountPln &&
-        status === 'SUCCEEDED'
-      ) {
-        status = 'REFUNDED';
-        type = 'payment.refunded';
-      }
+      if (!['SUCCEEDED', 'REFUNDED'].includes(status))
+        throw new ServiceUnavailableError('Zwrot czeka na potwierdzenie płatności');
+      if (charge.amount_refunded > payment.observedRefundedPln)
+        refundAmount = charge.amount_refunded;
     }
     const updated = await tx.payment.update({
       where: { id: payment.id },
@@ -184,8 +190,17 @@ export async function applyStripeEvent(
         failureReason,
         stripePaymentIntentId: intentId,
         ...card,
-        ...(session ? { stripeSessionId: session.id, requiresReview: false } : {}),
+        ...(session ? { stripeSessionId: session.id } : {}),
+        ...(session && payment.status !== 'REFUNDED' ? { requiresReview: false } : {}),
         ...(type ? { eventSequence: { increment: 1 } } : {}),
+        ...(event.type === 'charge.refunded'
+          ? {
+              observedRefundedPln: Math.max(
+                payment.observedRefundedPln,
+                (object as Stripe.Charge).amount_refunded,
+              ),
+            }
+          : {}),
       },
     });
     if (type) {
