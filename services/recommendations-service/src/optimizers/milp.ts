@@ -78,7 +78,7 @@ export class MilpOptimizer implements Optimizer {
         };
       }
 
-      const model = buildMilpModel(allowedMeals, profile, rules);
+      const model = buildMilpModel(allowedMeals, profile, rules, options.fixedAssignments);
       this.#log({ event: 'milp_model_built', model: model.stats, timeLimitMs });
       const outcome = await this.#runWorker(
         model.problem,

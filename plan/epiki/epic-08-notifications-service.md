@@ -109,16 +109,21 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 **Cel:** użytkownik kontroluje, co dostaje (i zgodność z RODO).
 
 **Zadania:**
-- [ ] Model preferencji per typ powiadomienia
-- [ ] `GET` / `PATCH /api/v1/users/me/notification-preferences`
-- [ ] **Powiadomienia transakcyjne (płatność, dostawa) zawsze włączone** — marketingowe opcjonalne
-- [ ] Link wypisania w stopce z tokenem jednorazowym
-- [ ] Respektowanie preferencji przy wysyłce
+- [x] Model preferencji per typ powiadomienia
+- [x] `GET` / `PATCH /api/v1/users/me/notification-preferences`
+- [x] Płatności i dostawy zawsze włączone, wiadomości o nowościach po zgodzie
+- [x] Link wypisania w stopce z tokenem jednorazowym
+- [x] Respektowanie preferencji przy wysyłce
 
 **Kryteria akceptacji:**
-- [ ] Wyłączenie powiadomień marketingowych blokuje ich wysyłkę
-- [ ] Nie da się wyłączyć powiadomień transakcyjnych
-- [ ] Link wypisania działa bez logowania i jest jednorazowy
+- [x] Wyłączenie powiadomień marketingowych blokuje ich wysyłkę
+- [x] Nie da się wyłączyć powiadomień transakcyjnych
+- [x] Link wypisania działa bez logowania i jest jednorazowy
+
+Ukończono 2026-11-25. Testy sprawdzają ustawienia konta, rezygnację przed
+wysłaniem wiadomości z kolejki, równoległe użycie tego samego linku i
+potwierdzenie na ekranie bez logowania.
+[Preferencje powiadomień](../../docs/notifications-service.md#preferencje-powiadomień).
 
 ---
 
@@ -127,16 +132,20 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 **Etykiety:** `backend` `security` `P2` · **Estymata:** 2 h · **Zależności:** I-078
 
 **Cel:** ochrona przed zasypaniem skrzynki i przekroczeniem limitu konta SendGrid.
-Okres próbny daje 100 wiadomości/dzień przez 60 dni; dalsza wysyłka wymaga planu płatnego.
-Lokalnie używaj MailHog, rzeczywisty limit pobierz z aktualnego planu konta.
+Lokalnie działa Mailpit. Przy aktywnym SendGrid limit dzienny określa
+`SENDGRID_DAILY_LIMIT`, zgodnie z wybranym kontem.
 
 **Zadania:**
-- [ ] Limit: max 10 e-maili/godz. na odbiorcę (poza krytycznymi: reset hasła, płatność)
-- [ ] Globalny licznik dzienny z alertem przy 80 % limitu SendGrid
-- [ ] Deduplikacja identycznych wiadomości w oknie 5 min
-- [ ] Log przekroczeń
+- [x] Maksymalnie 10 prób wysyłki na godzinę na odbiorcę, z wyjątkiem resetu hasła i płatności
+- [x] Globalny licznik dzienny z alertem przy 80% skonfigurowanego limitu SendGrid
+- [x] Deduplikacja identycznych wiadomości w oknie 5 min
+- [x] Log przekroczeń
 
 **Kryteria akceptacji:**
-- [ ] 11. e-mail w godzinie do tego samego odbiorcy jest pominięty i zalogowany
-- [ ] Reset hasła przechodzi mimo limitu
-- [ ] Alert przy zbliżaniu się do dziennego limitu dostawcy
+- [x] 11. e-mail w godzinie do tego samego odbiorcy jest pominięty i zalogowany
+- [x] Reset hasła przechodzi mimo limitu
+- [x] Alert przy zbliżaniu się do dziennego limitu dostawcy
+
+Ukończono 2026-11-25. Testy z Redisem sprawdziły współbieżne wysyłki,
+ponowienia, deduplikację i alert na lokalnym zastępniku SendGrid.
+[Limity wysyłki](../../docs/notifications-service.md#limity-wysyłki).

@@ -13,7 +13,7 @@ Wymagane JWT. Cudza rozmowa/plan daje 403. Brak akceptacji zewnętrznego
 przetwarzania daje 400. Wiadomości mają limit 2000 znaków, a do kontekstu
 trafia dziesięć ostatnich wiadomości. Model jest konfigurowany przez GROQ_MODEL,
 sekret przez GROQ_API_KEY, łączny limit dostawcy przez GROQ_TIMEOUT_MS (maks. 15 s).
-Brak sekretu lub awaria Groq daje 503, bez blokowania API jadłospisów.
+Brak sekretu lub awaria Groq daje wynik 503, bez blokowania API jadłospisów.
 Gateway ma dla AI timeout 20 s. Po błędzie nie zapisujemy fikcyjnej odpowiedzi.
 Równoległe odpowiedzi na tę samą rewizję rozmowy są odrzucane konfliktem 409.
 
@@ -28,7 +28,25 @@ Ograniczenie to jest jawnie podane w informacji wymagającej akceptacji użytkow
 AI nie ma narzędzi do generowania/zmieniania jadłospisów ani zamówień. Odpowiedzi
 otrzymują klauzulę o niezastępowaniu porady lekarskiej. Szczegółowe filtry i testy
 adversarialne to I-049; interfejs I-102 opisuje [advisor-ui.md](advisor-ui.md).
-Streaming SSE jest opcjonalny i nie został włączony.
+
+## Odpowiedź przez SSE
+
+Ten sam POST obsługuje `Accept: text/event-stream`. Po sprawdzeniu uprawnień,
+treści i kontekstu otwiera strumień HTTP 200 i od razu wysyła zdarzenie
+`processing`. Bez tego nagłówka odpowiedź zachowuje format JSON i kod 201.
+
+Każda ramka `data:` zawiera JSON. Po otrzymaniu całej odpowiedzi serwis
+sprawdza ją, redaguje dane, dopisuje klauzulę i zapisuje obie wiadomości
+w transakcji. Dopiero wtedy publikuje kolejne `delta` z tekstem i kończy
+zdarzeniem `message` z zapisaną wiadomością. Tokeny bezpośrednio z Groq
+nie trafiają do użytkownika.
+
+Przed otwarciem strumienia błędy mają zwykły status HTTP i JSON. Gdy strumień
+już trwa, ostatnie zdarzenie `error` zawiera logiczny `status` i `code`.
+W tym przypadku status HTTP 200 oznacza otwarcie strumienia. Brak końcowego
+zdarzenia oznacza niepewny wynik dla klienta, więc przed ponowieniem odczytaj
+historię rozmowy. Gateway przekazuje ramki w trakcie połączenia, a odpowiedź
+wysyła nagłówek `X-Accel-Buffering: no` dla Nginx.
 
 I-049: backend ma heurystyczny filtr wejścia (temat, porady medyczne i typowe
 próby zmiany instrukcji), a także sprawdzenie odpowiedzi dostawcy pod kątem

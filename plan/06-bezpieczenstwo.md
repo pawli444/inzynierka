@@ -56,7 +56,7 @@ jego Path i pozostałe atrybuty. JWT ma jawny algorytm HS256 oraz stałe issuer/
 | **A03 Injection** | SQL Injection, XSS | Prisma (zapytania parametryzowane, zero `$queryRawUnsafe`), sanityzacja wejścia, React escapuje domyślnie, brak `dangerouslySetInnerHTML` |
 | **A04 Insecure Design** | Brak limitów, brak modelowania zagrożeń | Rate limiting, limity rozmiaru payloadu, maszyna stanów zamówień, walidacja reguł biznesowych po stronie serwera |
 | **A05 Security Misconfiguration** | Domyślne hasła, stack trace w produkcji, CORS `*` | Helmet.js, `NODE_ENV=production`, generyczne błędy 500, CORS whitelist, wyłączony `x-powered-by` |
-| **A06 Vulnerable Components** | Podatne zależności npm | `npm audit` w CI, Dependabot, przypięte wersje, minimalne obrazy `node:24-alpine` |
+| **A06 Vulnerable Components** | Podatne zależności npm | lokalny `npm audit`, Dependabot, przypięte wersje, minimalne obrazy `node:24-alpine` |
 | **A07 Auth Failures** | Brute force, credential stuffing, słabe sesje | Rate limit 5 prób/15 min na IP+email, blokada konta po 10 próbach, rotacja refresh tokenów |
 | **A08 Data Integrity Failures** | Sfałszowany webhook Stripe | **Weryfikacja podpisu `stripe-signature`** na surowym body + idempotencja po `event.id` |
 | **A09 Logging Failures** | Brak śladu audytowego / logowanie sekretów | Pino ze strukturą JSON, `correlationId`, redakcja pól (`password`, `token`, `authorization`), audyt logowań i zmian statusów |
@@ -137,7 +137,7 @@ Zabezpieczenia: `SameSite=Strict` + weryfikacja nagłówka `Origin` + token CSRF
 
 - Wyłącznie zmienne środowiskowe; `.env` w `.gitignore`, `.env.example` bez rzeczywistych sekretów
 - **Sprawdź historię gita** przed publikacją repo: `git log -p | grep -iE 'sk_live|api[_-]key'`
-- Skanowanie sekretów w CI: `gitleaks` lub GitHub secret scanning
+- Lokalne skanowanie sekretów przez `gitleaks`. GitHub secret scanning pozostaje osobnym punktem I-117.
 - Klucze Stripe: wyłącznie `sk_test_*` / `pk_test_*` — klucz produkcyjny nigdy nie trafia do projektu
 - Rotacja kluczy przed oddaniem pracy, jeśli repo jest publiczne
 

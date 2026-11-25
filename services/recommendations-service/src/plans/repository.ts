@@ -19,7 +19,9 @@ import { randomUUID } from 'node:crypto';
 import type { GENERATION_POLICY } from '../config/generation-policy.ts';
 
 const DAY_MS = 86_400_000;
-const detail = { days: { orderBy: { dayOfWeek: 'asc' as const }, include: { items: true } } };
+export const planDetail = {
+  days: { orderBy: { dayOfWeek: 'asc' as const }, include: { items: true } },
+};
 
 export interface SavePlanInput {
   optimizationAttempts?: OptimizationAttempt[];
@@ -169,7 +171,7 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
             }),
           },
         },
-        include: detail,
+        include: planDetail,
       });
       const eventId = randomUUID();
       await tx.outboxEvent.create({
@@ -203,7 +205,7 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
 }
 
 export async function getOwnedPlan(db: PrismaClient, id: string, userId: string) {
-  const plan = await db.mealPlan.findUnique({ where: { id }, include: detail });
+  const plan = await db.mealPlan.findUnique({ where: { id }, include: planDetail });
   if (!plan) throw new NotFoundError('Meal plan not found');
   if (plan.userId !== userId) throw new ForbiddenError('Meal plan belongs to another user');
   return plan;

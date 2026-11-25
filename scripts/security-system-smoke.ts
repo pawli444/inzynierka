@@ -422,6 +422,10 @@ networks:
     internal: true
 `,
   );
+  const loadStripeMock =
+    load &&
+    process.env.NUTRIPLAN_LOAD_SCENARIO === 'smoke' &&
+    process.env.NUTRIPLAN_LOAD_VERIFY !== 'true';
   if (load) {
     if (!process.env.NUTRIPLAN_LOAD_OUTPUT || !process.env.NUTRIPLAN_LOAD_IMAGE)
       throw new Error('Use npm run test:load');
@@ -433,6 +437,7 @@ networks:
         project,
         image: process.env.NUTRIPLAN_LOAD_IMAGE,
         trace: process.env.NUTRIPLAN_LOAD_TRACE === 'true',
+        stripeMock: loadStripeMock,
       }),
     );
   }
@@ -467,6 +472,32 @@ networks:
     }
     if (!rendered.networks.default.internal || !rendered.networks['tls-edge'].internal)
       throw new Error('Load tests require networks without external egress');
+    for (const name of productionApps) {
+      const allowedFixtures = {
+        '/fixture/network-audit.ts': resolve('scripts/load/network-audit.ts'),
+        ...(name === 'menu-service' ? { '/app/data': resolve('data') } : {}),
+      } as Record<string, string>;
+      const service = validationConfig.services[name];
+      // Production forbids host source mounts. Exempt only the read-only files of this test.
+      service.volumes = service.volumes.filter(
+        (mount: { type: string; read_only: boolean; source: string; target: string }) =>
+          !(
+            mount.type === 'bind' &&
+            mount.read_only &&
+            Object.hasOwn(allowedFixtures, mount.target) &&
+            allowedFixtures[mount.target] === mount.source
+          ),
+      );
+    }
+    if (loadStripeMock) {
+      const actual = rendered.services['payments-service'].environment;
+      if (actual.NODE_ENV !== 'test' || actual.STRIPE_MOCK !== 'true')
+        throw new Error('Load smoke requires the isolated Stripe mock');
+      Object.assign(validationConfig.services['payments-service'].environment, {
+        NODE_ENV: 'production',
+        STRIPE_MOCK: 'false',
+      });
+    }
   }
   if (e2e) {
     const browserPorts = rendered.services['tls-proxy'].ports.filter(
@@ -897,6 +928,7 @@ networks:
           jwtSecret: fixtureEnv.JWT_SECRET,
           cache: process.env.NUTRIPLAN_LOAD_CACHE === 'warm' ? 'warm' : 'cold',
           verify: process.env.NUTRIPLAN_LOAD_VERIFY === 'true',
+          stripeMock: loadStripeMock,
           trace: process.env.NUTRIPLAN_LOAD_TRACE === 'true',
           project,
           compose,

@@ -1,12 +1,19 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { createRequire } from 'node:module';
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 const resolvePackage = createRequire(import.meta.url).resolve;
+const bundleReport = process.env.NUTRIPLAN_BUNDLE_REPORT;
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    bundleReport
+      ? visualizer({ filename: resolve(bundleReport), gzipSize: true, template: 'treemap' })
+      : false,
+  ],
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: {

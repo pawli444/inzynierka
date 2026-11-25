@@ -108,6 +108,30 @@ it('debounces text search and sends it alongside the other active filters', asyn
   );
   expect(screen.getByLabelText('Adres strony')).toHaveTextContent('q=owsianka');
 });
+it('waits for two characters, keeps the last search while typing and rejects long URL queries', async () => {
+  const user = mount('/menu?category=BREAKFAST&q=mleko');
+  await screen.findByRole('heading', { name: 'Owsianka' });
+  const input = screen.getByLabelText('Szukaj posiłku lub składnika');
+  expect(input).toHaveValue('mleko');
+  await user.clear(input);
+  await user.type(input, 'o');
+  expect(input).toHaveAccessibleDescription('Wpisz co najmniej 2 znaki.');
+  expect(input).toHaveAttribute('maxlength', '100');
+  expect(screen.getByLabelText('Adres strony')).toHaveTextContent('q=mleko');
+  await user.type(input, 'ws');
+  await waitFor(() =>
+    expect(getMeals).toHaveBeenLastCalledWith(
+      { category: 'BREAKFAST', q: 'ows', page: 1 },
+      expect.any(AbortSignal),
+    ),
+  );
+  expect(vi.mocked(getMeals).mock.calls).toHaveLength(2);
+  cleanup();
+  vi.mocked(getMeals).mockClear();
+  mount(`/menu?q=${'a'.repeat(101)}`);
+  expect(screen.getByRole('alert')).toHaveTextContent('nieprawidłowe filtry');
+  expect(getMeals).not.toHaveBeenCalled();
+});
 it('warns about profile allergens and shows a complete accessible detail dialog', async () => {
   vi.mocked(getProfile).mockResolvedValue({
     sex: 'FEMALE',

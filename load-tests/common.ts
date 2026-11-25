@@ -71,6 +71,10 @@ const latency: Record<string, Trend> = Object.fromEntries(
     'generate',
     'plan_accept',
     'order_create',
+    'payment_checkout',
+    'payment_complete',
+    'payment_read',
+    'paid_order_read',
   ].map((name) => [name, new Trend(`endpoint_${name}_ms`, true)]),
 );
 
@@ -212,7 +216,8 @@ export function generate() {
 }
 
 export function journey() {
-  const account = user();
+  // Rotate the isolated fixture users so each keeps the normal checkout rate limit.
+  const account = { ...users[execution.scenario.iterationInTest % users.length] };
   const session = data(
     call(
       'POST',
@@ -249,14 +254,90 @@ export function journey() {
       { 'Idempotency-Key': uuid() },
     ),
   );
-  if (order) {
-    const ok = check(order, {
-      'order: pending payment and server price': () =>
-        order.status === 'PENDING_PAYMENT' && Number(order.totalPln) > 0,
-    });
-    failures.add(ok ? 0 : 1);
-  }
+  if (order) payForOrder(account, order);
   sleep(1);
+}
+
+function payForOrder(account: LoadUser, order: Record<string, unknown>) {
+  const validOrder = check(order, {
+    'order: pending payment and server price': () =>
+      typeof order.id === 'string' &&
+      order.status === 'PENDING_PAYMENT' &&
+      Number(order.totalPln) > 0,
+  });
+  failures.add(validOrder ? 0 : 1);
+  if (!validOrder) return;
+
+  const checkout = data(
+    call(
+      'POST',
+      '/payments/checkout',
+      'payment_checkout',
+      'payment',
+      account,
+      201,
+      { orderId: order.id },
+      true,
+    ),
+  );
+  if (!checkout) return;
+  const sessionId = String(checkout.sessionId);
+  const mockSession = check(checkout, {
+    'checkout: local session and frozen order amount': () =>
+      /^cs_test_mock_[a-f0-9]{64}$/.test(sessionId) &&
+      checkout.amountPln === order.totalPln &&
+      checkout.currency === 'PLN',
+  });
+  failures.add(mockSession ? 0 : 1);
+  if (
+    !mockSession ||
+    !call(
+      'POST',
+      `/payments/mock/complete/${sessionId}`,
+      'payment_complete',
+      'payment',
+      account,
+      200,
+      {
+        outcome: 'success',
+      },
+    )
+  )
+    return;
+
+  const payment = data(
+    call('GET', `/payments/${order.id}`, 'payment_read', 'payment', account, 200, undefined, true),
+  );
+  if (!payment) return;
+  const paid = check(payment, {
+    'payment: succeeded': () => payment.status === 'SUCCEEDED',
+  });
+  failures.add(paid ? 0 : 1);
+  if (!paid) return;
+
+  let confirmed = false;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const latest = data(
+      call(
+        'GET',
+        `/orders/${order.id}`,
+        'paid_order_read',
+        'payment',
+        account,
+        200,
+        undefined,
+        true,
+      ),
+    );
+    if (!latest) return;
+    if (latest.status === 'CONFIRMED') {
+      confirmed = true;
+      break;
+    }
+    sleep(1);
+  }
+  const ok = check(confirmed, { 'order: confirmed by payment saga': (value) => value });
+  failures.add(ok ? 0 : 1);
 }
 
 export function handleSummary(result: unknown) {

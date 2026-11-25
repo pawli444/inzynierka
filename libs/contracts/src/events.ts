@@ -17,6 +17,7 @@ export const eventTypes = [
   'order.confirmed',
   'order.cancelled',
   'delivery.scheduled',
+  'delivery.reminder',
   'delivery.completed',
   'mealplan.generated',
   'menu.updated',

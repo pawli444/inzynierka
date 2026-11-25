@@ -1,6 +1,6 @@
 # Architektura NutriPlan — I-134
 
-Stan implementacji: 2026-11-23, po I-133. Diagramy opisują lokalne wydanie
+Stan implementacji 2026-11-25. Diagramy opisują lokalne wydanie
 Docker Compose z TLS. Nie przedstawiają opcjonalnego wdrożenia AWS z I-131.
 
 ## Diagramy do przeglądania i do pracy dyplomowej
@@ -12,11 +12,11 @@ Docker Compose z TLS. Nie przedstawiają opcjonalnego wdrożenia AWS z I-131.
 | C4: komponenty recommendations-service           | [Mermaid](c4-recommendations.mmd)  | [SVG](c4-recommendations.svg)  |
 | ERD: users, 7 tabel                              | [Mermaid](erd-users.mmd)           | [SVG](erd-users.svg)           |
 | ERD: menu, 8 tabel                               | [Mermaid](erd-menu.mmd)            | [SVG](erd-menu.svg)            |
-| ERD: recommendations, 9 tabel                    | [Mermaid](erd-recommendations.mmd) | [SVG](erd-recommendations.svg) |
-| ERD: orders, 7 tabel                             | [Mermaid](erd-orders.mmd)          | [SVG](erd-orders.svg)          |
+| ERD: recommendations, 10 tabel                    | [Mermaid](erd-recommendations.mmd) | [SVG](erd-recommendations.svg) |
+| ERD: orders, 8 tabel                             | [Mermaid](erd-orders.mmd)          | [SVG](erd-orders.svg)          |
 | ERD: payments, 4 tabele                          | [Mermaid](erd-payments.mmd)        | [SVG](erd-payments.svg)        |
-| ERD: notifications, 3 tabele                     | [Mermaid](erd-notifications.mmd)   | [SVG](erd-notifications.svg)   |
-| ERD: delivery, 9 tabel                           | [Mermaid](erd-delivery.mmd)        | [SVG](erd-delivery.svg)        |
+| ERD: notifications, 4 tabele                     | [Mermaid](erd-notifications.mmd)   | [SVG](erd-notifications.svg)   |
+| ERD: delivery, 10 tabel                          | [Mermaid](erd-delivery.mmd)        | [SVG](erd-delivery.svg)        |
 | Saga: zamówienie → płatność → siedem dostaw      | [Mermaid](order-saga.mmd)          | [SVG](order-saga.svg)          |
 | Zdarzenia: producenci i pięć grup konsumentów    | [Mermaid](event-flow.mmd)          | [SVG](event-flow.svg)          |
 | Generowanie: profil → CBF → solver → zapis planu | [Mermaid](plan-generation.mmd)     | [SVG](plan-generation.svg)     |
@@ -44,6 +44,10 @@ L2 pokazuje wejście przez nginx i gateway, siedem usług oraz ich główne
 zależności infrastrukturalne. Bazy są osobne logicznie, ale działają w jednym
 procesie PostgreSQL. Żadna usługa nie dostaje prawa do SQL w cudzej bazie.
 Migrator jest procesem jednorazowym. Lokalna instalacja nie zapewnia HA.
+Gateway czeka na odpowiedź usługi do 5 s w standardowych ścieżkach,
+12 s przy generowaniu jadłospisu i 20 s dla AI, narracji oraz porównania
+i przydzielania tras dostaw. Przeglądarka pobiera kafelki OpenStreetMap po
+otwarciu mapy trasy.
 
 Dla czytelności L2 nie zawiera wszystkich połączeń REST pomiędzy usługami.
 Uzupełnia go poniższa tabela; scenariusze pokazują diagramy procesów.
@@ -62,15 +66,21 @@ To wewnętrzny HTTP z tokenem usługi, korelacją i limitami czasu. Diagram sagi
 pomija powtarzanie nginx/gateway przy każdym wywołaniu klienta. Orders weryfikuje
 potwierdzenia doręczeń lokalnie, bez dodatkowego REST do delivery.
 
-Stripe działa wyłącznie w trybie testowym. Groq obsługuje czat/narrację po zgodzie
+Wdrożenie przedstawione na diagramach korzysta ze Stripe Checkout w trybie
+testowym. Lokalne testy API i k6 mogą użyć mocka w procesie payments-service.
+Po symulacji sukcesu działa ten sam zapis transakcyjny płatności i saga.
+Tryb produkcyjny odrzuca włączenie mocka przy starcie.
+[Tryb testowy płatności](../payments-service.md#lokalne-testy-płatności).
+
+Groq obsługuje czat/narrację po zgodzie
 i nie wybiera posiłków. ORS ma jawny tryb mock w testach. E-mail działa przez
 SMTP (Mailpit w dev, SendGrid po konfiguracji z STARTTLS), a lokalna produkcja
 domyślnie używa `noop`. Diagram nie oznacza aktywowania SendGrid.
 
 ## ERD i pochodzenie danych
 
-[Katalog PostgreSQL](database-catalog.json) obejmuje **47 tabel aplikacyjnych,
-445 kolumn i 20 fizycznych kluczy obcych**. Powstał przez wykonanie wszystkich
+[Katalog PostgreSQL](database-catalog.json) obejmuje **48 tabel aplikacyjnych,
+452 kolumny i 20 fizycznych kluczy obcych**. Powstał przez wykonanie wszystkich
 migracji na tymczasowym PostgreSQL 16.16 i odczyt katalogów systemowych.
 Uwzględnia także `ConsumerFailure` tworzone w runtime w dwóch usługach SQL.
 Nie korzysta z prywatnej bazy ani z danych użytkownika.
@@ -95,7 +105,7 @@ Snapshoty posiłków i zamówień również nie mają sztucznie dorysowanych FK 
 
 ## Zdarzenia i granice gwarancji
 
-[Katalog zdarzeń](event-catalog.json) zawiera 17 typów z kontraktów i rzeczywiste
+[Katalog zdarzeń](event-catalog.json) zawiera 18 typów z kontraktów i rzeczywiste
 subskrypcje pięciu grup. Pełna macierz jest poniżej.
 
 <!-- event-matrix:start -->
@@ -116,6 +126,7 @@ subskrypcje pięciu grup. Pełna macierz jest poniżej.
 | order.confirmed               | orders-service          | delivery-orders-v1                             |
 | order.cancelled               | orders-service          | delivery-orders-v1, notifications-email        |
 | delivery.scheduled            | delivery-service        | notifications-email                            |
+| delivery.reminder             | delivery-service        | notifications-email                            |
 | delivery.completed            | delivery-service        | orders-saga-v1, notifications-email            |
 | mealplan.generated            | recommendations-service | notifications-email                            |
 | menu.updated                  | menu-service            | recommendations-cache-v1                       |
@@ -149,9 +160,10 @@ ten sam deadline. Próba assignment MILP dostaje do 2 s, GA do 4 s w pozostałym
 budżecie. Wstępny MILP menu dziennych używa 8192 próbek, do 256 kolumn,
 limitu solvera 400 ms i ściennego 1000 ms.
 
-Domyślną strategią jest MILP; jawny wybór jest zastrzeżony dla ADMIN.
-Kaskada dla MILP to MILP → GA → Greedy, dla GA: GA → MILP → Greedy,
-a dla Greedy: tylko Greedy. Przycięta pula ma zachowaną pełną pulę filtrów
+Domyślną strategią jest GA. Administrator może jawnie wybrać strategię.
+GA korzysta z kaskady GA → MILP → Greedy. Kaskada dla MILP to
+MILP → GA → Greedy. Strategia Greedy korzysta tylko z Greedy.
+Przycięta pula ma zachowaną pełną pulę filtrów
 twardych. Odrzucenie przyciętej puli lub próbkowanych menu nie dowodzi
 niewykonalności całego problemu. Każdy kandydat przechodzi kontrolę oryginalnych
 danych posiłków i niezależne `evaluatePlan` (C1–C9 i funkcja Z).
@@ -159,6 +171,8 @@ Repozytorium powtarza ocenę przed zapisem. Nie ma obietnicy, że fallback zawsz
 znajdzie plan. 504 i 503 są możliwymi, jawnymi wynikami.
 
 Saga pokazuje jeden opłacony tydzień, czyli **35 pozycji posiłków i 7 dat dostaw**.
+Orders i Payments sprawdzają limit 5000 zł przed zapisaniem odpowiednio nowego
+zamówienia i zamiaru płatności. Saga dostaje potwierdzenie po uzgodnieniu kwoty.
 Samo zdarzenie `payment.failed` nie anuluje zamówienia. Potwierdzone wygaśnięcie
 nieopłaconej sesji może je anulować; opłacony, przeterminowany termin wymaga
 ręcznej weryfikacji. `DELIVERED` wymaga siedmiu różnych dat doręczenia oraz

@@ -30,7 +30,7 @@ git --version
 | SendGrid | przed testem transportu e-mail | zweryfikowany nadawca i co najmniej jeden rzeczywisty e-mail |
 | OpenRouteService | przed dostawami | geokodowanie i macierz z prawdziwego API |
 
-Lokalnie używaj Mailpit, a w CI i k6 mocków. Nie nazywaj integracji skończoną wyłącznie
+Lokalnie używaj Mailpit, a w testach i k6 mocków. Nie nazywaj integracji skończoną wyłącznie
 na podstawie mocka. SendGrid oferuje okres próbny 60 dni ze 100 wiadomościami dziennie,
 więc nie uruchamiaj go bez potrzeby wiele miesięcy wcześniej. Dostępność modeli Groq
 oraz limity ORS sprawdź w dniu integracji i zapisz z datą w dokumentacji.
@@ -44,7 +44,7 @@ przykładowe ustawienia.
 3. I-004: kontrakty błędów, paginacji i API.
 4. I-005: wspólne middleware, Redis Streams i narzędzia idempotencji/outboxu.
 5. I-006: gateway według mapy tras z dokumentu 02, bez wystawiania `/internal/*`.
-6. I-007 i początek I-120: działające CI oraz podstawowe narzędzia testowe.
+6. Początek I-120: podstawowe lokalne narzędzia testowe.
 7. I-008: polecenia operacyjne, rozwijane razem z funkcjami, które wywołują.
 
 Sprawdź health przez gateway lub z wnętrza kontenera. Port serwisu, np. 3001,

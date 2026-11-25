@@ -77,6 +77,11 @@ const definitions = {
     subject: 'NutriPlan — zaplanowana dostawa',
     body: 'Dostawa zamówienia {{orderId}} jest zaplanowana na {{deliveryDate}}. Szczegóły znajdziesz w aplikacji.',
   },
+  DELIVERY_REMINDER: {
+    schema: order.extend({ deliveryDate: z.iso.date() }),
+    subject: 'NutriPlan — przypomnienie o jutrzejszej dostawie',
+    body: 'Jutro ({{deliveryDate}}) dostarczymy zamówienie {{orderId}}. Status i przewidywaną godzinę znajdziesz w aplikacji.',
+  },
   DELIVERY_COMPLETED: {
     schema: order.extend({ deliveryDate: z.iso.date() }),
     subject: 'NutriPlan — dostawa zrealizowana',
@@ -87,16 +92,39 @@ const definitions = {
     subject: 'NutriPlan — jadłospis gotowy',
     body: 'Twój jadłospis {{mealPlanId}} jest gotowy. Otwórz aplikację, aby sprawdzić posiłki i szczegóły planu.',
   },
+  MARKETING_UPDATE: {
+    schema: base.extend({ unsubscribeUrl: link }),
+    subject: 'Nowości NutriPlan',
+    body: 'Sprawdź aktualne menu i nowości w NutriPlan.',
+  },
 } as const;
 
 export const templateNames = Object.keys(definitions) as (keyof typeof definitions)[];
 export type TemplateName = keyof typeof definitions;
+const criticalTemplates: readonly TemplateName[] = [
+  'PASSWORD_RESET',
+  'PAYMENT_SUCCESS',
+  'PAYMENT_FAILED',
+  'PAYMENT_EXPIRED',
+  'REFUND_PROCESSED',
+];
+
+export function isCriticalTemplate(template: TemplateName | undefined) {
+  return template !== undefined && criticalTemplates.includes(template);
+}
+
+export function legacyCriticalTemplate(subject: string) {
+  return criticalTemplates.find((template) => definitions[template].subject === subject);
+}
+
 export const templateNameSchema = z.enum(templateNames as [TemplateName, ...TemplateName[]]);
 const engine = Handlebars.create();
 const header =
   '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="font-family:Arial,sans-serif;color:#17372d;background:#f5f7f6;padding:24px"><main style="max-width:600px;margin:auto;background:#fff;padding:24px"><header><strong style="font-size:24px">NutriPlan</strong></header><h1 style="font-size:20px">{{subject}}</h1><p>Cześć, {{firstName}}!</p>';
 const footer =
   '<footer style="border-top:1px solid #ddd;margin-top:24px;padding-top:16px;font-size:12px">NutriPlan — wiadomość transakcyjna dotycząca Twojego konta lub usługi.</footer></main></body></html>';
+const marketingFooter =
+  '<footer><a href="{{unsubscribeUrl}}">Wypisz się z wiadomości o nowościach</a></footer></main></body></html>';
 const compiled = new Map(
   templateNames.map((key) => {
     const definition = definitions[key];
@@ -110,13 +138,15 @@ const compiled = new Map(
             (action
               ? `<p><a href="{{actionUrl}}">${action}</a></p><p>Możesz też skopiować link: {{actionUrl}}</p>`
               : '') +
-            footer,
+            (key === 'MARKETING_UPDATE' ? marketingFooter : footer),
           { strict: true },
         ),
         text: engine.compile(
           `{{subject}}\n\nCześć, {{firstName}}!\n\n${definition.body}` +
             (action ? `\n\n${action}:\n{{actionUrl}}` : '') +
-            '\n\nNutriPlan — wiadomość transakcyjna dotycząca Twojego konta lub usługi.',
+            (key === 'MARKETING_UPDATE'
+              ? '\n\nWypisz się z wiadomości o nowościach:\n{{unsubscribeUrl}}'
+              : '\n\nNutriPlan — wiadomość transakcyjna dotycząca Twojego konta lub usługi.'),
           { strict: true, noEscape: true },
         ),
       },
@@ -157,6 +187,7 @@ export function previewTemplate(template: TemplateName) {
     currency: 'PLN',
     deliveryDate: '2030-01-15',
     actionUrl: 'http://localhost:5173/reset-password#token=EXAMPLE',
+    unsubscribeUrl: 'http://localhost:5173/notification-preferences/unsubscribe#token=EXAMPLE',
   };
   // Select fields declared by this template, keeping runtime input strict.
   const data = Object.fromEntries(

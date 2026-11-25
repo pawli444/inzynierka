@@ -6,6 +6,7 @@ export function mealPlanFixture(): PlanBundle {
     plan: {
       id: '00000000-0000-4000-8000-000000000010',
       status: 'DRAFT',
+      editRevision: 0,
       weekStart,
       feasible: true,
       targetCalories: 2000,
@@ -18,6 +19,8 @@ export function mealPlanFixture(): PlanBundle {
         carbsG: 250,
         fatG: 55,
         items: orderMealSlots.map((slot, index) => ({
+          id: `00000000-0000-4000-8000-${String(day * 5 + index + 300).padStart(12, '0')}`,
+          isLocked: false,
           slot,
           mealId: `00000000-0000-4000-8000-${String(day * 5 + index + 100).padStart(12, '0')}`,
           mealName: `Posiłek ${day + 1}-${index + 1}`,

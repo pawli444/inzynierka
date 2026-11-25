@@ -114,6 +114,38 @@ afterAll(async () => {
   await redis.quit();
 });
 
+it('queues a single expiring reminder from a repeated next-day delivery event', async () => {
+  const reminder = event('delivery.reminder');
+  const raw = JSON.stringify(reminder);
+  await Promise.all([
+    enqueueDomainEvent(raw, db, smtp, config),
+    enqueueDomainEvent(raw, db, smtp, config),
+  ]);
+  const { rows } = await db.query(
+    'SELECT subject,status,"expiresAt" FROM "Notification" WHERE "sourceEventId"=$1',
+    [reminder.eventId],
+  );
+  expect(rows).toEqual([
+    {
+      subject: 'NutriPlan — przypomnienie o jutrzejszej dostawie',
+      status: 'QUEUED',
+      expiresAt: new Date('2030-01-15T00:00:00Z'),
+    },
+  ]);
+  const sent: string[] = [];
+  const local = {
+    async send(message: { text: string }) {
+      sent.push(message.text);
+    },
+  };
+  const options = { now: new Date('2030-01-14T09:00:00Z') };
+  await dispatchQueuedNotifications(db, local, secret, redis, options);
+  await dispatchQueuedNotifications(db, local, secret, redis, options);
+  expect(sent).toEqual([expect.stringContaining('Jutro (2030-01-15)')]);
+  // Remove only this job so the shared suite’s SMTP counts stay isolated.
+  await db.query('DELETE FROM "Notification" WHERE "sourceEventId"=$1', [reminder.eventId]);
+});
+
 it('commits one welcome job and ledger before XACK, then sends one real Mailpit email', async () => {
   const envelope = event('user.registered'),
     raw = JSON.stringify(envelope),

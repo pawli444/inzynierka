@@ -6,6 +6,8 @@ import type {
   OptimizationProfile,
   OptimizerRules,
 } from '../domain/types.ts';
+import { fixedMealIndices } from './fixed-assignments.ts';
+import type { FixedAssignment } from './types.ts';
 
 // Stable public GLPK constants. glpk.js is pinned and the POC verifies this API.
 const GLP_MIN = 1;
@@ -206,6 +208,7 @@ export function buildMilpModel(
   meals: readonly CandidateMeal[],
   profile: OptimizationProfile,
   rules: OptimizerRules,
+  fixed: readonly FixedAssignment[] = [],
 ): BuiltMilpModel {
   assertModelInputs(meals, profile, rules);
   const assignments: MilpAssignment[] = [];
@@ -213,12 +216,15 @@ export function buildMilpModel(
   const objectiveVariables: LinearVariable[] = [];
   const constraints: LinearConstraint[] = [];
   const bounds: NonNullable<LP['bounds']> = [];
+  const fixedIndices = fixedMealIndices(fixed, meals, rules);
 
   for (let day = 1; day <= rules.days; day += 1) {
     for (const [slotIndex, slot] of rules.slots.entries()) {
       const slotAssignments: MilpAssignment[] = [];
+      const fixedIndex = fixedIndices.get((day - 1) * rules.slots.length + slotIndex);
       for (const [mealIndex, meal] of meals.entries()) {
-        if (meal.category !== slot) continue;
+        if (meal.category !== slot || (fixedIndex !== undefined && fixedIndex !== mealIndex))
+          continue;
         const variable = variableName(mealIndex, day, slotIndex);
         const assignment = { variable, day, slot, meal };
         assignments.push(assignment);
@@ -319,17 +325,18 @@ export function buildMilpModel(
 
   for (const meal of meals) {
     const mealAssignments = assignments.filter((assignment) => assignment.meal.id === meal.id);
+    if (fixed.length && !mealAssignments.length) continue;
     constraints.push({
       name: `c7_weekly_repeat_${mealAssignments[0]?.variable ?? meal.id}`,
       vars: mealAssignments.map(({ variable }) => ({ name: variable, coef: 1 })),
       bnds: { type: GLP_UP, lb: 0, ub: rules.maximumMealRepeats },
     });
     for (let day = 1; day <= rules.days; day += 1) {
+      const dailyAssignments = mealAssignments.filter((assignment) => assignment.day === day);
+      if (fixed.length && !dailyAssignments.length) continue;
       constraints.push({
         name: `c8_daily_repeat_${mealAssignments[0]?.variable ?? meal.id}_${day}`,
-        vars: mealAssignments
-          .filter((assignment) => assignment.day === day)
-          .map(({ variable }) => ({ name: variable, coef: 1 })),
+        vars: dailyAssignments.map(({ variable }) => ({ name: variable, coef: 1 })),
         bnds: { type: GLP_UP, lb: 0, ub: 1 },
       });
     }

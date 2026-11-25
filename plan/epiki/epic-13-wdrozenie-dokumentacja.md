@@ -50,7 +50,6 @@ zweryfikowano, lecz nie instalowano go na komputerze autora.
 - [ ] Zmienne środowiskowe i sekrety w panelu (nie w repo)
 - [ ] Migracje uruchamiane przy deployu
 - [ ] Domena publiczna z HTTPS
-- [ ] Workflow `deploy.yml` wdrażający na tag `v*`
 - [ ] Seed danych demonstracyjnych + konto testowe do obrony
 - [ ] Weryfikacja: pełna ścieżka użytkownika działa na produkcji
 
@@ -167,7 +166,9 @@ z JWT, a czysty test Docker potwierdził `/docs` przez HTTPS i zdrowy start usł
 - [ ] Wszystkie polecenia w README faktycznie działają
 
 **Status: częściowe.** README, instrukcje i generator kont są przygotowane.
-Automatyczna próba ze świeżym, odizolowanym silnikiem Docker przeszła w 4 min 49 s.
+Automatyczna próba w pustym, odizolowanym silniku Docker przeszła w 4 min 43 s.
+Objęła start frontendu, wygenerowanie planu i potwierdzenie zamówienia
+z lokalnym mockiem płatności bez klucza Stripe.
 Pozostają kryteria odbioru: cały start według nowej instrukcji na czystej
 maszynie w <15 min, próba przez osobę nieznającą projektu i potwierdzenie
 wszystkich poleceń. [Weryfikacja wykonanego zakresu](../../testing/onboarding-I135.md).

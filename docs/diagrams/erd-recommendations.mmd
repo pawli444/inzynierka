@@ -69,6 +69,7 @@ erDiagram
     int4 solveTimeMs "not-null"
     bool feasible "not-null"
     timestamp createdAt "not-null"
+    int4 editRevision "not-null"
   }
   MealPlanDay {
     text id PK "not-null"
@@ -95,6 +96,11 @@ erDiagram
     text[] dietTags "nullable"
     text[] ingredientCodes "nullable"
     int4 mealVersion "not-null"
+    bool isLocked "not-null"
+  }
+  MealPlanUndo {
+    text planId PK,FK "not-null"
+    jsonb items "not-null"
   }
   OutboxEvent {
     text id PK "not-null"
@@ -116,3 +122,4 @@ erDiagram
   AiConversation ||--o{ AiMessage : "conversationId"
   MealPlan ||--o{ MealPlanDay : "planId"
   MealPlanDay ||--o{ MealPlanItem : "dayId"
+  MealPlan ||--o| MealPlanUndo : "planId"

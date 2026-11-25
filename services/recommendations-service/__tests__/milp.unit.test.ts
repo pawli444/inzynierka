@@ -87,6 +87,22 @@ function scenarioEightPool(): CandidateMeal[] {
   );
 }
 
+it('fixes the requested MILP assignment without restricting the other day', async () => {
+  const fixedAssignments = [{ day: 1, slot: 'BREAKFAST' as const, mealId: 'exact-expensive' }];
+  const model = buildMilpModel(compactPool, compactProfile, compactRules, fixedAssignments);
+  expect(model.assignments.filter(({ day }) => day === 1).map(({ meal }) => meal.id)).toEqual([
+    'exact-expensive',
+  ]);
+  const result = await new MilpOptimizer().solve(compactProfile, compactPool, {
+    rules: compactRules,
+    fixedAssignments,
+  });
+  expect(result.plan?.days.map(({ items }) => items[0].meal.id)).toEqual([
+    'exact-expensive',
+    'exact-cheap',
+  ]);
+});
+
 describe('MILP model', () => {
   it('builds category-only binaries, deviation variables, and all C1-C9 rows', () => {
     const built = buildMilpModel(compactPool, compactProfile, compactRules);

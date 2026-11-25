@@ -128,16 +128,11 @@ z katalogu repozytorium. Obrazy uruchomieniowe serwisów zawierają Node/tsx, be
 globalnego npm/npx; npm pozostaje w etapie budowania zależności. Powyższy fragment
 jest szkicem; bieżące skróty i ich status opisuje rootowy `Makefile`.
 
-## 8.3. CI/CD (GitHub Actions)
+## 8.3. Lokalna weryfikacja zmian
 
-| Workflow | Wyzwalacz | Kroki |
-|---|---|---|
-| `ci.yml` | push, PR | lint → testy jednostkowe → testy integracyjne (usługi PG+Redis) → coverage → `npm audit` |
-| `docker.yml` | push do `main` | build obrazów wszystkich serwisów → skan Trivy → push do GHCR |
-| `security.yml` | harmonogram tygodniowy | `gitleaks` + ZAP baseline na środowisku staging |
-| `deploy.yml` | tag `v*` | deploy do Railway/AWS |
-
-Wymuś w ustawieniach repo: **brak merge do `main` bez zielonego CI**.
+GitHub Actions i wymagania zielonego CI są poza zakresem projektu. Lokalnie
+uruchamiamy `npm run lint`, `npm run typecheck`, `npm test` oraz odpowiednie
+kontrole z README. Wdrożenie chmurowe pozostaje opcjonalne.
 
 ## 8.4. Obserwowalność
 

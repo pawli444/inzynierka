@@ -9,6 +9,7 @@ flowchart LR
   stripe["System zewnętrzny: Stripe TEST<br/>Checkout i dowody płatności"]
   groq["System zewnętrzny: Groq<br/>Czat i narracja po zgodzie"]
   ors["System zewnętrzny: ORS<br/>Geokodowanie i trasy"]
+  osm["System zewnętrzny: OpenStreetMap<br/>Kafelki mapy"]
   mail["System zewnętrzny: transport e-mail<br/>Mailpit dev / noop lokalna produkcja<br/>SendGrid po konfiguracji"]
   client -->|korzysta / HTTPS| nutriplan
   admin -->|administruje / HTTPS| nutriplan
@@ -17,9 +18,10 @@ flowchart LR
   stripe -->|podpisany webhook / HTTPS| nutriplan
   nutriplan -->|ograniczony kontekst / HTTPS| groq
   nutriplan -->|dane tras / HTTPS| ors
+  nutriplan -->|kafelki z przeglądarki / HTTPS| osm
   nutriplan -->|zleca wysyłkę / SMTP lub noop| mail
   legend["Legenda: niebieski = system NutriPlan<br/>szary = osoby i systemy zewnętrzne<br/>Strzałka opisuje kierunek i cel interakcji"]
   classDef system fill:#e8f2ff,stroke:#285c92,color:#102c49
   classDef external fill:#f0f0f0,stroke:#777,color:#222
   class nutriplan system
-  class client,admin,courier,stripe,groq,ors,mail external
+  class client,admin,courier,stripe,groq,ors,osm,mail external

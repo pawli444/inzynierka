@@ -19,7 +19,10 @@ const mealAccents = [
 ];
 
 export function HomePage() {
-  usePageTitle('Zaplanuj dobry tydzień');
+  usePageTitle(
+    'Zaplanuj dobry tydzień',
+    'Ułóż jadłospis na siedem dni z posiłków NutriPlan. Przejrzyj menu i sprawdź koszt przed zamówieniem.',
+  );
   return (
     <>
       <section className="hero">
@@ -37,8 +40,16 @@ export function HomePage() {
             więcej miejsca na życie.
           </p>
           <Link className="button primary" to="/register">
-            Zacznij od siebie <ArrowRight size={18} aria-hidden="true" />
+            Załóż konto <ArrowRight size={18} aria-hidden="true" />
           </Link>
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+            <Link className="text-link" to="/how-it-works">
+              Jak to działa i ile kosztuje
+            </Link>
+            <Link className="text-link" to="/calculator">
+              Kalkulator kalorii 18+
+            </Link>
+          </div>
           <div className="hero-note">
             <Sprout size={18} aria-hidden="true" /> Twoje potrzeby są punktem wyjścia.
           </div>

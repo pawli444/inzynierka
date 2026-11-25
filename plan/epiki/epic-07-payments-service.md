@@ -115,6 +115,9 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 
 **Cel:** obsługa anulowania opłaconego zamówienia.
 
+[Protokół anulowania i zwrotów](../../docs/payment-cancellation-protocol.md)
+opisuje decyzje przed wdrożeniem, w tym przypadek utraty odpowiedzi Stripe.
+
 **Zadania:**
 - [ ] Przed dodaniem ręcznego cancel: protokół zamknięcia otwartej sesji Stripe i rozstrzygnięcia wyścigu z zapłatą; zapłacona sesja wymaga jawnej kompensacji
 - [ ] `POST /api/v1/admin/payments/:id/refund` — pełny lub częściowy
@@ -140,16 +143,21 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** testowanie ścieżki płatniczej bez wywołań zewnętrznych.
 
 **Zadania:**
-- [ ] Interfejs `PaymentProvider` + implementacje `StripeProvider` i `MockProvider`
-- [ ] Wybór przez `STRIPE_MOCK=true`
-- [ ] Mock symuluje: sukces, odrzucenie, timeout, wygaśnięcie sesji
-- [ ] Endpoint `POST /api/v1/payments/mock/complete/:sessionId` (tylko przy `STRIPE_MOCK=true`)
-- [ ] **Twarda blokada:** mock niedostępny przy `NODE_ENV=production`
+- [x] Interfejs `PaymentProvider` + implementacje `StripeProvider` i `MockProvider`
+- [x] Wybór przez `STRIPE_MOCK=true`
+- [x] Mock symuluje: sukces, odrzucenie, timeout, wygaśnięcie sesji
+- [x] Endpoint `POST /api/v1/payments/mock/complete/:sessionId` (tylko przy `STRIPE_MOCK=true`)
+- [x] **Twarda blokada:** mock niedostępny przy `NODE_ENV=production`
 
 **Kryteria akceptacji:**
-- [ ] Testy integracyjne przechodzą bez połączenia z internetem
-- [ ] Przy `NODE_ENV=production` i `STRIPE_MOCK=true` serwis **nie startuje** (fail-fast)
-- [ ] k6 może przejść pełną ścieżkę zakupową bez dotykania Stripe
+- [x] Testy integracyjne przechodzą bez połączenia z internetem
+- [x] Przy `NODE_ENV=production` i `STRIPE_MOCK=true` serwis **nie startuje** (fail-fast)
+- [x] k6 może przejść pełną ścieżkę zakupową bez dotykania Stripe
+
+Ukończono 2026-11-24. Przeszło 35 testów integracyjnych płatności z blokadą
+zewnętrznych połączeń, a start procesu z mockiem w produkcji zakończył się
+kodem 1. W k6 wszystkie 10 płatności przeszło do `SUCCEEDED`, a saga potwierdziła
+10 zamówień bez prób połączenia ze Stripe. [Raport próby](../../testing/reports/i069-offline-purchase.json).
 
 ---
 
@@ -160,16 +168,22 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** ochrona przed nadużyciami i błędami operacyjnymi.
 
 **Zadania:**
-- [ ] Rate limit tworzenia sesji: 10/godz. na użytkownika
-- [ ] Limit maksymalnej kwoty pojedynczego zamówienia (np. 5000 zł) — ochrona przed błędem wyceny
-- [ ] Log audytowy wszystkich operacji płatniczych (bez danych karty)
-- [ ] Alert (log `error`) przy nietypowych zdarzeniach: zwrot > 1000 zł, > 5 nieudanych płatności użytkownika
-- [ ] Wykrywanie rozbieżności: kwota w Stripe ≠ kwota zamówienia → `error` + brak potwierdzenia
+- [x] Rate limit tworzenia sesji: 10/godz. na użytkownika
+- [x] Limit maksymalnej kwoty pojedynczego zamówienia: 5000 zł
+- [x] Log audytowy operacji płatniczych bez danych karty
+- [x] Alert `error` przy łącznym zwrocie > 1000 zł oraz przy szóstym odrzuceniu płatności użytkownika w ciągu 24 godz.
+- [x] Wykrywanie rozbieżności: kwota w Stripe ≠ kwota zamówienia → `error` + brak potwierdzenia
 
 **Kryteria akceptacji:**
-- [ ] Rozbieżność kwot blokuje potwierdzenie zamówienia i generuje log `error`
-- [ ] Logi płatnicze nie zawierają numerów kart ani kluczy API
-- [ ] Przekroczenie limitu kwoty → 400
+- [x] Rozbieżność kwot blokuje potwierdzenie zamówienia i generuje log `error`
+- [x] Logi płatnicze nie zawierają numerów kart ani kluczy API
+- [x] Przekroczenie limitu kwoty → 400
+
+Ukończono 2026-11-25. Przeszło 48 testów integracyjnych zamówień i płatności
+z lokalnym PostgreSQL i Redis. Sprawdzono odpowiedź HTTP 400 powyżej 5000 zł,
+granicę kwoty, limit 10 prób checkoutu na godzinę, alert przy równoległych
+odrzuceniach i jego deduplikację, alert zwrotu oraz ochronę logów.
+[Limity i audyt](../../docs/payments-service.md#limity-i-audyt).
 
 ---
 

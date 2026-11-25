@@ -374,7 +374,7 @@ try {
         : ['scripts/security-system-smoke.ts', '--production', '--build']),
     ],
     onboarding
-      ? 'cold README make up, seed, three logins and frontend'
+      ? 'cold README make up, seed, three logins, mock checkout and frontend'
       : 'cold production build, HTTPS journey and restore',
   );
   const system = await captureSystemReport();

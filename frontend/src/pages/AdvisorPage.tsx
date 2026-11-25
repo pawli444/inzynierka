@@ -97,6 +97,7 @@ function ConversationPanel({ id }: { id: string }) {
   const { user } = useAuth(),
     client = useQueryClient();
   const [draft, setDraft] = useState('');
+  const [partialReply, setPartialReply] = useState('');
   const key = ['ai-conversation', user?.id, id];
   const query = useQuery({
     queryKey: key,
@@ -106,7 +107,9 @@ function ConversationPanel({ id }: { id: string }) {
   });
   const send = useMutation({
     mutationFn: sendAdvisorMessage,
+    onSettled: () => setPartialReply(''),
     onSuccess: async (message) => {
+      setPartialReply('');
       // The server response is authoritative; no invented assistant reply or optimistic user text.
       client.setQueryData<ConversationDetail>(key, (current) =>
         current
@@ -125,7 +128,11 @@ function ConversationPanel({ id }: { id: string }) {
   const ready = !!query.data && !query.isError && !query.isFetching && !send.isPending;
   const submit = () => {
     if (ready && draft.trim() && draft.trim().length <= 2000)
-      send.mutate({ id, content: draft.trim() });
+      send.mutate({
+        id,
+        content: draft.trim(),
+        onDelta: (text) => setPartialReply((current) => current + text),
+      });
   };
   return (
     <div className="order-panel advisor-conversation">
@@ -174,6 +181,14 @@ function ConversationPanel({ id }: { id: string }) {
                 <p>{message.content}</p>
               </li>
             ))}
+            {send.isPending && partialReply && (
+              <li className="advisor-assistant" aria-hidden="true">
+                <div>
+                  <strong>Doradca AI</strong>
+                </div>
+                <p>{partialReply}</p>
+              </li>
+            )}
           </ol>
           {!query.data.messages.length && (
             <div className="advisor-suggestions" aria-label="Propozycje pytań">

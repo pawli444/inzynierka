@@ -151,6 +151,29 @@ Rekordów `watchdog-check` nie wolno używać w porównaniu jakości i czasu met
 trafiają do `diagnostics`. S8 jest wykrywany przez wspólny precheck kosztu;
 nie jest dowodem zdolności samego GA do rozstrzygania niewykonalności.
 
+## Panel administratora
+
+Ekran `/admin/benchmarks` pokazuje zapisane pomiary oraz mediany według
+algorytmu. Filtry obejmują scenariusz, algorytm i sesję. Bez wskazania sesji
+podsumowanie wybiera najnowszą pasującą sesję. Mediana czasu obejmuje wszystkie
+próby, a mediana Z obejmuje rozwiązania dopuszczalne. Gdy ich brakuje, mediana
+Z ma wartość `null`.
+
+Po migracji recommendations istniejący CSV można dodać poleceniem
+`npm run benchmark:import -- --csv ścieżka/do/results.csv`. Jeśli plik ma
+rozszerzenie `.csv.gz`, użyj rozpakowanej kopii. Panel czyta te same pomiary
+z PostgreSQL i działa również w kontenerze z systemem plików tylko do odczytu.
+Test integracyjny sprawdza zgodność listy i median z danymi w archiwum I-034.
+
+Przycisk **Uruchom pomiar** wykonuje krótki przebieg demonstracyjny na osobnym
+identyfikatorze sesji. Używa jednej instancji syntetycznej, trzech rozgrzewek
+i jednego pomiaru dla każdej metody. Redis pozwala uruchomić jedną demonstrację
+naraz i przechowuje status przez dobę. Pomiary pozostają w PostgreSQL także
+po wygaśnięciu statusu. Odświeżenie panelu zachowuje podgląd aktywnego pomiaru.
+Po przerwaniu procesu wykonane pomiary pozostają
+dostępne, a zadanie przechodzi w stan przerwania po wygaśnięciu blokady.
+Pełny protokół badawczy uruchamia polecenie CLI opisane poniżej.
+
 ## PostgreSQL i odtwarzanie wyników
 
 Domyślny tryb `both` wymaga CSV i PostgreSQL. Baza to `recommendations`, tworzona

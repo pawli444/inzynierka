@@ -1,11 +1,25 @@
 import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
-import { ServiceUnavailableError, ValidationError } from '@nutriplan/common';
+import {
+  ServiceUnavailableError,
+  ValidationError,
+  logger as defaultLogger,
+} from '@nutriplan/common';
 import { eventEnvelopeSchema } from '@nutriplan/contracts';
+import type { CheckoutLogger } from './checkout.ts';
 import type { PrismaClient } from './generated/prisma/client.ts';
-import type { CheckoutClient } from './stripe.ts';
+import type { PaymentProvider } from './stripe.ts';
 
 const verifier = new Stripe('sk_test_signature_verification_only');
+const REFUND_ALERT_PLN = 100_000;
+const FAILED_ATTEMPT_ALERT_COUNT = 6;
+const FAILED_ATTEMPT_WINDOW_MS = 24 * 60 * 60 * 1000;
+const supportedEvents = [
+  'checkout.session.completed',
+  'checkout.session.expired',
+  'payment_intent.payment_failed',
+  'charge.refunded',
+] as const;
 export type StripeObservation = Pick<Stripe.Event, 'id' | 'type' | 'created' | 'livemode' | 'data'>;
 export function verifyWebhook(
   body: Buffer,
@@ -26,18 +40,14 @@ export function verifyWebhook(
 /** Used by the webhook; reconciliation can call the same session path with a stable observation ID. */
 export async function applyStripeEvent(
   db: PrismaClient,
-  stripe: CheckoutClient,
+  stripe: PaymentProvider,
   event: StripeObservation,
   correlationId: string,
+  logger: CheckoutLogger = defaultLogger,
 ) {
   const object = event.data.object;
-  const supported = [
-    'checkout.session.completed',
-    'checkout.session.expired',
-    'payment_intent.payment_failed',
-    'charge.refunded',
-  ];
-  if (!supported.includes(event.type)) return;
+  const observation = supportedEvents.find((type) => type === event.type);
+  if (!observation) return;
   const metadata = 'metadata' in object ? object.metadata : null;
   const reference = event.type.startsWith('checkout.session.')
     ? (object as Stripe.Checkout.Session).client_reference_id
@@ -65,12 +75,15 @@ export async function applyStripeEvent(
       throw new ServiceUnavailableError('Nie można uzgodnić sesji Stripe');
     }
   }
-  await db.$transaction(async (tx) => {
+  const audit = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${paymentId}, 0))::text`;
     if (await tx.processedWebhook.findUnique({ where: { stripeEventId: event.id } })) return;
     const payment = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
-    const mismatch = () =>
-      new ValidationError('Zdarzenie Stripe nie zgadza się z lokalną płatnością');
+    const auditFields = { paymentId, orderId: payment.orderId, correlationId, observation };
+    const mismatch = (reason = 'STRIPE_EVENT_MISMATCH') => {
+      logger.error({ ...auditFields, reason }, 'Payment observation rejected');
+      return new ValidationError('Zdarzenie Stripe nie zgadza się z lokalną płatnością');
+    };
     if (metadata?.userId !== payment.userId || metadata?.orderId !== payment.orderId)
       throw mismatch();
     let type:
@@ -79,7 +92,9 @@ export async function applyStripeEvent(
     let intentId = payment.stripePaymentIntentId;
     let failureReason = payment.failureReason;
     let card: { cardLast4: string; cardBrand: string } | undefined;
+    let refundAmount: number | undefined;
     if (session) {
+      if (session.amount_total !== payment.amountPln) throw mismatch('STRIPE_AMOUNT_MISMATCH');
       if (
         session.livemode ||
         !session.id.startsWith('cs_test_') ||
@@ -88,7 +103,6 @@ export async function applyStripeEvent(
         (session.metadata?.paymentId !== undefined && session.metadata.paymentId !== payment.id) ||
         session.metadata?.userId !== payment.userId ||
         session.metadata?.orderId !== payment.orderId ||
-        session.amount_total !== payment.amountPln ||
         session.currency !== 'pln' ||
         session.expires_at * 1000 !== payment.sessionExpiresAt.getTime() ||
         (payment.stripeSessionId && payment.stripeSessionId !== session.id)
@@ -129,14 +143,13 @@ export async function applyStripeEvent(
       }
     } else if (event.type === 'payment_intent.payment_failed') {
       const intent = object as Stripe.PaymentIntent;
-      if (
-        intent.amount !== payment.amountPln ||
-        intent.currency !== 'pln' ||
-        (intentId && intentId !== intent.id)
-      )
-        throw mismatch();
+      if (intent.amount !== payment.amountPln) throw mismatch('STRIPE_AMOUNT_MISMATCH');
+      if (intent.currency !== 'pln' || (intentId && intentId !== intent.id)) throw mismatch();
       intentId = intent.id;
       if (['CREATED', 'PROCESSING'].includes(status)) {
+        // Serialize failed attempts for the same customer even across different payments.
+        const lock = `payment-failures:${payment.userId}`;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))::text`;
         type = 'payment.failed';
         failureReason = 'CARD_ATTEMPT_FAILED';
       }
@@ -148,12 +161,13 @@ export async function applyStripeEvent(
           : charge.payment_intent?.id;
       if (
         charge.amount !== payment.amountPln ||
-        charge.currency !== 'pln' ||
-        !intentId ||
-        chargeIntent !== intentId ||
+        !Number.isSafeInteger(charge.amount_refunded) ||
+        charge.amount_refunded < 0 ||
         charge.amount_refunded > payment.amountPln
       )
-        throw mismatch();
+        throw mismatch('STRIPE_AMOUNT_MISMATCH');
+      if (charge.currency !== 'pln' || !intentId || chargeIntent !== intentId) throw mismatch();
+      if (status === 'SUCCEEDED') refundAmount = charge.amount_refunded;
       if (
         charge.refunded &&
         charge.amount_refunded === payment.amountPln &&
@@ -207,5 +221,23 @@ export async function applyStripeEvent(
       });
     }
     await tx.processedWebhook.create({ data: { stripeEventId: event.id, type: event.type } });
+    const failedAttempts =
+      type === 'payment.failed'
+        ? await tx.outboxEvent.count({
+            where: {
+              type,
+              createdAt: { gte: new Date(Date.now() - FAILED_ATTEMPT_WINDOW_MS) },
+              payload: { path: ['payload', 'userId'], equals: payment.userId },
+            },
+          })
+        : undefined;
+    return { ...auditFields, userId: payment.userId, status, type, failedAttempts, refundAmount };
   });
+  if (!audit) return;
+  const { failedAttempts, refundAmount, ...fields } = audit;
+  logger.info(fields, 'Payment observation recorded');
+  if (failedAttempts === FAILED_ATTEMPT_ALERT_COUNT)
+    logger.error({ ...fields, failedAttempts }, 'Payment failure threshold reached');
+  if (refundAmount !== undefined && refundAmount > REFUND_ALERT_PLN)
+    logger.error({ ...fields, refundAmount }, 'Large payment refund observed');
 }

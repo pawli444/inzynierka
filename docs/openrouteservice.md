@@ -67,6 +67,19 @@ prędkość), bez internetu i klucza. Source MOCK i klucz cache odróżniają j�
 rzeczywistego wyniku. Mock nie geokoduje wymyślonych adresów; testy dostarczają
 osobno jawne, zweryfikowane współrzędne fixture.
 
+## Geometria trasy
+
+Mapa pobiera geometrię przez backendowy POST
+`/v2/directions/driving-car/geojson`. Domyślne limity aplikacji wynoszą
+100 żądań na dzień i 10 na minutę, a wejście przyjmuje do 50 punktów,
+łącznie z początkiem i powrotem do bazy. Do zmiany służą
+`ORS_DIRECTIONS_DAILY_LIMIT`, `ORS_DIRECTIONS_MINUTE_LIMIT` oraz
+`ORS_DIRECTIONS_MAX_POINTS`. Poprawna geometria jest cachowana w Redisie
+przez 24 godziny. Przy błędzie, braku klucza lub przekroczeniu limitu mapa
+rysuje odcinki łączące punkty i oznacza źródło jako `DIRECT`.
+W trybie `ORS_MOCK=true` używa źródła `MOCK`.
+[Kontrakt Directions](https://giscience.github.io/openrouteservice/api-reference/endpoints/directions/requests-and-return-types), [limity hostowanej usługi](https://giscience.github.io/openrouteservice/hosted-api-restrictions).
+
 ## Geokodowanie
 
 Migracja 002 dodaje termin kolejnej próby i kod problemu do Delivery.

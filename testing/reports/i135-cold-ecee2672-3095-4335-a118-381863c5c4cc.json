@@ -1,0 +1,55 @@
+{
+  "task": "I-135",
+  "startedAt": "2026-11-25T14:55:57.762Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 983,
+    "sha256": "682f6ad44a1bfeb7c3798bafe86f71c0a61f84bf7099af3ca2459028e548ee5b",
+    "excluded": ["node_modules", "generated", "dist", "private env/certificates", "host npm cache"]
+  },
+  "initialDaemon": {
+    "id": "c66691cb-9cce-4ecd-b892-9d5c4726c8b7",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "nestedQuotaVerified": {
+    "memoryBytes": 33554432,
+    "cpus": 0.5
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "system": {
+    "task": "I-135",
+    "scope": "Automated README start in a fresh container and empty nested Docker; not an unfamiliar human or separate physical machine",
+    "passed": true,
+    "cleanupComplete": true,
+    "durationMs": 248904.18503300002,
+    "checks": [
+      "Public env template and local secrets generator with keyless Stripe mock",
+      "Documented make up and make seed; gateway health returns 200",
+      "Three demo roles log in through the real gateway/users-service, with JWT and cookies",
+      "Seeded public menu and aggregated OpenAPI served by the real application",
+      "Client generated a 7×5 plan, paid with the local mock and reached CONFIRMED",
+      "make frontend serves React entry/module and proxies both API and Swagger"
+    ],
+    "failure": null
+  },
+  "remainingInnerContainers": "",
+  "remainingInnerVolumes": "",
+  "finishedAt": "2026-11-25T15:00:41.216Z",
+  "elapsedMs": 283454,
+  "peakStoreBytes": 4064927744,
+  "peakWorkspaceBytes": 834031616,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": true,
+  "failures": []
+}

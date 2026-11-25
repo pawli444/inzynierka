@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 
 // Run only in the disposable, initially empty DinD environment, never against a user's stack.
 assert.equal(process.env.NUTRIPLAN_README_FIXTURE, 'isolated-cold-daemon');
@@ -13,19 +15,97 @@ function run(command: string, args: string[]) {
   if (result.status !== 0 || result.error)
     throw new Error(`README step failed: ${command} ${args[0]}`);
 }
+
+async function verifyMockCheckout(token: string) {
+  async function api<T>(
+    path: string,
+    options?: { method: string; status?: number; body?: unknown; idempotencyKey?: string },
+  ): Promise<T> {
+    const headers: Record<string, string> = { authorization: `Bearer ${token}` };
+    if (options?.body !== undefined) headers['content-type'] = 'application/json';
+    if (options?.idempotencyKey) headers['idempotency-key'] = options.idempotencyKey;
+    const response = await fetch(`http://localhost:8080/api/v1${path}`, {
+      method: options?.method ?? 'GET',
+      body: options?.body === undefined ? undefined : JSON.stringify(options.body),
+      headers,
+      signal: AbortSignal.timeout(15_000),
+    });
+    assert.equal(response.status, options?.status ?? 200, `README checkout: ${path}`);
+    const payload = (await response.json()) as { data: T };
+    return payload.data;
+  }
+
+  await api('/users/me/profile', {
+    method: 'POST',
+    status: 201,
+    body: {
+      sex: 'MALE',
+      birthDate: '1995-06-15',
+      heightCm: 180,
+      weightKg: 80,
+      activityLevel: 'MODERATE',
+      goal: 'MAINTENANCE',
+      weeklyBudgetPln: 90000,
+    },
+  });
+  const address = await api<{ id: string }>('/users/me/addresses', {
+    method: 'POST',
+    status: 201,
+    body: { street: 'Testowa 1', city: 'Warszawa', postalCode: '00-001' },
+  });
+  const weekStart = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const plan = await api<{ id: string; days: Array<{ items: unknown[] }> }>(
+    '/meal-plans/generate',
+    { method: 'POST', status: 201, body: { weekStart } },
+  );
+  assert.deepEqual(
+    plan.days.map((day) => day.items.length),
+    Array(7).fill(5),
+  );
+  await api(`/meal-plans/${plan.id}/accept`, { method: 'PATCH', body: {} });
+  const order = await api<{ id: string; status: string; totalPln: number }>('/orders', {
+    method: 'POST',
+    status: 201,
+    body: { mealPlanId: plan.id, addressId: address.id },
+    idempotencyKey: randomUUID(),
+  });
+  assert.equal(order.status, 'PENDING_PAYMENT');
+  const checkout = await api<{ sessionId: string; amountPln: number }>('/payments/checkout', {
+    method: 'POST',
+    status: 201,
+    body: { orderId: order.id },
+  });
+  assert.match(checkout.sessionId, /^cs_test_mock_[a-f0-9]{64}$/);
+  assert.equal(checkout.amountPln, order.totalPln);
+  await api(`/payments/mock/complete/${checkout.sessionId}`, {
+    method: 'POST',
+    body: { outcome: 'success' },
+  });
+  const payment = await api<{ status: string }>(`/payments/${order.id}`);
+  assert.equal(payment.status, 'SUCCEEDED');
+  const deadline = performance.now() + 15_000;
+  while (performance.now() < deadline) {
+    const current = await api<{ status: string }>(`/orders/${order.id}`);
+    if (current.status === 'CONFIRMED') return;
+    await delay(500);
+  }
+  throw new Error('The order saga did not confirm the mock payment within 15 seconds');
+}
+
 const checks: string[] = [];
 let frontend: ReturnType<typeof spawn> | undefined;
 let failure: unknown;
 try {
   run('./scripts/generate-secrets.sh', []);
-  await writeFile(
-    '.env',
-    '\nSTRIPE_SECRET_KEY=sk_test_ReadmeFixtureNotAProviderKey\nORS_MOCK=true\n',
-    { flag: 'a', mode: 0o600 },
-  );
-  checks.push(
-    'Public env template + secret generator; synthetic Stripe configuration, no provider calls',
-  );
+  const template = await readFile('.env', 'utf8');
+  const envFile = template
+    .replace(/^STRIPE_MOCK=false$/m, 'STRIPE_MOCK=true')
+    .replace(/^ORS_MOCK=false$/m, 'ORS_MOCK=true');
+  assert.match(envFile, /^STRIPE_SECRET_KEY=$/m);
+  assert.match(envFile, /^STRIPE_WEBHOOK_SECRET=$/m);
+  assert.match(envFile, /^STRIPE_MOCK=true$/m);
+  await writeFile('.env', envFile, { mode: 0o600 });
+  checks.push('Public env template and local secrets generator with keyless Stripe mock');
   run('make', ['up']);
   run('make', ['seed']);
   const response = await fetch('http://localhost:8080/health');
@@ -34,6 +114,7 @@ try {
   const accounts = JSON.parse(await readFile('.demo-accounts.json', 'utf8')) as {
     accounts: Array<{ email: string; password: string; role: string }>;
   };
+  let clientToken: string | undefined;
   for (const account of accounts.accounts) {
     const login = await fetch('http://localhost:8080/api/v1/auth/login', {
       method: 'POST',
@@ -45,6 +126,7 @@ try {
     assert.equal(body.data.user.role, account.role);
     assert.ok(body.data.accessToken);
     assert.ok(login.headers.has('set-cookie'));
+    if (account.role === 'CLIENT') clientToken = body.data.accessToken;
   }
   checks.push(
     'Three demo roles log in through the real gateway/users-service, with JWT and cookies',
@@ -57,6 +139,9 @@ try {
   assert.ok(docs.ok);
   assert.equal((await docs.json()).openapi, '3.0.3');
   checks.push('Seeded public menu and aggregated OpenAPI served by the real application');
+  assert.ok(clientToken, 'Demo CLIENT access token');
+  await verifyMockCheckout(clientToken);
+  checks.push('Client generated a 7×5 plan, paid with the local mock and reached CONFIRMED');
   frontend = spawn('make', ['frontend'], { env, stdio: 'ignore' });
   let ready = false;
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -70,7 +155,7 @@ try {
     } catch {
       /* bounded startup */
     }
-    await new Promise((done) => setTimeout(done, 100));
+    await delay(100);
   }
   assert.ok(ready);
   assert.ok((await fetch('http://localhost:5173/src/main.tsx')).ok);

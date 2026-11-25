@@ -1,6 +1,6 @@
 import { ArrowUpRight, Leaf, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
 export function Layout() {
@@ -99,7 +99,9 @@ export function Layout() {
         </p>
       )}
       <main id="main" tabIndex={-1} className="main-container">
-        <Outlet />
+        <Suspense fallback={<p role="status">Wczytuję stronę…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
       <footer className="site-footer">
         <span>NutriPlan © {new Date().getFullYear()}</span>

@@ -125,7 +125,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 - [x] Informacja o zewnętrznym przetwarzaniu; dane żywieniowe i swobodny tekst nie są automatycznie anonimowe
 - [x] `POST /api/v1/ai/conversations` i `POST /api/v1/ai/conversations/:id/messages`
 - [x] `GET /api/v1/ai/conversations` — historia rozmów użytkownika
-- [ ] Streaming odpowiedzi (SSE) — opcjonalnie
+- [x] SSE dla postępu i fragmentów uprzednio sprawdzonej, zapisanej odpowiedzi
 - [x] Zapis `tokensUsed` i `latencyMs` (dane do rozdziału o kosztach AI)
 - [x] **Graceful degradation:** niedostępność Groq → 503 z komunikatem, reszta systemu działa
 
@@ -136,8 +136,9 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 - [x] Metryki tokenów i opóźnień zapisane w bazie
 
 > I-048: backend rozmów, Groq, metryki, JWT/własność i minimalizacja kontekstu
-> są gotowe. SSE pozostaje opcjonalne, UI informacji/akceptacji należy do epiku
-> frontendowego; API wymaga jawnej akceptacji przed utworzeniem rozmowy.
+> są gotowe. SSE przekazuje postęp przez bramę API, a treść publikuje po
+> sprawdzeniu pełnej wiadomości i zapisie. API wymaga jawnej akceptacji
+> przed utworzeniem rozmowy.
 > [Opis i ograniczenia redakcji](../../docs/ai-advisor.md).
 
 ---
@@ -187,17 +188,12 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 **Kryteria akceptacji:**
 - [x] Część deterministyczna działa bez dostępu do Groq
 - [x] Liczby w wyjaśnieniu zgadzają się z `evaluatePlan` (test spójności)
-- [ ] AI nie podaje żadnych wartości odżywczych spoza dostarczonych danych
+- [x] AI nie podaje żadnych wartości odżywczych spoza dostarczonych danych
 
-> I-050 jest częściowe: liczby są liczone ponownie z lokalnych snapshotów przez evaluatePlan.
-> Opis AI wymaga `narrative=true&externalProcessingAccepted=true`; ma limit
-> wywołań, cache 30 min i walidację literałów liczbowych względem danych.
-> Test odrzuca zmyśloną kaloryczność 99999. Ta kontrola nie dowodzi poprawnego
-> powiązania każdej liczby z jej opisem ani słownie zapisanych wartości; pełne
-> kryterium kontroli wartości AI pozostaje otwarte. Część deterministyczna pozostaje
-> źródłem wartości. Nowe plany zapisują listę odrzuceń; stare mogą mieć null.
-> Korytarz kalorii dotyczy dnia, nie pojedynczego dania: endpoint nie wymyśla
-> powodu „kaloryczność” dla posiłku pominiętego przez ranking lub limit puli.
+> Ukończono 2026-11-25. Dostawca wybiera dzień i kolejność tematów. Serwer
+> tworzy wyjaśnienie z wartości i jednostek ze zweryfikowanej migawki.
+> Test odrzuca swobodny tekst, liczby zapisane słownie, błędne jednostki
+> i dodatkowe pola. [Wyjaśnienie jadłospisu](../../docs/plan-explanation.md).
 
 ---
 
@@ -241,12 +237,16 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 **Cel:** wyniki badania dostępne w aplikacji — świetny element demonstracji.
 
 **Zadania:**
-- [ ] `GET /api/v1/admin/benchmarks` — lista przebiegów z filtrem po scenariuszu i algorytmie
-- [ ] `GET /api/v1/admin/benchmarks/summary` — agregaty per algorytm
-- [ ] `POST /api/v1/admin/benchmarks/run` — uruchomienie badania z panelu (asynchronicznie)
-- [ ] Statystyki: mediana czasu, mediana `objectiveValue`, odsetek rozwiązań dopuszczalnych
+- [x] `GET /api/v1/admin/benchmarks` — lista przebiegów z filtrem po scenariuszu i algorytmie
+- [x] `GET /api/v1/admin/benchmarks/summary` — agregaty per algorytm
+- [x] `POST /api/v1/admin/benchmarks/run` — uruchomienie przebiegu demonstracyjnego z panelu (asynchronicznie)
+- [x] Statystyki: mediana czasu, mediana `objectiveValue`, odsetek rozwiązań dopuszczalnych
 
 **Kryteria akceptacji:**
-- [ ] Endpointy dostępne wyłącznie dla ADMIN
-- [ ] Uruchomienie badania nie blokuje serwisu (zadanie w tle)
-- [ ] Dane zgodne z `benchmarks/results.csv`
+- [x] Endpointy dostępne wyłącznie dla ADMIN
+- [x] Uruchomienie przebiegu demonstracyjnego nie blokuje serwisu (zadanie w tle)
+- [x] Dane zgodne z CSV narzędzia benchmarkowego
+
+Ukończono 2026-11-25. Test uruchomił zadanie w tle, sprawdził blokadę drugiego
+przebiegu, zapisał trzy pomiary i porównał listę oraz mediany z archiwum
+wyników I-034. [Panel administratora](../../benchmarks/README.md#panel-administratora).

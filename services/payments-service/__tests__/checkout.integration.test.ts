@@ -14,6 +14,7 @@ import { createOrdersDatabase } from '../../orders-service/src/database.ts';
 import { createOrdersApp } from '../../orders-service/src/app.ts';
 import { createPaymentsDatabase } from '../src/database.ts';
 import { createPaymentsApp } from '../src/app.ts';
+import { MockProvider } from '../src/mock-provider.ts';
 import { STRIPE_API_VERSION } from '../src/stripe.ts';
 import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from '../src/reconciliation.ts';
 import { createSagaConsumer, SAGA_GROUP } from '../../orders-service/src/saga-consumer.ts';
@@ -100,7 +101,12 @@ beforeAll(async () => {
               '202611110002_webhook_sequence',
               '202611110003_payment_card_summary',
             ]
-          : ['202611110001_orders', '202611110002_order_states', '202611110003_saga'];
+          : [
+              '202611110001_orders',
+              '202611110002_order_states',
+              '202611110003_saga',
+              '202611250001_discount_codes',
+            ];
       for (const migration of migrations)
         await connection.query(
           await readFile(
@@ -232,19 +238,19 @@ afterAll(async () => {
   await admin.end();
 });
 
-async function fixture() {
+async function fixture({ amountPln = 35000, userId = randomUUID() } = {}) {
   const id = randomUUID();
   const start = new Date(new Date(time.getTime() + 5 * 86400000).toISOString().slice(0, 10));
   return orders.order.create({
     data: {
       id,
-      userId: randomUUID(),
+      userId,
       mealPlanId: randomUUID(),
       orderNumber: `TEST-${id}`,
       idempotencyKey: randomUUID(),
       requestHash: 'fixture',
-      subtotalPln: 35000,
-      totalPln: 35000,
+      subtotalPln: amountPln,
+      totalPln: amountPln,
       startDate: start,
       endDate: new Date(start.getTime() + 6 * 86400000),
       addressSnapshot: { street: 'Not sent to Stripe', city: 'Warszawa' },
@@ -258,7 +264,8 @@ async function fixture() {
             mealId: randomUUID(),
             mealName: `Posiłek ${slot}`,
             quantity: 1,
-            unitPricePln: 1000,
+            unitPricePln:
+              Math.floor(amountPln / 35) + (day === 0 && slot === 'BREAKFAST' ? amountPln % 35 : 0),
           })),
         ).flat(),
       },
@@ -266,6 +273,102 @@ async function fixture() {
     },
   });
 }
+
+const makeMockApp = () =>
+  createPaymentsApp({
+    db,
+    redis,
+    config: { ...config, nodeEnv: 'test', stripeMock: true, stripeSecretKey: '' },
+    stripe: new MockProvider(() => new Date(time)),
+    now: () => new Date(time),
+    logger: logs,
+  });
+
+it('uses the local mock for timed-out, declined and successful attempts on the owner’s session', async () => {
+  const order = await fixture();
+  const app = makeMockApp();
+  const { body } = await pay(app, order).expect(201);
+  const { sessionId, url } = body.data;
+  expect(sessionId).toMatch(/^cs_test_mock_[a-f0-9]{64}$/);
+  expect(url).toBe(`https://checkout.mock.invalid/sessions/${sessionId}`);
+  const path = `/api/v1/payments/mock/complete/${sessionId}`;
+  const complete = (outcome: string) =>
+    request(app).post(path).auth(token(order.userId), { type: 'bearer' }).send({ outcome });
+  const payment = () => db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+
+  await request(app).post(path).send({ outcome: 'success' }).expect(401);
+  await request(app)
+    .post(path)
+    .auth(token(order.userId), { type: 'bearer' })
+    .send({ outcome: 'success', amountPln: 1 })
+    .expect(400);
+  await request(app)
+    .post('/api/v1/payments/mock/complete/invalid')
+    .auth(token(order.userId), { type: 'bearer' })
+    .send({ outcome: 'success' })
+    .expect(400);
+  await request(app)
+    .post(path)
+    .auth(token(randomUUID(), 'ADMIN'), { type: 'bearer' })
+    .send({ outcome: 'success' })
+    .expect(403);
+  await request(makeApp())
+    .post(path)
+    .auth(token(order.userId), { type: 'bearer' })
+    .send({ outcome: 'success' })
+    .expect(404);
+  await request(app).post('/api/v1/payments/webhook').send({}).expect(404);
+  await complete('timeout').expect(503);
+  expect(await payment()).toMatchObject({ status: 'CREATED', eventSequence: 0 });
+  await complete('declined').expect(200);
+  expect(await payment()).toMatchObject({
+    status: 'CREATED',
+    failureReason: 'CARD_ATTEMPT_FAILED',
+  });
+  await complete('success').expect(200);
+  await complete('success').expect(200);
+  expect(await payment()).toMatchObject({
+    status: 'SUCCEEDED',
+    failureReason: null,
+    eventSequence: 2,
+  });
+  expect(await db.outboxEvent.count({ where: { type: 'payment.succeeded' } })).toBe(1);
+  expect(calls).toHaveLength(0);
+});
+
+it('expires a mock session and rejects later completion', async () => {
+  const order = await fixture();
+  const app = makeMockApp();
+  const { body } = await pay(app, order).expect(201);
+  const complete = (outcome: string) =>
+    request(app)
+      .post(`/api/v1/payments/mock/complete/${body.data.sessionId}`)
+      .auth(token(order.userId), { type: 'bearer' })
+      .send({ outcome });
+  await complete('expired').expect(200);
+  await complete('success').expect(409);
+  expect(await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).toMatchObject({
+    status: 'EXPIRED',
+    eventSequence: 1,
+  });
+  expect(calls).toHaveLength(0);
+});
+
+it('sends the verified discounted total to Stripe unchanged', async () => {
+  const order = await fixture();
+  const updated = await orders.order.update({
+    where: { id: order.id },
+    data: { discountPln: 3501, totalPln: 31499 },
+  });
+  const response = await pay(makeApp(), updated).expect(201);
+  expect(response.body.data.amountPln).toBe(31499);
+  const params = new URLSearchParams(calls[0].body);
+  expect(params.get('line_items[0][price_data][unit_amount]')).toBe('31499');
+  expect(params.has('line_items[1][quantity]')).toBe(false);
+  expect((await db.payment.findUniqueOrThrow({ where: { orderId: order.id } })).amountPln).toBe(
+    31499,
+  );
+});
 
 it('creates a card-only PLN session from the frozen order after durably recording the intent', async () => {
   const order = await fixture();
@@ -536,6 +639,17 @@ it('enforces ten checkout requests per user per hour across service instances', 
   expect(redisKeys.every((key) => !key.includes(order.userId))).toBe(true);
 });
 
+it('accepts exactly 5000 PLN and rejects an over-limit snapshot before creating an intent', async () => {
+  const over = await fixture({ amountPln: 500_001 });
+  const response = await pay(makeApp(), over).expect(400);
+  expect(response.body.error.message).toContain('5000 zł');
+  expect(await db.payment.findUnique({ where: { orderId: over.id } })).toBeNull();
+  expect(calls).toHaveLength(0);
+  const atLimit = await fixture({ amountPln: 500_000 });
+  const accepted = await pay(makeApp(), atLimit).expect(201);
+  expect(accepted.body.data.amountPln).toBe(500_000);
+});
+
 it('protects internal metrics and exposes dependency readiness', async () => {
   const app = makeApp();
   await request(app).get('/health/ready').expect(200);
@@ -667,6 +781,39 @@ it('records failed attempts without closing a session and accepts a later succes
   expect(payment).toMatchObject({ status: 'SUCCEEDED', failureReason: null, eventSequence: 2 });
 });
 
+it('alerts once at the sixth distinct failure in 24 hours across concurrent payments for one user', async () => {
+  const userId = randomUUID();
+  const attempts = [];
+  for (let i = 0; i < 2; i++) {
+    const order = await fixture({ userId });
+    const result = await pay(makeApp(), order).expect(201);
+    const session = sessions.get(result.body.data.sessionId)!;
+    attempts.push({
+      id: `pi_test_failure_${i}`,
+      amount: order.totalPln,
+      currency: 'pln',
+      metadata: session.metadata,
+    });
+  }
+  await sendWebhook(webhook('payment_intent.payment_failed', attempts[0])).expect(200);
+  await db.outboxEvent.updateMany({ data: { createdAt: new Date(Date.now() - 25 * 3600000) } });
+  for (let i = 0; i < 5; i++)
+    await sendWebhook(webhook('payment_intent.payment_failed', attempts[i % 2])).expect(200);
+  const alerts = () =>
+    logs.error.mock.calls.filter(([, message]) => message === 'Payment failure threshold reached');
+  expect(alerts()).toHaveLength(0);
+  const next = webhook('payment_intent.payment_failed', attempts[0]);
+  await Promise.all([
+    sendWebhook(next).expect(200),
+    sendWebhook(webhook('payment_intent.payment_failed', attempts[1])).expect(200),
+  ]);
+  await sendWebhook(next).expect(200);
+  expect(alerts()).toEqual([
+    [expect.objectContaining({ userId, failedAttempts: 6 }), 'Payment failure threshold reached'],
+  ]);
+  expect(await db.outboxEvent.count({ where: { type: 'payment.failed' } })).toBe(8);
+});
+
 it('rolls back the payment and receipt if its outbox insert fails, then accepts provider retry', async () => {
   const order = await fixture();
   const result = await pay(makeApp(), order).expect(201);
@@ -696,7 +843,7 @@ it('rolls back the payment and receipt if its outbox insert fails, then accepts 
 });
 
 it('rejects amount mismatches and records a full refund once after a confirmed payment', async () => {
-  const order = await fixture();
+  const order = await fixture({ amountPln: 150_000 });
   const result = await pay(makeApp(), order).expect(201);
   const session = sessions.get(result.body.data.sessionId)!;
   session.status = 'complete';
@@ -706,22 +853,54 @@ it('rejects amount mismatches and records a full refund once after a confirmed p
   const bad = webhook('checkout.session.completed', session);
   await sendWebhook(bad).expect(400);
   expect(await db.processedWebhook.findUnique({ where: { stripeEventId: bad.id } })).toBeNull();
-  session.amount_total = 35000;
+  expect(await db.outboxEvent.count({ where: { type: 'payment.succeeded' } })).toBe(0);
+  expect(await db.payment.findUnique({ where: { orderId: order.id } })).toMatchObject({
+    status: 'CREATED',
+  });
+  expect(await orders.order.findUnique({ where: { id: order.id } })).toMatchObject({
+    status: 'PENDING_PAYMENT',
+  });
+  expect(logs.error).toHaveBeenCalledWith(
+    expect.objectContaining({ orderId: order.id, reason: 'STRIPE_AMOUNT_MISMATCH' }),
+    'Payment observation rejected',
+  );
+  session.amount_total = order.totalPln;
   await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
   const charge = {
     id: 'ch_test_refund',
     payment_intent: 'pi_test_refund',
     metadata: session.metadata,
-    amount: 35000,
-    amount_refunded: 35000,
+    amount: order.totalPln,
+    amount_refunded: order.totalPln,
     currency: 'pln',
     refunded: true,
+    payment_method_details: { card: { number: '4111111111111111' } },
+    ignored: 'sk_test_audit_canary',
   };
+  const alerts = () =>
+    logs.error.mock.calls.filter(([, message]) => message === 'Large payment refund observed');
+  await sendWebhook(
+    webhook('charge.refunded', { ...charge, amount_refunded: 100_000, refunded: false }),
+  ).expect(200);
+  expect(alerts()).toHaveLength(0);
   const event = webhook('charge.refunded', charge);
   await sendWebhook(event).expect(200);
   await sendWebhook(event).expect(200);
   const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
   expect(payment.status).toBe('REFUNDED');
+  expect(alerts()).toEqual([
+    [
+      expect.objectContaining({ orderId: order.id, refundAmount: 150_000 }),
+      'Large payment refund observed',
+    ],
+  ]);
+  expect(logs.info).toHaveBeenCalledWith(
+    expect.objectContaining({ route: '/api/v1/payments/webhook', method: 'POST', statusCode: 400 }),
+    'Payment API request completed',
+  );
+  expect(JSON.stringify(Object.values(logs).map((method) => method.mock.calls))).not.toMatch(
+    /4111111111111111|sk_test_audit_canary|stripe-signature/,
+  );
   expect(
     await db.outboxEvent.count({ where: { aggregateId: payment.id, type: 'payment.refunded' } }),
   ).toBe(1);

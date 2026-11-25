@@ -293,6 +293,269 @@
           }
         ]
       }
+    },
+    "/api/v1/users/me/notification-preferences": {
+      "get": {
+        "operationId": "readNotificationPreferences",
+        "summary": "Odczytaj własne preferencje powiadomień",
+        "responses": {
+          "200": {
+            "description": "Preferencje",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "marketingUpdates": {
+                          "type": "boolean"
+                        },
+                        "payment": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "delivery": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "marketingUpdates",
+                        "payment",
+                        "delivery"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "marketingUpdates": false,
+                    "payment": true,
+                    "delivery": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateNotificationPreferences",
+        "summary": "Zmień zgodę na wiadomości o nowościach",
+        "description": "Płatności i dostawy mają zawsze włączone powiadomienia transakcyjne.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "marketingUpdates": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "marketingUpdates"
+                ]
+              },
+              "example": {
+                "marketingUpdates": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferencje",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "marketingUpdates": {
+                          "type": "boolean"
+                        },
+                        "payment": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "delivery": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "marketingUpdates",
+                        "payment",
+                        "delivery"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "marketingUpdates": false,
+                    "payment": true,
+                    "delivery": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notifications/unsubscribe": {
+      "post": {
+        "operationId": "unsubscribeFromMarketing",
+        "summary": "Wyłącz wiadomości o nowościach jednorazowym tokenem",
+        "description": "Token pochodzi z linku w wiadomości. Ponowne użycie zwraca 400.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 117,
+                    "maxLength": 117
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              },
+              "example": {
+                "token": "00000000-0000-4000-8000-000000000001.00000000-0000-4000-8000-000000000002.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nowości wyłączone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "unsubscribed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "unsubscribed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "unsubscribed": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
     }
   },
   "components": {

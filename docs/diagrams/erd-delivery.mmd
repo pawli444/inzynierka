@@ -14,6 +14,14 @@ erDiagram
     timestamp firstSeenAt "not-null"
     timestamp updatedAt "not-null"
   }
+  Courier {
+    uuid userId PK "not-null"
+    int4 capacityBoxes "not-null"
+    text workFrom "not-null"
+    text workTo "not-null"
+    float8[] area "nullable"
+    int4 revision "not-null"
+  }
   Delivery {
     uuid id PK "not-null"
     uuid orderId FK "not-null"
@@ -31,6 +39,7 @@ erDiagram
     text geocodingFailureCode "nullable"
     timestamptz deliveredAt "nullable"
     int4 eventSequence "not-null"
+    timestamptz reminderQueuedAt "nullable"
   }
   DeliveryOrder {
     uuid orderId PK "not-null"

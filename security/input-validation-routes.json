@@ -11,9 +11,25 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/admin/routes/allocate",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 158,
+      "validation": "Ścisły payload, data YYYY-MM-DD, od 2 do 5 różnych UUID i znany algorytm",
+      "evidence": "services/delivery-service/__tests__/courier.integration.test.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/routes/couriers/:id",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 144,
+      "validation": "UUID, ścisły profil kuriera, całkowita pojemność, kolejność godzin UTC i obszar WGS 84",
+      "evidence": "services/delivery-service/__tests__/courier.integration.test.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/admin/routes/generate",
       "file": "services/delivery-service/src/routes-api.ts",
-      "line": 75,
+      "line": 102,
       "validation": "strict window/generation DTO or empty route action",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
@@ -21,7 +37,7 @@
       "method": "POST",
       "path": "/api/v1/routes/:id/start",
       "file": "services/delivery-service/src/routes-api.ts",
-      "line": 177,
+      "line": 264,
       "validation": "strict window/generation DTO or empty route action",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
@@ -29,7 +45,7 @@
       "method": "PATCH",
       "path": "/api/v1/routes/:id/stops/:stopId/complete",
       "file": "services/delivery-service/src/routes-api.ts",
-      "line": 191,
+      "line": 278,
       "validation": "strict window/generation DTO or empty route action",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
@@ -99,6 +115,22 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/notifications/unsubscribe",
+      "file": "services/notifications-service/src/app.ts",
+      "line": 179,
+      "validation": "Strict token format, HMAC and one-use preference revision",
+      "evidence": "services/notifications-service/__tests__/queue.integration.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/notification-preferences",
+      "file": "services/notifications-service/src/app.ts",
+      "line": 165,
+      "validation": "Strict boolean marketingUpdates field; transactional settings are read-only",
+      "evidence": "services/notifications-service/__tests__/queue.integration.test.ts"
+    },
+    {
+      "method": "POST",
       "path": "/internal/notifications",
       "file": "services/notifications-service/src/app.ts",
       "line": 82,
@@ -106,20 +138,60 @@
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
     {
+      "method": "POST",
+      "path": "/internal/notifications/marketing",
+      "file": "services/notifications-service/src/app.ts",
+      "line": 137,
+      "validation": "Strict UUID of the recipient; email address resolved by the service",
+      "evidence": "services/notifications-service/__tests__/queue.integration.test.ts"
+    },
+    {
       "method": "PATCH",
       "path": "/api/v1/admin/orders/:id/status",
       "file": "services/orders-service/src/app.ts",
-      "line": 173,
+      "line": 345,
       "validation": "strict Zod checkout/status DTO",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
     {
       "method": "POST",
+      "path": "/api/v1/admin/orders/discounts",
+      "file": "services/orders-service/src/app.ts",
+      "line": 232,
+      "validation": "Ścisłe zasady, kod, zakres dat, typ, progi i limity.",
+      "evidence": "services/orders-service/__tests__/checkout.integration.test.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/orders/discounts/:id",
+      "file": "services/orders-service/src/app.ts",
+      "line": 293,
+      "validation": "UUID kodu i odrzucenie nieznanych pól żądania.",
+      "evidence": "services/orders-service/__tests__/checkout.integration.test.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/orders/discounts/:id",
+      "file": "services/orders-service/src/app.ts",
+      "line": 279,
+      "validation": "Ścisłe zasady, UUID, zakres dat, typ, progi i limity.",
+      "evidence": "services/orders-service/__tests__/checkout.integration.test.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/orders",
       "file": "services/orders-service/src/app.ts",
-      "line": 129,
+      "line": 144,
       "validation": "strict Zod checkout/status DTO",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/orders/validate-discount",
+      "file": "services/orders-service/src/app.ts",
+      "line": 171,
+      "validation": "Ścisłe żądanie z UUID planu i znormalizowanym kodem.",
+      "evidence": "services/orders-service/__tests__/checkout.integration.test.ts"
     },
     {
       "method": "POST",
@@ -128,6 +200,14 @@
       "line": 143,
       "validation": "strict Zod checkout/status DTO",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/mock/complete/:sessionId",
+      "file": "services/payments-service/src/app.ts",
+      "line": 99,
+      "validation": "Mock session ID pattern and strict Zod outcome enum. Route enabled in explicit test or development mock mode.",
+      "evidence": "services/payments-service/__tests__/checkout.integration.test.ts"
     },
     {
       "method": "POST",
@@ -158,7 +238,7 @@
       "method": "DELETE",
       "path": "/api/v1/meal-plans/:id",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 171,
+      "line": 208,
       "validation": "strict plan/chat DTO or empty accept/delete action",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
@@ -166,15 +246,39 @@
       "method": "PATCH",
       "path": "/api/v1/meal-plans/:id/accept",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 179,
+      "line": 240,
       "validation": "strict plan/chat DTO or empty accept/delete action",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
     {
       "method": "POST",
+      "path": "/api/v1/meal-plans/:id/items/:itemId/swap",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 284,
+      "validation": "UUID planu, pozycji i posiłku oraz ścisłe opcje edycji i podglądu",
+      "evidence": "services/recommendations-service/__tests__/plans.integration.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/meal-plans/:id/reoptimize",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 255,
+      "validation": "Ścisły obiekt, UUID, unikalne blokady, rewizja i dzień 1–7",
+      "evidence": "services/recommendations-service/__tests__/plans.integration.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/meal-plans/:id/undo",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 302,
+      "validation": "UUID planu i ścisły obiekt z nieujemną rewizją",
+      "evidence": "services/recommendations-service/__tests__/plans.integration.test.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/meal-plans/generate",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 109,
+      "line": 149,
       "validation": "strict plan/chat DTO or empty accept/delete action",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
     },
@@ -182,9 +286,17 @@
       "method": "POST",
       "path": "/internal/meal-plans/:id/validate-order",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 93,
+      "line": 133,
       "validation": "strict plan/chat DTO or empty accept/delete action",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/benchmarks/run",
+      "file": "services/recommendations-service/src/benchmark/routes.ts",
+      "line": 115,
+      "validation": "Ścisły obiekt i scenariusz z zamkniętej listy S1–S10.",
+      "evidence": "services/recommendations-service/__tests__/benchmark.integration.test.ts"
     },
     {
       "method": "POST",

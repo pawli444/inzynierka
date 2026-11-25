@@ -1,8 +1,11 @@
+import { RouteSummary, routeTime } from '../components/RouteSummary';
 import { ListSkeleton } from '../components/ListSkeleton';
+import { lazy, Suspense, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import {
   getTodayRoute,
+  getRouteMap,
   startCourierRoute,
   completeCourierStop,
   type CourierRoute,
@@ -10,6 +13,7 @@ import {
 import { apiError } from '../api/http';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
+const RouteMap = lazy(() => import('../components/RouteMap'));
 export function courierError(error: unknown) {
   if (axios.isAxiosError(error) && error.response?.status === 409)
     return 'Stan trasy lub zamówienia nie pozwala na tę operację. Odśwież trasę; zamówienia muszą być ustawione jako „W dostawie”, a przystanki kończone po kolei.';
@@ -18,39 +22,11 @@ export function courierError(error: unknown) {
     'Nie udało się zapisać operacji. Odśwież trasę i sprawdź stan przed ponowieniem.',
   );
 }
-const time = (value: string) =>
-  new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(
-    new Date(value),
-  );
-export function RouteSummary({ data }: { data: CourierRoute }) {
-  return (
-    <>
-      <p>
-        {data.route.date} · {(data.route.totalDistanceM / 1000).toFixed(1)} km · około{' '}
-        {Math.ceil(data.route.totalDurationS / 60)} min z obsługą
-      </p>
-      <p>
-        Wyjazd: {time(data.route.startedAt ?? data.route.departureAt)} UTC · przewidywany powrót:{' '}
-        {time(data.route.estimatedReturnAt)} UTC
-      </p>
-      {data.route.matrixSource === 'MOCK' && (
-        <p className="error-message" role="status">
-          Tryb testowy: odległości są syntetyczne.
-        </p>
-      )}
-      {data.route.matrixSource === 'HAVERSINE' && (
-        <p className="error-message" role="status">
-          Przejazdy oszacowano w linii prostej. Zweryfikuj drogę; te wartości nie są rzeczywistą
-          nawigacją.
-        </p>
-      )}
-    </>
-  );
-}
 export function CourierRoutePage() {
   usePageTitle('Moja trasa');
   const { user } = useAuth(),
     client = useQueryClient();
+  const [showMap, setShowMap] = useState(false);
   const queryKey = ['courier-route', user?.id];
   const query = useQuery({
     queryKey,
@@ -58,9 +34,19 @@ export function CourierRoutePage() {
     retry: false,
     refetchInterval: 15000,
   });
+  const routeId = query.data?.route.id;
+  const mapData = useQuery({
+    queryKey: ['courier-map', user?.id, routeId],
+    queryFn: ({ signal }) => getRouteMap(routeId!, signal),
+    enabled: Boolean(routeId && showMap),
+    staleTime: 60_000,
+    retry: false,
+  });
   const saved = async (data: CourierRoute) => {
     client.setQueryData(queryKey, data);
     await client.invalidateQueries({ queryKey });
+    if (showMap)
+      await client.invalidateQueries({ queryKey: ['courier-map', user?.id, data.route.id] });
   };
   const start = useMutation({
     mutationFn: startCourierRoute,
@@ -126,6 +112,35 @@ export function CourierRoutePage() {
               </button>
             )}
           </div>
+          <div className="order-panel">
+            <button
+              className="button secondary"
+              type="button"
+              aria-expanded={showMap}
+              onClick={() => setShowMap(!showMap)}
+            >
+              {showMap ? 'Ukryj mapę' : 'Pokaż mapę trasy'}
+            </button>
+            {showMap && (
+              <>
+                {mapData.isPending && <p role="status">Wczytuję mapę…</p>}
+                {mapData.isError && (
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => void mapData.refetch()}
+                  >
+                    Mapa niedostępna. Ponów wczytywanie
+                  </button>
+                )}
+                {mapData.data && (
+                  <Suspense fallback={<p role="status">Wczytuję mapę…</p>}>
+                    <RouteMap data={mapData.data} />
+                  </Suspense>
+                )}
+              </>
+            )}
+          </div>
           <ol className="courier-stops">
             {data.stops.map((stop) => (
               <li className="order-panel" key={stop.id}>
@@ -135,12 +150,12 @@ export function CourierRoutePage() {
                   {stop.postalCode} {stop.city}
                 </p>
                 <p>
-                  Przewidywany przyjazd: <strong>{time(stop.estimatedAt)} UTC</strong> · okno{' '}
+                  Przewidywany przyjazd: <strong>{routeTime(stop.estimatedAt)} UTC</strong> · okno{' '}
                   {stop.timeWindowFrom}–{stop.timeWindowTo}
                 </p>
                 {stop.completedAt ? (
                   <p className="success-message">
-                    Dostawa potwierdzona o {time(stop.completedAt)} UTC.
+                    Dostawa potwierdzona o {routeTime(stop.completedAt)} UTC.
                   </p>
                 ) : stop.status === 'CANCELLED' ? (
                   <p>Ta dostawa została anulowana.</p>

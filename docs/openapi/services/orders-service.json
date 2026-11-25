@@ -189,7 +189,7 @@
       "post": {
         "operationId": "createOrder",
         "summary": "Złóż zamówienie z zaakceptowanego planu",
-        "description": "Ceny wylicza serwer z bieżącej oferty; nie przyjmuje kwoty klienta. Wymaga ACCEPTED, zweryfikowanego własnego adresu i pierwszej dostawy co najmniej 48h od rozpoczęcia checkoutu. Ten sam klucz i request daje zapisany wynik (200); zmieniony request z tym samym kluczem daje 409. Nowy klucz nie pozwala drugi raz zamówić tego samego planu. Błędy zależności zwracają 503.",
+        "description": "Ceny wylicza serwer z bieżącej oferty; nie przyjmuje kwoty klienta. Maksimum dla nowego zamówienia to 5000 zł; wyższa kwota zwraca 400. Wymaga ACCEPTED, zweryfikowanego własnego adresu i pierwszej dostawy co najmniej 48h od rozpoczęcia checkoutu. Ten sam klucz i request daje zapisany wynik (200); zmieniony request z tym samym kluczem daje 409. Nowy klucz nie pozwala drugi raz zamówić tego samego planu. Błędy zależności zwracają 503. Dla rabatu prześlij discountCode razem z expectedTotalPln z wyceny rabatu. Serwis sprawdza kwotę ponownie przy zapisie.",
         "responses": {
           "200": {
             "description": "Złóż zamówienie z zaakceptowanego planu",
@@ -428,10 +428,43 @@
                   "addressId": {
                     "type": "string",
                     "format": "uuid"
+                  },
+                  "discountCode": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{3,32}$"
+                  },
+                  "expectedTotalPln": {
+                    "type": "integer",
+                    "minimum": 200,
+                    "maximum": 500000
                   }
                 },
                 "required": [
                   "mealPlanId"
+                ],
+                "oneOf": [
+                  {
+                    "required": [
+                      "discountCode",
+                      "expectedTotalPln"
+                    ]
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "discountCode"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "expectedTotalPln"
+                          ]
+                        }
+                      ]
+                    }
+                  }
                 ]
               },
               "example": {
@@ -746,6 +779,419 @@
         ]
       }
     },
+    "/api/v1/admin/orders": {
+      "get": {
+        "operationId": "listAdminOrders",
+        "summary": "Lista zamówień dla administratora",
+        "description": "Filtrowanie po aktualnym statusie, identyfikatorze klienta i dniach złożenia w UTC. Wynik zawiera podsumowania bez adresów.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "PAID",
+                "CONFIRMED",
+                "IN_PREPARATION",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED",
+                "CANCELLED",
+                "REFUNDED"
+              ]
+            },
+            "example": "PENDING_PAYMENT"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Pierwszy dzień utworzenia zamówienia w UTC.",
+            "example": "2026-11-01"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Ostatni dzień utworzenia zamówienia w UTC, włączony.",
+            "example": "2026-11-25"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Strona zamówień",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminOrderSummary"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                      "orderNumber": "string",
+                      "status": "PENDING_PAYMENT",
+                      "subtotalPln": 0,
+                      "deliveryFeePln": 0,
+                      "discountPln": 0,
+                      "totalPln": 0,
+                      "currency": "PLN",
+                      "startDate": "2019-08-24T14:15:22Z",
+                      "endDate": "2019-08-24T14:15:22Z",
+                      "createdAt": "2019-08-24T14:15:22Z",
+                      "updatedAt": "2019-08-24T14:15:22Z",
+                      "userId": "00000000-0000-4000-8000-000000000001"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/stats": {
+      "get": {
+        "operationId": "adminOrderStats",
+        "summary": "Statystyki zamówień dla administratora",
+        "description": "Liczba i suma kwot zamówień w groszach po aktualnym statusie i dniu złożenia w UTC. Domyślnie ostatnie 30 dni, zakres od 1 do 90 dni.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "PAID",
+                "CONFIRMED",
+                "IN_PREPARATION",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED",
+                "CANCELLED",
+                "REFUNDED"
+              ]
+            },
+            "example": "PENDING_PAYMENT"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Pierwszy dzień utworzenia zamówienia w UTC.",
+            "example": "2026-11-01"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Ostatni dzień utworzenia zamówienia w UTC, włączony.",
+            "example": "2026-11-25"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Podsumowanie dzienne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING_PAYMENT",
+                              "PAID",
+                              "CONFIRMED",
+                              "IN_PREPARATION",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED",
+                              "REFUNDED"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "totalPln": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "status",
+                          "count",
+                          "totalPln"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "to": {
+                          "type": "string",
+                          "format": "date"
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "date": "2026-11-25",
+                      "status": "CONFIRMED",
+                      "count": 2,
+                      "totalPln": 70000
+                    }
+                  ],
+                  "meta": {
+                    "from": "2026-11-01",
+                    "to": "2026-11-25"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/orders/{id}/status": {
       "patch": {
         "operationId": "adminTransitionOrder",
@@ -783,12 +1229,30 @@
                             "CANCELLED",
                             "REFUNDED"
                           ]
+                        },
+                        "allowedNextStatuses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING_PAYMENT",
+                              "PAID",
+                              "CONFIRMED",
+                              "IN_PREPARATION",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED",
+                              "REFUNDED"
+                            ]
+                          },
+                          "maxItems": 1
                         }
                       },
                       "required": [
                         "id",
                         "orderNumber",
-                        "status"
+                        "status",
+                        "allowedNextStatuses"
                       ]
                     }
                   },
@@ -800,7 +1264,8 @@
                   "data": {
                     "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
                     "orderNumber": "string",
-                    "status": "PENDING_PAYMENT"
+                    "status": "PENDING_PAYMENT",
+                    "allowedNextStatuses": []
                   }
                 }
               }
@@ -918,6 +1383,835 @@
             "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
           }
         ],
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/validate-discount": {
+      "post": {
+        "operationId": "quoteOrderDiscount",
+        "summary": "Sprawdź rabat dla zaakceptowanego jadłospisu",
+        "description": "Pobiera aktualną ofertę dla właściciela planu. Wycena nie rezerwuje kodu. Serwer ponawia kontrolę podczas składania zamówienia.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mealPlanId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{3,32}$"
+                  }
+                },
+                "required": [
+                  "mealPlanId",
+                  "code"
+                ]
+              },
+              "example": {
+                "mealPlanId": "00000000-0000-4000-8000-000000000310",
+                "code": "DEMO10"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kwota po rabacie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{3,32}$"
+                        },
+                        "subtotalPln": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "discountPln": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "totalPln": {
+                          "type": "integer",
+                          "minimum": 200
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "subtotalPln",
+                        "discountPln",
+                        "totalPln"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "code": "DEMO10",
+                    "subtotalPln": 35000,
+                    "discountPln": 3500,
+                    "totalPln": 31500
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/discounts": {
+      "get": {
+        "operationId": "listDiscountCodes",
+        "summary": "Pobierz kody rabatowe i liczbę użyć",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Strona kodów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DiscountCode"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "total",
+                        "totalPages"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "code": "DEMO10",
+                      "type": "PERCENT",
+                      "value": 10,
+                      "startsAt": "2026-11-01T00:00:00Z",
+                      "expiresAt": "2099-12-31T23:59:00Z",
+                      "maxUses": 20,
+                      "maxUsesPerUser": 1,
+                      "minimumOrderPln": 10000,
+                      "enabled": true,
+                      "id": "00000000-0000-4000-8000-000000000311",
+                      "createdAt": "2026-11-01T00:00:00Z",
+                      "updatedAt": "2026-11-01T00:00:00Z",
+                      "uses": 0
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createDiscountCode",
+        "summary": "Dodaj kod rabatowy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "PERCENT",
+                      "FIXED"
+                    ]
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500000
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "maxUses": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "maxUsesPerUser": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "minimumOrderPln": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 500000
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{3,32}$"
+                  }
+                },
+                "required": [
+                  "code",
+                  "type",
+                  "value",
+                  "startsAt",
+                  "expiresAt",
+                  "maxUses",
+                  "maxUsesPerUser",
+                  "minimumOrderPln"
+                ]
+              },
+              "example": {
+                "code": "DEMO10",
+                "type": "PERCENT",
+                "value": 10,
+                "startsAt": "2026-11-01T00:00:00Z",
+                "expiresAt": "2099-12-31T23:59:00Z",
+                "maxUses": 20,
+                "maxUsesPerUser": 1,
+                "minimumOrderPln": 10000,
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kod rabatowy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DiscountCode"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "code": "DEMO10",
+                    "type": "PERCENT",
+                    "value": 10,
+                    "startsAt": "2026-11-01T00:00:00Z",
+                    "expiresAt": "2099-12-31T23:59:00Z",
+                    "maxUses": 20,
+                    "maxUsesPerUser": 1,
+                    "minimumOrderPln": 10000,
+                    "enabled": true,
+                    "id": "00000000-0000-4000-8000-000000000311",
+                    "createdAt": "2026-11-01T00:00:00Z",
+                    "updatedAt": "2026-11-01T00:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders/discounts/{id}": {
+      "get": {
+        "operationId": "getDiscountCode",
+        "summary": "Pobierz kod i liczbę użyć",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kod rabatowy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DiscountCode"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "code": "DEMO10",
+                    "type": "PERCENT",
+                    "value": 10,
+                    "startsAt": "2026-11-01T00:00:00Z",
+                    "expiresAt": "2099-12-31T23:59:00Z",
+                    "maxUses": 20,
+                    "maxUsesPerUser": 1,
+                    "minimumOrderPln": 10000,
+                    "enabled": true,
+                    "id": "00000000-0000-4000-8000-000000000311",
+                    "createdAt": "2026-11-01T00:00:00Z",
+                    "updatedAt": "2026-11-01T00:00:00Z",
+                    "uses": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateDiscountCode",
+        "summary": "Zmień zasady kodu rabatowego",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "PERCENT",
+                      "FIXED"
+                    ]
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500000
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "maxUses": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "maxUsesPerUser": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "minimumOrderPln": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 500000
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "startsAt",
+                  "expiresAt",
+                  "maxUses",
+                  "maxUsesPerUser",
+                  "minimumOrderPln"
+                ]
+              },
+              "example": {
+                "type": "PERCENT",
+                "value": 10,
+                "startsAt": "2026-11-01T00:00:00Z",
+                "expiresAt": "2099-12-31T23:59:00Z",
+                "maxUses": 20,
+                "maxUsesPerUser": 1,
+                "minimumOrderPln": 10000,
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kod rabatowy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DiscountCode"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "code": "DEMO10",
+                    "type": "PERCENT",
+                    "value": 10,
+                    "startsAt": "2026-11-01T00:00:00Z",
+                    "expiresAt": "2099-12-31T23:59:00Z",
+                    "maxUses": 20,
+                    "maxUsesPerUser": 1,
+                    "minimumOrderPln": 10000,
+                    "enabled": true,
+                    "id": "00000000-0000-4000-8000-000000000311",
+                    "createdAt": "2026-11-01T00:00:00Z",
+                    "updatedAt": "2026-11-01T00:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deactivateDiscountCode",
+        "summary": "Wyłącz kod rabatowy",
+        "description": "Zachowuje historyczne zamówienia i licznik użyć.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Kod został wyłączony"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
         "x-required-roles": [
           "ADMIN"
         ],
@@ -1364,6 +2658,11 @@
             "items": {
               "$ref": "#/components/schemas/OrderHistoryItem"
             }
+          },
+          "discountCodeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "required": [
@@ -1388,6 +2687,164 @@
           "checkoutStartedAt",
           "items",
           "history"
+        ]
+      },
+      "AdminOrderSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "CONFIRMED",
+              "IN_PREPARATION",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotalPln": {
+            "type": "integer"
+          },
+          "deliveryFeePln": {
+            "type": "integer"
+          },
+          "discountPln": {
+            "type": "integer"
+          },
+          "totalPln": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "subtotalPln",
+          "deliveryFeePln",
+          "discountPln",
+          "totalPln",
+          "currency",
+          "startDate",
+          "endDate",
+          "createdAt",
+          "updatedAt",
+          "userId"
+        ]
+      },
+      "DiscountCode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "PERCENT",
+              "FIXED"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500000
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maxUses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "maxUsesPerUser": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "minimumOrderPln": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500000
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,32}$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uses": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "type",
+          "value",
+          "startsAt",
+          "expiresAt",
+          "maxUses",
+          "maxUsesPerUser",
+          "minimumOrderPln",
+          "enabled",
+          "createdAt",
+          "updatedAt"
         ]
       }
     },

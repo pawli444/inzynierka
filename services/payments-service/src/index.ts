@@ -3,7 +3,8 @@ import { closeRedisClient, createLogger, getRedisClient } from '@nutriplan/commo
 import { createPaymentsDatabase } from './database.ts';
 import { loadPaymentsConfig } from './config.ts';
 import { createPaymentsApp } from './app.ts';
-import { createStripeClient } from './stripe.ts';
+import { createStripeProvider } from './stripe.ts';
+import { MockProvider } from './mock-provider.ts';
 import { publishPaymentEvents } from './outbox.ts';
 import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from './reconciliation.ts';
 
@@ -15,7 +16,9 @@ const redis = getRedisClient(config.redisUrl, {
   enableOfflineQueue: false,
   commandTimeout: 250,
 });
-const stripe = createStripeClient(config.stripeSecretKey);
+const stripe = config.stripeMock
+  ? new MockProvider()
+  : createStripeProvider(config.stripeSecretKey);
 const server = createPaymentsApp({ db, redis, config, stripe, logger }).listen(config.port, () => {
   logger.info({ port: config.port }, 'payments-service listening');
 });

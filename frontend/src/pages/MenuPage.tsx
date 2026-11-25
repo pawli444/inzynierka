@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ShieldAlert, Utensils, X } from 'lucide-react';
@@ -58,6 +58,7 @@ function MacroList({ meal }: { meal: Meal }) {
   );
 }
 type Restrictions = { type: string; value: string }[];
+const noRestrictions: Restrictions = [];
 function ConflictWarning({ meal, restrictions }: { meal: Meal; restrictions: Restrictions }) {
   const conflicts = mealConflicts(meal, restrictions);
   return (
@@ -157,6 +158,40 @@ function MealDetails({
   );
 }
 
+const MealCard = memo(function MealCard({
+  meal,
+  restrictions,
+  openMeal,
+}: {
+  meal: Meal;
+  restrictions: Restrictions;
+  openMeal: (id: string) => void;
+}) {
+  return (
+    <article className="meal-card">
+      <MealImage key={meal.imageUrl} meal={meal} />
+      <div className="meal-card-body">
+        <p className="eyebrow">{categoryLabels[meal.category]}</p>
+        <h2>{meal.name}</h2>
+        <p>{meal.description}</p>
+        <ConflictWarning meal={meal} restrictions={restrictions} />
+        <MacroList meal={meal} />
+        <div className="meal-card-bottom">
+          <strong>{pln(meal.pricePln)}</strong>
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => openMeal(meal.id)}
+            aria-label={`Szczegóły: ${meal.name}`}
+          >
+            Szczegóły
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+});
+
 export function MenuPage() {
   usePageTitle('Menu');
   const { user } = useAuth();
@@ -164,14 +199,16 @@ export function MenuPage() {
   const searchInUrl = params.get('q') ?? '';
   const [search, setSearch] = useState(searchInUrl);
   useEffect(() => setSearch(searchInUrl), [searchInUrl]);
+  const searchTerm = search.trim();
+  const searchTooShort = searchTerm.length === 1;
   useEffect(() => {
-    if (search === searchInUrl) return;
+    if (searchTerm === searchInUrl || searchTooShort || searchTerm.length > 100) return;
     const timer = setTimeout(
       () =>
         setParams(
           (previous) => {
             const next = new URLSearchParams(previous);
-            if (search.trim()) next.set('q', search.trim());
+            if (searchTerm) next.set('q', searchTerm);
             else next.delete('q');
             next.delete('page');
             next.delete('meal');
@@ -182,7 +219,7 @@ export function MenuPage() {
       300,
     );
     return () => clearTimeout(timer);
-  }, [search, searchInUrl, setParams]);
+  }, [searchTerm, searchTooShort, searchInUrl, setParams]);
   const filterEntries = Object.fromEntries([...params.entries()].filter(([key]) => key !== 'meal'));
   const parsed = mealFiltersSchema.strict().safeParse(filterEntries);
   const filterKey = JSON.stringify(filterEntries);
@@ -198,7 +235,16 @@ export function MenuPage() {
     enabled: !!user,
     retry: false,
   });
-  const restrictions = profile.data?.restrictions ?? [];
+  const restrictions = profile.data?.restrictions ?? noRestrictions;
+  const openMeal = useCallback(
+    (id: string) =>
+      setParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.set('meal', id);
+        return next;
+      }),
+    [setParams],
+  );
   const change = (key: string, value: string) =>
     setParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -224,9 +270,15 @@ export function MenuPage() {
             id="meal-search"
             type="search"
             maxLength={100}
+            aria-describedby={searchTooShort ? 'meal-search-hint' : undefined}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
+          {searchTooShort && (
+            <p id="meal-search-hint" className="input-hint">
+              Wpisz co najmniej 2 znaki.
+            </p>
+          )}
         </div>
         <div className="form-field">
           <label htmlFor="meal-category">Kategoria</label>
@@ -355,33 +407,12 @@ export function MenuPage() {
           {meals.data.data.length ? (
             <div className="meal-grid">
               {meals.data.data.map((meal) => (
-                <article className="meal-card" key={meal.id}>
-                  <MealImage key={meal.imageUrl} meal={meal} />
-                  <div className="meal-card-body">
-                    <p className="eyebrow">{categoryLabels[meal.category]}</p>
-                    <h2>{meal.name}</h2>
-                    <p>{meal.description}</p>
-                    <ConflictWarning meal={meal} restrictions={restrictions} />
-                    <MacroList meal={meal} />
-                    <div className="meal-card-bottom">
-                      <strong>{pln(meal.pricePln)}</strong>
-                      <button
-                        className="button secondary"
-                        type="button"
-                        onClick={() =>
-                          setParams((previous) => {
-                            const next = new URLSearchParams(previous);
-                            next.set('meal', meal.id);
-                            return next;
-                          })
-                        }
-                        aria-label={`Szczegóły: ${meal.name}`}
-                      >
-                        Szczegóły
-                      </button>
-                    </div>
-                  </div>
-                </article>
+                <MealCard
+                  key={meal.id}
+                  meal={meal}
+                  restrictions={restrictions}
+                  openMeal={openMeal}
+                />
               ))}
             </div>
           ) : (

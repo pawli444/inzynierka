@@ -8,6 +8,7 @@ import { hostname } from 'node:os';
 import { createCacheInvalidator } from './plans/cache-invalidation.ts';
 import { createOrderProjector } from './plans/order-projection.ts';
 import { archiveOldPlans } from './plans/lifecycle.ts';
+import { benchmarkJobs } from './benchmark/jobs.ts';
 
 const config = loadRecommendationsConfig();
 const logger = createLogger({ service: 'recommendations-service' });
@@ -17,10 +18,12 @@ const redis = getRedisClient(config.redisUrl, {
   enableOfflineQueue: false,
   commandTimeout: 250,
 });
+const benchmark = benchmarkJobs(db, redis);
 const app = createRecommendationsApp({
   db,
   config,
   redis,
+  benchmark,
   cacheMetric: (event) => logger.info({ event: `pool_cache_${event}` }, 'Meal pool cache'),
 });
 const server = app.listen(config.port, () =>
@@ -63,6 +66,7 @@ const shutdown = () => {
   clearInterval(timer);
   clearInterval(archiveTimer);
   server.close(async () => {
+    await benchmark.stop();
     await Promise.allSettled([db.$disconnect(), closeRedisClient()]);
     process.exit(0);
   });

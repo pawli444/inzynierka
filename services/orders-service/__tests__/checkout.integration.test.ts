@@ -21,6 +21,9 @@ import {
 import { DEFAULT_OPTIMIZER_RULES } from '../../recommendations-service/src/evaluation/config.ts';
 import { MEAL_SLOTS } from '../../recommendations-service/src/domain/types.ts';
 import { createOrderProjector } from '../../recommendations-service/src/plans/order-projection.ts';
+import { createMenuApp } from '../../menu-service/src/app.ts';
+import { createMenuDatabase } from '../../menu-service/src/database.ts';
+import { createMenuRouter } from '../../menu-service/src/menu/routes.ts';
 
 const schema = `checkout_test_${randomUUID().replaceAll('-', '')}`;
 const recoSchema = `${schema}_reco`;
@@ -62,11 +65,18 @@ beforeAll(async () => {
         'utf8',
       ),
     );
+    await connection.query(
+      await readFile(
+        new URL('../prisma/migrations/202611250001_discount_codes/migration.sql', import.meta.url),
+        'utf8',
+      ),
+    );
     await connection.query(`SET search_path TO "${recoSchema}"`);
     for (const migration of [
       '202611110001_meal_plans',
       '202611110003_plan_projection',
       '202611110004_consumer_failures',
+      '202611250001_plan_edits',
     ])
       await connection.query(
         await readFile(
@@ -94,13 +104,23 @@ type MutableOffer = {
 async function fixture({
   startOffset = 5,
   accepted = true,
+  weeklyBudgetPln = 70000,
+  pricePln = 1000,
   offerTransform,
+  userId = randomUUID(),
+  menu,
 }: {
   startOffset?: number;
   accepted?: boolean;
+  weeklyBudgetPln?: number;
+  pricePln?: number;
   offerTransform?: (value: MutableOffer) => void;
+  userId?: string;
+  menu?: {
+    initialize: (candidate: SavePlanInput['candidate']) => Promise<number>;
+    read: (resource: string) => Promise<Response>;
+  };
 } = {}) {
-  const userId = randomUUID();
   const date = new Date(Date.now() + startOffset * 86400000).toISOString().slice(0, 10);
   const data: SavePlanInput = {
     userId,
@@ -117,7 +137,7 @@ async function fixture({
       targetProteinG: 100,
       targetCarbsG: 250,
       targetFatG: 50,
-      weeklyBudgetPln: 70000,
+      weeklyBudgetPln,
       excludedAllergens: [],
     },
     candidate: {
@@ -129,7 +149,7 @@ async function fixture({
             id: randomUUID(),
             category: slot,
             name: 'Zapisany posiłek',
-            pricePln: 1000,
+            pricePln,
             calories: 400,
             proteinG: 20,
             carbsG: 50,
@@ -141,6 +161,7 @@ async function fixture({
       })),
     },
   };
+  if (menu) data.menuVersion = await menu.initialize(data.candidate);
   const saved = await saveGeneratedPlan(recoDb, data);
   if (accepted)
     await recoDb.mealPlan.update({
@@ -162,7 +183,7 @@ async function fixture({
     missingAddress: false,
     addressOffline: false,
     calls: 0,
-    price: 1000,
+    price: pricePln,
   };
   const sources = (async (resource: string | URL | Request) => {
     const url = new URL(String(resource));
@@ -170,6 +191,7 @@ async function fixture({
       return Response.json({
         data: { ...data.profile, profileVersion: 1, mealsPerDay: 5, restrictions: [] },
       });
+    if (menu) return menu.read(url.pathname + url.search);
     if (url.pathname.endsWith('/version')) return Response.json({ menuVersion: 1 });
     return Response.json({
       menuVersion: 1,
@@ -216,6 +238,285 @@ async function fixture({
       .send(payload);
   return { app, token, userId, plan: saved, address, state, submit };
 }
+
+const discountPath = '/api/v1/admin/orders/discounts';
+function rules() {
+  return {
+    type: 'PERCENT' as const,
+    value: 10,
+    startsAt: new Date(Date.now() - 3600000).toISOString(),
+    expiresAt: new Date(Date.now() + 3600000).toISOString(),
+    maxUses: 2,
+    maxUsesPerUser: 1,
+    minimumOrderPln: 30000,
+  };
+}
+
+it('manages discounts only for admins and rejects expired and fully discounted orders', async () => {
+  const f = await fixture();
+  const code = `TEST-${randomUUID().slice(0, 8)}`;
+  const admin = issueAccessToken({ id: randomUUID(), role: 'ADMIN' }, config.jwtSecret);
+  const quote = (code: string) =>
+    request(f.app)
+      .post('/api/v1/orders/validate-discount')
+      .auth(f.token, { type: 'bearer' })
+      .send({ code, mealPlanId: f.plan.id });
+  const expired = {
+    ...rules(),
+    startsAt: '2020-01-01T00:00:00Z',
+    expiresAt: '2020-01-02T00:00:00Z',
+  };
+  await request(f.app)
+    .post(discountPath)
+    .auth(f.token, { type: 'bearer' })
+    .send({ ...expired, code })
+    .expect(403);
+  await request(f.app)
+    .post(discountPath)
+    .auth(admin, { type: 'bearer' })
+    .send({ ...expired, code: '!!!' })
+    .expect(400);
+  const created = await request(f.app)
+    .post(discountPath)
+    .auth(admin, { type: 'bearer' })
+    .send({ ...expired, code })
+    .expect(201);
+  const id = created.body.data.id;
+  const row = `${discountPath}/${id}`;
+  await request(f.app).get(row).auth(f.token, { type: 'bearer' }).expect(403);
+  await request(f.app).put(row).auth(f.token, { type: 'bearer' }).send(rules()).expect(403);
+  await request(f.app).delete(row).auth(f.token, { type: 'bearer' }).expect(403);
+  await request(f.app).get(discountPath).auth(f.token, { type: 'bearer' }).expect(403);
+  await request(f.app)
+    .post(discountPath)
+    .auth(admin, { type: 'bearer' })
+    .send({ ...rules(), code: code.toLowerCase() })
+    .expect(409);
+  await quote(code).expect(400);
+  await request(f.app)
+    .put(row)
+    .auth(admin, { type: 'bearer' })
+    .send({ ...rules(), value: 101 })
+    .expect(400);
+  await request(f.app)
+    .put(row)
+    .auth(admin, { type: 'bearer' })
+    .send({ ...rules(), value: 100 })
+    .expect(200);
+  await quote(code).expect(400);
+  await f
+    .submit(randomUUID(), { mealPlanId: f.plan.id, discountCode: code, expectedTotalPln: 200 })
+    .expect(400);
+  expect(await db.order.count({ where: { mealPlanId: f.plan.id } })).toBe(0);
+  await request(f.app)
+    .put(row)
+    .auth(admin, { type: 'bearer' })
+    .send({ ...rules(), type: 'FIXED', value: 999 })
+    .expect(200);
+  const fixed = await quote(code.toLowerCase()).expect(200);
+  expect(fixed.body.data).toEqual({
+    code: code.toUpperCase(),
+    subtotalPln: 35000,
+    discountPln: 999,
+    totalPln: 34001,
+  });
+  await request(f.app)
+    .delete(row)
+    .auth(admin, { type: 'bearer' })
+    .send({ unexpected: true })
+    .expect(400);
+  await request(f.app).delete(row).auth(admin, { type: 'bearer' }).expect(204);
+  await quote(code).expect(400);
+  const details = await request(f.app).get(row).auth(admin, { type: 'bearer' }).expect(200);
+  expect(details.body.data).toMatchObject({ enabled: false, uses: 0 });
+  await request(f.app).get(discountPath).auth(admin, { type: 'bearer' }).expect(200);
+});
+
+it('keeps historical order totals and item prices unchanged after a menu API price edit', async () => {
+  const menuSchema = `${schema}_menu`;
+  const url = new URL(base);
+  url.searchParams.set('schema', menuSchema);
+  const menuDb = createMenuDatabase(url.href);
+  await admin.query(`CREATE SCHEMA "${menuSchema}"`);
+  try {
+    const setup = await admin.connect();
+    try {
+      await setup.query(`SET search_path TO "${menuSchema}"`);
+      for (const file of [
+        '202611090001_menu_catalog',
+        '202611090002_menu_search',
+        '202611110001_event_envelopes',
+      ])
+        await setup.query(
+          await readFile(
+            new URL(`../../menu-service/prisma/migrations/${file}/migration.sql`, import.meta.url),
+            'utf8',
+          ),
+        );
+    } finally {
+      setup.release();
+    }
+    const menuConfig = { ...config, jsonBodyLimit: '1mb', snapshotTtlSeconds: 300 };
+    const logger = { error() {}, info() {}, warn() {} };
+    const menuApp = createMenuApp({
+      config: menuConfig,
+      logger,
+      menuRouter: createMenuRouter({ db: menuDb, redis, config: menuConfig, logger }),
+    });
+    const f = await fixture({
+      menu: {
+        async initialize(candidate) {
+          await menuDb.meal.createMany({
+            data: candidate.days.flatMap(({ items }) =>
+              items.map(({ meal }) => ({
+                id: meal.id,
+                slug: meal.id,
+                name: meal.name,
+                description: 'Przykładowy posiłek do weryfikacji migawki zamówienia',
+                category: meal.category,
+                pricePln: meal.pricePln,
+                calories: meal.calories,
+                proteinG: meal.proteinG,
+                carbsG: meal.carbsG,
+                fatG: meal.fatG,
+                weightG: 350,
+                dietTags: [],
+              })),
+            ),
+          });
+          return (await menuDb.menuState.findUniqueOrThrow({ where: { id: 1 } })).version;
+        },
+        async read(resource) {
+          const response = await request(menuApp)
+            .get(resource)
+            .set('X-Service-Token', config.serviceToken);
+          return Response.json(response.body, { status: response.status });
+        },
+      },
+    });
+    const { body } = await f.submit().expect(201);
+    const { id } = body.data;
+    const mealId = body.data.items[0].mealId;
+    const adminToken = issueAccessToken({ id: randomUUID(), role: 'ADMIN' }, config.jwtSecret);
+    const updated = await request(menuApp)
+      .patch(`/api/v1/admin/meals/${mealId}`)
+      .auth(adminToken, { type: 'bearer' })
+      .send({ pricePln: 1750 })
+      .expect(200);
+    expect(updated.body.data.pricePln).toBe(1750);
+    const customer = (
+      await request(f.app).get(`/api/v1/orders/${id}`).auth(f.token, { type: 'bearer' }).expect(200)
+    ).body.data;
+    const internal = (
+      await request(f.app)
+        .get(`/internal/orders/${id}`)
+        .set('X-Service-Token', config.serviceToken)
+        .expect(200)
+    ).body.data;
+    expect(customer.totalPln).toBe(35000);
+    expect(
+      customer.days.flatMap((day) => day.items).find((item) => item.mealId === mealId).unitPricePln,
+    ).toBe(1000);
+    expect(internal.totalPln).toBe(35000);
+    expect(internal.items.find((item) => item.mealId === mealId).unitPricePln).toBe(1000);
+  } finally {
+    await menuDb.$disconnect();
+    await admin.query(`DROP SCHEMA "${menuSchema}" CASCADE`);
+  }
+});
+
+it('prices coupons atomically across concurrent orders and preserves idempotent replay', async () => {
+  const code = `ONCE-${randomUUID().slice(0, 8)}`.toUpperCase();
+  const registration = rules();
+  const promo = await db.discountCode.create({
+    data: {
+      ...registration,
+      code,
+      startsAt: new Date(registration.startsAt),
+      expiresAt: new Date(registration.expiresAt),
+      maxUses: 1,
+    },
+  });
+  const contenders = await Promise.all([fixture(), fixture()]);
+  const keys = contenders.map(() => randomUUID());
+  const bodies = contenders.map((f) => ({
+    mealPlanId: f.plan.id,
+    discountCode: code.toLowerCase(),
+    expectedTotalPln: 31500,
+  }));
+  await contenders[0].submit(randomUUID(), { ...bodies[0], expectedTotalPln: 31000 }).expect(409);
+  const responses = await Promise.all(
+    contenders.map((f, index) => f.submit(keys[index], bodies[index])),
+  );
+  expect(responses.map((entry) => entry.status).sort()).toEqual([201, 400]);
+  const winner = responses.findIndex((entry) => entry.status === 201);
+  const { id } = responses[winner].body.data;
+  expect(responses[winner].body.data).toMatchObject({
+    subtotalPln: 35000,
+    discountPln: 3500,
+    totalPln: 31500,
+  });
+  const saved = await db.order.findUniqueOrThrow({ where: { id } });
+  expect(saved.discountCodeId).toBe(promo.id);
+  const event = await db.outboxEvent.findFirstOrThrow({ where: { aggregateId: id } });
+  expect(event.payload).toMatchObject({ payload: { amount: 31500 } });
+  const replay = await contenders[winner].submit(keys[winner], bodies[winner]).expect(200);
+  expect(replay.body.data.id).toBe(id);
+  await contenders[winner]
+    .submit(keys[winner], { ...bodies[winner], expectedTotalPln: 31000 })
+    .expect(409);
+  expect(await db.order.count({ where: { discountCodeId: promo.id } })).toBe(1);
+});
+
+it('enforces the individual coupon limit across different plans', async () => {
+  const first = await fixture();
+  const second = await fixture({ userId: first.userId });
+  const policy = rules();
+  const code = `USER-${randomUUID().slice(0, 8)}`.toUpperCase();
+  await db.discountCode.create({
+    data: {
+      ...policy,
+      code,
+      startsAt: new Date(policy.startsAt),
+      expiresAt: new Date(policy.expiresAt),
+    },
+  });
+  await first
+    .submit(randomUUID(), {
+      mealPlanId: first.plan.id,
+      discountCode: code,
+      expectedTotalPln: 31500,
+    })
+    .expect(201);
+  const quote = await request(second.app)
+    .post('/api/v1/orders/validate-discount')
+    .auth(second.token, { type: 'bearer' })
+    .send({ code, mealPlanId: second.plan.id })
+    .expect(400);
+  expect(quote.body.error.message).toContain('Limit użyć');
+  await second
+    .submit(randomUUID(), {
+      mealPlanId: second.plan.id,
+      discountCode: code,
+      expectedTotalPln: 31500,
+    })
+    .expect(400);
+});
+
+it('rejects an over-limit verified order before storing the order or its event', async () => {
+  const f = await fixture({ weeklyBudgetPln: 600_000, pricePln: 15_000 });
+  const response = await f.submit().expect(400);
+  expect(response.body.error.message).toContain('5000 zł');
+  expect(await db.order.count({ where: { mealPlanId: f.plan.id } })).toBe(0);
+  expect(
+    await db.outboxEvent.count({
+      where: {
+        type: 'order.created',
+        payload: { path: ['payload', 'mealPlanId'], equals: f.plan.id },
+      },
+    }),
+  ).toBe(0);
+});
 
 it('creates a full verified order with frozen prices/address, history and transactional event, then projects ORDERED', async () => {
   const f = await fixture();

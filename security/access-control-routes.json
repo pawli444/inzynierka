@@ -2,10 +2,21 @@
   "date": "2026-11-13",
   "routes": [
     {
+      "method": "PUT",
+      "path": "/api/v1/admin/routes/couriers/:id",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 144,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+        "title": "restricts courier setup and multi-route allocation to admins and assigns 60 stops once"
+      }
+    },
+    {
       "method": "GET",
       "path": "/api/v1/routes/:id",
       "file": "services/delivery-service/src/routes-api.ts",
-      "line": 168,
+      "line": 255,
       "policy": "COURIER_OWNER_OR_ADMIN_READ",
       "test": {
         "file": "services/delivery-service/__tests__/courier.integration.test.ts",
@@ -13,10 +24,21 @@
       }
     },
     {
+      "method": "GET",
+      "path": "/api/v1/routes/:id/map",
+      "file": "services/delivery-service/src/routes-api.ts",
+      "line": 240,
+      "policy": "COURIER_OWNER_OR_ADMIN_READ",
+      "test": {
+        "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+        "title": "only exposes route maps to their owner or admin and compares routes without assigning stops"
+      }
+    },
+    {
       "method": "POST",
       "path": "/api/v1/routes/:id/start",
       "file": "services/delivery-service/src/routes-api.ts",
-      "line": 177,
+      "line": 264,
       "policy": "COURIER_OWNER",
       "test": {
         "file": "services/delivery-service/__tests__/courier.integration.test.ts",
@@ -27,11 +49,22 @@
       "method": "PATCH",
       "path": "/api/v1/routes/:id/stops/:stopId/complete",
       "file": "services/delivery-service/src/routes-api.ts",
-      "line": 191,
+      "line": 278,
       "policy": "COURIER_OWNER",
       "test": {
         "file": "services/delivery-service/__tests__/courier.integration.test.ts",
         "title": "blocks foreign route mutations, non-courier actors and cross-route stop IDs without side effects"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/deliveries/:id",
+      "file": "services/delivery-service/src/tracking.ts",
+      "line": 47,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/delivery-service/__tests__/courier.integration.test.ts",
+        "title": "shows only the customer’s deliveries and reads ETA from the generated route"
       }
     },
     {
@@ -104,7 +137,7 @@
       "method": "PATCH",
       "path": "/api/v1/admin/orders/:id/status",
       "file": "services/orders-service/src/app.ts",
-      "line": 171,
+      "line": 345,
       "policy": "ADMIN",
       "test": {
         "file": "services/orders-service/__tests__/states.integration.test.ts",
@@ -112,10 +145,43 @@
       }
     },
     {
+      "method": "DELETE",
+      "path": "/api/v1/admin/orders/discounts/:id",
+      "file": "services/orders-service/src/app.ts",
+      "line": 293,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+        "title": "manages discounts only for admins and rejects expired and fully discounted orders"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/orders/discounts/:id",
+      "file": "services/orders-service/src/app.ts",
+      "line": 266,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+        "title": "manages discounts only for admins and rejects expired and fully discounted orders"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/orders/discounts/:id",
+      "file": "services/orders-service/src/app.ts",
+      "line": 279,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/orders-service/__tests__/checkout.integration.test.ts",
+        "title": "manages discounts only for admins and rejects expired and fully discounted orders"
+      }
+    },
+    {
       "method": "GET",
       "path": "/api/v1/orders/:id",
       "file": "services/orders-service/src/app.ts",
-      "line": 119,
+      "line": 163,
       "policy": "OWNER_OR_ADMIN",
       "test": {
         "file": "services/orders-service/__tests__/states.integration.test.ts",
@@ -126,7 +192,7 @@
       "method": "GET",
       "path": "/api/v1/orders/:id/history",
       "file": "services/orders-service/src/app.ts",
-      "line": 150,
+      "line": 210,
       "policy": "OWNER_OR_ADMIN",
       "test": {
         "file": "services/orders-service/__tests__/states.integration.test.ts",
@@ -137,7 +203,7 @@
       "method": "GET",
       "path": "/internal/orders/:id",
       "file": "services/orders-service/src/app.ts",
-      "line": 93,
+      "line": 137,
       "policy": "SERVICE_TOKEN",
       "test": {
         "file": "services/orders-service/__tests__/states.integration.test.ts",
@@ -153,6 +219,17 @@
       "test": {
         "file": "services/payments-service/__tests__/checkout.integration.test.ts",
         "title": "protects payment details and internal lookups, including canonical UUIDs and missing records"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/mock/complete/:sessionId",
+      "file": "services/payments-service/src/app.ts",
+      "line": 99,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+        "title": "uses the local mock for timed-out, declined and successful attempts on the owner’s session"
       }
     },
     {
@@ -192,7 +269,7 @@
       "method": "DELETE",
       "path": "/api/v1/meal-plans/:id",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 168,
+      "line": 208,
       "policy": "OWNER_ALL_ROLES",
       "test": {
         "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
@@ -203,7 +280,7 @@
       "method": "GET",
       "path": "/api/v1/meal-plans/:id",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 162,
+      "line": 208,
       "policy": "OWNER_ALL_ROLES",
       "test": {
         "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
@@ -214,7 +291,7 @@
       "method": "PATCH",
       "path": "/api/v1/meal-plans/:id/accept",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 175,
+      "line": 240,
       "policy": "OWNER_ALL_ROLES",
       "test": {
         "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
@@ -225,7 +302,7 @@
       "method": "GET",
       "path": "/api/v1/meal-plans/:id/explanation",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 188,
+      "line": 323,
       "policy": "OWNER_ALL_ROLES",
       "test": {
         "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
@@ -234,9 +311,53 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/meal-plans/:id/items/:itemId/alternatives",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 272,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/meal-plans/:id/items/:itemId/swap",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 284,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/meal-plans/:id/reoptimize",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 255,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/meal-plans/:id/undo",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 302,
+      "policy": "OWNER_ALL_ROLES",
+      "test": {
+        "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
+        "title": "protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit"
+      }
+    },
+    {
+      "method": "GET",
       "path": "/internal/meal-plans/:id",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 66,
+      "line": 109,
       "policy": "SERVICE_TOKEN",
       "test": {
         "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
@@ -247,11 +368,22 @@
       "method": "POST",
       "path": "/internal/meal-plans/:id/validate-order",
       "file": "services/recommendations-service/src/app.ts",
-      "line": 90,
+      "line": 133,
       "policy": "SERVICE_TOKEN_AND_OWNER",
       "test": {
         "file": "services/recommendations-service/__tests__/plans.integration.test.ts",
         "title": "denies every foreign plan operation and linked AI conversation before changing state"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/benchmarks/jobs/:id",
+      "file": "services/recommendations-service/src/benchmark/routes.ts",
+      "line": 125,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/recommendations-service/__tests__/benchmark.integration.test.ts",
+        "title": "protects benchmark administration, runs a demo in the background, and shows CSV-consistent results"
       }
     },
     {

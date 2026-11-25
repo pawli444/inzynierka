@@ -34,9 +34,11 @@ Awaria AI nie blokuje pozostałych tras aplikacji. Odczyty listy i rozmowy mają
 osobne komunikaty oraz przyciski odświeżenia. Błędny UUID w URL nie jest wysyłany
 jako zapytanie rozmowy. Cudza rozmowa jest chroniona również po stronie API.
 
-SSE pozostaje opcjonalne i niezaimplementowane w I-048. Ten ekran odbiera pełną
-odpowiedź HTTP z dotychczasowym limitem czasu; wskaźnik oczekiwania spełnia
-kryterium reakcji UI przed upływem pięciu sekund.
+Ekran pobiera odpowiedź jako SSE przez istniejący klient HTTP z JWT. Wskaźnik
+oczekiwania pojawia się od razu. Zatwierdzone fragmenty mogą pojawić się w
+podglądzie, a czytnik ekranu otrzymuje całą wiadomość po odebraniu końcowego
+zdarzenia. Przy błędzie lub przerwaniu połączenia podgląd znika, a szkic
+pozostaje w polu. Szczegóły protokołu opisuje [API doradcy](ai-advisor.md#odpowiedź-przez-sse).
 
 ## Weryfikacja
 

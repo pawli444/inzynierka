@@ -5,7 +5,7 @@ import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import type { getOwnedPlan } from './repository.ts';
 import type { AiProvider } from '../ai/groq.ts';
 import { AI_DISCLAIMER } from '../ai/context.ts';
-import { checkedAdvisorOutput } from '../ai/policy.ts';
+import { z } from 'zod';
 import type { PoolCache } from './pool-cache.ts';
 
 export function explainStoredPlan(plan: Awaited<ReturnType<typeof getOwnedPlan>>) {
@@ -78,53 +78,88 @@ export function explainStoredPlan(plan: Awaited<ReturnType<typeof getOwnedPlan>>
   };
 }
 
+const topics = ['CALORIES', 'MACROS', 'BUDGET', 'VARIETY'] as const;
+const outlineSchema = z
+  .object({
+    day: z.int().min(1).max(7),
+    topics: z
+      .array(z.enum(topics))
+      .length(topics.length)
+      .refine((order) => new Set(order).size === topics.length),
+  })
+  .strict();
+type Explanation = ReturnType<typeof explainStoredPlan>;
+type Outline = z.infer<typeof outlineSchema>;
+const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
+const money = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
+
+function parseOutline(text: string, days: Explanation['days']): Outline | null {
+  try {
+    const parsed = outlineSchema.safeParse(JSON.parse(text));
+    return parsed.success && days.some(({ day }) => day === parsed.data.day) ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function renderOutline(explanation: Explanation, outline: Outline) {
+  const day = explanation.days.find(({ day }) => day === outline.day)!;
+  const number = (value: number) => decimal.format(value);
+  const value = (amount: number) => money.format(amount / 100);
+  const { targets, totalCostPln, weeklyBudgetPln, uniqueMeals } = explanation;
+  const text: Record<(typeof topics)[number], string> = {
+    CALORIES: `Dzień ${day.day} obejmuje ${number(day.calories)} kcal przy celu ${number(targets.calories)} kcal zapisanym w planie.`,
+    MACROS: `W dniu ${day.day} w jadłospisie jest ${number(day.proteinG)} g białka, ${number(day.carbsG)} g węglowodanów i ${number(day.fatG)} g tłuszczu.`,
+    BUDGET: `Jadłospis kosztuje ${value(totalCostPln)} przy budżecie ${value(weeklyBudgetPln)}.`,
+    VARIETY: `W planie wykorzystano ${number(uniqueMeals)} różnych posiłków.`,
+  };
+  // Every numerical phrase binds a typed field to its unit in application code.
+  return [...outline.topics.map((topic) => text[topic]), AI_DISCLAIMER].join('\n\n');
+}
+
 export async function narratePlan(
-  explanation: ReturnType<typeof explainStoredPlan>,
+  explanation: Explanation,
   provider: AiProvider,
   cache?: PoolCache,
 ) {
-  // No meal names, IDs, restrictions or other free-form metadata are sent to the provider.
-  const context = Object.fromEntries(
-    Object.entries(explanation).filter(
-      ([key]) => !['rejectedMeals', 'constraintViolations'].includes(key),
-    ),
-  );
-  const numeric = JSON.stringify(context, (_key, value) =>
-    typeof value === 'number' ? Math.round(value * 100) / 100 : value,
-  );
-  const numberPattern = /-?\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?/g;
-  const normalizeNumber = (value: string) => String(Number(value.replace(',', '.')));
-  const allowed = new Set(
-    (numeric.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g) ?? []).map(normalizeNumber),
-  );
-  const key = `recommendations:explanation:${createHash('sha256').update(numeric).digest('hex')}`;
-  const valid = (text: string) =>
-    (text.match(numberPattern) ?? []).every((value) => allowed.has(normalizeNumber(value)));
+  // The provider chooses emphasis and an example day from anonymous plan metrics.
+  const summary = JSON.stringify({
+    targets: explanation.targets,
+    days: explanation.days.map(({ day, calories, proteinG, carbsG, fatG }) => ({
+      day,
+      calories,
+      proteinG,
+      carbsG,
+      fatG,
+    })),
+    totalCostPln: explanation.totalCostPln,
+    weeklyBudgetPln: explanation.weeklyBudgetPln,
+    uniqueMeals: explanation.uniqueMeals,
+  });
+  const key = `recommendations:explanation:v2:${createHash('sha256').update(summary).digest('hex')}`;
   try {
-    const saved = await cache?.get(key);
-    if (saved && valid(saved)) return saved;
+    const cached = await cache?.get(key);
+    const outline = cached ? parseOutline(cached, explanation.days) : null;
+    if (outline) return renderOutline(explanation, outline);
   } catch {
     /* cache is optional */
   }
   const reply = await provider.complete([
     {
       role: 'system',
-      content: `Wyjaśnij krótko po polsku zapisany jadłospis. Używaj wyłącznie liczb z danych, bez przeliczania i zaokrąglania. Nie dopisuj porad medycznych ani nowych celów. Nie zmieniasz planu. ${AI_DISCLAIMER}\nDANE: ${numeric}`,
+      content: `Wybierz dzień przykładowy i kolejność tematów. Zwróć wyłącznie obiekt JSON w formacie {"day":1,"topics":["CALORIES","MACROS","BUDGET","VARIETY"]}. Użyj każdego tematu dokładnie raz, a dzień wybierz z danych.\nDANE: ${summary}`,
     },
-    {
-      role: 'user',
-      content: 'Wyjaśnij realizację kalorii i makro, koszt oraz różnorodność planu.',
-    },
+    { role: 'user', content: 'Zacznij od tematu, który najbardziej wyróżnia ten jadłospis.' },
   ]);
-  const text = `${checkedAdvisorOutput(reply.text)}\n\n${AI_DISCLAIMER}`;
-  if (!valid(text))
+  const outline = parseOutline(reply.text, explanation.days);
+  if (!outline)
     throw new ServiceUnavailableError(
-      'Wyjaśnienie AI zawiera niezweryfikowane liczby; część liczbowa planu jest nadal dostępna',
+      'Nie można zweryfikować układu wyjaśnienia AI. Liczbowe podsumowanie planu jest nadal dostępne.',
     );
   try {
-    await cache?.set(key, text, 'EX', 1800);
+    await cache?.set(key, JSON.stringify(outline), 'EX', 1800);
   } catch {
-    /* optional */
+    /* cache is optional */
   }
-  return text;
+  return renderOutline(explanation, outline);
 }

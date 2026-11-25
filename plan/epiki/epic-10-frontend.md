@@ -102,16 +102,21 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P2` · **Estymata:** 5 h · **Zależności:** I-095
 
 **Zadania:**
-- [ ] Landing z opisem usługi i wezwaniem do działania
-- [ ] **Kalkulator kalorii dla gości** (bez logowania) — wyliczenie po stronie klienta
-- [ ] Sekcja „jak to działa”, cennik, FAQ
-- [ ] Widoczna klauzula: system nie zastępuje porady dietetyka/lekarza
-- [ ] Podstawowe SEO (tytuły, meta description)
+- [x] Landing z opisem usługi i wezwaniem do działania
+- [x] **Kalkulator kalorii dla gości** (bez logowania) — wyliczenie po stronie klienta
+- [x] Sekcja „jak to działa”, cennik, FAQ
+- [x] Widoczna klauzula: system nie zastępuje porady dietetyka/lekarza
+- [x] Podstawowe SEO (tytuły, meta description)
 
 **Kryteria akceptacji:**
-- [ ] Kalkulator dla gościa daje wynik zgodny z backendem
-- [ ] Strona działa bez zalogowania
-- [ ] Klauzula prawna widoczna bez przewijania na ekranie kalkulatora
+- [x] Kalkulator dla gościa daje wynik zgodny z backendem
+- [x] Strona działa bez zalogowania
+- [x] Klauzula prawna widoczna bez przewijania na ekranie kalkulatora
+
+> Sprawdzono bez logowania w Chromium przy szerokościach 390 i 1365 px.
+> Kalkulator 18+ używa funkcji wspólnej dla profilu i aktualnego wzoru
+> z API. Formularz nie wysyła wartości, a wynik dotyczy szacunkowego
+> wydatku energii. Cennik odsyła do bieżących cen dań w menu.
 
 ---
 
@@ -145,16 +150,20 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P2` · **Estymata:** 6 h · **Zależności:** I-042, I-100
 
 **Zadania:**
-- [ ] Przycisk podmiany na karcie posiłku
-- [ ] Modal z propozycjami alternatyw (posortowane po dopasowaniu)
-- [ ] Blokowanie posiłków (ikona kłódki) przed re-optymalizacją
-- [ ] **Podgląd wpływu zmiany:** metryki przed/po
-- [ ] Cofnięcie zmiany (undo)
+- [x] Przycisk podmiany na karcie posiłku
+- [x] Modal z propozycjami alternatyw (posortowane po dopasowaniu)
+- [x] Blokowanie posiłków (ikona kłódki) przed re-optymalizacją
+- [x] **Podgląd wpływu zmiany:** metryki przed/po
+- [x] Cofnięcie zmiany (undo)
 
 **Kryteria akceptacji:**
-- [ ] Podmiana aktualizuje podsumowanie dnia bez przeładowania
-- [ ] Zablokowane posiłki pozostają po re-optymalizacji
-- [ ] Undo przywraca poprzedni stan planu
+- [x] Podmiana aktualizuje podsumowanie dnia bez przeładowania
+- [x] Zablokowane posiłki pozostają po re-optymalizacji
+- [x] Undo przywraca poprzedni stan planu
+
+Ukończono 2026-11-25. Test TSX i próba Chromium na szerokościach 390 i 1365 px
+przeszły ścieżkę blokady, podglądu, zapisu i cofnięcia. Klient aktualizuje
+podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edycja-szkicu).
 
 ---
 
@@ -167,7 +176,7 @@ w tej samej iteracji.
 - [x] Lista wiadomości z rozróżnieniem ról, wskaźnik pisania
 - [x] Sugerowane pytania startowe („dlaczego tyle białka?”, „czym zastąpić nabiał?”)
 - [x] Historia rozmów
-- [ ] Streaming odpowiedzi (jeśli SSE zaimplementowane) — opcjonalne SSE nie jest wdrożone w I-048 i nie wchodzi w to zamknięcie
+- [x] Odbiór odpowiedzi SSE i zachowanie szkicu po błędzie strumienia
 - [x] **Widoczna klauzula** o charakterze informacyjnym porad
 - [x] Obsługa 429 i 503 z komunikatem
 
@@ -175,6 +184,10 @@ w tej samej iteracji.
 - [x] Odpowiedź pojawia się w < 5 s lub widoczny jest wskaźnik oczekiwania
 - [x] Niedostępność AI nie blokuje reszty aplikacji
 - [x] Klauzula widoczna w interfejsie czatu
+
+> Chromium potwierdziło podgląd fragmentu przed końcowym zdarzeniem,
+> wyświetlenie zapisanej odpowiedzi oraz zachowanie szkicu po błędzie 503.
+> Scenariusz użył lokalnej odpowiedzi testowej.
 
 ---
 
@@ -275,13 +288,18 @@ w tej samej iteracji.
 **Etykiety:** `frontend` `P3` · **Estymata:** 5 h · **Zależności:** I-105
 
 **Zadania:**
-- [ ] Code splitting per trasa (`React.lazy` + `Suspense`)
-- [ ] Lazy loading obrazów posiłków
-- [ ] Memoizacja kosztownych komponentów listy
-- [ ] Konfiguracja `staleTime` i `gcTime` w React Query
-- [ ] Analiza rozmiaru bundla (`rollup-plugin-visualizer`)
+- [x] Code splitting per trasa (`React.lazy` + `Suspense`)
+- [x] Lazy loading obrazów posiłków
+- [x] Memoizacja kosztownych komponentów listy
+- [x] Konfiguracja `staleTime` i `gcTime` w React Query
+- [x] Analiza rozmiaru bundla (`rollup-plugin-visualizer`)
 
 **Kryteria akceptacji:**
-- [ ] Początkowy bundle < 300 kB (gzip)
-- [ ] Lighthouse Performance ≥ 85
-- [ ] Panel admina nie jest ładowany dla zwykłego użytkownika
+- [x] Początkowy bundle < 300 kB (gzip)
+- [x] Lighthouse Performance ≥ 85
+- [x] Panel admina nie jest ładowany dla zwykłego użytkownika
+
+Ukończono 2026-11-25. W lokalnym buildzie strona główna pobrała 127 355 bajtów
+JS i CSS po gzip. Lighthouse Mobile Performance dał 100/100. Chromium
+potwierdził przekierowanie klienta do `/403` bez pobrania kodu panelu.
+[Wyniki i polecenia](../../docs/frontend-performance.md).

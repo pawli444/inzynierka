@@ -1,13 +1,22 @@
 import { ListSkeleton } from '../components/ListSkeleton';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
-import { getCouriers, getDailyDeliveries, generateCourierRoute } from '../api/routes';
+import { routeAlgorithmSchema, type RouteAlgorithm } from '@nutriplan/contracts';
+import {
+  getCouriers,
+  getDailyDeliveries,
+  generateCourierRoute,
+  compareRouteMap,
+} from '../api/routes';
 import { apiError } from '../api/http';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
-import { RouteSummary } from './CourierRoutePage';
+import { RouteSummary } from '../components/RouteSummary';
+import { routeAlgorithmLabels as algorithmLabels } from '../lib/route-algorithm-labels';
+const RouteMap = lazy(() => import('../components/RouteMap'));
+
 export function AdminRoutesPage() {
   usePageTitle('Planowanie dostaw');
   const { user } = useAuth(),
@@ -15,6 +24,7 @@ export function AdminRoutesPage() {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10)),
     [courierId, setCourierId] = useState(''),
     [departureTime, setDepartureTime] = useState('06:00'),
+    [algorithm, setAlgorithm] = useState<RouteAlgorithm>('NEAREST_NEIGHBOR'),
     [inputError, setInputError] = useState('');
   const couriers = useQuery({
     queryKey: ['couriers', user?.id],
@@ -33,6 +43,7 @@ export function AdminRoutesPage() {
     mutationFn: generateCourierRoute,
     onSuccess: () => client.invalidateQueries({ queryKey: ['admin-deliveries', user?.id] }),
   });
+  const compare = useMutation({ mutationFn: (day: string) => compareRouteMap(day) });
   const selected = courierId || couriers.data?.[0]?.id || '',
     ready =
       deliveries.data?.filter(
@@ -64,7 +75,7 @@ export function AdminRoutesPage() {
             return;
           }
           setInputError('');
-          generate.mutate({ date, courierId: selected, departureTime });
+          generate.mutate({ date, courierId: selected, departureTime, algorithm });
         }}
       >
         <div className="form-row">
@@ -78,6 +89,7 @@ export function AdminRoutesPage() {
               onChange={(event) => {
                 setDate(event.target.value);
                 generate.reset();
+                compare.reset();
               }}
             />
           </div>
@@ -90,6 +102,20 @@ export function AdminRoutesPage() {
               onChange={(event) => setDepartureTime(event.target.value)}
             />
           </div>
+        </div>
+        <div className="form-field">
+          <label htmlFor="route-algorithm">Algorytm</label>
+          <select
+            id="route-algorithm"
+            value={algorithm}
+            onChange={(event) => setAlgorithm(routeAlgorithmSchema.parse(event.target.value))}
+          >
+            {routeAlgorithmSchema.options.map((value) => (
+              <option key={value} value={value}>
+                {algorithmLabels[value]}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="form-field">
           <label htmlFor="route-courier">Kurier</label>
@@ -113,6 +139,14 @@ export function AdminRoutesPage() {
           disabled={generate.isPending || !ready || !selected}
         >
           {generate.isPending ? 'Wyznaczam trasę…' : 'Wygeneruj trasę'}
+        </button>{' '}
+        <button
+          className="button secondary"
+          type="button"
+          disabled={compare.isPending || !ready || !dateValid}
+          onClick={() => compare.mutate(date)}
+        >
+          {compare.isPending ? 'Porównuję…' : 'Porównaj NN i 2-opt'}
         </button>
         {inputError && (
           <p className="error-message" role="alert">
@@ -120,6 +154,17 @@ export function AdminRoutesPage() {
           </p>
         )}
       </form>
+      {compare.isError && (
+        <p role="alert">{apiError(compare.error, 'Nie udało się porównać tras.')}</p>
+      )}
+      {compare.data && (
+        <section className="order-panel checkout-panel">
+          <h2>Porównanie tras</h2>
+          <Suspense fallback={<p role="status">Wczytuję mapę…</p>}>
+            <RouteMap data={compare.data} />
+          </Suspense>
+        </section>
+      )}
       {!dateValid && (
         <p className="error-message" role="alert">
           Wybierz poprawny dzień dostaw.
@@ -154,6 +199,7 @@ export function AdminRoutesPage() {
         <div className="order-panel checkout-panel" role="status">
           <h2>Trasa zapisana</h2>
           <RouteSummary data={generate.data} />
+          {generate.data.route.algorithm && <p>{algorithmLabels[generate.data.route.algorithm]}</p>}
           <p>
             Przystanków: {generate.data.stops.length}. Kurier zobaczy tę trasę w swoim panelu w dniu
             realizacji.

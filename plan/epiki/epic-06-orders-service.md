@@ -178,16 +178,20 @@ zamówienia i koordynacja sagi płatniczej.
 **Cel:** rabaty procentowe i kwotowe przy składaniu zamówienia.
 
 **Zadania:**
-- [ ] Model `DiscountCode` (kod, typ, wartość, ważność, limit użyć, minimalna kwota)
-- [ ] `POST /api/v1/orders/validate-discount` — sprawdzenie przed złożeniem
-- [ ] **Naliczanie rabatu po stronie serwera** przy tworzeniu zamówienia
-- [ ] Zliczanie użyć, limit na użytkownika
-- [ ] CRUD kodów dla administratora
+- [x] Model `DiscountCode` (kod, typ, wartość, ważność, limit użyć, minimalna kwota)
+- [x] `POST /api/v1/orders/validate-discount` — sprawdzenie przed złożeniem
+- [x] **Naliczanie rabatu po stronie serwera** przy tworzeniu zamówienia
+- [x] Zliczanie użyć, limit na użytkownika
+- [x] CRUD kodów dla administratora
 
 **Kryteria akceptacji:**
-- [ ] Wygasły kod → 400
-- [ ] Przekroczony limit użyć → 400
-- [ ] Rabat 100 % nie daje kwoty ujemnej ani zamówienia za 0 zł bez płatności
+- [x] Wygasły kod → 400
+- [x] Przekroczony limit użyć → 400
+- [x] Rabat 100 % nie daje kwoty ujemnej ani zamówienia za 0 zł bez płatności
+
+Ukończono 2026-11-25. Integracja potwierdziła obliczenia, limity przy
+równoległych zamówieniach, zgodność kwoty w zdarzeniu i płatności oraz
+idempotentne ponowienie. [Kody rabatowe](../../docs/orders-service.md#kody-rabatowe--i-060).
 
 ---
 
@@ -198,15 +202,20 @@ zamówienia i koordynacja sagi płatniczej.
 **Cel:** rozbudowany podgląd operacyjny; podstawowe przejścia statusów i prosty formularz istnieją już w P0 I-056.
 
 **Zadania:**
-- [ ] `GET /api/v1/admin/orders` — lista z filtrami (status, data, użytkownik)
-- [ ] Rozbudowa interfejsu bazowego endpointu statusów z I-056, bez omijania zasad potwierdzenia płatności/dostaw i bez ręcznego cancel przed I-068
-- [ ] `GET /api/v1/admin/orders/stats` — liczba i wartość zamówień per dzień/status
-- [ ] Log audytowy operacji administracyjnych
+- [x] `GET /api/v1/admin/orders` — lista z filtrami (status, data, użytkownik)
+- [x] Rozbudowa interfejsu bazowego endpointu statusów z I-056, bez omijania zasad potwierdzenia płatności/dostaw i bez ręcznego cancel przed I-068
+- [x] `GET /api/v1/admin/orders/stats` — liczba i wartość zamówień per dzień/status
+- [x] Log audytowy operacji administracyjnych
 
 **Kryteria akceptacji:**
-- [ ] Ręczna zmiana statusu respektuje maszynę stanów
-- [ ] Powód zmiany jest wymagany i zapisany w historii
-- [ ] CLIENT → 403
+- [x] Ręczna zmiana statusu respektuje maszynę stanów
+- [x] Powód zmiany jest wymagany i zapisany w historii
+- [x] CLIENT → 403
+
+Ukończono 2026-11-25. Panel otwiera zamówienie z filtrowanej listy, pokazuje
+statystyki i odświeża je po zmianie statusu. Test z PostgreSQL potwierdził
+granice UTC, sumy, uprawnienia i wpis audytowy widoczny w historii.
+[Panel zamówień](../../docs/orders-service.md#panel-i-statystyki-zamówień--i-061).
 
 ---
 

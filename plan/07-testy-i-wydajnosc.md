@@ -119,7 +119,7 @@ Playwright, 3–5 ścieżek:
 
 | Typ | Profil obciążenia | Cel |
 |---|---|---|
-| **Smoke** | 1 VU / 1 min | Czy w ogóle działa — uruchamiany w CI |
+| **Smoke** | 1 VU / 1 min | Podstawowa weryfikacja lokalna |
 | **Load CRUD** | ramp 0→100 VU / 2 min, plateau 10 min | Odczyty i zapisy bez solvera/AI/zewnętrznej płatności |
 | **Generowanie** | 1 VU przez 3 min; potem oddzielnie 2 i 4 równoległe operacje | Czas generacji i kolejka workerów |
 | **Stress** | ramp do 500 VU stopniami | Znalezienie punktu załamania |
@@ -185,7 +185,7 @@ P95 <3 s jest celem do zweryfikowania, a nie podstawą ukrywania wolnych lub nie
 ### OWASP ZAP
 
 ```bash
-# Skan pasywny (szybki, w CI przy każdym PR)
+# Skan pasywny uruchamiany lokalnie
 docker run --rm -v $(pwd)/security:/zap/wrk \
   ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
   -t http://host.docker.internal:8080 -r zap-baseline.html
@@ -214,22 +214,10 @@ prawdziwy test.
 | Zmiana JWT | Zmodyfikuj `role` w tokenie i wyślij | 401 (nieprawidłowy podpis) |
 | JWT `alg: none` | Podmień algorytm na `none` | 401 |
 
-## 7.7. Pokrycie i CI
+## 7.7. Pokrycie i weryfikacja lokalna
 
-```yaml
-# .github/workflows/ci.yml — szkielet
-jobs:
-  test:
-    services:
-      postgres: { image: postgres:16, env: { POSTGRES_PASSWORD: test } }
-      redis:    { image: redis:7 }
-    steps:
-      - run: npm ci
-      - run: npm run lint
-      - run: npx prisma migrate deploy
-      - run: npm test -- --coverage
-      - run: npm audit --audit-level=high
-```
+`npm run test:coverage` uruchamia testy z progami pokrycia. Lint i kontrolę
+zależności uruchamiamy lokalnie przez `npm run lint` i `npm run security:dependencies`.
 
 **Progi pokrycia (`jest.config.ts`, fragment konfiguracji):**
 

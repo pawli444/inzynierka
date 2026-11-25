@@ -1,0 +1,24 @@
+groups:
+  - name: nutriplan-http
+    rules:
+      - alert: NutriPlanHighServerErrorRate
+        expr: |
+          sum by(service) (rate(nutriplan_http_requests_total{job="nutriplan",status=~"5.."}[5m]))
+          /
+          sum by(service) (rate(nutriplan_http_requests_total{job="nutriplan"}[5m]))
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Usługa {{ $labels.service }} zwraca ponad 5% błędów HTTP 5xx'
+      - alert: NutriPlanHighHttpLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by(service,le) (rate(nutriplan_http_request_duration_seconds_bucket{job="nutriplan"}[5m]))
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Czas odpowiedzi p95 usługi {{ $labels.service }} przekracza 1 s'

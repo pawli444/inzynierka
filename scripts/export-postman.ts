@@ -151,13 +151,21 @@ for (const [path, item] of Object.entries(spec.paths ?? {}))
     }
     const response = Object.entries(operation.responses).map(([status, value]) => {
       const media = Object.entries(value.content ?? {})[0];
+      const stream = media?.[0] === 'text/event-stream';
       return {
         name: value.description,
-        originalRequest: request,
+        originalRequest: stream
+          ? { ...request, header: [...headers, { key: 'Accept', value: media[0] }] }
+          : request,
         status: value.description,
         code: Number(status),
         header: media ? [{ key: 'Content-Type', value: media[0] }] : [],
-        body: media ? JSON.stringify(media[1].example, null, 2) : '',
+        body:
+          stream && typeof media[1].example === 'string'
+            ? media[1].example
+            : media
+              ? JSON.stringify(media[1].example, null, 2)
+              : '',
       };
     });
     const entry: Record<string, unknown> = {
@@ -188,8 +196,7 @@ for (const [path, item] of Object.entries(spec.paths ?? {}))
 const collection = {
   info: {
     name: 'NutriPlan — publiczne API',
-    description:
-      '64 operacje z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane — nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.',
+    description: `${[...folders.values()].reduce((sum, items) => sum + items.length, 0)} operacji z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane — nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.`,
     schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
   },
   variable: [...variables]

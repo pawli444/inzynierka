@@ -15,6 +15,7 @@ flowchart LR
     evaluation["Niezależna ocena<br/>evaluation/evaluate-plan.ts<br/>C1–C9, Z, kanoniczne posiłki"]
     plans["Repozytorium i lifecycle<br/>plans/repository.ts / lifecycle.ts<br/>Snapshot, akceptacja i archiwizacja"]
     ai["Doradca / narracja<br/>ai / plans/explanation.ts<br/>Zgoda, ograniczony kontekst i timeout"]
+    benchmark["Panel benchmarków<br/>benchmark/routes.ts i jobs.ts<br/>Odczyt i pomiar demonstracyjny w tle"]
     workers["Workery zdarzeń<br/>server.ts / outbox / plans<br/>Publish, invalidacja i projekcja ORDERED"]
   end
   pg[("Baza recommendations<br/>PostgreSQL / własny outbox i inbox")]
@@ -24,6 +25,7 @@ flowchart LR
   http -->|generowanie| generate
   http -->|cykl życia planu| plans
   http -->|czat i narracja| ai
+  http -->|ADMIN| benchmark
   generate -->|REST internal| users & menu
   generate -->|wybiera pulę| cbf
   generate -->|zleca pracę CPU| queue
@@ -37,12 +39,15 @@ flowchart LR
   plans -->|SQL| pg
   ai -->|SQL| pg
   ai -->|HTTPS / po zgodzie| groq
+  benchmark -->|zleca pomiar| solvers
+  benchmark -->|wyniki pomiarów| pg
+  benchmark -.->|blokada i stan przebiegu| redis
   workers -->|SQL| pg
   workers -.->|Streams / DEL| redis
   legend["Legenda: niebieski = komponent TypeScript<br/>zielony = magazyn, szary = inny kontener lub system<br/>Strzałka = wywołanie lub dostęp do danych<br/>Workery startuje server.ts niezależnie od HTTP"]
   classDef component fill:#e8f2ff,stroke:#285c92,color:#102c49
   classDef data fill:#e0f5f1,stroke:#28786a,color:#123d36
   classDef external fill:#f0f0f0,stroke:#777,color:#222
-  class http,generate,cbf,queue,cascade,solvers,evaluation,plans,ai,workers component
+  class http,generate,cbf,queue,cascade,solvers,evaluation,plans,ai,benchmark,workers component
   class pg,redis data
   class gateway,users,menu,groq external

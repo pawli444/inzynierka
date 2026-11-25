@@ -1,0 +1,46 @@
+.route-map {
+  min-height: 22rem;
+  height: min(60vh, 32rem);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #e8eef0;
+  z-index: 0;
+}
+
+.route-map-pin {
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #174b9b;
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 1px 4px #172b3c77;
+}
+
+.route-map-depot {
+  border-radius: 0.35rem;
+  background: #13a075;
+  color: #082d25;
+}
+
+.route-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.route-map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.route-map-legend span {
+  width: 1rem;
+  height: 0.25rem;
+  flex-shrink: 0;
+  border-radius: 1rem;
+}

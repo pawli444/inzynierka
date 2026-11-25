@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { AppError, logger as defaultLogger } from '@nutriplan/common';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentsConfig } from './config.ts';
-import type { CheckoutClient } from './stripe.ts';
+import type { PaymentProvider } from './stripe.ts';
 import { checkout, validateSession, type CheckoutLogger } from './checkout.ts';
 import { applyStripeEvent, type StripeObservation } from './webhook.ts';
 
@@ -18,7 +18,7 @@ export async function reconcilePayments({
   logger = defaultLogger,
 }: {
   db: PrismaClient;
-  stripe: CheckoutClient;
+  stripe: PaymentProvider;
   config: PaymentsConfig;
   now?: () => Date;
   fetchImpl?: typeof fetch;
@@ -124,7 +124,7 @@ export async function reconcilePayments({
           livemode: session.livemode,
           data: { object: session },
         };
-        await applyStripeEvent(db, stripe, event, correlationId);
+        await applyStripeEvent(db, stripe, event, correlationId, logger);
         const updated = await db.payment.findUniqueOrThrow({ where: { id: payment.id } });
         if (updated.status !== row.status) totals.resolved++;
         logger.info(

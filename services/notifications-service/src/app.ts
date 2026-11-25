@@ -4,7 +4,17 @@ import type { Pool } from 'pg';
 import type { MailTransport } from './mail.ts';
 import { notificationBody, sendNotification } from './notifications.ts';
 import { z } from 'zod';
+import type { DeliveryPolicy } from './delivery-policy.ts';
 import { renderTemplate, previewTemplate, templateNameSchema } from './templates.ts';
+import {
+  enqueueMarketingUpdate,
+  marketingPreference,
+  preferencesBody,
+  preferencesSummary,
+  setMarketingPreference,
+  unsubscribe,
+  unsubscribeBody,
+} from './preferences.ts';
 import {
   attachApiDocs,
   attachServiceMetrics,
@@ -30,6 +40,10 @@ export function createNotificationsApp({
   pingRedis,
   jwtSecret,
   allowedOrigins = [],
+  usersUrl = 'http://localhost:3001',
+  frontendUrl = 'http://localhost:5173',
+  fetchImpl,
+  deliveryPolicy,
 }: {
   db: Pool;
   transport: MailTransport;
@@ -37,6 +51,10 @@ export function createNotificationsApp({
   pingRedis: () => Promise<unknown>;
   jwtSecret?: string;
   allowedOrigins?: string[];
+  usersUrl?: string;
+  frontendUrl?: string;
+  fetchImpl?: typeof fetch;
+  deliveryPolicy?: DeliveryPolicy;
 }) {
   if (!serviceToken) throw new Error('SERVICE_TOKEN is required');
   const app = express();
@@ -92,7 +110,7 @@ export function createNotificationsApp({
       const templated = z
         .object({
           to: z.email().max(254),
-          template: templateNameSchema,
+          template: templateNameSchema.exclude(['MARKETING_UPDATE']),
           data: z.record(z.string(), z.unknown()),
         })
         .strict();
@@ -108,8 +126,65 @@ export function createNotificationsApp({
         if (error instanceof z.ZodError) throw new ValidationError('Nieprawidłowe dane szablonu');
         throw error;
       }
-      const data = await sendNotification(db, transport, message, serviceToken);
+      const template = 'template' in parsed.data ? parsed.data.template : undefined;
+      const data = await sendNotification(db, transport, message, serviceToken, {
+        deliveryPolicy,
+        template,
+      });
       res.status(data.status === 'FAILED' ? 502 : 201).json({ data });
+    }),
+  );
+  app.post(
+    '/internal/notifications/marketing',
+    requireService,
+    express.json({ limit: '2kb' }),
+    validateRequestData,
+    route(async (req, res) => {
+      const parsed = z.object({ userId: z.uuid() }).strict().safeParse(req.body);
+      if (!parsed.success) throw new ValidationError('Podaj identyfikator odbiorcy');
+      const data = await enqueueMarketingUpdate(
+        db,
+        transport,
+        { serviceToken, usersUrl, frontendUrl, fetchImpl },
+        parsed.data.userId.toLowerCase(),
+      );
+      res.status(202).json({ data });
+    }),
+  );
+  const requireUser = authenticate({ secret: jwtSecret ?? '' });
+  app.get(
+    '/api/v1/users/me/notification-preferences',
+    requireUser,
+    route(async (req, res) => {
+      const preference = await marketingPreference(db, req.user!.id);
+      res
+        .set('Cache-Control', 'no-store')
+        .json({ data: preferencesSummary(preference?.enabled ?? false) });
+    }),
+  );
+  app.patch(
+    '/api/v1/users/me/notification-preferences',
+    requireUser,
+    express.json({ limit: '2kb' }),
+    validateRequestData,
+    route(async (req, res) => {
+      const parsed = preferencesBody.safeParse(req.body);
+      if (!parsed.success) throw new ValidationError('Możesz zmienić tylko zgodę na nowości');
+      await setMarketingPreference(db, req.user!.id, parsed.data.marketingUpdates);
+      res
+        .set('Cache-Control', 'no-store')
+        .json({ data: preferencesSummary(parsed.data.marketingUpdates) });
+    }),
+  );
+  app.post(
+    '/api/v1/notifications/unsubscribe',
+    express.json({ limit: '2kb' }),
+    validateRequestData,
+    route(async (req, res) => {
+      const parsed = unsubscribeBody.safeParse(req.body);
+      if (!parsed.success || !(await unsubscribe(db, serviceToken, parsed.data.token)))
+        throw new ValidationError('Link wypisania jest nieprawidłowy lub został wykorzystany');
+      res.set('Cache-Control', 'no-store').json({ data: { unsubscribed: true } });
     }),
   );
   app.use(

@@ -113,6 +113,45 @@ it('uses an ordered seven-day cache and serializes concurrent identical misses t
   expect(reordered.points).toEqual(changed);
   expect(reordered.distances).not.toEqual(results[0].distances);
 });
+it('uses Directions GeoJSON, caches geometry, and preserves a labelled direct fallback', async () => {
+  let attempts = 0;
+  const line = [points[0], points[2], points[1]];
+  const ors = client(
+    async (resource, options) => {
+      attempts++;
+      expect(String(resource)).toBe(
+        'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
+      );
+      expect(options?.method).toBe('POST');
+      expect(JSON.parse(String(options?.body))).toEqual({
+        coordinates: points,
+        instructions: false,
+      });
+      return Response.json({ features: [{ geometry: { type: 'LineString', coordinates: line } }] });
+    },
+    { directionsPerMinute: 1 },
+  );
+  await expect(ors.directions(points)).resolves.toEqual({ source: 'ORS', coordinates: line });
+  await expect(ors.directions(points)).resolves.toEqual({ source: 'ORS', coordinates: line });
+  await expect(ors.directions([...points].reverse())).resolves.toEqual({
+    source: 'DIRECT',
+    coordinates: [...points].reverse(),
+  });
+  expect(attempts).toBe(1);
+
+  const broken = client(async () => Response.json({}, { status: 503 }));
+  await expect(broken.directions(points)).resolves.toEqual({
+    source: 'DIRECT',
+    coordinates: points,
+  });
+  const mock = client(
+    async () => {
+      throw new Error('Mock never uses the provider');
+    },
+    { mock: true },
+  );
+  await expect(mock.directions(points)).resolves.toEqual({ source: 'MOCK', coordinates: points });
+});
 it('retries 429/5xx with backoff and preserves the requested metrics, units and lon/lat order', async () => {
   let attempts = 0;
   const ors = client(async (resource, options) => {

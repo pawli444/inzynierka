@@ -156,14 +156,64 @@ it('authenticates checkout and forwards its JSON body and the verified user to p
   }
 });
 
+it('routes private notification preferences and the public unsubscribe action to notifications', async () => {
+  const preferences = '/api/v1/users/me/notification-preferences';
+  const unsubscribe = '/api/v1/notifications/unsubscribe';
+  const upstream = createServer((req, res) => {
+    req.resume();
+    req.once('end', () => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ path: req.url, userId: req.headers['x-user-id'] ?? null }));
+    });
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+  const address = upstream.address();
+  if (!address || typeof address === 'string') throw new Error('Missing port');
+  try {
+    const app = createGatewayApp({
+      config: {
+        ...config,
+        services: { ...config.services, notifications: `http://127.0.0.1:${address.port}` },
+      },
+      redis: { eval: jest.fn(async () => [1, 10000]) },
+      logger,
+    });
+    await request(app).get(preferences).expect(401);
+    await request(app).get(unsubscribe).expect(401);
+    const access = issueAccessToken({ id: 'verified-owner', role: 'CLIENT' }, config.jwtSecret);
+    await request(app)
+      .get(preferences)
+      .auth(access, { type: 'bearer' })
+      .expect(200, { path: preferences, userId: 'verified-owner' });
+    await request(app)
+      .post(unsubscribe)
+      .send({ token: 'documentation-fixture' })
+      .expect(200, { path: unsubscribe, userId: null });
+  } finally {
+    await new Promise<void>((resolve) => upstream.close(() => resolve()));
+  }
+});
+
 it.each([
   { service: 'orders', path: '/api/v1/admin/orders/test/status', method: 'patch' },
+  { service: 'orders', path: '/api/v1/admin/orders?status=CONFIRMED', method: 'get' },
+  { service: 'orders', path: '/api/v1/admin/orders/stats?from=2030-01-15', method: 'get' },
   { service: 'payments', path: '/api/v1/admin/payments', method: 'get' },
   { service: 'payments', path: '/api/v1/admin/payments/test', method: 'get' },
   { service: 'recommendations', path: '/api/v1/admin/benchmarks', method: 'get' },
-  { service: 'recommendations', path: '/api/v1/admin/benchmarks/test', method: 'get' },
+  {
+    service: 'recommendations',
+    path: '/api/v1/admin/benchmarks/summary?scenarioId=S2',
+    method: 'get',
+  },
+  { service: 'recommendations', path: '/api/v1/admin/benchmarks/run', method: 'post' },
+  { service: 'recommendations', path: '/api/v1/admin/benchmarks/jobs/test', method: 'get' },
   { service: 'notifications', path: '/api/v1/admin/notifications/test/retry', method: 'post' },
   { service: 'delivery', path: '/api/v1/admin/routes/generate', method: 'post' },
+  { service: 'delivery', path: '/api/v1/admin/routes/compare?date=2030-01-15', method: 'get' },
+  { service: 'delivery', path: '/api/v1/admin/routes/allocate', method: 'post' },
+  { service: 'delivery', path: '/api/v1/admin/routes/couriers/test', method: 'put' },
+  { service: 'delivery', path: '/api/v1/routes/test/map', method: 'get' },
   { service: 'delivery', path: '/api/v1/deliveries', method: 'get' },
   { service: 'delivery', path: '/api/v1/deliveries/test', method: 'get' },
   { service: 'menu', path: '/api/v1/admin/meals/import/preview', method: 'post' },

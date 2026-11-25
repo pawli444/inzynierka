@@ -5,12 +5,12 @@
     "libs/common/src/event-bus.ts": "6d8b39fe53a097d684b58d1b22080cf832697325c9eeed72c50970e17cf63f71",
     "libs/common/src/outbox.ts": "d1ce84a790e2d76ae20edff7f8c498d786e599c3d97251c9e2a41f95874428bc",
     "libs/common/src/stream-consumer.ts": "0425d084a2a9c797ceedbe1d7852f111f940825243e982a1617f5a880096e9c7",
-    "libs/contracts/src/events.ts": "36ba7ed59e75040338583d83febfdb20d616b82de4a588786c10a645ec0a9793",
+    "libs/contracts/src/events.ts": "aa11d444df1a3267c13e6f8d7646e75979094bd1ca19f52f0272ec8f22f535d4",
     "scripts/diagrams/events.ts": "2f675232db5bd2d1286464b2adc72e7b3e367d9e3cbec049ebb9cece5a105024",
     "services/delivery-service/src/consumer.ts": "86aa9136e40b71b23d6be189c6058e1e7d5b1876e9462f12b8bf67e95837d3fe",
-    "services/delivery-service/src/events.ts": "0091cbe6f8dee58ee6b4652fc76a8f6aba879f04ec86009c979cf358dc0fcef9",
+    "services/delivery-service/src/events.ts": "2b26197699af209bdaff77b60530dcfc9b07b0bef54d96b7e17e5aef299d5a14",
     "services/notifications-service/src/consumer.ts": "a8b303842d59a6d532ea4084c8e121a90b4269709790ffd9ebfd955e3b163c26",
-    "services/notifications-service/src/event-jobs.ts": "4019b3dfdf80a68a9c476dd50c5c82582788898e16ddcbbea4b33c172ccb70c6",
+    "services/notifications-service/src/event-jobs.ts": "1fa5e1d3bdf26818d7c9c6d8cad1a8ca75962580c6bb446db6a04c729fa04653",
     "services/orders-service/src/saga-consumer.ts": "36e36d37f5470cdf89d2aee474ba94a0b584f9494a3d0d862d615ffc63879aeb",
     "services/orders-service/src/saga.ts": "ff6e6c0e037b47d414be002daf174196f285d665993fb40e56f737936f0aa9e7",
     "services/recommendations-service/src/plans/cache-invalidation.ts": "79c73a63da53be129dbbb094260165d9abd02674c176f115b9684026d5242f55",
@@ -51,6 +51,7 @@
         "payment.expired",
         "order.cancelled",
         "delivery.scheduled",
+        "delivery.reminder",
         "delivery.completed",
         "mealplan.generated"
       ],
@@ -183,6 +184,14 @@
     {
       "type": "delivery.scheduled",
       "stream": "events:delivery.scheduled",
+      "producer": "delivery-service",
+      "consumerGroups": [
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "delivery.reminder",
+      "stream": "events:delivery.reminder",
       "producer": "delivery-service",
       "consumerGroups": [
         "notifications-email"

@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { usePageTitle } from '../hooks/use-page-title';
 
 export function HowItWorksPage() {
-  usePageTitle('Jak to działa');
+  usePageTitle(
+    'Jak to działa i ile kosztuje',
+    'Sprawdź, jak ułożyć i zamówić tygodniowy jadłospis NutriPlan. Zobacz zasady wyceny i odpowiedzi na częste pytania.',
+  );
   return (
     <section className="reading-page">
-      <span className="eyebrow">Od potrzeb do posiłków</span>
-      <h1>Plan zaczyna się od Ciebie.</h1>
+      <h1>Jak działa NutriPlan?</h1>
       <p className="lead">
         NutriPlan pomaga pogodzić cele żywieniowe, wybór dań i tygodniowy budżet.
       </p>
@@ -33,11 +35,52 @@ export function HowItWorksPage() {
           </p>
         </li>
       </ol>
+      <section className="mb-8 space-y-3" aria-labelledby="pricing-heading">
+        <h2 id="pricing-heading" className="text-2xl font-semibold">
+          Cennik
+        </h2>
+        <p>
+          Każde danie ma cenę podaną w menu. Cena tygodnia to suma cen 35 posiłków z wybranego
+          planu. Przed płatnością zobaczysz pełną kwotę z uwzględnieniem zastosowanego kodu
+          rabatowego.
+        </p>
+        <Link to="/menu" className="text-link">
+          Zobacz dania i aktualne ceny
+        </Link>
+      </section>
+      <section className="space-y-3" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className="text-2xl font-semibold">
+          Częste pytania
+        </h2>
+        <details className="rounded-xl border border-forest/15 p-4">
+          <summary className="cursor-pointer font-medium">Co mogę sprawdzić bez konta?</summary>
+          <p className="mt-2">
+            Menu, ceny i kalkulator kalorii. Konto jest potrzebne do zapisania profilu i zamówienia
+            planu.
+          </p>
+        </details>
+        <details className="rounded-xl border border-forest/15 p-4">
+          <summary className="cursor-pointer font-medium">Czy mogę wymienić danie?</summary>
+          <p className="mt-2">
+            Tak. Przed akceptacją planu możesz wybrać inne danie i sprawdzić, jak zmieni się cały
+            jadłospis.
+          </p>
+        </details>
+        <details className="rounded-xl border border-forest/15 p-4">
+          <summary className="cursor-pointer font-medium">
+            Co jeśli nie da się ułożyć planu?
+          </summary>
+          <p className="mt-2">
+            Aplikacja pokaże, co blokuje ułożenie planu, i zaproponuje zmianę ustawień, które możesz
+            bezpiecznie dostosować, np. budżetu.
+          </p>
+        </details>
+      </section>
       <p className="notice">
         Planowanie żywienia nie zastępuje indywidualnej porady lekarza lub dietetyka.
       </p>
-      <Link to="/" className="text-link">
-        Wróć na początek →
+      <Link to="/calculator" className="text-link">
+        Otwórz kalkulator kalorii 18+
       </Link>
     </section>
   );

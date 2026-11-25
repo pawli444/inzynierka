@@ -7,6 +7,8 @@ const numeric = z
   .pipe(z.number().finite().nonnegative());
 const totals = { calories: numeric, proteinG: numeric, carbsG: numeric, fatG: numeric };
 const item = z.object({
+  id: z.uuid().optional(),
+  isLocked: z.boolean().optional(),
   slot: z.enum(orderMealSlots),
   mealId: z.uuid(),
   mealName: z.string().min(1),
@@ -16,6 +18,8 @@ const item = z.object({
 export const planSchema = z
   .object({
     id: z.uuid(),
+    editRevision: z.number().int().nonnegative().optional(),
+    canUndo: z.boolean().optional(),
     status: z.enum(['DRAFT', 'ACCEPTED', 'ORDERED', 'ARCHIVED']),
     weekStart: z.iso.datetime(),
     feasible: z.literal(true),
@@ -44,6 +48,77 @@ export const planSchema = z
     }
   });
 export type MealPlan = z.infer<typeof planSchema>;
+
+const editMetrics = z.object({
+  totalCostPln: z.number().int().nonnegative(),
+  objectiveValue: numeric,
+  days: z
+    .array(z.object({ day: z.number().int().min(1).max(7), costPln: numeric, ...totals }))
+    .length(7),
+});
+const planEdit = z.object({
+  plan: planSchema.nullable(),
+  canUndo: z.boolean(),
+  previewFingerprint: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
+  comparison: z.object({ before: editMetrics, after: editMetrics }),
+  changes: z.array(
+    z.object({
+      day: z.number().int().min(1).max(7),
+      slot: z.enum(orderMealSlots),
+      from: z.string(),
+      to: z.string(),
+    }),
+  ),
+});
+const alternatives = z.array(
+  z.object({ id: z.uuid(), name: z.string(), pricePln: numeric, ...totals }),
+);
+export type PlanEdit = z.infer<typeof planEdit>;
+export type MealAlternative = z.infer<typeof alternatives>[number];
+
+export async function getMealAlternatives(id: string, itemId: string, signal?: AbortSignal) {
+  return alternatives.parse(
+    (await api.get(`/meal-plans/${id}/items/${itemId}/alternatives`, { signal })).data.data,
+  );
+}
+
+async function edit(path: string, body: object, id: string, preview = false): Promise<PlanEdit> {
+  const result = planEdit.parse((await api.post(path, body)).data.data);
+  if (preview ? result.plan !== null || !result.previewFingerprint : result.plan?.id !== id)
+    throw new Error('Plan edit response does not match the request');
+  return result;
+}
+
+export function swapDraftMeal(
+  id: string,
+  itemId: string,
+  input: {
+    expectedRevision: number;
+    mealId: string;
+    lockedItemIds: string[];
+    preview?: boolean;
+    expectedPreview?: string;
+  },
+) {
+  return edit(`/meal-plans/${id}/items/${itemId}/swap`, input, id, input.preview);
+}
+
+export function reoptimizeDraft(
+  id: string,
+  expectedRevision: number,
+  lockedItemIds: string[],
+  day: number,
+) {
+  return edit(`/meal-plans/${id}/reoptimize`, { expectedRevision, lockedItemIds, day }, id);
+}
+
+export function undoDraftEdit(id: string, expectedRevision: number) {
+  return edit(`/meal-plans/${id}/undo`, { expectedRevision }, id);
+}
+
 export const explanationSchema = z.object({
   feasible: z.literal(true),
   constraintViolations: z.array(z.unknown()).length(0),

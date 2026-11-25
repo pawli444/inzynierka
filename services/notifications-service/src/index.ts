@@ -7,6 +7,7 @@ import { streams, processStreamEntry } from './consumer.ts';
 import { migrateNotifications } from './database.ts';
 import { createNotificationsApp } from './app.ts';
 import { dispatchQueuedNotifications } from './event-jobs.ts';
+import { createDeliveryPolicy, sendGridDailyLimit } from './delivery-policy.ts';
 const logger = createLogger({ service: 'notifications-service' });
 if (
   !process.env.DATABASE_URL ||
@@ -20,6 +21,10 @@ const db = new Pool({ connectionString: process.env.DATABASE_URL });
 db.on('error', () => logger.warn('Idle PostgreSQL connection lost; the pool will reconnect'));
 const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
 const transport = createMailTransport();
+const deliveryPolicy = createDeliveryPolicy(redis, {
+  secret: process.env.SERVICE_TOKEN,
+  dailyLimit: sendGridDailyLimit(process.env, transport.mode),
+});
 const consumer = `email-${randomUUID()}`;
 await db.query(consumerFailureSchemaSql);
 await migrateNotifications(db);
@@ -37,6 +42,9 @@ const server = createNotificationsApp({
   serviceToken: process.env.SERVICE_TOKEN,
   pingRedis: () => redis.ping(),
   jwtSecret: process.env.JWT_SECRET,
+  usersUrl: process.env.USERS_SERVICE_URL,
+  frontendUrl: process.env.FRONTEND_URL,
+  deliveryPolicy,
   allowedOrigins: (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
@@ -47,7 +55,9 @@ const pumpQueue = async () => {
   if (sending || !running) return;
   sending = true;
   try {
-    await dispatchQueuedNotifications(db, transport, process.env.SERVICE_TOKEN!, redis);
+    await dispatchQueuedNotifications(db, transport, process.env.SERVICE_TOKEN!, redis, {
+      deliveryPolicy,
+    });
   } catch {
     logger.error('Notification queue unavailable; will retry on the next tick');
   } finally {

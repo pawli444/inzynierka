@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import {
+  deliveryTrackingItemSchema,
+  routeAlgorithmSchema,
+  routeMapSchema,
+  type RouteAlgorithm,
+} from '@nutriplan/contracts';
 import { api } from './http';
 const dateTime = z.iso.datetime();
 export const courierRouteSchema = z.object({
@@ -6,6 +12,7 @@ export const courierRouteSchema = z.object({
     id: z.uuid(),
     courierId: z.uuid(),
     date: z.iso.date(),
+    algorithm: routeAlgorithmSchema.optional(),
     status: z.enum(['PLANNED', 'IN_PROGRESS', 'COMPLETED']),
     totalDistanceM: z.number().int(),
     totalDurationS: z.number().int(),
@@ -79,6 +86,32 @@ export async function generateCourierRoute(input: {
   date: string;
   courierId: string;
   departureTime: string;
+  algorithm?: RouteAlgorithm;
 }) {
   return courierRouteSchema.parse((await api.post('/admin/routes/generate', input)).data.data);
+}
+
+const deliveryListSchema = z.object({
+  data: z.array(deliveryTrackingItemSchema),
+  meta: z.object({
+    page: z.number().int().positive(),
+    limit: z.number().int().positive(),
+    hasNextPage: z.boolean(),
+  }),
+});
+
+export async function getMyDeliveries(page: number, signal?: AbortSignal) {
+  return deliveryListSchema.parse(
+    (await api.get('/deliveries', { params: { page }, signal })).data,
+  );
+}
+
+export async function getRouteMap(id: string, signal?: AbortSignal) {
+  return routeMapSchema.parse((await api.get(`/routes/${id}/map`, { signal })).data.data);
+}
+
+export async function compareRouteMap(date: string) {
+  return routeMapSchema.parse(
+    (await api.get('/admin/routes/compare', { params: { date } })).data.data,
+  );
 }

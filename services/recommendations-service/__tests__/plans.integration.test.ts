@@ -103,7 +103,11 @@ beforeAll(async () => {
         'utf8',
       ),
     );
-    for (const migration of ['202611110003_plan_projection', '202611110004_consumer_failures'])
+    for (const migration of [
+      '202611110003_plan_projection',
+      '202611110004_consumer_failures',
+      '202611250001_plan_edits',
+    ])
       await connection.query(
         await readFile(
           new URL(`../prisma/migrations/${migration}/migration.sql`, import.meta.url),
@@ -203,8 +207,97 @@ function httpFixture({
         optimizeWithCascade(profile, selection, { ...options, configuredStrategy: 'greedy' })),
   });
   const token = issueAccessToken({ id: data.userId, role: 'CLIENT' }, config.jwtSecret);
-  return { app, data, token, cacheEvents };
+  return { app, data, token, cacheEvents, sourceCatalog };
 }
+
+it('protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit', async () => {
+  const { app, data, token, sourceCatalog } = httpFixture();
+  const choice = { ...sourceCatalog[0], id: randomUUID(), name: 'New choice', pricePln: 950 };
+  const allergen = {
+    ...choice,
+    id: randomUUID(),
+    name: 'Filtered choice',
+    allergenCodes: ['GLUTEN'],
+  };
+  sourceCatalog.push(choice, allergen);
+  data.profile.excludedAllergens = ['GLUTEN'];
+  const plan = await saveGeneratedPlan(db, data);
+  const day = plan.days[0];
+  const target = day.items.find((item) => item.slot === choice.category)!;
+  const locked = day.items.find((item) => item.slot !== choice.category)!;
+  const base = `/api/v1/meal-plans/${plan.id}`;
+  const item = `${base}/items/${target.id}`;
+  const outsider = issueAccessToken({ id: randomUUID(), role: 'ADMIN' }, config.jwtSecret);
+  const send = (path: string, body: object, bearer = token) =>
+    request(app).post(path).auth(bearer, { type: 'bearer' }).send(body);
+  await request(app).get(`${item}/alternatives`).expect(401);
+  await request(app).get(`${item}/alternatives`).auth(outsider, { type: 'bearer' }).expect(403);
+  await send(`${item}/swap`, { expectedRevision: 0, mealId: choice.id }, outsider).expect(403);
+  await send(`${base}/reoptimize`, { expectedRevision: 0, lockedItemIds: [] }, outsider).expect(
+    403,
+  );
+  await send(`${base}/undo`, { expectedRevision: 0 }, outsider).expect(403);
+  await send(`${base}/undo`, { expectedRevision: -1 }).expect(400);
+  await send(`${base}/reoptimize`, {
+    expectedRevision: 0,
+    day: 1,
+    lockedItemIds: [randomUUID()],
+  }).expect(400);
+  await send(`${item}/swap`, { expectedRevision: 0, mealId: allergen.id }).expect(400);
+  const alternatives = await request(app)
+    .get(`${item}/alternatives`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(alternatives.body.data.map((meal: { id: string }) => meal.id)).toContain(choice.id);
+  expect(alternatives.body.data.map((meal: { id: string }) => meal.id)).not.toContain(allergen.id);
+  const body = { expectedRevision: 0, lockedItemIds: [locked.id], mealId: choice.id };
+  const preview = await send(`${item}/swap`, { ...body, preview: true }).expect(200);
+  expect(preview.body.data.plan).toBeNull();
+  expect(preview.body.data.comparison.after.totalCostPln).toBe(34950);
+  expect((await getOwnedPlan(db, plan.id, plan.userId)).editRevision).toBe(0);
+  await send(`${item}/swap`, { ...body, expectedPreview: '0'.repeat(64) }).expect(409);
+
+  const started = performance.now();
+  const updated = (
+    await send(`${item}/swap`, {
+      ...body,
+      expectedPreview: preview.body.data.previewFingerprint,
+    }).expect(200)
+  ).body.data;
+  expect(performance.now() - started).toBeLessThan(1000);
+  expect(updated.plan.editRevision).toBe(1);
+  expect(updated.canUndo).toBe(true);
+  expect(updated.plan.days[0].items).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: locked.id, mealId: locked.mealId, isLocked: true }),
+      expect.objectContaining({ id: target.id, mealId: choice.id }),
+    ]),
+  );
+  expect(
+    updated.plan.days.slice(1).map((entry) => entry.items.map((item) => item.mealId).sort()),
+  ).toEqual(plan.days.slice(1).map((entry) => entry.items.map((item) => item.mealId).sort()));
+  await send(`${item}/swap`, body).expect(409);
+  const undo = (await send(`${base}/undo`, { expectedRevision: 1 }).expect(200)).body.data;
+  expect(undo.plan.editRevision).toBe(2);
+  expect(undo.plan.totalCostPln).toBe(plan.totalCostPln);
+  expect(undo.plan.days[0].items).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: locked.id, mealId: locked.mealId, isLocked: false }),
+      expect.objectContaining({ id: target.id, mealId: target.mealId }),
+    ]),
+  );
+  await send(`${base}/undo`, { expectedRevision: 2 }).expect(409);
+  const allLocked = plan.days.flatMap((day) => day.items.map(({ id }) => id));
+  const all = (
+    await send(`${base}/reoptimize`, { expectedRevision: 2, lockedItemIds: allLocked }).expect(200)
+  ).body.data;
+  expect(all.plan.editRevision).toBe(3);
+  expect(all.comparison.before).toEqual(all.comparison.after);
+  expect(all.changes).toEqual([]);
+  expect(all.plan.days.every((day) => day.items.every((item) => item.isLocked))).toBe(true);
+  await request(app).patch(`${base}/accept`).auth(token, { type: 'bearer' }).expect(200);
+  await send(`${base}/reoptimize`, { expectedRevision: 3, lockedItemIds: [] }).expect(409);
+});
 
 it('generates and retrieves a plan through HTTP and publishes a valid event to Redis Streams', async () => {
   const { app, data, token } = httpFixture();
@@ -760,7 +853,7 @@ it('explains plan metrics independently of Groq and rejects invented numerical v
     async complete() {
       calls++;
       return {
-        text: 'Koszt planu to 350 zł. Plan realizuje cele odżywcze.',
+        text: JSON.stringify({ day: 2, topics: ['BUDGET', 'VARIETY', 'MACROS', 'CALORIES'] }),
         tokensUsed: 10,
         latencyMs: 1,
         model: 'test',
@@ -768,14 +861,32 @@ it('explains plan metrics independently of Groq and rejects invented numerical v
     },
   };
   const first = await narratePlan(deterministic, narrativeProvider, redis);
+  expect(first).toMatch(/^Jadłospis kosztuje 350,00\s*zł przy budżecie 700,00\s*zł/);
+  expect(first).toContain(
+    'W dniu 2 w jadłospisie jest 100 g białka, 250 g węglowodanów i 50 g tłuszczu.',
+  );
+  expect(first).toMatch(/Dzień 2 obejmuje 2\s?000 kcal/);
   expect(await narratePlan(deterministic, narrativeProvider, redis)).toBe(first);
   expect(calls).toBe(1);
-  const bad = {
-    async complete() {
-      return { text: 'Zalecane kalorie to 99999.', tokensUsed: 10, latencyMs: 1, model: 'test' };
-    },
-  };
-  await expect(narratePlan(deterministic, bad)).rejects.toMatchObject({ statusCode: 503 });
+  for (const text of [
+    'Zalecane kalorie to 99999.',
+    'W jadłospisie jest dwieście gramów białka.',
+    'Plan zawiera 350 g tłuszczu.',
+    JSON.stringify({
+      day: 2,
+      topics: ['BUDGET', 'VARIETY', 'MACROS', 'CALORIES'],
+      proteinG: 99999,
+    }),
+    JSON.stringify({ day: 0, topics: ['BUDGET', 'VARIETY', 'MACROS', 'CALORIES'] }),
+    JSON.stringify({ day: 2, topics: ['BUDGET', 'BUDGET', 'MACROS', 'CALORIES'] }),
+  ]) {
+    const bad = {
+      async complete() {
+        return { text, tokensUsed: 10, latencyMs: 1, model: 'test' };
+      },
+    };
+    await expect(narratePlan(deterministic, bad)).rejects.toMatchObject({ statusCode: 503 });
+  }
 });
 
 it('serves a deterministic explanation over HTTP without a provider and requires acceptance for narrative processing', async () => {

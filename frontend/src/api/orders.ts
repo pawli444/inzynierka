@@ -45,6 +45,45 @@ export async function changeOrderStatus(input: {
   const { id, ...body } = input;
   return (await api.patch(`/admin/orders/${id}/status`, body)).data;
 }
+export type AdminOrderFilters = {
+  status?: OrderStatus;
+  from?: string;
+  to?: string;
+  userId?: string;
+};
+export async function getAdminOrders(
+  filters: AdminOrderFilters,
+  page: number,
+  signal?: AbortSignal,
+) {
+  const schema = z.object({
+    data: z.array(
+      orderSummarySchema.omit({ mealPlanId: true, addressSnapshot: true }).extend({
+        userId: z.uuid(),
+        createdAt: z.iso.datetime(),
+      }),
+    ),
+    meta: z.object({ page: z.int(), total: z.int(), totalPages: z.int() }),
+  });
+  return schema.parse(
+    (await api.get('/admin/orders', { params: { ...filters, page, limit: 10 }, signal })).data,
+  );
+}
+
+export async function getAdminOrderStats(filters: AdminOrderFilters, signal?: AbortSignal) {
+  const schema = z.object({
+    data: z.array(
+      z.object({
+        date: z.iso.date(),
+        status: orderStatusSchema,
+        count: z.int().positive(),
+        totalPln: z.int().nonnegative(),
+      }),
+    ),
+    meta: z.object({ from: z.iso.date(), to: z.iso.date() }),
+  });
+  return schema.parse((await api.get('/admin/orders/stats', { params: filters, signal })).data);
+}
 export const customerOrderFilters = z
   .object({
     page: z.coerce.number().int().min(1).max(10000).default(1),

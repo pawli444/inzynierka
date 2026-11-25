@@ -68,6 +68,17 @@ it('exposes authenticated calculation settings matching the server formula', asy
     .auth(token(userId), { type: 'bearer' })
     .expect(200);
   expect(result.body.data.bmrFormula).toBe('HARRIS_BENEDICT');
+  await request(app)
+    .get('/api/v1/users/nutrition-config')
+    .expect(200, { data: { bmrFormula: 'MIFFLIN_ST_JEOR' } });
+  await request(alternative)
+    .get('/api/v1/users/nutrition-config')
+    .expect(200, { data: { bmrFormula: 'HARRIS_BENEDICT' } });
+  await request(app)
+    .get('/api/v1/users/nutrition-config')
+    .set('Content-Type', 'application/json')
+    .send('{')
+    .expect(400);
 });
 afterAll(async () => {
   await db.outboxEvent.deleteMany({ where: { aggregateId: { in: [userId, otherId, adminId] } } });

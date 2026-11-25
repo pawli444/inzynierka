@@ -91,11 +91,11 @@ o odłożeniu aktywacji tego dostawcy.
 ## Szablony — I-076
 
 `src/templates.ts` używa osobnej instancji Handlebars, wspólnego layoutu HTML i wersji
-tekstowej. Udostępnia 13 szablonów wymienionych w planie. Każdy ma własny schemat
+tekstowej. Każdy szablon ma własny schemat
 danych; nieznane pola i brak wymaganych wartości powodują błąd. Kwoty są w groszach
 i formatowane jako PLN. Linki wymagają HTTP/HTTPS, a zmienne w HTML są escapowane.
-Tekst użytkownika nie jest kompilowany jako kod szablonu. Wiadomości nie zawierają
-marketingu ani linku wypisania.
+Tekst użytkownika nie jest kompilowany jako kod szablonu. Wiadomości o nowościach
+mają osobną stopkę z linkiem wypisania.
 
 Alternatywny format `POST /internal/notifications`:
 
@@ -111,11 +111,41 @@ Wysyłka wymaga danych zgodnych z definicją w `definitions` (np. `actionUrl` dl
 `orderId` dla zamówień, dodatkowo `amount` i `currency: "PLN"` dla wpłaty/zwrotu).
 Dotychczasowe wiadomości bezpieczeństwa korzystają już z tych szablonów.
 
+## Preferencje powiadomień
+
+W **Twoim koncie** można włączyć lub wyłączyć wiadomości o nowościach. Domyślna
+zgoda jest wyłączona. `GET` i `PATCH /api/v1/users/me/notification-preferences`
+używają JWT konta. PATCH przyjmuje pole `marketingUpdates`. Potwierdzenia
+płatności i dostaw są ustawieniami tylko do odczytu.
+
+Chroniony `POST /internal/notifications/marketing` przyjmuje `{ "userId": "…" }`.
+Serwis sam ustala adres odbiorcy. Kolejka sprawdza aktualną zgodę i jej wersję
+przed próbą wysyłki. Wiadomość z kolejki utworzona przed wypisaniem jest pomijana
+również wtedy, gdy użytkownik później ponownie włączy zgodę.
+
+Link w stopce otwiera ekran potwierdzenia bez logowania. Kliknięcie przycisku
+przekazuje token do `POST /api/v1/notifications/unsubscribe`. Jedno skuteczne
+potwierdzenie unieważnia pozostałe linki z tej samej wersji zgody. Token jest
+we fragmencie URL i trafia do API w treści żądania.
+
+## Limity wysyłki
+
+Wysyłki bezpośrednie i kolejka korzystają ze wspólnego limitera Redis. Zlicza
+on do 10 prób na znormalizowany adres w ruchomym oknie godziny. Reset hasła
+i wiadomości o płatności omijają limit odbiorcy. Dwie osobne wiadomości o tej
+samej treści i do tego samego odbiorcy są deduplikowane przez 5 minut.
+Ponowienie tego samego zadania po błędzie dostawcy nadal może trafić do kolejki.
+Pominięcia mają status `SKIPPED` i kod przyczyny bez treści wiadomości w logach.
+
+Po włączeniu SendGrid ustaw `SENDGRID_DAILY_LIMIT` na limit dzienny swojego
+konta. Serwis zlicza próby SMTP w dniach UTC i zapisuje alert po osiągnięciu
+80 procent tej wartości. Do Mailpit i `noop` zmienna jest zbędna.
+
 ## Zdarzenia — I-077
 
-Konsument `notifications-email` subskrybuje 12 typów: rejestrację, trzy zdarzenia
+Konsument `notifications-email` subskrybuje 13 typów: rejestrację, trzy zdarzenia
 bezpieczeństwa konta, utworzenie/anulowanie zamówienia, sukces/błąd/wygaśnięcie
-płatności, zaplanowanie/zrealizowanie dostawy oraz gotowy jadłospis.
+płatności, zaplanowanie/przypomnienie/zrealizowanie dostawy oraz gotowy jadłospis.
 Zwroty płatności nie są jeszcze subskrybowane (I-068).
 Lista w `event-jobs.ts` określa szablon i oczekiwanego producenta; strumień musi
 odpowiadać typowi w kopercie v1. `payment.expired` ma dodatkowy szablon

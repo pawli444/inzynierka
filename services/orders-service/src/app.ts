@@ -15,15 +15,48 @@ import {
   NotFoundError,
   ForbiddenError,
   outboxMetrics,
+  ConflictError,
+  paginationMeta,
+  allowBodyFields,
 } from '@nutriplan/common';
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { orderStatusSchema } from '@nutriplan/contracts';
-import type { PrismaClient } from './generated/prisma/client.ts';
+import { Prisma, type PrismaClient } from './generated/prisma/client.ts';
 import type { OrdersConfig } from './config.ts';
-import { checkoutBody, createOrder, idempotencyHeader } from './checkout.ts';
+import { checkoutBody, createOrder, idempotencyHeader, quoteOrderDiscount } from './checkout.ts';
+import {
+  createDiscountBody,
+  discountQuoteBody,
+  discountRules,
+  listDiscountCodes,
+} from './discounts.ts';
 import { adminNextStates, transition } from './states.ts';
-import { listOrders, orderSnapshot, publicOrderDetails } from './repository.ts';
+import {
+  adminOrderStats,
+  listAdminOrders,
+  listOrders,
+  orderSnapshot,
+  publicOrderDetails,
+} from './repository.ts';
+
+const adminFilters = z.object({
+  status: orderStatusSchema.optional(),
+  userId: z
+    .uuid()
+    .transform((id) => id.toLowerCase())
+    .optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+});
+const DAY_MS = 86_400_000;
+function orderPeriod(from?: string, to?: string) {
+  const start = from ? new Date(from) : undefined;
+  const end = to ? new Date(new Date(to).getTime() + DAY_MS) : undefined;
+  if (start && end && start >= end)
+    throw new ValidationError('Data od musi poprzedzać datę do lub być jej równa');
+  return { from: start, until: end };
+}
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -135,13 +168,29 @@ export function createOrdersApp({
     }),
   );
   app.post(
+    '/api/v1/orders/validate-discount',
+    route(async (req, res) => {
+      const input = discountQuoteBody.safeParse(req.body);
+      if (!input.success) throw new ValidationError('Podaj zaakceptowany plan i poprawny kod.');
+      const quote = await quoteOrderDiscount({
+        ...input.data,
+        db,
+        config,
+        userId: req.user!.id,
+        correlationId: req.correlationId!,
+        fetchImpl,
+      });
+      res.set('Cache-Control', 'no-store').json({ data: quote });
+    }),
+  );
+  app.post(
     '/api/v1/orders',
     route(async (req, res) => {
       const body = checkoutBody.safeParse(req.body);
       const key = idempotencyHeader.safeParse(req.get('Idempotency-Key'));
       if (!body.success || !key.success)
         throw new ValidationError(
-          'Oczekiwano mealPlanId i nagłówka Idempotency-Key (1–128 znaków)',
+          'Podaj identyfikator planu, klucz Idempotency-Key i kwotę po rabacie, jeśli używasz kodu.',
         );
       const result = await createOrder({
         db,
@@ -178,10 +227,122 @@ export function createOrdersApp({
       });
     }),
   );
+  app.use('/api/v1/admin/orders', authenticate({ secret: config.jwtSecret }), requireRole('ADMIN'));
+  app.get(
+    '/api/v1/admin/orders/discounts',
+    route(async (req, res) => {
+      const input = z
+        .object({
+          page: z.coerce.number().int().min(1).max(10_000).default(1),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+        })
+        .strict()
+        .safeParse(req.query);
+      if (!input.success) throw new ValidationError('Nieprawidłowa paginacja kodów.');
+      const { page, limit } = input.data;
+      const [codes, total] = await listDiscountCodes(db, page, limit);
+      res.set('Cache-Control', 'no-store').json({
+        data: codes.map(({ _count, ...code }) => ({ ...code, uses: _count.orders })),
+        meta: paginationMeta({ page, limit, total }),
+      });
+    }),
+  );
+  app.post(
+    '/api/v1/admin/orders/discounts',
+    route(async (req, res) => {
+      const input = createDiscountBody.safeParse(req.body);
+      if (!input.success) throw new ValidationError('Podaj poprawny kod oraz zasady rabatu.');
+      try {
+        const data = await db.discountCode.create({ data: input.data });
+        res.status(201).set('Cache-Control', 'no-store').json({ data });
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+          throw new ConflictError('Kod już istnieje.');
+        throw error;
+      }
+    }),
+  );
+  app.get(
+    '/api/v1/admin/orders/discounts/:id',
+    validOrderId,
+    route(async (req, res) => {
+      const code = await db.discountCode.findUnique({
+        where: { id: req.params.id },
+        include: { _count: { select: { orders: true } } },
+      });
+      if (!code) throw new NotFoundError('Nie znaleziono kodu.');
+      const { _count, ...data } = code;
+      res.set('Cache-Control', 'no-store').json({ data: { ...data, uses: _count.orders } });
+    }),
+  );
+  app.put(
+    '/api/v1/admin/orders/discounts/:id',
+    validOrderId,
+    route(async (req, res) => {
+      const input = discountRules.safeParse(req.body);
+      if (!input.success) throw new ValidationError('Podaj poprawne zasady rabatu.');
+      const data = await db.discountCode.updateManyAndReturn({
+        where: { id: req.params.id },
+        data: input.data,
+      });
+      if (!data.length) throw new NotFoundError('Nie znaleziono kodu.');
+      res.set('Cache-Control', 'no-store').json({ data: data[0] });
+    }),
+  );
+  app.delete(
+    '/api/v1/admin/orders/discounts/:id',
+    validOrderId,
+    allowBodyFields(),
+    route(async (req, res) => {
+      const data = await db.discountCode.updateMany({
+        where: { id: req.params.id },
+        data: { enabled: false },
+      });
+      if (!data.count) throw new NotFoundError('Nie znaleziono kodu.');
+      res.sendStatus(204);
+    }),
+  );
+  app.get(
+    '/api/v1/admin/orders',
+    route(async (req, res) => {
+      const parsed = adminFilters
+        .extend({
+          page: z.coerce.number().int().min(1).max(10_000).default(1),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+        })
+        .strict()
+        .safeParse(req.query);
+      if (!parsed.success) throw new ValidationError('Nieprawidłowe filtry zamówień lub paginacja');
+      const { from, to, ...filters } = parsed.data;
+      res
+        .set('Cache-Control', 'no-store')
+        .json(await listAdminOrders(db, { ...filters, ...orderPeriod(from, to) }));
+    }),
+  );
+  app.get(
+    '/api/v1/admin/orders/stats',
+    route(async (req, res) => {
+      const parsed = adminFilters.strict().safeParse(req.query);
+      if (!parsed.success) throw new ValidationError('Nieprawidłowe filtry statystyk zamówień');
+      const { from, to, ...filters } = parsed.data;
+      const period = orderPeriod(from, to);
+      const until =
+        period.until ?? new Date(Date.parse(new Date().toISOString().slice(0, 10)) + DAY_MS);
+      const start = period.from ?? new Date(until.getTime() - 30 * DAY_MS);
+      if (until <= start || until.getTime() - start.getTime() > 90 * DAY_MS)
+        throw new ValidationError('Wybierz zakres statystyk od 1 do 90 dni');
+      const data = await adminOrderStats(db, { ...filters, from: start, until });
+      res.set('Cache-Control', 'no-store').json({
+        data,
+        meta: {
+          from: start.toISOString().slice(0, 10),
+          to: new Date(until.getTime() - DAY_MS).toISOString().slice(0, 10),
+        },
+      });
+    }),
+  );
   app.patch(
     '/api/v1/admin/orders/:id/status',
-    authenticate({ secret: config.jwtSecret }),
-    requireRole('ADMIN'),
     route(async (req, res) => {
       const id = z.string().uuid().safeParse(req.params.id);
       const body = z
@@ -198,13 +359,20 @@ export function createOrdersApp({
         );
       const order = await transition(
         db,
-        id.data,
+        id.data.toLowerCase(),
         body.data.status,
         body.data.reason,
         { kind: 'admin', actorId: req.user!.id, expectedStatus: body.data.expectedStatus },
         req.correlationId!,
       );
-      res.json({ data: { id: order.id, orderNumber: order.orderNumber, status: order.status } });
+      res.set('Cache-Control', 'no-store').json({
+        data: {
+          id: order.id,
+          orderNumber: order.orderNumber,
+          status: order.status,
+          allowedNextStatuses: adminNextStates(order.status),
+        },
+      });
     }),
   );
   app.use(notFoundHandler);

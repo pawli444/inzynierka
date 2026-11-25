@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import axios from 'axios';
-import { orderStatusSchema } from '@nutriplan/contracts';
+import { discountCodeSchema, MIN_PAYABLE_TOTAL_PLN, orderStatusSchema } from '@nutriplan/contracts';
 import { api } from './http';
 const addressFields = {
   street: z.string().trim().min(1, 'Podaj ulicę i numer.').max(200),
@@ -22,6 +22,7 @@ export const orderSummarySchema = z.object({
   mealPlanId: z.uuid(),
   status: orderStatusSchema,
   totalPln: z.number().int(),
+  discountPln: z.int().nonnegative().optional(),
   currency: z.literal('PLN'),
   startDate: z.iso.datetime(),
   endDate: z.iso.datetime(),
@@ -34,18 +35,45 @@ export async function getAddresses(signal?: AbortSignal) {
 export async function addAddress(input: AddressInput) {
   return addressSchema.parse((await api.post('/users/me/addresses', input)).data.data);
 }
-export async function createOrder(input: { mealPlanId: string; addressId: string; key: string }) {
-  return z
-    .object({ id: z.uuid() })
-    .parse(
-      (
-        await api.post(
-          '/orders',
-          { mealPlanId: input.mealPlanId, addressId: input.addressId },
-          { headers: { 'Idempotency-Key': input.key } },
-        )
-      ).data.data,
-    );
+const discountSelectionSchema = z.object({
+  code: discountCodeSchema,
+  totalPln: z.int().min(MIN_PAYABLE_TOTAL_PLN),
+});
+const discountQuoteSchema = discountSelectionSchema
+  .extend({
+    subtotalPln: z.int().positive(),
+    discountPln: z.int().positive(),
+  })
+  .refine(({ subtotalPln, discountPln, totalPln }) => subtotalPln - discountPln === totalPln);
+export type DiscountQuote = z.infer<typeof discountQuoteSchema>;
+export async function validateDiscount(mealPlanId: string, code: string) {
+  const normalized = discountCodeSchema.parse(code);
+  const response = await api.post('/orders/validate-discount', { mealPlanId, code: normalized });
+  const quote = discountQuoteSchema.parse(response.data.data);
+  if (quote.code !== normalized) throw new Error('Discount code mismatch');
+  return quote;
+}
+export async function createOrder(input: {
+  mealPlanId: string;
+  addressId: string;
+  key: string;
+  discount?: Pick<DiscountQuote, 'code' | 'totalPln'>;
+}) {
+  return z.object({ id: z.uuid() }).parse(
+    (
+      await api.post(
+        '/orders',
+        {
+          mealPlanId: input.mealPlanId,
+          addressId: input.addressId,
+          ...(input.discount
+            ? { discountCode: input.discount.code, expectedTotalPln: input.discount.totalPln }
+            : {}),
+        },
+        { headers: { 'Idempotency-Key': input.key } },
+      )
+    ).data.data,
+  );
 }
 export async function getOrder(id: string, signal?: AbortSignal) {
   return orderSummarySchema.parse((await api.get(`/orders/${id}`, { signal })).data.data);
@@ -94,17 +122,23 @@ export interface CheckoutAttempt {
   key: string;
   addressId: string;
   orderId?: string;
+  discount?: Pick<DiscountQuote, 'code' | 'totalPln'>;
 }
 export function loadCheckoutAttempt(userId: string, planId: string): CheckoutAttempt | null {
   try {
     return z
-      .object({ key: z.uuid(), addressId: z.uuid(), orderId: z.uuid().optional() })
+      .object({
+        key: z.uuid(),
+        addressId: z.uuid(),
+        orderId: z.uuid().optional(),
+        discount: discountSelectionSchema.optional(),
+      })
       .parse(JSON.parse(sessionStorage.getItem(`checkout:${userId}:${planId}`) ?? 'null'));
   } catch {
     return null;
   }
 }
 export function storeCheckoutAttempt(userId: string, planId: string, attempt: CheckoutAttempt) {
-  // IDs only, never an access token, address text, card data or Stripe URL.
+  // Keep the immutable checkout inputs needed for an idempotent retry.
   sessionStorage.setItem(`checkout:${userId}:${planId}`, JSON.stringify(attempt));
 }

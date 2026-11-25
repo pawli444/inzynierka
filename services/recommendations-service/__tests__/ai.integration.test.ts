@@ -1,6 +1,8 @@
 import { issueAccessToken } from '@nutriplan/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import type { AddressInfo } from 'node:net';
 import { readFile } from 'node:fs/promises';
 import request from 'supertest';
 import { createRedisClient, ServiceUnavailableError } from '@nutriplan/common';
@@ -9,6 +11,7 @@ import { benchmarkPgPool } from '../src/benchmark/storage.ts';
 import { createRecommendationsDatabase } from '../src/database.ts';
 import { createRecommendationsApp } from '../src/app.ts';
 import type { AiProvider, ChatMessage } from '../src/ai/groq.ts';
+import { createGatewayApp } from '../../api-gateway/src/app.ts';
 
 const schema = `ai_test_${randomUUID().replaceAll('-', '')}`;
 const url = new URL(benchmarkDatabaseUrl(process.env, true));
@@ -41,15 +44,13 @@ beforeAll(async () => {
         'utf8',
       ),
     );
-    await connection.query(
-      await readFile(
-        new URL(
-          '../prisma/migrations/202611110002_ai_conversations/migration.sql',
-          import.meta.url,
+    for (const migration of ['202611110002_ai_conversations', '202611250001_plan_edits'])
+      await connection.query(
+        await readFile(
+          new URL(`../prisma/migrations/${migration}/migration.sql`, import.meta.url),
+          'utf8',
         ),
-        'utf8',
-      ),
-    );
+      );
   } finally {
     connection.release();
   }
@@ -171,8 +172,114 @@ it('returns 503 on a provider outage and keeps the plan API operational', async 
     .auth(token, { type: 'bearer' })
     .send({ content: 'Dlaczego tyle białka?' })
     .expect(503);
+  const stream = await request(app)
+    .post(`/api/v1/ai/conversations/${created.body.data.id}/messages`)
+    .auth(token, { type: 'bearer' })
+    .set('Accept', 'text/event-stream')
+    .send({ content: 'Dlaczego tyle białka?' })
+    .buffer(true)
+    .expect(200)
+    .expect('Content-Type', /text\/event-stream/);
+  expect(stream.text).toContain('{"type":"error","status":503,"code":"SERVICE_UNAVAILABLE"}');
+  expect(stream.text).not.toContain('Groq unavailable');
   expect(await db.aiMessage.count({ where: { conversationId: created.body.data.id } })).toBe(0);
   await request(app).get('/api/v1/meal-plans').auth(token, { type: 'bearer' }).expect(200);
+});
+
+it('streams progress through the gateway and releases only the redacted, saved answer', async () => {
+  const reply = Promise.withResolvers<Awaited<ReturnType<AiProvider['complete']>>>();
+  const { app, token } = fixture({ complete: () => reply.promise });
+  const created = await request(app)
+    .post('/api/v1/ai/conversations')
+    .auth(token, { type: 'bearer' })
+    .send({ externalProcessingAccepted: true })
+    .expect(201);
+  const id = created.body.data.id;
+  const upstream = app.listen(0, '127.0.0.1');
+  await once(upstream, 'listening');
+  const base = (server: typeof upstream) =>
+    `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const proxy = createGatewayApp({
+    config: {
+      ...config,
+      nodeEnv: 'test',
+      serviceName: 'api-gateway',
+      logLevel: 'silent',
+      jsonBodyLimit: '100kb',
+      healthTimeoutMs: 1000,
+      services: { recommendations: base(upstream) },
+    },
+    redis,
+  }).listen(0, '127.0.0.1');
+  try {
+    await once(proxy, 'listening');
+    const response = await fetch(`${base(proxy)}/api/v1/ai/conversations/${id}/messages`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'text/event-stream',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ content: 'Jaką rolę pełni błonnik?' }),
+      signal: AbortSignal.timeout(4000),
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    expect(response.headers.get('x-accel-buffering')).toBe('no');
+    const reader = response.body!.getReader();
+    const decoder = new TextDecoder();
+    let initial = '';
+    while (!initial.includes('\n\n')) {
+      const { done, value } = await reader.read();
+      if (done) throw new Error('Missing progress event');
+      initial += decoder.decode(value, { stream: true });
+    }
+    expect(initial).toBe('data: {"type":"processing"}\n\n');
+    expect(await db.aiMessage.count({ where: { conversationId: id } })).toBe(0);
+    reply.resolve({
+      text: 'Błonnik występuje m.in. w warzywach. Adres: private@example.com.',
+      tokensUsed: 12,
+      latencyMs: 20,
+      model: 'test-model',
+    });
+    let tail = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      tail += decoder.decode(value, { stream: true });
+    }
+    tail += decoder.decode();
+    expect(tail).not.toContain('private@example.com');
+    const events = tail
+      .trim()
+      .split('\n\n')
+      .map((frame) => JSON.parse(frame.slice(6)));
+    const saved = await db.aiMessage.findFirstOrThrow({
+      where: { conversationId: id, role: 'ASSISTANT' },
+    });
+    expect(events.at(-1)).toMatchObject({
+      type: 'message',
+      data: { id: saved.id, content: saved.content },
+    });
+    expect(
+      events
+        .slice(0, -1)
+        .map((event) => event.text)
+        .join(''),
+    ).toBe(saved.content);
+  } finally {
+    reply.resolve({
+      text: 'Błonnik występuje w warzywach.',
+      tokensUsed: 0,
+      latencyMs: 0,
+      model: 'test-model',
+    });
+    for (const server of [proxy, upstream]) {
+      const closed = new Promise<void>((resolve) => server.close(() => resolve()));
+      server.closeAllConnections();
+      await closed;
+    }
+  }
 });
 
 it('refuses injection and medication questions locally, bounds input and rate-limits the 21st message', async () => {

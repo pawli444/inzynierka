@@ -29,6 +29,14 @@ erDiagram
     timestamptz expiresAt "nullable"
     int4 attempts "not-null"
     timestamptz nextAttemptAt "nullable"
+    uuid marketingUserId "nullable"
+    uuid consentRevision "nullable"
+  }
+  NotificationPreference {
+    uuid userId PK "not-null"
+    text type PK "not-null"
+    bool enabled "not-null"
+    uuid revision "not-null"
   }
   ProcessedEvent {
     text eventId PK "not-null"

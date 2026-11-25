@@ -7,6 +7,9 @@ export interface OrsConfig {
   matrixPerMinute: number;
   geocodingDaily: number;
   geocodingPerMinute: number;
+  directionsDaily: number;
+  directionsPerMinute: number;
+  directionsMaxPoints: number;
   maxPairs: number;
   timeoutMs: number;
   queueWaitMs: number;
@@ -41,6 +44,9 @@ export function loadOrsConfig(env: NodeJS.ProcessEnv = process.env): OrsConfig {
     matrixPerMinute: integer('ORS_MATRIX_MINUTE_LIMIT', 40),
     geocodingDaily: integer('ORS_GEOCODING_DAILY_LIMIT', 3000),
     geocodingPerMinute: integer('ORS_GEOCODING_MINUTE_LIMIT', 100),
+    directionsDaily: integer('ORS_DIRECTIONS_DAILY_LIMIT', 100),
+    directionsPerMinute: integer('ORS_DIRECTIONS_MINUTE_LIMIT', 10),
+    directionsMaxPoints: integer('ORS_DIRECTIONS_MAX_POINTS', 50, 2),
     maxPairs: integer('ORS_MATRIX_MAX_PAIRS', 3500),
     timeoutMs: integer('ORS_TIMEOUT_MS', 5000),
     queueWaitMs: integer('ORS_MAX_QUEUE_WAIT_MS', 5000),

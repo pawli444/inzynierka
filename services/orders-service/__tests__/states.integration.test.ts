@@ -48,6 +48,7 @@ beforeAll(async () => {
       '202611110001_orders',
       '202611110002_order_states',
       '202611110003_saga',
+      '202611250001_discount_codes',
     ])
       await connection.query(
         await readFile(
@@ -398,17 +399,83 @@ it('allows a single concurrent administrator transition and rejects a stale form
     ),
   );
   expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);
+  expect(
+    responses.find((response) => response.status === 200)?.body.data.allowedNextStatuses,
+  ).toEqual(['OUT_FOR_DELIVERY']);
   expect(await db.orderStatusHistory.count({ where: { orderId: order.id } })).toBe(2);
   expect(await db.outboxEvent.count({ where: { aggregateId: order.id } })).toBe(2);
   expect(
-    (await db.orderStatusHistory.findFirstOrThrow({ where: { orderId: order.id, sequence: 2 } }))
-      .reason,
-  ).toBe('Zlecono przygotowanie');
+    await db.orderStatusHistory.findFirstOrThrow({ where: { orderId: order.id, sequence: 2 } }),
+  ).toMatchObject({
+    reason: 'Zlecono przygotowanie',
+    actorId,
+    from: 'CONFIRMED',
+    to: 'IN_PREPARATION',
+  });
   await request(app)
     .patch(`/api/v1/admin/orders/${order.id}/status`)
     .auth(token(actorId, 'ADMIN'), { type: 'bearer' })
     .send({ status: 'OUT_FOR_DELIVERY', expectedStatus: 'CONFIRMED', reason: 'Stary formularz' })
     .expect(409);
+});
+
+it('lists, filters and groups orders for admins using inclusive UTC days without address snapshots', async () => {
+  const userId = randomUUID();
+  const [first, second, otherStatus, outside] = await Promise.all([
+    fixture('CONFIRMED', 5, userId),
+    fixture('CONFIRMED', 5, userId),
+    fixture('PENDING_PAYMENT', 5, userId),
+    fixture('CONFIRMED', 5, userId),
+  ]);
+  const created = [
+    [first.id, '2026-11-20T00:00:00.000Z'],
+    [second.id, '2026-11-20T23:59:59.999Z'],
+    [otherStatus.id, '2026-11-20T12:00:00.000Z'],
+    [outside.id, '2026-11-21T00:00:00.000Z'],
+  ];
+  await Promise.all(
+    created.map(([id, at]) =>
+      db.order.update({ where: { id }, data: { createdAt: new Date(at) } }),
+    ),
+  );
+  const base = '/api/v1/admin/orders';
+  const query = { userId: userId.toUpperCase(), from: '2026-11-20', to: '2026-11-20' };
+  const access = token(actorId, 'ADMIN');
+  for (const path of [base, `${base}/stats`]) {
+    await request(app).get(path).expect(401);
+    await request(app).get(path).auth(token(userId), { type: 'bearer' }).expect(403);
+    await request(app)
+      .get(path)
+      .auth(access, { type: 'bearer' })
+      .query({ unexpected: 1 })
+      .expect(400);
+  }
+  await request(app)
+    .get(`${base}/stats`)
+    .auth(access, { type: 'bearer' })
+    .query({ from: '2026-01-01', to: '2026-12-31' })
+    .expect(400);
+  const page = await request(app)
+    .get(base)
+    .auth(access, { type: 'bearer' })
+    .query({ ...query, status: 'CONFIRMED', page: 1, limit: 1 })
+    .expect(200);
+  expect(page.body.meta).toEqual({ page: 1, limit: 1, total: 2, totalPages: 2 });
+  expect(page.body.data[0]).toMatchObject({ id: second.id, userId });
+  expect(page.body.data[0]).not.toHaveProperty('addressSnapshot');
+  expect(page.body.data[0]).not.toHaveProperty('offerSnapshot');
+  const stats = await request(app)
+    .get(`${base}/stats`)
+    .auth(access, { type: 'bearer' })
+    .query(query)
+    .expect(200);
+  expect(stats.body).toEqual({
+    data: [
+      { date: '2026-11-20', status: 'PENDING_PAYMENT', count: 1, totalPln: 35000 },
+      { date: '2026-11-20', status: 'CONFIRMED', count: 2, totalPln: 70000 },
+    ],
+    meta: { from: '2026-11-20', to: '2026-11-20' },
+  });
 });
 
 it('protects history ownership and administrator API and validates strict request input', async () => {

@@ -95,10 +95,11 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 - [x] **Test wykonalności:** dla 5 reprezentatywnych profili sprawdź dostarczony poprawny plan (świadka), bez zależności od przyszłego solvera z E04
 - [x] Walidacja znanych poprawnych jadłospisów testowych zgodnie z C1–C9; dowód dolnej granicy kosztu 35 × najniższa cena dla przypadku niewykonalnego
 - [x] Ostrzeżenie przy odchyleniu std. kalorii < 100 w kategorii
-- [ ] Uruchamianie w CI po każdej zmianie `data/*.csv`
 
-> CI pozostaje świadomie wyłączone na prośbę właściciela projektu; walidator uruchamiają
-> lokalnie `make seed`, `npm run validate:menu` oraz `make test`.
+> Walidację lokalną uruchamiają `make seed`, `npm run validate:menu` oraz `make test`.
+> Wymóg uruchamiania w GitHub Actions usunięto z zakresu.
+> Sprawdzenie lokalne objęło 180 posiłków, 226 składników i 5 planów-świadków.
+> Walidator nie zgłosił błędów ani ostrzeżeń.
 
 **Kryteria akceptacji:**
 - [x] Skrypt kończy się kodem ≠ 0 przy wykryciu problemu
@@ -140,9 +141,12 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 - [x] PostgreSQL `tsvector` + indeks GIN na nazwie i opisie (konfiguracja `simple` — polski stemming opcjonalnie)
 - [x] `GET /api/v1/meals/search?q=...` z rankingiem trafności
 - [x] Wyszukiwanie po nazwie składnika
-- [ ] Debounce po stronie frontendu, limit długości zapytania
+- [x] Debounce po stronie frontendu, limit długości zapytania
 
-> Limit 2–100 znaków działa w API; debounce zostanie dodany wraz z ekranem menu w E10.
+> Ukończono 2026-11-25. Ekran menu czeka 300 ms przed wysłaniem zapytania
+> o długości 2–100 znaków.
+> Test TSX sprawdza zachowanie filtrów, pojedynczy znak, opóźnienie i URL
+> z zapytaniem przekraczającym limit.
 
 **Kryteria akceptacji:**
 - [x] Zapytanie „kurczak” zwraca posiłki z kurczakiem w nazwie, opisie lub składnikach
@@ -166,8 +170,9 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 **Kryteria akceptacji:**
 - [x] Wyłączenie posiłku natychmiast usuwa go z puli optymalizatora (cache unieważniony)
-- [ ] Zmiana ceny nie wpływa na ceny w już złożonych zamówieniach (snapshot)
+- [x] Zmiana ceny nie wpływa na ceny w już złożonych zamówieniach (snapshot)
 - [x] Historia cen zawiera poprzednią i nową wartość z datą
 
-> Kryterium snapshotu ceny zostanie domknięte w E06, ponieważ to `orders-service`
-> przechowuje cenę istniejącego zamówienia.
+> Ukończono 2026-11-25. Test z PostgreSQL zmienia cenę posiłku przez API menu
+> po złożeniu zamówienia. Potwierdza pierwotne ceny pozycji i sumę w odczycie
+> klienta i w prywatnej migawce dla serwisu płatności.

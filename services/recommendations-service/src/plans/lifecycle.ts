@@ -8,7 +8,12 @@ import {
 } from '@nutriplan/common';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import type { RecommendationsConfig } from '../config/http.ts';
-import type { MealPlanCandidate, OptimizationProfile, OptimizerRules } from '../domain/types.ts';
+import type {
+  CandidateMeal,
+  MealPlanCandidate,
+  OptimizationProfile,
+  OptimizerRules,
+} from '../domain/types.ts';
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import { nutrition, menu } from './generate.ts';
 import { getOwnedPlan } from './repository.ts';
@@ -73,7 +78,12 @@ export async function validateLivePlan(
     versionData?.menuVersion !== snapshot.menuVersion
   )
     throw stale();
-  const allowed = new Map(catalog.data.meals.map((meal) => [meal.id, meal]));
+  const meals: CandidateMeal[] = catalog.data.meals.map((meal) => ({
+    ...meal,
+    allergenCodes: meal.allergens,
+    ingredientCodes: meal.ingredients.map((ingredient) => ingredient.code),
+  }));
+  const allowed = new Map(meals.map((meal) => [meal.id, meal]));
   const selected: MealPlanCandidate = {
     days: plan.days.map((day) => ({
       day: day.dayOfWeek,
@@ -88,17 +98,13 @@ export async function validateLivePlan(
           current.proteinG !== Number(item.proteinG) ||
           current.carbsG !== Number(item.carbsG) ||
           current.fatG !== Number(item.fatG) ||
-          JSON.stringify([...current.allergens].sort()) !==
+          JSON.stringify([...current.allergenCodes].sort()) !==
             JSON.stringify([...item.allergenCodes].sort())
         )
           throw stale();
         return {
           slot: item.slot,
-          meal: {
-            ...current,
-            allergenCodes: current.allergens,
-            ingredientCodes: current.ingredients.map((ingredient) => ingredient.code),
-          },
+          meal: current,
         };
       }),
     })),
@@ -134,6 +140,10 @@ export async function validateLivePlan(
     profileVersion: source.data.profileVersion,
     menuVersion: catalog.data.menuVersion,
     evaluation,
+    profile,
+    rules: snapshot.rules,
+    selected,
+    meals,
   };
 }
 
@@ -148,7 +158,7 @@ export async function acceptPlan(
   if (plan.status !== 'DRAFT') throw new ConflictError('Only DRAFT can become ACCEPTED');
   await validateLivePlan(db, config, plan, fetchImpl);
   const saved = await db.mealPlan.updateMany({
-    where: { id, userId, status: 'DRAFT' },
+    where: { id, userId, status: 'DRAFT', editRevision: plan.editRevision },
     data: { status: 'ACCEPTED', acceptedAt: new Date() },
   });
   if (!saved.count) throw new ConflictError('Plan state changed during acceptance');
@@ -172,7 +182,8 @@ export async function validateOrderPlan(
   const latest = await db.mealPlan.findUnique({ where: { id }, select: { status: true } });
   if (latest?.status !== 'ACCEPTED')
     throw new ConflictError('Plan state changed during validation');
-  return { ...verified, verifiedAt: new Date().toISOString() };
+  const { profileVersion, menuVersion, evaluation } = verified;
+  return { plan, profileVersion, menuVersion, evaluation, verifiedAt: new Date().toISOString() };
 }
 
 export async function currentPlan(db: PrismaClient, userId: string, now = new Date()) {

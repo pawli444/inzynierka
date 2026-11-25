@@ -8,7 +8,8 @@ Domyślne ALLOWED_ORIGINS backendu zawiera localhost:5173. Przy innym hoście
 trzeba jawnie dostosować tę konfigurację. Plik frontend/.env.example opisuje
 opcjonalne VITE_API_URL; nie umieszczaj sekretów w zmiennych VITE_*.
 
-Istnieją strony `/`, `/how-it-works`, `/register`, `/login` i chronione `/account`.
+Publiczne strony to m.in. `/`, `/how-it-works`, `/calculator`, `/menu`,
+`/register` i `/login`. Strona `/account` wymaga zalogowania.
 I-056 dodaje chroniony formularz ADMIN `/admin/orders/status` z historią i zmianą
 etapu przygotowania/dostawy; szczegóły w [orders-service.md](orders-service.md).
 Nieistniejący adres wyświetla stronę 404. Układ dostosowuje się do telefonu.
@@ -56,6 +57,15 @@ jest HttpOnly, brak błędów JavaScript i poziomego przewijania. Syntetyczne ko
 testowe usunięto po sprawdzeniu. Powyższy historyczny test obejmował I-095/I-096;
 wdrożenie profilu I-097 opisano poniżej. Menu i plan pozostają I-098/I-100.
 
+## Strony publiczne — I-099
+
+`/how-it-works` opisuje wybór planu, wycenę tygodnia i najczęstsze pytania.
+`/calculator` szacuje wydatek energii dla dorosłych. Pobiera nazwę aktywnego
+wzoru z publicznego `GET /api/v1/users/nutrition-config` i używa tej samej funkcji
+z `@nutriplan/contracts` co zapis profilu. Dane formularza są używane lokalnie
+do obliczeń. Chromium potwierdziło działanie bez sesji, wynik dla syntetycznych
+danych i widoczną klauzulę przy szerokościach 390 i 1365 px.
+
 ## Profil żywieniowy — I-097
 
 Chroniona strona `/profile` jest dostępna z nawigacji i ekranu konta. Cztery kroki
@@ -93,8 +103,9 @@ Publiczna strona `/menu` pokazuje karty posiłków, zdjęcia (z czytelnym zamien
 przy braku lub błędzie obrazu), makro i cenę w złotych. Na stronie jest 12 kart,
 więc katalog 300 pozycji nie powoduje renderowania całej listy naraz.
 Filtry kategorii, maksymalnych kalorii (suwak), minimalnego białka, typu diety
-i maksymalnej ceny są łączone z wyszukiwaniem tekstowym. Wyszukiwanie ma debounce
-300 ms; zmiana filtra resetuje numer strony. Ceny w API są w groszach.
+i maksymalnej ceny są łączone z wyszukiwaniem tekstowym. Ekran wysyła wyszukiwanie
+po 300 ms od wpisania od 2 do 100 znaków. Zmiana filtra resetuje numer strony.
+Ceny w API są w groszach.
 
 URL zachowuje `q`, `category`, `maxCalories`, `minProtein`, `maxPrice`, `dietTags`
 i `page`; można udostępnić link lub użyć nawigacji wstecz. Nieprawidłowy filtr

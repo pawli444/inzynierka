@@ -37,6 +37,9 @@ zmiany źródeł nie zmieniają zamówienia. UNIQUE(mealPlanId) chroni przed dru
 zakupem również przed przetworzeniem `order.created`. Numer zamówienia korzysta
 z sekwencji PostgreSQL; luki w numeracji po rollbacku są normalne.
 
+Test I-026 zmienia cenę przez API menu po złożeniu zamówienia. Odczyt klienta
+i prywatna migawka dla payments-service nadal zwracają pierwotne sumy i pozycje.
+
 Worker co 2 s publikuje zachowaną kopertę zdarzenia przez XADD. Awaria Redis
 pozostawia zapisane zamówienie i zdarzenie PENDING z wykładniczym opóźnieniem.
 Po odzyskaniu Redis trafia do strumienia to samo eventId. Recommendations
@@ -55,6 +58,33 @@ HTTP routera walidacji recommendations. Zewnętrzne odpowiedzi menu/profilu/adre
 są kontrolowanymi danymi testowymi. Sprawdzają wyścigi kluczy, idempotencję po
 ORDERED i awarii, integralność migawki, brak zaufania do cen klienta, rollback
 całej transakcji i wznowienie publikacji po awarii Redis.
+
+## Kody rabatowe — I-060
+
+W podsumowaniu zamówienia klient wpisuje kod i sprawdza cenę przed
+potwierdzeniem. `POST /api/v1/orders/validate-discount` przyjmuje `mealPlanId`
+i `code` oraz zwraca wartość posiłków, rabat i kwotę do zapłaty w groszach.
+Wycena korzysta z aktualnej, zaakceptowanej oferty właściciela i nie rezerwuje
+użycia. Checkout przyjmuje kod i potwierdzoną kwotę. Zmiana wyceny zwraca 409
+`DISCOUNT_CHANGED`, by klient mógł sprawdzić kod i potwierdzić nową cenę.
+
+Administrator zarządza kodami przez `/api/v1/admin/orders/discounts`.
+Kod ma typ procentowy lub kwotowy, daty ważności, minimalną wartość posiłków
+i limity globalny oraz na użytkownika. `DELETE` wyłącza kod. Historia
+zamówień i licznik użyć pozostają dostępne.
+
+Każde zapisane zamówienie wykorzystuje jedno użycie, w tym zamówienie
+oczekujące na płatność. Anulowanie pozostawia wykorzystane użycie w historii.
+Checkout blokuje wiersz kodu, sprawdza limity i zapisuje zamówienie oraz
+zdarzenie z tą samą ceną w jednej transakcji. Ponowienie z tym samym kluczem
+zwraca oryginalny wynik bez kolejnego użycia. Serwer odrzuca rabat, który
+pozostawia mniej niż 2 zł do zapłaty, w tym rabat 100%. Przyjęty próg odpowiada
+płatności kartą z rozliczeniem w PLN. [Limity Stripe](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts).
+
+Stripe otrzymuje cenę całego tygodniowego planu po rabacie. Migawka zamówienia
+przechowuje ceny poszczególnych posiłków sprzed rabatu, kwotę rabatu i cenę końcową.
+Próby integracyjne pokryły kod wygasły, 100%, oba limity użyć, równoległe zamówienia,
+powtórzenie checkoutu i kwotę wysłaną do zastępczego serwera Stripe.
 
 ## Historia i statusy — I-056
 
@@ -99,8 +129,7 @@ opisuje [order-saga.md](order-saga.md).
 Formularz: **http://localhost:5173/admin/orders/status** po `npm run dev:frontend`.
 Wymaga konta ADMIN; zwykła rejestracja pozostaje CLIENT. Nowe logowanie wydaje
 JWT z bieżącą rolą konta. Formularz pobiera historię po UUID, pokazuje dozwoloną
-akcję, wymaga powodu i odświeża stan po zapisie/konflikcie. Nie jest panelem
-listy/statystyk I-061.
+akcję, wymaga powodu i odświeża stan po zapisie lub konflikcie.
 
 Weryfikacja obejmuje sześć legalnych przejść MVP, 13 nielegalnych par,
 potwierdzenia płatności/dostaw, wyścig HTTP, IDOR, rollback, kolejność outboxu
@@ -110,6 +139,28 @@ gatewayu i PostgreSQL. Przy 375 px brak przewijania poziomego i błędów JS.
 Syntetyczne konto/zamówienie zostały usunięte. Checkout testuje strumienie
 w osobnej testowej bazie Redis nr 2, aby jego projekcja nie odbierała
 zdarzeń zestawu recommendations z inną izolowaną bazą PostgreSQL.
+
+## Panel i statystyki zamówień — I-061
+
+W `/admin/orders/status` administrator filtruje listę i otwiera zamówienie
+bez ręcznego przepisywania UUID. Ręczne wyszukiwanie po UUID pozostaje dostępne.
+Po zmianie statusu panel aktualizuje listę, historię i otwarte statystyki.
+
+| Endpoint | Działanie |
+| --- | --- |
+| `GET /api/v1/admin/orders` | Strona podsumowań bez adresów i migawek. Filtry `status`, `userId`, `from`, `to`; paginacja `page`, `limit`. |
+| `GET /api/v1/admin/orders/stats` | Liczba i sumaryczna wartość zamówień w groszach według dnia złożenia i aktualnego statusu. |
+| `PATCH /api/v1/admin/orders/:id/status` | Po zapisie zwraca bieżący status i `allowedNextStatuses`. |
+
+Daty `from` i `to` są włącznie według dni utworzenia zamówienia w UTC.
+Statystyki domyślnie obejmują 30 dni razem z dzisiejszym dniem i przyjmują
+zakres do 90 dni. W zależności od filtra suma może obejmować zamówienia
+oczekujące na płatność lub anulowane. Każda operacja wymaga roli ADMIN.
+
+Log zmian korzysta z `OrderStatusHistory`. W transakcji z nowym stanem
+zapisuje poprzedni i nowy status, powód, czas i administratora. Testy
+integracyjne sprawdzają role, granice dat UTC, paginację i sumy oraz jedyny
+wpis po równoległej próbie zmiany stanu. [Dokumentacja API](api-documentation.md).
 
 ## Odczyt zamówień — I-059
 

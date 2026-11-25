@@ -100,16 +100,29 @@ it('plans verified deliveries with the selected active courier and UTC departure
       geocodingStatus: index ? 'FAILED' : 'VERIFIED',
     })),
   );
-  vi.mocked(api.generateCourierRoute).mockResolvedValue(courierFixture());
+  const planned = courierFixture();
+  vi.mocked(api.generateCourierRoute).mockResolvedValue({
+    ...planned,
+    route: { ...planned.route, algorithm: 'NEAREST_NEIGHBOR_2OPT' },
+  });
   const user = mount(true);
   await screen.findByText('Gotowe do przypisania: 1 dostaw.');
   expect(screen.getByText(/Adres wymaga weryfikacji/)).toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText('Algorytm'), 'NEAREST_NEIGHBOR_2OPT');
   await user.click(screen.getByRole('button', { name: 'Wygeneruj trasę' }));
   await waitFor(() =>
     expect(api.generateCourierRoute).toHaveBeenCalledWith(
-      { date: new Date().toISOString().slice(0, 10), courierId, departureTime: '06:00' },
+      {
+        date: new Date().toISOString().slice(0, 10),
+        courierId,
+        departureTime: '06:00',
+        algorithm: 'NEAREST_NEIGHBOR_2OPT',
+      },
       expect.anything(),
     ),
   );
   expect(await screen.findByRole('heading', { name: 'Trasa zapisana' })).toBeInTheDocument();
+  expect(
+    screen.getByText('Najbliższy sąsiad z poprawą 2-opt', { selector: 'p' }),
+  ).toBeInTheDocument();
 });

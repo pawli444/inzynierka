@@ -50,6 +50,7 @@ export async function startObservabilityFixture({
     restart: 'no'
     volumes: !override
       - ${q(resolve('docker/observability/prometheus.yml') + ':/etc/prometheus/prometheus.yml:ro')}
+      - ${q(resolve('docker/observability/nutriplan-alerts.yml') + ':/etc/prometheus/nutriplan-alerts.yml:ro')}
     tmpfs: ['/prometheus:rw,nosuid,size=64m,mode=1777']
   grafana:
     ports: !reset []

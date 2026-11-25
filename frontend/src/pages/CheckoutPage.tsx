@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { discountCodeSchema } from '@nutriplan/contracts';
 import axios from 'axios';
 import { getPlanBundle } from '../api/meal-plans';
 import {
@@ -16,6 +17,7 @@ import {
   openCheckout,
   loadCheckoutAttempt,
   storeCheckoutAttempt,
+  validateDiscount,
   type AddressInput,
 } from '../api/checkout';
 import { pln } from '../api/meals';
@@ -49,6 +51,7 @@ function CheckoutContent() {
   const [addressId, setAddressId] = useState(attempt?.addressId ?? ''),
     [terms, setTerms] = useState(false),
     [error, setError] = useState('');
+  const [code, setCode] = useState('');
   const client = useQueryClient();
   const bundle = useQuery({
     queryKey: ['checkout-plan', user?.id, planId],
@@ -87,11 +90,24 @@ function CheckoutContent() {
       reset();
     },
   });
+  const quote = useMutation({
+    mutationFn: (code: string) => validateDiscount(planId, code),
+  });
+  const activeQuote =
+    quote.data?.subtotalPln === bundle.data?.plan.totalCostPln ? quote.data : undefined;
+  const pendingCode = !!code.trim() && !activeQuote && !attempt;
   const create = useMutation({
     mutationFn: async () => {
       if (!user || !terms || !selected || bundle.data?.plan.status !== 'ACCEPTED')
         throw new Error('Incomplete checkout');
-      const saved = attempt ?? { key: crypto.randomUUID(), addressId: selected };
+      if (pendingCode || quote.isPending) throw new Error('Discount verification is incomplete');
+      const saved = attempt ?? {
+        key: crypto.randomUUID(),
+        addressId: selected,
+        ...(activeQuote
+          ? { discount: { code: activeQuote.code, totalPln: activeQuote.totalPln } }
+          : {}),
+      };
       // Persist BEFORE the request so a reload or lost response can reuse the same key/body.
       storeCheckoutAttempt(user.id, planId, saved);
       setAttempt(saved);
@@ -99,6 +115,7 @@ function CheckoutContent() {
         mealPlanId: planId,
         addressId: saved.addressId,
         key: saved.key,
+        ...(saved.discount ? { discount: saved.discount } : {}),
       });
       const complete = { ...saved, orderId: result.id };
       storeCheckoutAttempt(user.id, planId, complete);
@@ -112,11 +129,13 @@ function CheckoutContent() {
       if (
         user &&
         axios.isAxiosError(failure) &&
-        [400, 404].includes(failure.response?.status ?? 0)
+        ([400, 404].includes(failure.response?.status ?? 0) ||
+          failure.response?.data?.error?.code === 'DISCOUNT_CHANGED')
       ) {
         sessionStorage.removeItem(`checkout:${user.id}:${planId}`);
         setAttempt(null);
         setAddressId('');
+        quote.reset();
         void client.invalidateQueries({ queryKey: ['addresses', user.id] });
       }
     },
@@ -215,8 +234,58 @@ function CheckoutContent() {
               </div>
               {attempt && (
                 <p className="input-hint">
-                  Ponowienie zachowa adres i identyfikator tej samej próby zamówienia.
+                  Ponowienie zachowa adres i warunki tej samej próby zamówienia.
                 </p>
+              )}
+              {!attempt && (
+                <form
+                  className="form-field"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const input = discountCodeSchema.safeParse(code);
+                    if (!input.success) {
+                      setError('Podaj kod rabatowy składający się z 3–32 znaków.');
+                      return;
+                    }
+                    setError('');
+                    quote.mutate(input.data);
+                  }}
+                >
+                  <label htmlFor="checkout-discount">Kod rabatowy</label>
+                  <input
+                    id="checkout-discount"
+                    value={code}
+                    maxLength={32}
+                    disabled={create.isPending || quote.isPending}
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(event) => {
+                      setCode(event.target.value);
+                      setError('');
+                      quote.reset();
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="button secondary"
+                    disabled={!code.trim() || create.isPending || quote.isPending}
+                  >
+                    {quote.isPending ? 'Sprawdzam kod…' : 'Sprawdź kod'}
+                  </button>
+                  {quote.isError && (
+                    <p role="alert" className="error-message">
+                      {apiError(quote.error)}
+                    </p>
+                  )}
+                </form>
+              )}
+              {activeQuote && !attempt && (
+                <p role="status">
+                  Rabat {pln(activeQuote.discountPln)}. Do zapłaty {pln(activeQuote.totalPln)}.
+                </p>
+              )}
+              {attempt?.discount && (
+                <p>Kwota potwierdzona dla tej próby {pln(attempt.discount.totalPln)}.</p>
               )}
               {!attempt && (
                 <details>
@@ -275,7 +344,13 @@ function CheckoutContent() {
               <button
                 type="button"
                 className="button primary"
-                disabled={create.isPending || !addresses.data || addresses.isError}
+                disabled={
+                  create.isPending ||
+                  quote.isPending ||
+                  pendingCode ||
+                  !addresses.data ||
+                  addresses.isError
+                }
                 onClick={submit}
               >
                 {create.isPending ? 'Tworzę zamówienie…' : 'Utwórz zamówienie'}
@@ -298,6 +373,7 @@ function CheckoutContent() {
           <p>
             Do zapłaty: <strong>{pln(order.data.totalPln)}</strong>
           </p>
+          {Boolean(order.data.discountPln) && <p>Rabat {pln(order.data.discountPln!)}</p>}
           <p className="input-hint">
             To zapisane dane zamówienia. Zmiana adresu w profilu nie zmieni tej migawki.
           </p>

@@ -30,14 +30,14 @@ Reset hasła I-016 poczeka na transport e-mail I-075, bez blokowania profilu i m
 
 ### Faza 0 — Fundament (tydzień 1–3)
 
-- I-001…I-007: monorepo TypeScript, Node.js 24 LTS, Docker, wspólne biblioteki i gateway.
+- I-001…I-006: monorepo TypeScript, Node.js 24 LTS, Docker, wspólne biblioteki i gateway.
 - Kontrakty DTO/OpenAPI i routing według dokumentu 02, zamiast niezależnych nazw tras.
 - Redis Streams: adapter, grupy, potwierdzenia, odzyskiwanie pending i retry/DLQ.
 - Początek I-120: narzędzia testowe i prawdziwy Redis do testowania dostarczenia zdarzeń.
 - I-008: podstawowe polecenia operacyjne; seed/benchmark nie są ukończone, dopóki nie mają implementacji.
 - Projekt CSV i dokumentowanie źródeł danych, bez czekania na pełny interfejs.
 
-**M0:** gateway + pierwszy serwis + bazy startują, health i bazowe CI działają.
+**M0:** gateway + pierwszy serwis + bazy startują, działają endpointy health oraz lokalne polecenia weryfikacji.
 
 ### Faza 1 — Konto, profil i katalog (tydzień 4–11)
 
@@ -76,7 +76,7 @@ scenariuszy pod oczekiwanego zwycięzcę.
 - I-065/I-066/I-067/I-071: jedna sesja Stripe na zamówienie, podpis webhooka, atomowy zapis i uzgadnianie nierozstrzygniętych sesji.
 - I-058: obsługa zdarzeń płatności przez Streams, idempotentne przejścia zamówienia.
 - I-075…I-078: transport, szablony i trwała kolejka e-mail; lokalnie Mailpit.
-- I-016 po I-075: reset hasła. I-069: mock płatności do CI/k6.
+- I-016 po I-075: reset hasła. I-069: mock płatności do testów lokalnych i k6.
 - I-103/I-104: akceptacja planu, adres, płatność, wynik i podstawowa historia zamówień.
 - Testy odbiorcy offline, crash przed XACK, pełnego replay Redis, dwóch zamówień na plan i nieudanej próby płatności zakończonej sukcesem.
 
@@ -126,7 +126,7 @@ wszystkie odstępstwa od celów wydajności opisane. Testy nie wywołują płatn
 
 | Tygodnie | Faza | Kamień milowy |
 |---|---|---|
-| 1–3 | 0 — Fundament | M0: Docker, gateway, wspólne biblioteki, bazowe CI |
+| 1–3 | 0 — Fundament | M0: Docker, gateway, wspólne biblioteki, lokalna weryfikacja |
 | 4–11 | 1 — Konto i katalog | M1: profil, restrykcje, menu, sprawdzone dane |
 | 12–23 | 2 — Optymalizacja i AI | M2: poprawny plan, akceptacja, AI i raport badawczy |
 | 24–32 | 3 — Zamówienia | M3: zamówienie, Stripe, e-mail, odporna komunikacja |

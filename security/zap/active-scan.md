@@ -107,9 +107,9 @@ oraz build frontendu. Po dodaniu dodatkowej bramki kompletności reguł uruchomi
 ponownie wszystkie 400 testów jednostkowych i sprawdzono bramkę na wszystkich trzech zapisanych wynikach;
 ponowiono też test integracyjny z negatywnym webhookiem. TypeScript i lint przechodzą.
 
-I-115 pozostaje częściowe ze względu na świadomie wyłączone workflow CI.
-Prace lokalne (kontekst, import, skan aktywny, poprawki i raporty) są wykonane
-w opisanym zakresie. Produkcyjny odczyt bcrypt z I-112 nadal jest oddzielnie otwarty.
+I-115 jest rozliczane w opisanym zakresie lokalnym. Obowiązek uruchamiania
+skanu w CI usunięto z planu. Produkcyjny odczyt bcrypt pozostaje osobnym
+punktem I-112.
 
 Konfigurację sprawdzono według oficjalnych dokumentacji:
 [API Scan](https://www.zaproxy.org/docs/docker/api-scan/),

@@ -32,6 +32,7 @@ const routes = [
   { prefix: '/api/v1/admin/routes', service: 'delivery' },
   { prefix: '/api/v1/admin/deliveries', service: 'delivery' },
   { prefix: '/api/v1/auth', service: 'users' },
+  { prefix: '/api/v1/users/me/notification-preferences', service: 'notifications' },
   { prefix: '/api/v1/users', service: 'users' },
   { prefix: '/api/v1/meals', service: 'menu' },
   { prefix: '/api/v1/orders', service: 'orders' },
@@ -71,8 +72,10 @@ function isInternalPath(path: string): boolean {
 function isPublicRoute(req: Pick<Request, 'path' | 'method'>): boolean {
   const path = req.path;
   if (req.method === 'POST' && path === '/api/v1/payments/webhook') return true;
+  if (req.method === 'POST' && path === '/api/v1/notifications/unsubscribe') return true;
   if (req.method === 'OPTIONS') return true;
   if (req.method === 'GET' && path === '/api/v1/users/health') return true;
+  if (req.method === 'GET' && path === '/api/v1/users/nutrition-config') return true;
   if (
     req.method === 'POST' &&
     /^\/api\/v1\/auth\/(?:register|login|logout|refresh|password-reset(?:\/request|\/confirm))$/.test(
@@ -252,7 +255,7 @@ export function createGatewayApp({
 
   const standardProxy = createProxyMiddleware({ ...proxyOptions, proxyTimeout: 5000 });
   const generationProxy = createProxyMiddleware({ ...proxyOptions, proxyTimeout: 12000 });
-  const aiProxy = createProxyMiddleware({ ...proxyOptions, proxyTimeout: 20000 });
+  const longRequestProxy = createProxyMiddleware({ ...proxyOptions, proxyTimeout: 20000 });
   app.use((req, res, next) => {
     if (req.method === 'POST' && /^\/api\/v1\/meal-plans\/generate\/?$/.test(req.path))
       return generationProxy(req, res, next);
@@ -260,7 +263,11 @@ export function createGatewayApp({
       req.method === 'GET' &&
       req.query.narrative === 'true' &&
       /^\/api\/v1\/meal-plans\/[^/]+\/explanation\/?$/.test(req.path);
-    if (req.path.startsWith('/api/v1/ai/') || narrative) return aiProxy(req, res, next);
+    const routePlanning =
+      (req.method === 'POST' && /^\/api\/v1\/admin\/routes\/allocate\/?$/.test(req.path)) ||
+      (req.method === 'GET' && /^\/api\/v1\/admin\/routes\/compare\/?$/.test(req.path));
+    if (req.path.startsWith('/api/v1/ai/') || narrative || routePlanning)
+      return longRequestProxy(req, res, next);
     return standardProxy(req, res, next);
   });
   app.use(notFoundHandler);

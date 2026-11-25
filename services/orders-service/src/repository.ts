@@ -1,6 +1,11 @@
 import { NotFoundError, paginationMeta } from '@nutriplan/common';
 import { orderMealSlots, type OrderStatus } from '@nutriplan/contracts';
-import type { PrismaClient, Order, OrderItem } from './generated/prisma/client.ts';
+import {
+  Prisma,
+  type PrismaClient,
+  type Order,
+  type OrderItem,
+} from './generated/prisma/client.ts';
 
 const summarySelect = {
   id: true,
@@ -41,6 +46,57 @@ export async function listOrders(
     },
     { isolationLevel: 'RepeatableRead' },
   );
+}
+
+type AdminFilters = { status?: OrderStatus; userId?: string; from?: Date; until?: Date };
+export async function listAdminOrders(
+  db: PrismaClient,
+  { page, limit, status, userId, from, until }: AdminFilters & { page: number; limit: number },
+) {
+  const where = { status, userId, createdAt: { gte: from, lt: until } };
+  return db.$transaction(
+    async (tx) => {
+      const [data, total] = await Promise.all([
+        tx.order.findMany({
+          where,
+          select: { ...summarySelect, userId: true },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: limit,
+          skip: (page - 1) * limit,
+        }),
+        tx.order.count({ where }),
+      ]);
+      return { data, meta: paginationMeta({ page, limit, total }) };
+    },
+    { isolationLevel: 'RepeatableRead' },
+  );
+}
+
+export async function adminOrderStats(
+  db: PrismaClient,
+  {
+    from,
+    until,
+    status,
+    userId,
+  }: AdminFilters & {
+    from: Date;
+    until: Date;
+  },
+) {
+  const rows = await db.$queryRaw<
+    Array<{ date: string; status: OrderStatus; count: bigint; totalPln: bigint }>
+  >`
+    SELECT "createdAt"::date::text AS date, status, count(*) AS count,
+      sum("totalPln") AS "totalPln"
+    FROM "Order"
+    WHERE "createdAt" >= ${from} AND "createdAt" < ${until}
+      ${status ? Prisma.sql`AND status = ${status}::"OrderStatus"` : Prisma.empty}
+      ${userId ? Prisma.sql`AND "userId" = ${userId}` : Prisma.empty}
+    GROUP BY "createdAt"::date, status
+    ORDER BY "createdAt"::date, status
+  `;
+  return rows.map((row) => ({ ...row, count: Number(row.count), totalPln: Number(row.totalPln) }));
 }
 
 export async function orderSnapshot(db: PrismaClient, id: string) {

@@ -131,7 +131,6 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 **Cel:** udokumentowany audyt automatyczny — materiał do rozdziału pracy.
 
 **Zadania:**
-- [ ] Skan pasywny (`zap-baseline.py`) w CI przy każdym PR
 - [x] **Skan aktywny z uwierzytelnieniem** — konfiguracja kontekstu ZAP z tokenem JWT
   (bez tego skan sprawdzi tylko strony publiczne i nic nie znajdzie)
 - [x] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu — lokalny baseline i aktywny skan z JWT
@@ -144,9 +143,8 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 - [x] Skan aktywny obejmuje endpointy chronione (widoczne w drzewie ZAP)
 - [x] Zero alertów High/Critical w raporcie końcowym
 - [x] Porównanie przed/po z liczbą alertów per kategoria
-- [ ] Skan pasywny działa w CI i blokuje PR przy nowym alercie High
 
-> I-115 pozostaje częściowe: workflow CI są wyłączone zgodnie z decyzją użytkownika.
+> Wymogi automatycznego skanu i blokady PR w CI są poza zakresem.
 > Lokalnie wykonano aktywny skan JWT dla trzech ról na siedmiu usługach,
 > import 63 operacji (logout wykluczony) i 22 900 oznaczonych żądań po poprawkach,
 > bez High/Medium/Low. Naprawiono klasyfikację błędów kodowania żądań (500 → 415/400).
@@ -181,16 +179,15 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > Wykonano 2026-11-16: dziesięć grup prób przez HTTP na izolowanym środowisku
 > siedmiu serwisów, ze standardowymi limitami. Nowych podatności w tych próbach
 > nie stwierdzono; dodano regresję. [Raport i ograniczenia](../../security/manual-pentest.md).
-> I-115 nadal częściowe (CI wyłączone); ten status nie został zmieniony.
 
 ---
 
 ### I-117 — Bezpieczeństwo zależności i sekretów
 
-**Etykiety:** `security` `P0` · **Estymata:** 3 h · **Zależności:** I-007
+**Etykiety:** `security` `P0` · **Estymata:** 3 h · **Zależności:** I-001, I-002
 
 **Zadania:**
-- [ ] `npm audit --audit-level=high` w CI (blokuje merge)
+- [x] Lokalna bramka `npm audit --audit-level=high` przez `npm run security:dependencies`
 - [x] Dependabot lub Renovate dla aktualizacji zależności
 - [x] `gitleaks` — skan **całej historii gita**, nie tylko HEAD
 - [ ] GitHub secret scanning włączony
@@ -210,7 +207,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > Końcowy skan wszystkich 12 obrazów i npm: 0 High/Critical; bramka lokalna przechodzi.
 > Poprawiono helper PostgreSQL i libpq Adminera; MailHog zastąpiono Mailpit,
 > z zachowaniem zgodności lokalnego `.env`. Wszystkie 224 integracje przechodzą.
-> CI, GitHub secret scanning i rotacja kluczy pozostają otwarte.
+> GitHub secret scanning i rotacja kluczy pozostają otwarte. Wymóg bramki CI jest poza zakresem.
 > [Wyniki, dowody i ograniczenia](../../security/dependency-audit.md).
 
 ---

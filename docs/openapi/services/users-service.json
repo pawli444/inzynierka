@@ -716,6 +716,62 @@
         }
       }
     },
+    "/api/v1/users/nutrition-config": {
+      "get": {
+        "operationId": "publicNutritionConfiguration",
+        "summary": "Pobierz wzór kalkulatora dla gości",
+        "description": "Odpowiedź zawiera tylko identyfikator aktywnego wzoru. Kalkulator nie przesyła danych z formularza.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Aktywny wzór do obliczeń w przeglądarce",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "bmrFormula": {
+                          "type": "string",
+                          "enum": [
+                            "MIFFLIN_ST_JEOR",
+                            "HARRIS_BENEDICT"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "bmrFormula"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "bmrFormula": "MIFFLIN_ST_JEOR"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
     "/api/v1/users/me/profile/config": {
       "get": {
         "operationId": "profileConfiguration",

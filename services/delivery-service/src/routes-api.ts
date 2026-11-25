@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import type { Pool } from 'pg';
+import { routeAlgorithmSchema } from '@nutriplan/contracts';
 import {
   authenticate,
   requireRole,
@@ -11,6 +12,13 @@ import {
 import { OrsClient, pointSchema, type Point } from './ors-client.ts';
 import { planNearestNeighborRoute } from './route-planning.ts';
 import { routeView, startRoute, completeStop } from './courier.ts';
+import { compareRoutesOnMap, savedRouteMap } from './route-map.ts';
+import {
+  allocateCourierRoutes,
+  courierProfileSchema,
+  saveCourierProfile,
+} from './courier-allocation.ts';
+import { boxesPerDelivery } from './courier-clusters.ts';
 export interface DeliveryApiDependencies {
   ors: OrsClient;
   serviceToken: string;
@@ -57,6 +65,24 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
       }),
     );
   }
+  async function requireActiveCourier(courierId: string) {
+    if (!deps) throw new ServiceUnavailableError('Planowanie tras nie jest skonfigurowane');
+    const contact = z
+      .object({ id: z.uuid(), role: z.literal('COURIER'), isActive: z.literal(true) })
+      .safeParse(await internal(deps.usersUrl, `/internal/users/${courierId}/contact`));
+    if (!contact.success || contact.data.id !== courierId)
+      throw new ValidationError('Wybierz aktywne konto kuriera');
+  }
+  async function scheduledDeliveries(date: string) {
+    const { rows } = await db.query<{ id: string; address: string }>(
+      `SELECT id,concat_ws(', ',address->>'street',address->>'city') AS address FROM "Delivery"
+        WHERE "deliveryDate"=$1 AND status='SCHEDULED' AND "geocodingStatus"='VERIFIED' ORDER BY id`,
+      [date],
+    );
+    if (!rows.length)
+      throw new ValidationError('Brak zaplanowanych dostaw ze zweryfikowanym adresem na ten dzień');
+    return rows;
+  }
   router.use('/api/v1/admin', authenticate({ secret: jwtSecret }), requireRole('ADMIN'));
   router.get(
     '/api/v1/admin/deliveries',
@@ -80,6 +106,7 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
         .object({
           date: z.iso.date(),
           courierId: z.uuid(),
+          algorithm: routeAlgorithmSchema.optional(),
           departureTime: z
             .string()
             .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -92,23 +119,8 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
         throw new ValidationError(
           'Podaj dzisiejszą lub przyszłą datę, kuriera i godzinę HH:MM UTC',
         );
-      const contact = z
-        .object({ id: z.uuid(), role: z.literal('COURIER'), isActive: z.literal(true) })
-        .safeParse(
-          await internal(deps.usersUrl, `/internal/users/${input.data.courierId}/contact`),
-        );
-      if (!contact.success || contact.data.id !== input.data.courierId)
-        throw new ValidationError('Wybierz aktywne konto kuriera');
-      const ids = (
-        await db.query(
-          'SELECT id FROM "Delivery" WHERE "deliveryDate"=$1 AND status=\'SCHEDULED\' AND "geocodingStatus"=\'VERIFIED\' ORDER BY id',
-          [input.data.date],
-        )
-      ).rows.map((row) => row.id as string);
-      if (!ids.length)
-        throw new ValidationError(
-          'Brak zaplanowanych dostaw ze zweryfikowanym adresem na ten dzień',
-        );
+      await requireActiveCourier(input.data.courierId);
+      const ids = (await scheduledDeliveries(input.data.date)).map(({ id }) => id);
       pointSchema.parse(deps.depot);
       const result = await planNearestNeighborRoute(
         db,
@@ -119,12 +131,71 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
           departureAt: `${input.data.date}T${input.data.departureTime}:00Z`,
           depot: deps.depot,
           deliveryIds: ids,
+          algorithm: input.data.algorithm,
         },
         { correlationId: req.correlationId, now: now() },
       );
       res
         .status(201)
         .json({ data: await routeView(db, result.route.id, input.data.courierId, true) });
+    }),
+  );
+  router.put(
+    '/api/v1/admin/routes/couriers/:id',
+    route(async (req, res) => {
+      const id = z.uuid().safeParse(req.params.id);
+      const profile = courierProfileSchema.safeParse(req.body);
+      if (!id.success || !profile.success)
+        throw new ValidationError(
+          'Podaj kuriera, pojemność, godziny pracy UTC i obszar albo null.',
+        );
+      await requireActiveCourier(id.data);
+      await saveCourierProfile(db, id.data, profile.data);
+      res.set('Cache-Control', 'no-store').json({ data: { id: id.data, ...profile.data } });
+    }),
+  );
+  router.post(
+    '/api/v1/admin/routes/allocate',
+    route(async (req, res) => {
+      if (!deps) throw new ServiceUnavailableError('Planowanie tras nie jest skonfigurowane');
+      const input = z
+        .object({
+          date: z.iso.date(),
+          courierIds: z
+            .array(z.uuid())
+            .min(2)
+            .max(5)
+            .refine((ids) => new Set(ids).size === ids.length),
+          algorithm: routeAlgorithmSchema.default('NEAREST_NEIGHBOR'),
+        })
+        .strict()
+        .safeParse(req.body);
+      if (!input.success || input.data.date < now().toISOString().slice(0, 10))
+        throw new ValidationError('Podaj dzień i od 2 do 5 różnych kurierów.');
+      await Promise.all(input.data.courierIds.map(requireActiveCourier));
+      const results = await allocateCourierRoutes(db, deps.ors, deps.depot, input.data, {
+        correlationId: req.correlationId,
+        now: now(),
+      });
+      const data = await Promise.all(
+        results.map(async ({ route: saved, stops }) => ({
+          ...(await routeView(db, saved.id, saved.courierId, true)),
+          boxCount: stops.length * boxesPerDelivery,
+        })),
+      );
+      res.status(201).set('Cache-Control', 'no-store').json({ data });
+    }),
+  );
+  router.get(
+    '/api/v1/admin/routes/compare',
+    route(async (req, res) => {
+      if (!deps) throw new ServiceUnavailableError('Planowanie tras nie jest skonfigurowane');
+      const input = z.object({ date: z.iso.date() }).strict().safeParse(req.query);
+      if (!input.success || input.data.date < now().toISOString().slice(0, 10))
+        throw new ValidationError('Podaj dzisiejszą lub przyszłą datę');
+      const deliveries = await scheduledDeliveries(input.data.date);
+      const data = await compareRoutesOnMap(db, deps.ors, deps.depot, deliveries);
+      res.set('Cache-Control', 'no-store').json({ data });
     }),
   );
   router.use(
@@ -165,6 +236,21 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
         : new ValidationError('Ta operacja nie przyjmuje dodatkowych pól'),
     );
   };
+  router.get(
+    '/api/v1/routes/:id/map',
+    validIds,
+    route(async (req, res) => {
+      if (!deps) throw new ServiceUnavailableError('Mapa trasy nie jest skonfigurowana');
+      const data = await savedRouteMap(
+        db,
+        deps.ors,
+        req.params.id,
+        req.user!.id,
+        req.user!.role === 'ADMIN',
+      );
+      res.set('Cache-Control', 'no-store').json({ data });
+    }),
+  );
   router.get(
     '/api/v1/routes/:id',
     validIds,

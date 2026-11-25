@@ -1,5 +1,6 @@
 import type {
   CandidateMeal,
+  MealCategory,
   MealPlanCandidate,
   OptimizationProfile,
   OptimizerRules,
@@ -22,6 +23,13 @@ export interface OptimizerOptions {
   timeLimitMs?: number;
   /** Emergency worker deadline; normally longer than the solver's native limit. */
   hardTimeoutMs?: number;
+  fixedAssignments?: readonly FixedAssignment[];
+}
+
+export interface FixedAssignment {
+  day: number;
+  slot: MealCategory;
+  mealId: string;
 }
 
 export interface OptimizerDiagnostics {

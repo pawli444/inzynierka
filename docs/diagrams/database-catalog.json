@@ -7,7 +7,9 @@
     "services/delivery-service/migrations/002_geocoding.sql": "a8a064b61007a83375ed6c2be746b48c744411f4c9a4c1383d78f95d03d0c04c",
     "services/delivery-service/migrations/003_nearest_neighbor.sql": "cdf814565fc3693621d2a8ebf13dc358308507c250ce7f1464088a7e7aac99ff",
     "services/delivery-service/migrations/004_courier_api.sql": "810f8b8fc6b21abcf6dd36d3084feb325cab3113d732f24f7a62a30270c77cf2",
-    "services/delivery-service/src/database.ts": "a90c384fc53bf3c2e1c16e4f25118a44b319501bc0c0424d92d091305ba0d453",
+    "services/delivery-service/migrations/005_delivery_reminders.sql": "e91964f5f83b6762a2d24730372d0131a7fe3825111e93eeba2a09ba7aae4230",
+    "services/delivery-service/migrations/006_couriers.sql": "609f607e4b01445c406898eb93f09aa06ef85dfd950b78e58dd4131ef931d4d9",
+    "services/delivery-service/src/database.ts": "ed1285574ad856bb91d620c51e4d3ddda61956d0c74c780b4ae090cb3187501d",
     "services/menu-service/prisma/migrations/202611090001_menu_catalog/migration.sql": "e37fbb3627af6b738c62e08591fcc3169e236c84651ac79b108f0a59f032674b",
     "services/menu-service/prisma/migrations/202611090002_menu_search/migration.sql": "19bfc70013c3157e4db8ac6501a8affbf57c5d1c52b0dec84e005ea72f6becc8",
     "services/menu-service/prisma/migrations/202611110001_event_envelopes/migration.sql": "62233af5739d35e6aade4577160f485fd912ba21c15b6e95cf81abb42917a3fb",
@@ -15,11 +17,13 @@
     "services/notifications-service/migrations/001_notifications.sql": "254ce5639a686cd389833e7dc1aebfc0e62e5349405db2cd06ebeb04d42a6d26",
     "services/notifications-service/migrations/002_event_jobs.sql": "0a69db5887a53e5e2857c5cecd357b55d8040a290c907073e95391f6504c8df2",
     "services/notifications-service/migrations/003_retries.sql": "5c1c42ccff82f064d8ba098d77f440e4119d408fa72aa498897d9475ae491aa2",
-    "services/notifications-service/src/database.ts": "7310b9a28b456b61c59bd286aeb71b88d8a4b9138aaab1c352060dab04246819",
+    "services/notifications-service/migrations/004_preferences.sql": "e6ce018a935bdd8ff3d70fa7cad92ca20c71f95aae642d1ab745d9b5de0571fa",
+    "services/notifications-service/src/database.ts": "6003483b24841d65a23ae4a243364e96806e25b2f7d6a826c18a61155d9e8bf7",
     "services/orders-service/prisma/migrations/202611110001_orders/migration.sql": "50e958d0c6dc66575b78e979d78c1b61bd2b9b5e0d9f699dcc8e6cdc53372c92",
     "services/orders-service/prisma/migrations/202611110002_order_states/migration.sql": "8eff7adb67f41b0b47da64cb4bfeca0dc9c2c843390e6b02360b597c8b0a98e8",
     "services/orders-service/prisma/migrations/202611110003_saga/migration.sql": "24a871e6ffa2718f76bba33de5e9ef427e7551b947be155538bcb741f6209821",
-    "services/orders-service/prisma/schema.prisma": "d744c24d56d39dac31d61b3bf3091ef9900edd89dcbbd5362492babc5884d749",
+    "services/orders-service/prisma/migrations/202611250001_discount_codes/migration.sql": "cf860308c3fffad4cb4dfc98163704e47769b5e0a276b561f4873b55551fb82e",
+    "services/orders-service/prisma/schema.prisma": "52e051b66431770f84f4f2c350de9b92ceb95f8a0a09567b92273007fe206789",
     "services/payments-service/prisma/migrations/202611110001_payments/migration.sql": "0573a5566e6b64c9c54557d8a4997478f2ef4b446db11e54307cc7b31489c597",
     "services/payments-service/prisma/migrations/202611110002_webhook_sequence/migration.sql": "bc8ca1af24a65b0f360aa254efe18fa74d4aa6fea59eb02ff3952c7937d9a382",
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
@@ -29,7 +33,8 @@
     "services/recommendations-service/prisma/migrations/202611110002_ai_conversations/migration.sql": "dfa0107f4cb4a32857e12b81c6f769dc3a378013609bed7f2034dd344e25ff48",
     "services/recommendations-service/prisma/migrations/202611110003_plan_projection/migration.sql": "6da4d71df766f981055f5eeaf101e78200666aaffa2cbc5629f19836b27ac273",
     "services/recommendations-service/prisma/migrations/202611110004_consumer_failures/migration.sql": "f8424c8641350718f47811aa8c170b4fcfd2ddd179ccbc39738f8223688a8582",
-    "services/recommendations-service/prisma/schema.prisma": "06a4a1b4efc99102777d6541df2403a7685c274a59d89dbf297d92eb1728b1fe",
+    "services/recommendations-service/prisma/migrations/202611250001_plan_edits/migration.sql": "93345183a412c285a20e34f5e3d1c66e5015ad0ae960adb395b82cf565868fbd",
+    "services/recommendations-service/prisma/schema.prisma": "185a6bb443e05f6bb67f207c724bcd712da9dad08de8f23ebe6855abe4a2e324",
     "services/users-service/prisma/migrations/202611020001_accounts/migration.sql": "d263b6e6fce5f17ebd2d5709e805c38edea8f79b0cb06dec14551f804c39dce7",
     "services/users-service/prisma/migrations/202611020002_profile_security/migration.sql": "e37394c58e6cfe56eb5289b789c077872c9dd57a41a74d505574d9b842b8aa7c",
     "services/users-service/prisma/schema.prisma": "0105ddea3c77c2d14909649e22e6f9de6c6705037e85c7afbf3810058f9e2036"
@@ -3219,6 +3224,18 @@
           "ordinal_position": 17
         },
         {
+          "table_name": "MealPlan",
+          "column_name": "editRevision",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 18
+        },
+        {
           "table_name": "MealPlanDay",
           "column_name": "id",
           "data_type": "text",
@@ -3481,6 +3498,42 @@
           "numeric_precision": 32,
           "numeric_scale": 0,
           "ordinal_position": 14
+        },
+        {
+          "table_name": "MealPlanItem",
+          "column_name": "isLocked",
+          "data_type": "boolean",
+          "udt_name": "bool",
+          "is_nullable": "NO",
+          "column_default": "false",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 15
+        },
+        {
+          "table_name": "MealPlanUndo",
+          "column_name": "planId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "MealPlanUndo",
+          "column_name": "items",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
         },
         {
           "table_name": "OutboxEvent",
@@ -3757,6 +3810,30 @@
           "definition": "PRIMARY KEY (id)"
         },
         {
+          "table_name": "MealPlanUndo",
+          "name": "MealPlanUndo_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "planId"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (\"planId\")"
+        },
+        {
+          "table_name": "MealPlanUndo",
+          "name": "MealPlanUndo_planId_fkey",
+          "kind": "f",
+          "referenced_table": "MealPlan",
+          "columns": [
+            "planId"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "definition": "FOREIGN KEY (\"planId\") REFERENCES \"MealPlan\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
           "table_name": "OutboxEvent",
           "name": "OutboxEvent_pkey",
           "kind": "p",
@@ -3966,6 +4043,17 @@
             "id"
           ],
           "definition": "CREATE UNIQUE INDEX \"MealPlanItem_pkey\" ON public.\"MealPlanItem\" USING btree (id)"
+        },
+        {
+          "table_name": "MealPlanUndo",
+          "name": "MealPlanUndo_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "planId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"MealPlanUndo_pkey\" ON public.\"MealPlanUndo\" USING btree (\"planId\")"
         },
         {
           "table_name": "OutboxEvent",
@@ -4221,6 +4309,150 @@
           "ordinal_position": 12
         },
         {
+          "table_name": "DiscountCode",
+          "column_name": "id",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "code",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "type",
+          "data_type": "USER-DEFINED",
+          "udt_name": "DiscountType",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "value",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 4
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "startsAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 5
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "expiresAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 6
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "maxUses",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 7
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "maxUsesPerUser",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 8
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "minimumOrderPln",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 9
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "enabled",
+          "data_type": "boolean",
+          "udt_name": "bool",
+          "is_nullable": "NO",
+          "column_default": "true",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 10
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 11
+        },
+        {
+          "table_name": "DiscountCode",
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 12
+        },
+        {
           "table_name": "Order",
           "column_name": "id",
           "data_type": "text",
@@ -4447,6 +4679,18 @@
           "numeric_precision": null,
           "numeric_scale": null,
           "ordinal_position": 19
+        },
+        {
+          "table_name": "Order",
+          "column_name": "discountCodeId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 20
         },
         {
           "table_name": "OrderItem",
@@ -4846,6 +5090,48 @@
           "definition": "PRIMARY KEY (key)"
         },
         {
+          "table_name": "DiscountCode",
+          "name": "DiscountCode_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "id"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "DiscountCode",
+          "name": "DiscountCode_valid_rules",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "code",
+            "value",
+            "type",
+            "startsAt",
+            "expiresAt",
+            "maxUsesPerUser",
+            "maxUses",
+            "minimumOrderPln"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK (((code ~ '^[A-Z0-9_-]{3,32}$'::text) AND (value > 0) AND ((type <> 'PERCENT'::\"DiscountType\") OR (value <= 100)) AND (\"startsAt\" < \"expiresAt\") AND (\"maxUsesPerUser\" > 0) AND (\"maxUses\" >= \"maxUsesPerUser\") AND (\"minimumOrderPln\" >= 0)))"
+        },
+        {
+          "table_name": "Order",
+          "name": "Order_discountCodeId_fkey",
+          "kind": "f",
+          "referenced_table": "DiscountCode",
+          "columns": [
+            "discountCodeId"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "definition": "FOREIGN KEY (\"discountCodeId\") REFERENCES \"DiscountCode\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
           "table_name": "Order",
           "name": "Order_pkey",
           "kind": "p",
@@ -4987,6 +5273,40 @@
             "key"
           ],
           "definition": "CREATE UNIQUE INDEX \"ConsumerFailure_pkey\" ON public.\"ConsumerFailure\" USING btree (key)"
+        },
+        {
+          "table_name": "DiscountCode",
+          "name": "DiscountCode_code_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "code"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"DiscountCode_code_key\" ON public.\"DiscountCode\" USING btree (code)"
+        },
+        {
+          "table_name": "DiscountCode",
+          "name": "DiscountCode_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "id"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"DiscountCode_pkey\" ON public.\"DiscountCode\" USING btree (id)"
+        },
+        {
+          "table_name": "Order",
+          "name": "Order_discountCodeId_userId_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "discountCodeId",
+            "userId"
+          ],
+          "definition": "CREATE INDEX \"Order_discountCodeId_userId_idx\" ON public.\"Order\" USING btree (\"discountCodeId\", \"userId\")"
         },
         {
           "table_name": "Order",
@@ -6275,6 +6595,78 @@
           "ordinal_position": 14
         },
         {
+          "table_name": "Notification",
+          "column_name": "marketingUserId",
+          "data_type": "uuid",
+          "udt_name": "uuid",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 15
+        },
+        {
+          "table_name": "Notification",
+          "column_name": "consentRevision",
+          "data_type": "uuid",
+          "udt_name": "uuid",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 16
+        },
+        {
+          "table_name": "NotificationPreference",
+          "column_name": "userId",
+          "data_type": "uuid",
+          "udt_name": "uuid",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "NotificationPreference",
+          "column_name": "type",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "NotificationPreference",
+          "column_name": "enabled",
+          "data_type": "boolean",
+          "udt_name": "bool",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "NotificationPreference",
+          "column_name": "revision",
+          "data_type": "uuid",
+          "udt_name": "uuid",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 4
+        },
+        {
           "table_name": "ProcessedEvent",
           "column_name": "eventId",
           "data_type": "text",
@@ -6324,6 +6716,18 @@
         },
         {
           "table_name": "Notification",
+          "name": "Notification_marketing_consent_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "marketingUserId",
+            "consentRevision"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK (((\"marketingUserId\" IS NULL) = (\"consentRevision\" IS NULL)))"
+        },
+        {
+          "table_name": "Notification",
           "name": "Notification_pkey",
           "kind": "p",
           "referenced_table": null,
@@ -6365,6 +6769,29 @@
           ],
           "referenced_columns": [],
           "definition": "CHECK ((transport = ANY (ARRAY['mailhog'::text, 'sendgrid'::text, 'noop'::text])))"
+        },
+        {
+          "table_name": "NotificationPreference",
+          "name": "NotificationPreference_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "userId",
+            "type"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (\"userId\", type)"
+        },
+        {
+          "table_name": "NotificationPreference",
+          "name": "NotificationPreference_type_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "type"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((type = 'MARKETING_UPDATE'::text))"
         },
         {
           "table_name": "ProcessedEvent",
@@ -6436,6 +6863,18 @@
             "createdAt"
           ],
           "definition": "CREATE INDEX \"Notification_status_createdAt_idx\" ON public.\"Notification\" USING btree (status, \"createdAt\")"
+        },
+        {
+          "table_name": "NotificationPreference",
+          "name": "NotificationPreference_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "userId",
+            "type"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"NotificationPreference_pkey\" ON public.\"NotificationPreference\" USING btree (\"userId\", type)"
         },
         {
           "table_name": "ProcessedEvent",
@@ -6606,6 +7045,78 @@
           "numeric_precision": null,
           "numeric_scale": null,
           "ordinal_position": 12
+        },
+        {
+          "table_name": "Courier",
+          "column_name": "userId",
+          "data_type": "uuid",
+          "udt_name": "uuid",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "Courier",
+          "column_name": "capacityBoxes",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "Courier",
+          "column_name": "workFrom",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "Courier",
+          "column_name": "workTo",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 4
+        },
+        {
+          "table_name": "Courier",
+          "column_name": "area",
+          "data_type": "ARRAY",
+          "udt_name": "_float8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 5
+        },
+        {
+          "table_name": "Courier",
+          "column_name": "revision",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 6
         },
         {
           "table_name": "Delivery",
@@ -6798,6 +7309,18 @@
           "numeric_precision": 32,
           "numeric_scale": 0,
           "ordinal_position": 16
+        },
+        {
+          "table_name": "Delivery",
+          "column_name": "reminderQueuedAt",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 17
         },
         {
           "table_name": "DeliveryOrder",
@@ -7485,6 +8008,51 @@
           "definition": "PRIMARY KEY (key)"
         },
         {
+          "table_name": "Courier",
+          "name": "Courier_area_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "area"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK (((area IS NULL) OR (((array_ndims(area) = 1) AND (array_length(area, 1) = 4) AND (area[1] >= ('-180'::integer)::double precision) AND (area[3] <= (180)::double precision) AND (area[1] < area[3]) AND (area[2] >= ('-90'::integer)::double precision) AND (area[4] <= (90)::double precision) AND (area[2] < area[4])) IS TRUE)))"
+        },
+        {
+          "table_name": "Courier",
+          "name": "Courier_capacityBoxes_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "capacityBoxes"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((\"capacityBoxes\" > 0))"
+        },
+        {
+          "table_name": "Courier",
+          "name": "Courier_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "workFrom",
+            "workTo"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK (((\"workFrom\" ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'::text) AND (\"workTo\" ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'::text) AND (\"workFrom\" < \"workTo\")))"
+        },
+        {
+          "table_name": "Courier",
+          "name": "Courier_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "userId"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (\"userId\")"
+        },
+        {
           "table_name": "Delivery",
           "name": "Delivery_check",
           "kind": "c",
@@ -7973,6 +8541,17 @@
             "key"
           ],
           "definition": "CREATE UNIQUE INDEX \"ConsumerFailure_pkey\" ON public.\"ConsumerFailure\" USING btree (key)"
+        },
+        {
+          "table_name": "Courier",
+          "name": "Courier_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "userId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Courier_pkey\" ON public.\"Courier\" USING btree (\"userId\")"
         },
         {
           "table_name": "Delivery",

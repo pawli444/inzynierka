@@ -52,6 +52,8 @@ model Order {
   subtotalPln     Int
   deliveryFeePln  Int         @default(0)
   discountPln     Int         @default(0)
+  discountCodeId  String?
+  discountCode    DiscountCode? @relation(fields: [discountCodeId], references: [id], onDelete: Restrict)
   totalPln        Int
   currency        String      @default("PLN")
   startDate       DateTime    @db.Date
@@ -67,6 +69,28 @@ model Order {
 
   @@unique([userId, idempotencyKey])
   @@index([userId, status])
+  @@index([discountCodeId, userId])
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+model DiscountCode {
+  id                String       @id @default(uuid())
+  code              String       @unique
+  type              DiscountType
+  value             Int
+  startsAt          DateTime
+  expiresAt         DateTime
+  maxUses           Int
+  maxUsesPerUser    Int
+  minimumOrderPln   Int
+  enabled           Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  orders            Order[]
 }
 
 model OrderItem {

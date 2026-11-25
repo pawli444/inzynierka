@@ -1,4 +1,6 @@
 export interface PaymentsConfig {
+  nodeEnv?: string;
+  stripeMock?: boolean;
   port: number;
   databaseUrl: string;
   redisUrl: string;
@@ -32,11 +34,16 @@ export function loadPaymentsConfig(env: NodeJS.ProcessEnv = process.env): Paymen
   };
   const port = Number(env.PORT ?? 3005);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
-  const stripeSecretKey = required('STRIPE_SECRET_KEY');
-  if (!/^sk_test_[A-Za-z0-9]+$/.test(stripeSecretKey))
+  const nodeEnv = env.NODE_ENV ?? 'development';
+  const stripeMock = env.STRIPE_MOCK === 'true';
+  if (stripeMock && !['test', 'development'].includes(nodeEnv))
+    throw new Error('STRIPE_MOCK is available only in test or development');
+  const stripeSecretKey = stripeMock ? '' : required('STRIPE_SECRET_KEY');
+  if (!stripeMock && !/^sk_test_[A-Za-z0-9]+$/.test(stripeSecretKey))
     throw new Error('Only a Stripe sk_test_ key is allowed');
-  if (env.STRIPE_MOCK === 'true') throw new Error('STRIPE_MOCK is not implemented yet (I-069)');
   return {
+    nodeEnv,
+    stripeMock,
     port,
     databaseUrl: required('DATABASE_URL'),
     redisUrl: required('REDIS_URL'),

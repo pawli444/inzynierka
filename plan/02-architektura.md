@@ -194,7 +194,7 @@ nutriplan/
 ├── load-tests/                      # scenariusze k6
 ├── security/                        # konfiguracja i raporty OWASP ZAP
 ├── docs/                            # ADR, diagramy, materiały do pracy
-└── .github/workflows/               # CI
+└── .github/workflows/               # wyłączone workflow w archiwum
 ```
 
 ### Struktura pojedynczego serwisu

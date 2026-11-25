@@ -11,6 +11,8 @@ import type {
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import { SLOT_CALORIE_SHARES } from './greedy.ts';
 import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
+import { fixedMealIndices } from './fixed-assignments.ts';
+import type { FixedAssignment } from './types.ts';
 
 export interface GeneticConfig {
   populationSize: number;
@@ -36,6 +38,7 @@ export interface GeneticContext {
   rules: OptimizerRules;
   config: GeneticConfig;
   categoryIndices: ReadonlyMap<MealCategory, readonly number[]>;
+  fixedGenes: ReadonlyMap<number, number>;
   chromosomeLength: number;
 }
 
@@ -101,6 +104,7 @@ export function createGeneticContext(
   profile: OptimizationProfile,
   rules: OptimizerRules,
   overrides: Partial<GeneticConfig> = {},
+  fixed: readonly FixedAssignment[] = [],
 ): GeneticContext {
   const config = { ...DEFAULT_GENETIC_CONFIG, ...overrides };
   validateConfig(config);
@@ -116,6 +120,7 @@ export function createGeneticContext(
     rules,
     config,
     categoryIndices,
+    fixedGenes: fixedMealIndices(fixed, meals, rules),
     chromosomeLength: rules.days * rules.slots.length,
   };
 }
@@ -139,6 +144,9 @@ export function decodeChromosome(
       day: dayIndex + 1,
       items: context.rules.slots.map((slot, slotIndex) => {
         const geneIndex = dayIndex * context.rules.slots.length + slotIndex;
+        const fixed = context.fixedGenes.get(geneIndex);
+        if (fixed !== undefined && chromosome[geneIndex] !== fixed)
+          throw new RangeError(`Gene ${geneIndex} differs from its fixed value`);
         const meal = context.meals[chromosome[geneIndex]];
         if (!meal) throw new RangeError(`Gene ${geneIndex} points outside the meal pool`);
         return { slot, meal };
@@ -199,12 +207,19 @@ export function uniformCrossover(
   right: readonly number[],
   random: PRNG,
   crossoverRate: number,
+  fixedGenes?: ReadonlyMap<number, number>,
 ): [number[], number[]] {
   if (left.length !== right.length) throw new RangeError('Parents must have equal length');
   if (random() >= crossoverRate) return [[...left], [...right]];
   const first: number[] = [];
   const second: number[] = [];
   for (let index = 0; index < left.length; index += 1) {
+    const fixed = fixedGenes?.get(index);
+    if (fixed !== undefined) {
+      first.push(fixed);
+      second.push(fixed);
+      continue;
+    }
     if (random() < 0.5) {
       first.push(left[index]);
       second.push(right[index]);
@@ -237,13 +252,14 @@ export function mutateChromosome(
 ): number[] {
   const mutated = [...chromosome];
   for (let geneIndex = 0; geneIndex < mutated.length; geneIndex += 1) {
-    if (random() >= context.config.mutationRate) continue;
+    if (context.fixedGenes.has(geneIndex) || random() >= context.config.mutationRate) continue;
     let targetIndex = geneIndex;
     if (reference && random() < context.config.targetedMutationRate) {
       const day = worstCalorieDay(reference, context);
       targetIndex =
         day * context.rules.slots.length + Math.floor(random() * context.rules.slots.length);
     }
+    if (context.fixedGenes.has(targetIndex)) continue;
     const slot = slotForGene(context, targetIndex);
     mutated[targetIndex] = randomFrom(context.categoryIndices.get(slot)!, random);
   }
@@ -253,7 +269,9 @@ export function mutateChromosome(
 function randomChromosome(context: GeneticContext, random: PRNG) {
   return Array.from({ length: context.chromosomeLength }, (_, geneIndex) => {
     const slot = slotForGene(context, geneIndex);
-    return randomFrom(context.categoryIndices.get(slot)!, random);
+    return (
+      context.fixedGenes.get(geneIndex) ?? randomFrom(context.categoryIndices.get(slot)!, random)
+    );
   });
 }
 
@@ -278,9 +296,10 @@ function heuristicChromosome(context: GeneticContext, variant: number) {
     const day = Math.floor(geneIndex / context.rules.slots.length);
     const slot = slotForGene(context, geneIndex);
     const candidates = ranked.get(slot)!;
-    return candidates[
-      (Math.floor(day / context.rules.maximumMealRepeats) + variant) % candidates.length
-    ];
+    return (
+      context.fixedGenes.get(geneIndex) ??
+      candidates[(Math.floor(day / context.rules.maximumMealRepeats) + variant) % candidates.length]
+    );
   });
 }
 
@@ -336,6 +355,7 @@ export function runGeneticAlgorithm(context: GeneticContext): GeneticRunResult {
         right.chromosome,
         random,
         context.config.crossoverRate,
+        context.fixedGenes,
       );
       for (const child of children) {
         if (next.length >= context.config.populationSize) break;

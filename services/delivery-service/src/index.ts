@@ -8,6 +8,7 @@ import { deliveryGroup, deliveryStreams, processDeliveryEntry } from './consumer
 import { loadOrsConfig } from './ors-config.ts';
 import { OrsClient, pointSchema } from './ors-client.ts';
 import { geocodePending } from './geocoding.ts';
+import { enqueueDeliveryReminders } from './reminders.ts';
 if (
   !process.env.DATABASE_URL ||
   !process.env.REDIS_URL ||
@@ -70,6 +71,20 @@ const geocodingTimer = setInterval(() => {
   void pumpGeocoding();
 }, 10000);
 void pumpGeocoding();
+let reminding = false;
+const pumpReminders = async () => {
+  if (reminding || !running || process.env.EVENT_CONSUMERS_PAUSED === 'true') return;
+  reminding = true;
+  try {
+    await enqueueDeliveryReminders(db);
+  } catch {
+    logger.error('Delivery reminder worker unavailable; will retry');
+  } finally {
+    reminding = false;
+  }
+};
+const reminderTimer = setInterval(() => void pumpReminders(), 60_000);
+void pumpReminders();
 const publicationDb = createSqlAdapter((sql, values) => db.query(sql, values));
 let publishing = false;
 const pumpOutbox = async () => {
@@ -87,16 +102,14 @@ const outboxTimer = setInterval(() => {
   void pumpOutbox();
 }, 2000);
 void pumpOutbox();
-process.once('SIGTERM', () => {
+function stop() {
   running = false;
   clearInterval(geocodingTimer);
   clearInterval(outboxTimer);
-});
-process.once('SIGINT', () => {
-  running = false;
-  clearInterval(geocodingTimer);
-  clearInterval(outboxTimer);
-});
+  clearInterval(reminderTimer);
+}
+process.once('SIGTERM', stop);
+process.once('SIGINT', stop);
 async function handle(stream: string, entries: [string, string[]][]) {
   for (const [id, fields] of entries) {
     if (!running) return;
@@ -150,9 +163,9 @@ while (running) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }
-clearInterval(geocodingTimer);
-clearInterval(outboxTimer);
-while (geocoding || publishing) await new Promise((resolve) => setTimeout(resolve, 50));
+stop();
+while (geocoding || publishing || reminding)
+  await new Promise((resolve) => setTimeout(resolve, 50));
 await new Promise<void>((resolve) => server.close(() => resolve()));
 await redis.quit();
 await db.end();

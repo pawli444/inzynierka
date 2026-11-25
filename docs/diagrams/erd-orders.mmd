@@ -20,6 +20,20 @@ erDiagram
     timestamp firstSeenAt "not-null"
     timestamp updatedAt "not-null"
   }
+  DiscountCode {
+    text id PK "not-null"
+    text code UK "not-null"
+    DiscountType type "not-null"
+    int4 value "not-null"
+    timestamp startsAt "not-null"
+    timestamp expiresAt "not-null"
+    int4 maxUses "not-null"
+    int4 maxUsesPerUser "not-null"
+    int4 minimumOrderPln "not-null"
+    bool enabled "not-null"
+    timestamp createdAt "not-null"
+    timestamp updatedAt "not-null"
+  }
   Order {
     text id PK "not-null"
     text orderNumber UK "not-null"
@@ -40,6 +54,7 @@ erDiagram
     timestamp checkoutStartedAt "not-null"
     timestamp createdAt "not-null"
     timestamp updatedAt "not-null"
+    text discountCodeId FK "nullable"
   }
   OrderItem {
     text id PK "not-null"
@@ -80,5 +95,6 @@ erDiagram
     timestamp processedAt "not-null"
   }
   Order ||--o{ CompletedDelivery : "orderId"
+  DiscountCode |o--o{ Order : "discountCodeId"
   Order ||--o{ OrderItem : "orderId"
   Order ||--o{ OrderStatusHistory : "orderId"

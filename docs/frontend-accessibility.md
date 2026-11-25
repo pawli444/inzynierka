@@ -53,4 +53,5 @@ osiągnięto Tab, a strzałki przesunęły go o 320 px.
 82 testy frontendu, TypeScript, lint i build przechodzą. Nowe testy komponentu
 sprawdzają rozwijanie menu, Escape, powrót fokusu i zmianę strony. Automatyczne
 wyniki i przegląd klawiatury nie są deklaracją pełnej zgodności z WCAG ani testem
-wszystkich czytników ekranu. Badanie wydajności Lighthouse pozostaje osobnym I-108.
+wszystkich czytników ekranu. Pomiar wydajności jest opisany w
+[I-108](frontend-performance.md).

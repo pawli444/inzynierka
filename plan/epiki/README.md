@@ -23,7 +23,9 @@ Każdy issue zawiera cel, listę zadań, kryteria akceptacji, etykiety, estymat�
 | **E12** Testy i wydajność | [epic-12-testy-wydajnosc.md](epic-12-testy-wydajnosc.md) | 0–6 | I-120…I-127 (8) | 60 h |
 | **E13** Wdrożenie i dokumentacja | [epic-13-wdrozenie-dokumentacja.md](epic-13-wdrozenie-dokumentacja.md) | 0–7 | I-130…I-137 (8) | 50 h |
 
-**Razem: 113 issues, 774 h.**
+**Pierwotny zakres: 113 issues, 774 h.** I-007 (5 h) jest poza aktualnym zakresem.
+Pozostaje 112 zadań, a pozycje obejmujące także CI rozliczamy według ich
+lokalnych kryteriów. Poniższe estymaty zachowują pierwotny punkt odniesienia.
 
 ### Budżet czasu a priorytety
 

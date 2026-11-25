@@ -10,7 +10,10 @@ import { orderMealSlots } from '@nutriplan/contracts';
 import { migrateDelivery } from '../src/database.ts';
 import { createDeliveryApp } from '../src/app.ts';
 import { loadOrsConfig } from '../src/ors-config.ts';
-import { OrsClient } from '../src/ors-client.ts';
+import { OrsClient, type Point } from '../src/ors-client.ts';
+import { getMatrix } from '../src/matrix.ts';
+import { NearestNeighborOptimizer } from '../src/nearest-neighbor.ts';
+import { enqueueDeliveryReminders } from '../src/reminders.ts';
 import { createOrdersDatabase } from '../../orders-service/src/database.ts';
 import { createOrdersApp } from '../../orders-service/src/app.ts';
 import { createSagaConsumer } from '../../orders-service/src/saga-consumer.ts';
@@ -82,8 +85,12 @@ const apiDependencies = {
 };
 const app = createDeliveryApp({ db, jwtSecret, pingRedis: () => broker.ping(), apiDependencies });
 const publicationDb = createSqlAdapter((sql, values) => db.query(sql, values));
-const send = (method: 'get' | 'post' | 'patch', path: string, role = 'COURIER', id = courierId) =>
-  request(app)[method](path).auth(access(role, id), { type: 'bearer' });
+const send = (
+  method: 'get' | 'post' | 'patch' | 'put',
+  path: string,
+  role = 'COURIER',
+  id = courierId,
+) => request(app)[method](path).auth(access(role, id), { type: 'bearer' });
 async function seedDelivery(
   point = 1,
   date = clock.toISOString().slice(0, 10),
@@ -125,7 +132,12 @@ beforeAll(async () => {
   const tx = await admin.connect();
   try {
     await tx.query(`SET search_path TO "${ordersSchema}"`);
-    for (const file of ['202611110001_orders', '202611110002_order_states', '202611110003_saga'])
+    for (const file of [
+      '202611110001_orders',
+      '202611110002_order_states',
+      '202611110003_saga',
+      '202611250001_discount_codes',
+    ])
       await tx.query(
         await readFile(
           new URL(`../../orders-service/prisma/migrations/${file}/migration.sql`, import.meta.url),
@@ -138,7 +150,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await db.query(
-    'TRUNCATE "RouteStop","Route","Delivery","DeliveryOrder","OutboxEvent","DistanceMatrixCache" CASCADE',
+    'TRUNCATE "RouteStop","Route","Courier","Delivery","DeliveryOrder","OutboxEvent","DistanceMatrixCache" CASCADE',
   );
   await broker.flushdb();
   clock = new Date('2030-01-15T08:00:00Z');
@@ -182,6 +194,221 @@ it('restricts generation to admins and route reads to the assigned courier or an
   expect((await db.query('SELECT type FROM "OutboxEvent"')).rows.map((row) => row.type)).toEqual([
     'delivery.scheduled',
     'delivery.scheduled',
+  ]);
+});
+const allocation = '/api/v1/admin/routes/allocate';
+const profilePath = (id: string) => `/api/v1/admin/routes/couriers/${id}`;
+const setProfile = (
+  id: string,
+  data: { capacityBoxes: number; workTo?: string; area?: number[] },
+) =>
+  send('put', profilePath(id), 'ADMIN').send({
+    workFrom: '06:00',
+    workTo: '12:00',
+    area: null,
+    ...data,
+  });
+
+it('restricts courier setup and multi-route allocation to admins and assigns 60 stops once', async () => {
+  const courierIds = [courierId, otherCourierId, randomUUID()];
+  const date = clock.toISOString().slice(0, 10);
+  await request(app).put(profilePath(courierId)).send({}).expect(401);
+  await send('put', profilePath(courierId), 'COURIER').send({}).expect(403);
+  await request(app).post(allocation).send({ date, courierIds }).expect(401);
+  await send('post', allocation, 'CLIENT').send({ date, courierIds }).expect(403);
+  await send('post', allocation, 'ADMIN').send({ date, courierIds }).expect(400);
+  await setProfile(courierId, { capacityBoxes: 100, area: [22, 52, 21, 53] }).expect(400);
+  const areas = [
+    [20.9, 51.9, 21.03, 52.1],
+    [21.03, 51.9, 21.08, 52.1],
+    [21.08, 51.9, 21.13, 52.1],
+  ];
+  for (const [index, id] of courierIds.entries())
+    await setProfile(id, { capacityBoxes: 100, area: areas[index] }).expect(200);
+  const stops = [];
+  for (let index = 0; index < 60; index++) {
+    const point = ((index % 20) + 1) / 10 + Math.floor(index / 20) * 5;
+    stops.push({
+      id: await seedDelivery(point),
+      point: [Number((21 + point / 100).toFixed(6)), 52] as Point,
+    });
+  }
+
+  await setProfile(courierId, { capacityBoxes: 99, area: areas[0] }).expect(200);
+  await send('post', allocation, 'ADMIN').send({ date, courierIds }).expect(400);
+  await setProfile(courierId, { capacityBoxes: 100, area: areas[0], workTo: '06:30' }).expect(200);
+  await send('post', allocation, 'ADMIN').send({ date, courierIds }).expect(400);
+  expect((await db.query('SELECT id FROM "Route"')).rowCount).toBe(0);
+  expect((await db.query('SELECT id FROM "OutboxEvent"')).rowCount).toBe(0);
+  await setProfile(courierId, { capacityBoxes: 100, area: areas[0] }).expect(200);
+  const { body } = await send('post', allocation, 'ADMIN').send({ date, courierIds }).expect(201);
+  expect(body.data).toHaveLength(3);
+  const assigned = new Set<string>();
+  let sumDistanceM = 0,
+    sumDurationS = 0,
+    lastReturnDurationS = 0;
+  for (const { route, stops: allocatedStops, boxCount } of body.data) {
+    expect(courierIds).toContain(route.courierId);
+    expect(boxCount).toBe(100);
+    expect(allocatedStops).toHaveLength(20);
+    expect(new Set(allocatedStops.map((stop: { deliveryId: string }) => stop.deliveryId))).toEqual(
+      new Set(
+        stops
+          .slice(
+            courierIds.indexOf(route.courierId) * 20,
+            (courierIds.indexOf(route.courierId) + 1) * 20,
+          )
+          .map(({ id }) => id),
+      ),
+    );
+    for (const { deliveryId } of allocatedStops) {
+      expect(assigned.has(deliveryId)).toBe(false);
+      assigned.add(deliveryId);
+    }
+    sumDistanceM += route.totalDistanceM;
+    sumDurationS += route.totalDurationS;
+    lastReturnDurationS = Math.max(lastReturnDurationS, route.totalDurationS);
+    await send('get', '/api/v1/routes/today', 'COURIER', route.courierId).expect(200);
+  }
+  expect(assigned.size).toBe(60);
+  expect(
+    (await db.query('SELECT id FROM "OutboxEvent" WHERE type=\'delivery.scheduled\'')).rowCount,
+  ).toBe(60);
+  await send('post', allocation, 'ADMIN').send({ date, courierIds }).expect(400);
+
+  // One all-stop route serves as an offline baseline beyond the live matrix limit.
+  const offlineOrs = new OrsClient({ ...apiDependencies.ors.config, maxPairs: 61 ** 2 }, broker);
+  const depot = apiDependencies.depot;
+  const matrix = await getMatrix(db, offlineOrs, [depot, ...stops.map(({ point }) => point)]);
+  const single = new NearestNeighborOptimizer().solve(depot, stops, matrix);
+  expect(single.sequence).toHaveLength(62);
+  console.log('I-090 local comparison', {
+    oneCourier: { distanceM: single.totalDistance, durationS: single.totalDuration + 60 * 300 },
+    threeCouriers: { sumDistanceM, sumDurationS, lastReturnDurationS },
+  });
+});
+
+it('rolls back every route when one courier already has a route on the requested day', async () => {
+  const [first, second] = [courierId, otherCourierId].sort();
+  const date = clock.toISOString().slice(0, 10);
+  await seedDelivery(1);
+  await send('post', '/api/v1/admin/routes/generate', 'ADMIN')
+    .send({ date, courierId: second })
+    .expect(201);
+  await setProfile(first, { capacityBoxes: 5 }).expect(200);
+  await setProfile(second, { capacityBoxes: 5 }).expect(200);
+  await seedDelivery(2);
+  await seedDelivery(3);
+  await send('post', allocation, 'ADMIN')
+    .send({ date, courierIds: [first, second] })
+    .expect(409);
+  expect((await db.query('SELECT "courierId" FROM "Route"')).rows).toEqual([{ courierId: second }]);
+  expect((await db.query('SELECT id FROM "Delivery" WHERE status=\'SCHEDULED\'')).rowCount).toBe(2);
+  expect((await db.query('SELECT id FROM "OutboxEvent"')).rowCount).toBe(1);
+});
+it.each(['NEAREST_NEIGHBOR_MULTI_START', 'NEAREST_NEIGHBOR_2OPT'])(
+  'checks the algorithm and stores the administrator’s %s choice',
+  async (algorithm) => {
+    await seedDelivery(1);
+    await seedDelivery(2);
+    const input = { date: clock.toISOString().slice(0, 10), courierId };
+    await send('post', '/api/v1/admin/routes/generate', 'ADMIN')
+      .send({ ...input, algorithm: 'INVALID' })
+      .expect(400);
+    const response = await send('post', '/api/v1/admin/routes/generate', 'ADMIN')
+      .send({ ...input, algorithm })
+      .expect(201);
+    const route = response.body.data.route;
+    expect(route.algorithm).toBe(algorithm);
+    expect(
+      (await db.query('SELECT algorithm FROM "Route" WHERE id=$1', [route.id])).rows[0].algorithm,
+    ).toBe(algorithm);
+    expect(response.body.data.stops).toHaveLength(2);
+  },
+);
+
+it('shows only the customer’s deliveries and reads ETA from the generated route', async () => {
+  const owned = await seedDelivery(1);
+  const foreign = await seedDelivery(2);
+  await db.query('UPDATE "Delivery" SET "userId"=$2 WHERE id=$1', [foreign, randomUUID()]);
+  await request(app).get('/api/v1/deliveries').expect(401);
+  await send('get', `/api/v1/deliveries/${foreign}`, 'CLIENT', customerId).expect(404);
+  await send('get', '/api/v1/deliveries?userId=other', 'CLIENT', customerId).expect(400);
+  const read = () => send('get', `/api/v1/deliveries/${owned}`, 'CLIENT', customerId).expect(200);
+  expect((await read()).body.data).toMatchObject({ status: 'SCHEDULED', estimatedAt: null });
+  const route = await generate();
+  const stop = route.stops.find((item: { deliveryId: string }) => item.deliveryId === owned);
+  const listing = await send('get', '/api/v1/deliveries?limit=1', 'CLIENT', customerId).expect(200);
+  expect(listing.body).toMatchObject({
+    data: [{ id: owned, status: 'ASSIGNED', estimatedAt: stop.estimatedAt }],
+    meta: { page: 1, limit: 1, hasNextPage: false },
+  });
+  expect((await read()).body.data.estimatedAt).toBe(stop.estimatedAt);
+  expect(JSON.stringify(listing.body)).not.toMatch(/hidden@example.com|latitude|courierId/);
+});
+it('only exposes route maps to their owner or admin and compares routes without assigning stops', async () => {
+  await seedDelivery(1);
+  await seedDelivery(2);
+  const compare = '/api/v1/admin/routes/compare?date=2030-01-15';
+  await send('get', compare, 'COURIER').expect(403);
+  const comparison = (await send('get', compare, 'ADMIN').expect(200)).body.data;
+  expect(comparison.paths.map((path: { algorithm: string }) => path.algorithm)).toEqual([
+    'NEAREST_NEIGHBOR',
+    'NEAREST_NEIGHBOR_2OPT',
+  ]);
+  expect(comparison.stops).toHaveLength(2);
+  expect((await db.query('SELECT id FROM "Route"')).rowCount).toBe(0);
+  expect((await db.query('SELECT id FROM "Delivery" WHERE status=\'SCHEDULED\'')).rowCount).toBe(2);
+  const route = await generate();
+  const path = `/api/v1/routes/${route.route.id}/map`;
+  await request(app).get(path).expect(401);
+  await send('get', path, 'CLIENT', customerId).expect(403);
+  await send('get', path, 'COURIER', otherCourierId).expect(403);
+  const geometry = (await send('get', path).expect(200)).body.data;
+  expect(geometry.paths[0].source).toBe('MOCK');
+  expect(geometry.paths[0].coordinates).toEqual([
+    geometry.depot,
+    ...geometry.stops.map((stop: { point: unknown }) => stop.point),
+    geometry.depot,
+  ]);
+  expect(geometry.stops.map((stop: { sequence: number }) => stop.sequence)).toEqual([1, 2]);
+  expect(geometry.stops[0]).toMatchObject({
+    address: expect.stringContaining('Warszawa'),
+    estimatedAt: expect.any(String),
+    status: 'ASSIGNED',
+  });
+  expect(JSON.stringify(geometry)).not.toContain('hidden@example.com');
+  await send('get', path, 'ADMIN').expect(200);
+});
+
+it('queues one next-day reminder across workers and subsequent route generation', async () => {
+  const eligible = await seedDelivery(1);
+  const cancelled = await seedDelivery(2);
+  await seedDelivery(3, '2030-01-16');
+  await db.query('UPDATE "Delivery" SET status=\'CANCELLED\' WHERE id=$1', [cancelled]);
+  const previousDay = new Date('2030-01-14T09:00:00Z');
+  expect(await enqueueDeliveryReminders(db, new Date('2030-01-14T07:59:00Z'))).toBe(0);
+  const attempts = await Promise.all([
+    enqueueDeliveryReminders(db, previousDay),
+    enqueueDeliveryReminders(db, previousDay),
+  ]);
+  expect(attempts.reduce((total, count) => total + count)).toBe(1);
+  await generate();
+  expect(await enqueueDeliveryReminders(db, previousDay)).toBe(0);
+  const reminders = (
+    await db.query('SELECT payload FROM "OutboxEvent" WHERE type=\'delivery.reminder\'')
+  ).rows;
+  expect(reminders).toEqual([
+    {
+      payload: expect.objectContaining({
+        type: 'delivery.reminder',
+        payload: expect.objectContaining({
+          deliveryId: eligible,
+          userId: customerId,
+          deliveryDate: '2030-01-15',
+        }),
+      }),
+    },
   ]);
 });
 it('requires prepared orders and the current route date, including canonical UUID validation', async () => {

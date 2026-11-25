@@ -24,7 +24,7 @@ import { planStartDate, saveGeneratedPlan } from './repository.ts';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import { diagnoseMealPool } from './diagnostics.ts';
 
-const generationQueue = new GenerationQueue(
+export const generationQueue = new GenerationQueue(
   GENERATION_POLICY.concurrency,
   GENERATION_POLICY.maxQueued,
 );

@@ -31,6 +31,7 @@ export async function runLoadScenarios(
     jwtSecret: string;
     cache: 'cold' | 'warm';
     verify: boolean;
+    stripeMock: boolean;
     trace: boolean;
     project: string;
     compose(args: string[]): string;
@@ -122,7 +123,7 @@ FROM normalized n WHERE m.id=n.id;`,
   });
   const requestedCount =
     options.scenario === 'smoke'
-      ? 1
+      ? 4
       : options.scenario === 'generate'
         ? options.vus
         : options.scenario === 'spike'
@@ -289,6 +290,18 @@ COMMIT;`,
     });
   }
   const externalAttempts = audit.reduce((sum, row) => sum + row.externalAttempts, 0);
+  const purchases = options.stripeMock
+    ? {
+        succeededPayments: Number(
+          sql('payments', `SELECT count(*) FROM "Payment" WHERE status='SUCCEEDED'`),
+        ),
+        confirmedOrders: Number(
+          sql('orders', `SELECT count(*) FROM "Order" WHERE status='CONFIRMED'`),
+        ),
+        stripeNetworkAttempts: audit.find((row) => row.service === 'payments-service')!
+          .mockAttempts,
+      }
+    : undefined;
   const metadata = {
     scenario: options.scenario,
     verificationOnly: options.verify,
@@ -369,11 +382,12 @@ COMMIT;`,
             : 0,
     },
     providers: {
-      stripe: 'private HTTPS fixture',
+      stripe: options.stripeMock ? 'in-process mock' : 'private HTTPS fixture',
       groq: 'disabled; not in workload',
       ors: 'existing mock',
       email: 'noop',
     },
+    purchases,
     summaryFile: 'summary.json',
   };
   await writeFile(join(options.output, 'metadata.json'), JSON.stringify(metadata, null, 2) + '\n');
@@ -387,5 +401,12 @@ COMMIT;`,
     throw new Error('Warm-cache protocol invalid: expected measured cache hits');
   if (exitCode !== 0)
     throw new Error(`k6 exited ${exitCode}; measurements and failed thresholds retained`);
+  if (
+    purchases &&
+    (purchases.confirmedOrders === 0 ||
+      purchases.confirmedOrders !== purchases.succeededPayments ||
+      purchases.stripeNetworkAttempts !== 0)
+  )
+    throw new Error('Expected orders confirmed by the saga without Stripe network requests');
   return metadata;
 }

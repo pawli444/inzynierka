@@ -6,7 +6,7 @@
 > historycznym zapisem; nowe wymagania mają osobne pozycje `[ ]` do sprawdzenia.
 
 **Cel epiku:** działający szkielet monorepo z konteneryzacją, wspólną biblioteką,
-gatewayem i CI — fundament, na którym każdy kolejny serwis powstaje w kilka godzin, nie dni.
+gatewayem i lokalnymi narzędziami testowymi — fundament, na którym każdy kolejny serwis powstaje w kilka godzin, nie dni.
 
 ---
 
@@ -195,7 +195,10 @@ z informacją o degradacji.
 
 **Etykiety:** `infra` `testing` `P0` · **Estymata:** 5 h · **Zależności:** I-003
 
-**Cel:** każdy push weryfikowany automatycznie.
+**Status: poza zakresem.** GitHub Actions pozostają wyłączone. Checklistę
+poniżej zachowano jako historię prac. Weryfikację wykonujemy lokalnie.
+
+**Pierwotny cel:** każdy push weryfikowany automatycznie.
 
 **Zadania:**
 - [x] Workflow `ci.yml`: lint → testy jednostkowe → testy integracyjne (services: postgres, redis) → coverage

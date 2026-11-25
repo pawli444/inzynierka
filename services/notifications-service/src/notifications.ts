@@ -3,6 +3,10 @@ import type { Pool } from 'pg';
 import { z } from 'zod';
 import { encryptResetToken } from '@nutriplan/common';
 import type { MailMessage, MailTransport } from './mail.ts';
+import type { TemplateName } from './templates.ts';
+import type { DeliveryPolicy } from './delivery-policy.ts';
+
+export type StoredMailMessage = MailMessage & { template?: TemplateName };
 
 export const notificationBody = z
   .object({
@@ -29,6 +33,7 @@ export async function sendNotification(
   transport: MailTransport,
   message: MailMessage,
   serviceToken: string,
+  { deliveryPolicy, template }: { deliveryPolicy?: DeliveryPolicy; template?: TemplateName } = {},
 ): Promise<NotificationReceipt> {
   // Only allow one bare email address. Never accept SMTP recipient lists/headers.
   notificationBody.parse({
@@ -38,32 +43,34 @@ export async function sendNotification(
     html: message.html,
   });
   const id = randomUUID();
+  const outgoing = { ...message, messageId: message.messageId ?? `<${id}@nutriplan.local>` };
   await db.query(
-    'INSERT INTO "Notification" ("id", "recipient", "subject", "transport", "status", "attempts", "encryptedMessage") VALUES ($1,$2,$3,$4,\'SENDING\',1,$5)',
+    'INSERT INTO "Notification" ("id","recipient","subject","transport","status","encryptedMessage") VALUES ($1,$2,$3,$4,\'SENDING\',$5)',
     [
       id,
       message.to,
       message.subject,
       transport.mode ?? 'mailhog',
       encryptResetToken(
-        JSON.stringify({ ...message, messageId: message.messageId ?? `<${id}@nutriplan.local>` }),
+        JSON.stringify({ ...outgoing, template }),
         `notification-body:${serviceToken}`,
       ),
     ],
   );
-  let receipt: NotificationReceipt;
-  try {
-    const result = await transport.send({
-      ...message,
-      messageId: message.messageId ?? `<${id}@nutriplan.local>`,
-    });
-    receipt = {
-      id,
-      status: result?.skipped ? 'SKIPPED' : 'SENT',
-      providerId: result?.providerId ?? null,
-    };
-  } catch {
-    receipt = { id, status: 'FAILED', providerId: null };
+  const skip = await deliveryPolicy?.reserve(message, { id, mode: transport.mode, template });
+  let receipt: NotificationReceipt = { id, status: 'SKIPPED', providerId: null };
+  if (!skip) {
+    await db.query('UPDATE "Notification" SET "attempts"=1 WHERE "id"=$1', [id]);
+    try {
+      const result = await transport.send(outgoing);
+      receipt = {
+        id,
+        status: result?.skipped ? 'SKIPPED' : 'SENT',
+        providerId: result?.providerId ?? null,
+      };
+    } catch {
+      receipt = { id, status: 'FAILED', providerId: null };
+    }
   }
   await db.query(
     'UPDATE "Notification" SET "status"=$2, "providerId"=$3, "failureCode"=$4, "nextAttemptAt"=CASE WHEN $2=\'FAILED\' THEN CURRENT_TIMESTAMP + INTERVAL \'1 minute\' ELSE NULL END, "encryptedMessage"=CASE WHEN $2=\'FAILED\' THEN "encryptedMessage" ELSE NULL END, "updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$1',
@@ -71,7 +78,7 @@ export async function sendNotification(
       id,
       receipt.status,
       receipt.providerId,
-      receipt.status === 'FAILED' ? 'TRANSPORT_FAILURE' : null,
+      skip ?? (receipt.status === 'FAILED' ? 'TRANSPORT_FAILURE' : null),
     ],
   );
   return receipt;

@@ -1,11 +1,9 @@
 import { createHash } from 'node:crypto';
 import type Redis from 'ioredis';
 import { z } from 'zod';
+import { mapPointSchema } from '@nutriplan/contracts';
 import type { OrsConfig } from './ors-config.ts';
-export const pointSchema = z.tuple([
-  z.number().finite().min(-180).max(180),
-  z.number().finite().min(-90).max(90),
-]);
+export const pointSchema = mapPointSchema;
 export type Point = z.infer<typeof pointSchema>; // [longitude, latitude]
 const quotaScript = `local minute=tonumber(redis.call('GET',KEYS[1]) or '0'); local day=tonumber(redis.call('GET',KEYS[2]) or '0'); if day>=tonumber(ARGV[2]) then return -1 end; if minute>=tonumber(ARGV[1]) then return math.max(1,redis.call('PTTL',KEYS[1])) end; if redis.call('INCR',KEYS[1])==1 then redis.call('PEXPIRE',KEYS[1],61000) end; if redis.call('INCR',KEYS[2])==1 then redis.call('EXPIRE',KEYS[2],172800) end; return 0`;
 export class OrsUnavailable extends Error {}
@@ -15,6 +13,16 @@ class Retryable extends Error {
   }
 }
 type Endpoint = 'matrix' | 'geocoding';
+const geometrySchema = z.array(pointSchema).min(2).max(50_000);
+const directionsSchema = z.object({
+  features: z
+    .array(
+      z.object({
+        geometry: z.object({ type: z.literal('LineString'), coordinates: geometrySchema }),
+      }),
+    )
+    .min(1),
+});
 interface ClientOptions {
   fetchImpl?: typeof fetch;
   now?: () => number;
@@ -43,14 +51,13 @@ export class OrsClient {
       .digest('hex')
       .slice(0, 16);
   }
-  private async permit(kind: Endpoint) {
+  private async permit(kind: Endpoint | 'directions') {
     const now = this.now(),
       date = new Date(now).toISOString(),
       minute = date.slice(0, 16),
       day = date.slice(0, 10);
-    const perMinute =
-      kind === 'matrix' ? this.config.matrixPerMinute : this.config.geocodingPerMinute;
-    const perDay = kind === 'matrix' ? this.config.matrixDaily : this.config.geocodingDaily;
+    const perMinute = this.config[`${kind}PerMinute`];
+    const perDay = this.config[`${kind}Daily`];
     const result = Number(
       await this.redis.eval(
         quotaScript,
@@ -62,6 +69,7 @@ export class OrsClient {
       ),
     );
     if (result !== 0) throw new OrsUnavailable('ORS request quota exhausted');
+    if (kind === 'directions') return;
     const wait = Math.max(0, this.nextAt[kind] - now);
     if (wait > this.config.queueWaitMs) throw new OrsUnavailable('ORS request queue full');
     if (wait) await this.sleep(wait);
@@ -116,6 +124,43 @@ export class OrsClient {
     const n = points.length,
       grid = z.array(z.array(z.number().finite().nonnegative()).length(n)).length(n);
     return z.object({ distances: grid, durations: grid }).parse(raw);
+  }
+  async directions(points: Point[]) {
+    if (this.config.mock) return { source: 'MOCK' as const, coordinates: points };
+    const fallback = { source: 'DIRECT' as const, coordinates: points };
+    if (!this.config.apiKey || points.length > this.config.directionsMaxPoints) return fallback;
+    const hash = createHash('sha256')
+      .update(JSON.stringify([this.config.matrixUrl, 'driving-car', points]))
+      .digest('hex');
+    const key = `ors:directions:v1:${this.account}:${hash}`;
+    try {
+      const cached = await this.redis.get(key);
+      if (cached) {
+        try {
+          const parsed = geometrySchema.safeParse(JSON.parse(cached));
+          if (parsed.success) return { source: 'ORS' as const, coordinates: parsed.data };
+        } catch {
+          // Rebuild corrupt cached geometry from the provider.
+        }
+      }
+      await this.permit('directions');
+      const response = await this.fetchImpl(
+        new URL(`${this.config.matrixUrl}/v2/directions/driving-car/geojson`),
+        {
+          method: 'POST',
+          headers: { Authorization: this.config.apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ coordinates: points, instructions: false }),
+          signal: AbortSignal.timeout(Math.min(3000, this.config.timeoutMs)),
+        },
+      );
+      if (!response.ok) return fallback;
+      const { features } = directionsSchema.parse(await response.json());
+      const coordinates = features[0].geometry.coordinates;
+      await this.redis.set(key, JSON.stringify(coordinates), 'EX', 86400).catch(() => {});
+      return { source: 'ORS' as const, coordinates };
+    } catch {
+      return fallback;
+    }
   }
   async geocode(address: {
     street: string;

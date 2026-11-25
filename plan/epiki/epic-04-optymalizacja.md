@@ -408,15 +408,20 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 **Cel:** użytkownik podmienia jeden posiłek, reszta planu dostosowuje się automatycznie.
 
 **Zadania:**
-- [ ] Pole `isLocked` w `MealPlanItem`
-- [ ] `POST /api/v1/meal-plans/:id/reoptimize` z listą zablokowanych pozycji
-- [ ] Modyfikacje tylko DRAFT; zaakceptowany/zamówiony plan wymaga nowej kopii i ponownej akceptacji
-- [ ] W MILP: ustalenie $x_{i,d,s} = 1$ dla zablokowanych (fixed variables)
-- [ ] W GA: zablokowane geny wyłączone z mutacji i krzyżowania
-- [ ] `POST /api/v1/meal-plans/:id/items/:itemId/swap` — podmiana pojedynczego posiłku + re-optymalizacja reszty dnia
-- [ ] Zwrócenie porównania metryk przed/po (użytkownik widzi wpływ swojej zmiany)
+- [x] Pole `isLocked` w `MealPlanItem`
+- [x] `POST /api/v1/meal-plans/:id/reoptimize` z listą zablokowanych pozycji
+- [x] Modyfikacje tylko DRAFT; zaakceptowany/zamówiony plan wymaga nowej kopii i ponownej akceptacji
+- [x] W MILP: ustalenie $x_{i,d,s} = 1$ dla zablokowanych (fixed variables)
+- [x] W GA: zablokowane geny wyłączone z mutacji i krzyżowania
+- [x] `POST /api/v1/meal-plans/:id/items/:itemId/swap` — podmiana pojedynczego posiłku + re-optymalizacja reszty dnia
+- [x] Zwrócenie porównania metryk przed/po (użytkownik widzi wpływ swojej zmiany)
 
 **Kryteria akceptacji:**
-- [ ] Zablokowany posiłek pozostaje w planie po re-optymalizacji (test)
-- [ ] Re-optymalizacja jednego dnia trwa < 1 s
-- [ ] Zablokowanie wszystkich pozycji → plan bez zmian, brak błędu
+- [x] Zablokowany posiłek pozostaje w planie po re-optymalizacji (test)
+- [x] Re-optymalizacja jednego dnia trwa < 1 s
+- [x] Zablokowanie wszystkich pozycji → plan bez zmian, brak błędu
+
+Ukończono 2026-11-25. Pomiar pojedynczej podmiany z PostgreSQL i Redisem
+na kontrolowanym katalogu dał mniej niż sekundę dla całego żądania HTTP.
+Testy potwierdziły blokady w obu solverach oraz zachowanie zawartości planu
+po zablokowaniu wszystkich pozycji. [Edycja szkicu](../../docs/plan-lifecycle.md#edycja-szkicu).

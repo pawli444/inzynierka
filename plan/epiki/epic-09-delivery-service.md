@@ -64,7 +64,7 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Zadania:**
 - [x] Wspólny interfejs `RouteOptimizer`: `solve(depot, stops, matrix) → { sequence, totalDistance, totalDuration, computeTimeMs }`
 - [x] Implementacja NN: start z depotu, zawsze najbliższy nieodwiedzony punkt, powrót do depotu
-- [ ] Wariant multi-start (NN z każdego punktu startowego, wybór najlepszego) — opcjonalny
+- [x] Opcjonalny multi-start, który sprawdza każdy pierwszy przystanek i wybiera najkrótszą trasę
 - [x] Wyliczenie ETA dla każdego przystanku (czas przejazdu + 5 min na obsługę)
 - [x] Zapis `Route` i `RouteStop` z sekwencją
 - [x] Pomiar czasu obliczeń
@@ -75,6 +75,10 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 - [x] Każdy przystanek odwiedzony dokładnie raz (test właściwościowy)
 - [x] 30 przystanków → obliczenie w < 100 ms
 
+Multi-start jest dostępny w panelu administratora i zapisywany z trasą.
+Testy potwierdziły poprawę na kierunkowej macierzy, zapis wariantu przez API
+i czas poniżej 100 ms dla 30 przystanków. [Planowanie tras](../../docs/route-planning.md).
+
 ---
 
 ### I-088 — Ulepszenie 2-opt i porównanie
@@ -84,17 +88,21 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** druga metoda optymalizacji tras + mierzalne porównanie (materiał do pracy).
 
 **Zadania:**
-- [ ] Implementacja 2-opt: iteracyjne odwracanie fragmentów trasy, jeśli skraca długość
-- [ ] Warunek stopu: brak poprawy w pełnym przebiegu lub limit czasu
+- [x] Implementacja 2-opt: iteracyjne odwracanie fragmentów trasy, jeśli skraca długość
+- [x] Warunek stopu: brak poprawy w pełnym przebiegu lub limit czasu
 - [ ] Opcjonalnie Or-opt (przenoszenie 1–3 kolejnych przystanków)
 - [ ] Benchmark: NN vs. NN+2-opt na 5, 10, 20, 30, 50 przystankach × 20 losowych instancji
 - [ ] Metryki: dystans całkowity, czas przejazdu, czas obliczeń, procent poprawy
 - [ ] Wykres i tabela do pracy
 
 **Kryteria akceptacji:**
-- [ ] 2-opt **nigdy nie pogarsza** trasy względem NN (test właściwościowy, 200 instancji)
+- [x] 2-opt **nigdy nie pogarsza** trasy względem NN (test właściwościowy, 200 instancji)
 - [ ] Zmierzona i udokumentowana poprawa lub jej brak, bez założonego z góry procentu
 - [ ] Raport `benchmarks/routing-report.md` z wykresem
+
+**Status częściowy.** NN z 2-opt można wybrać w panelu administratora. Testy
+sprawdzają koszty wszystkich odwróconych odcinków, limit czasu oraz brak
+pogorszenia dystansu przed i po zaokrągleniu. Badanie porównawcze i raport pozostają otwarte.
 
 ---
 
@@ -129,16 +137,20 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** obsługa wielu kurierów — przejście od TSP do uproszczonego VRP.
 
 **Zadania:**
-- [ ] Model `Courier` (pojemność, godziny pracy, przypisany obszar)
-- [ ] Klastrowanie dostaw metodą k-means po współrzędnych (k = liczba kurierów)
-- [ ] Optymalizacja trasy osobno w każdym klastrze
-- [ ] Ograniczenie pojemności (max liczba pudełek na kuriera)
-- [ ] Porównanie: jeden kurier vs. k kurierów — łączny dystans i czas
+- [x] Model `Courier` (pojemność, godziny pracy, przypisany obszar)
+- [x] Klastrowanie dostaw metodą k-means po współrzędnych (k = liczba kurierów)
+- [x] Optymalizacja trasy osobno w każdym klastrze
+- [x] Ograniczenie pojemności (max liczba pudełek na kuriera)
+- [x] Porównanie: jeden kurier vs. k kurierów — łączny dystans i czas
 
 **Kryteria akceptacji:**
-- [ ] 60 dostaw / 3 kurierów → 3 rozłączne trasy, każda dostawa przypisana raz
-- [ ] Żaden kurier nie przekracza pojemności
-- [ ] Porównanie udokumentowane w raporcie
+- [x] 60 dostaw / 3 kurierów → 3 rozłączne trasy, każda dostawa przypisana raz
+- [x] Żaden kurier nie przekracza pojemności
+- [x] Porównanie udokumentowane w raporcie
+
+Ukończono 2026-11-25. Test integracyjny zapisuje trzy trasy po 20 dostaw
+w jednej transakcji, sprawdza limit pudełek i obszar każdego kuriera oraz
+wycofanie zapisu przy konflikcie. [Wynik porównania](../../docs/courier-routes.md#porównanie-60-dostaw).
 
 ---
 
@@ -149,15 +161,20 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** klient widzi status i szacowany czas dostawy.
 
 **Zadania:**
-- [ ] `GET /api/v1/deliveries` — dostawy zalogowanego użytkownika
-- [ ] `GET /api/v1/deliveries/:id` — status i ETA
-- [ ] Powiadomienie e-mail dzień przed dostawą (`DELIVERY_TOMORROW`)
-- [ ] `requireOwnership`
+- [x] `GET /api/v1/deliveries` — dostawy zalogowanego użytkownika
+- [x] `GET /api/v1/deliveries/:id` — status i ETA
+- [x] Powiadomienie e-mail dzień przed dostawą (`delivery.reminder`, szablon `DELIVERY_REMINDER`)
+- [x] Odczyt ograniczony do dostaw właściciela przez warunek w zapytaniu SQL
 
 **Kryteria akceptacji:**
-- [ ] Klient widzi wyłącznie swoje dostawy
-- [ ] ETA aktualizuje się po wygenerowaniu trasy
-- [ ] Powiadomienie wysyłane raz, nie przy każdym przeliczeniu trasy
+- [x] Klient widzi wyłącznie swoje dostawy
+- [x] ETA aktualizuje się po wygenerowaniu trasy
+- [x] Jedno przypomnienie dla dostawy także przy ponownych przebiegach workera
+
+Ukończono 2026-11-25. Testy z PostgreSQL i Redisem potwierdziły izolację
+dostaw klientów, ETA po wygenerowaniu trasy oraz jedno zdarzenie i jedną
+wiadomość po powtórzeniach workera przy lokalnym transporcie.
+[Moje dostawy](../../docs/courier-routes.md#moje-dostawy).
 
 ---
 
@@ -168,13 +185,18 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 **Cel:** graficzna prezentacja trasy — bardzo dobrze wygląda na obronie.
 
 **Zadania:**
-- [ ] Leaflet + kafelki OpenStreetMap (bez klucza API)
-- [ ] Znaczniki przystanków z numerem sekwencji, wyróżniony depot
-- [ ] Linia trasy z geometrii ORS (`/v2/directions`)
-- [ ] Popup z adresem, ETA i statusem
-- [ ] Widok porównawczy: trasa NN vs. NN+2-opt na jednej mapie (dwie linie)
+- [x] Leaflet + kafelki OpenStreetMap (bez klucza API)
+- [x] Znaczniki przystanków z numerem sekwencji, wyróżniony depot
+- [x] Linia trasy z geometrii ORS (`/v2/directions`)
+- [x] Popup z adresem, ETA i statusem
+- [x] Widok porównawczy: trasa NN vs. NN+2-opt na jednej mapie (dwie linie)
 
 **Kryteria akceptacji:**
-- [ ] Mapa renderuje 30 przystanków bez zauważalnych opóźnień
-- [ ] Kolejność znaczników zgodna z sekwencją trasy
-- [ ] Widok porównawczy wizualnie pokazuje różnicę między algorytmami
+- [x] Mapa renderuje 30 przystanków bez zauważalnych opóźnień
+- [x] Kolejność znaczników zgodna z sekwencją trasy
+- [x] Widok porównawczy wizualnie pokazuje różnicę między algorytmami
+
+Ukończono 2026-11-25. Test na 30 przystankach w Chromium potwierdził oba widoki
+i kolejność znaczników. Testy integracyjne PostgreSQL/Redis sprawdziły uprawnienia,
+kontrakt Directions z zastępczym dostawcą, cache i geometrię awaryjną.
+[Mapa trasy](../../docs/courier-routes.md#mapa-trasy).

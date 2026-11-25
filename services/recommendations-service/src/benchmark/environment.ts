@@ -5,6 +5,16 @@ import path from 'node:path';
 import os from 'node:os';
 import type { BenchmarkEnvironment } from './types.ts';
 
+const researchDirectories = ['libs', 'services', 'scripts', 'templates'];
+const researchFiles = [
+  'package.json',
+  'package-lock.json',
+  'tsconfig.json',
+  'eslint.config.js',
+  'jest.config.ts',
+  '.nvmrc',
+];
+
 async function sourceFiles(root: string, relative: string): Promise<string[]> {
   const entries = await readdir(path.join(root, relative), { withFileTypes: true });
   const files: string[] = [];
@@ -44,20 +54,18 @@ async function readGitCommit(root: string) {
   }
 }
 
-export async function benchmarkEnvironment(root: string): Promise<BenchmarkEnvironment> {
+export async function benchmarkEnvironment(
+  root: string,
+  scope: 'research' | 'runtime' = 'research',
+): Promise<BenchmarkEnvironment> {
+  const directories =
+    scope === 'runtime'
+      ? ['libs/common', 'libs/contracts', 'services/recommendations-service/src']
+      : researchDirectories;
   const files = (
-    await Promise.all(
-      ['libs', 'services', 'scripts', 'templates'].map((directory) => sourceFiles(root, directory)),
-    )
+    await Promise.all(directories.map((directory) => sourceFiles(root, directory)))
   ).flat();
-  files.push(
-    'package.json',
-    'package-lock.json',
-    'tsconfig.json',
-    'eslint.config.js',
-    'jest.config.ts',
-    '.nvmrc',
-  );
+  files.push(...(scope === 'runtime' ? ['package.json'] : researchFiles));
   const hash = createHash('sha256');
   for (const file of files.sort())
     hash
@@ -67,12 +75,13 @@ export async function benchmarkEnvironment(root: string): Promise<BenchmarkEnvir
       .update('\0');
   let codeDirty: boolean | null = null;
   try {
-    codeDirty =
-      execFileSync('git', ['status', '--porcelain'], {
-        cwd: root,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim() !== '';
+    if (scope === 'research')
+      codeDirty =
+        execFileSync('git', ['status', '--porcelain'], {
+          cwd: root,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim() !== '';
   } catch {
     /* Restricted environments may prohibit child processes; the source hash remains exact. */
   }

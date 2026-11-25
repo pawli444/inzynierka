@@ -6,7 +6,15 @@ import { inventoryHttpRoutes, type ResourceRoute } from './audit-access-routes.t
 const methods = ['get', 'post', 'patch', 'put', 'delete', 'head', 'options', 'trace'];
 export function publicApiRoutes(routes: ResourceRoute[]) {
   return routes
-    .filter((route) => route.path.startsWith('/api/v1/'))
+    .filter(
+      (route) =>
+        route.path.startsWith('/api/v1/') &&
+        !(
+          route.method === 'POST' &&
+          route.path === '/api/v1/payments/mock/complete/:sessionId' &&
+          route.file === 'services/payments-service/src/app.ts'
+        ),
+    )
     .map((route) => ({
       ...route,
       path: route.path.replace(/:([A-Za-z0-9_]+)/g, '{$1}'),

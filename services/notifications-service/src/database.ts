@@ -10,7 +10,7 @@ export async function migrateNotifications(db: Pool): Promise<void> {
     await client.query(
       'CREATE TABLE IF NOT EXISTS "NotificationMigration" ("version" TEXT PRIMARY KEY, "appliedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)',
     );
-    for (const file of ['001_notifications', '002_event_jobs', '003_retries']) {
+    for (const file of ['001_notifications', '002_event_jobs', '003_retries', '004_preferences']) {
       const version = file.slice(0, 3);
       const applied = await client.query(
         'SELECT 1 FROM "NotificationMigration" WHERE "version"=$1',

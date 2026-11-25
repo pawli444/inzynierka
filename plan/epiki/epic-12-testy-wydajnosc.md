@@ -14,7 +14,7 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ### I-120 — Infrastruktura testowa
 
-**Etykiety:** `testing` `P0` · **Estymata:** 6 h · **Zależności:** I-007
+**Etykiety:** `testing` `P0` · **Estymata:** 6 h · **Zależności:** I-001, I-002
 
 **Zadania:**
 - [x] `docker-compose.test.yml` — izolowane Postgres i Redis na osobnych portach
@@ -224,7 +224,7 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 - [x] Metryki: liczba żądań, latencja (histogram), błędy, czas solvera, długość kolejki outbox
 - [x] Prometheus + Grafana w `docker-compose.override.yml`
 - [x] Dashboard: RPS, latencja p50/p95/p99, wskaźnik błędów, czas generowania planu
-- [ ] Alerty (opcjonalnie): wskaźnik błędów > 5 %, p95 > 1 s
+- [x] Alerty w Prometheusie: udział odpowiedzi HTTP 5xx > 5 %, p95 > 1 s
 
 **Kryteria akceptacji:**
 - [x] Grafana pokazuje dane ze wszystkich serwisów
@@ -240,7 +240,8 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 > bez błędów; 8/8 targetów i osiem ramek danych z API Grafany.
 > Pełny run: 858 testów / 88 zestawów / 64 endpointy, TS i lint zaliczone.
 > Wykres PNG/SVG z okresu k6 zapisany. Środowiska usunięte, dane deweloperskie
-> zachowane. Alerty opcjonalne nie zostały wdrożone. I-127 bez zmian statusu.
+> zachowane. Alerty lokalne sprawdzono w `promtool` na ruchu prawidłowym,
+> braku ruchu, wysokim udziale HTTP 5xx i opóźnionych odpowiedziach.
 > [Instrukcja i wyniki](../../testing/observability-I126.md).
 
 ---

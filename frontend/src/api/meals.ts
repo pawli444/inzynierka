@@ -34,7 +34,7 @@ export const mealSchema = z.object({
 });
 export type Meal = z.infer<typeof mealSchema>;
 export const mealFiltersSchema = z.object({
-  q: z.string().trim().min(1).max(100).optional(),
+  q: z.string().trim().min(2).max(100).optional(),
   category: z.enum(orderMealSlots).optional(),
   maxCalories: z.coerce.number().int().min(50).max(1500).optional(),
   minProtein: z.coerce.number().min(0).max(999.99).optional(),

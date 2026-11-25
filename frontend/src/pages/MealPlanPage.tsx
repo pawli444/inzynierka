@@ -1,5 +1,7 @@
 import { ListSkeleton } from '../components/ListSkeleton';
 import { useState } from 'react';
+import { Lock, LockOpen } from 'lucide-react';
+import { MealSwapDialog } from '../components/MealSwapDialog';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
@@ -10,11 +12,32 @@ import {
   generateMealPlan,
   acceptMealPlan,
   firstDeliveryDate,
+  swapDraftMeal,
+  reoptimizeDraft,
+  undoDraftEdit,
+  type PlanBundle,
 } from '../api/meal-plans';
 import { categoryLabels, pln } from '../api/meals';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 import { apiError } from '../api/http';
+type DraftCommand =
+  | { type: 'reoptimize'; day: number }
+  | { type: 'swap'; itemId: string; mealId: string; expectedPreview: string }
+  | { type: 'undo' };
+
+function editError(error: unknown) {
+  if (axios.isAxiosError(error)) {
+    if (error.response?.data?.error?.code === 'PLAN_PREVIEW_CHANGED')
+      return 'Wynik podmiany zmienił się. Ponownie pokaż wpływ zmiany.';
+    if (error.response?.data?.error?.code === 'PLAN_STALE')
+      return 'Profil lub menu zmieniły się. Wygeneruj świeży jadłospis.';
+    if (error.response?.status === 409) return 'Odśwież szkic i ponów operację.';
+    if (error.response?.status === 422)
+      return 'Dla tego wyboru brakuje planu spełniającego zapisane warunki.';
+  }
+  return apiError(error, 'Nie udało się zmienić szkicu. Spróbuj ponownie.');
+}
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat('pl-PL', {
     weekday: 'long',
@@ -77,6 +100,13 @@ export function MealPlanPage() {
     id = params.get('id');
   const [weekStart, setWeekStart] = useState(firstDeliveryDate),
     [inputError, setInputError] = useState('');
+  const [localLocks, setLocalLocks] = useState<{ key: string; ids: string[] }>();
+  const [swap, setSwap] = useState<{
+    key: string;
+    itemId: string;
+    mealName: string;
+    day: number;
+  }>();
   const client = useQueryClient();
   const validId = !!id && z.uuid().safeParse(id).success;
   const queryKey = ['meal-plan', user?.id, id];
@@ -103,7 +133,60 @@ export function MealPlanPage() {
   const bundle = query.data,
     plan = bundle?.plan,
     targets = bundle?.explanation.targets;
-  const busy = generate.isPending || accept.isPending;
+  const editKey = `${plan?.id}:${plan?.editRevision}`;
+  const editReady =
+    plan?.status === 'DRAFT' &&
+    plan.editRevision !== undefined &&
+    plan.days.every((day) => day.items.every((item) => item.id));
+  const lockedItemIds =
+    localLocks?.key === editKey
+      ? localLocks.ids
+      : (plan?.days.flatMap((day) =>
+          day.items.flatMap((item) => (item.isLocked && item.id ? [item.id] : [])),
+        ) ?? []);
+  const activeSwap = editReady && swap?.key === editKey ? swap : undefined;
+  const edit = useMutation({
+    mutationFn: (command: DraftCommand) => {
+      if (!plan || plan.editRevision === undefined) throw new Error('No editable plan');
+      if (command.type === 'swap')
+        return swapDraftMeal(plan.id, command.itemId, {
+          expectedRevision: plan.editRevision,
+          mealId: command.mealId,
+          lockedItemIds,
+          expectedPreview: command.expectedPreview,
+        });
+      if (command.type === 'undo') return undoDraftEdit(plan.id, plan.editRevision);
+      return reoptimizeDraft(plan.id, plan.editRevision, lockedItemIds, command.day);
+    },
+    onSuccess: (result) => {
+      if (!result.plan) return;
+      const plan = { ...result.plan, canUndo: result.canUndo };
+      client.setQueryData<PlanBundle>(
+        ['meal-plan', user?.id, plan.id],
+        (previous) =>
+          previous && {
+            plan,
+            explanation: {
+              ...previous.explanation,
+              days: result.comparison.after.days,
+              totalCostPln: plan.totalCostPln,
+              uniqueMeals: new Set(
+                plan.days.flatMap((day) => day.items.map(({ mealId }) => mealId)),
+              ).size,
+            },
+          },
+      );
+      setSwap(undefined);
+    },
+  });
+  const pendingLocks =
+    localLocks?.key === editKey &&
+    plan?.days.some((day) =>
+      day.items.some(
+        (item) => item.id && lockedItemIds.includes(item.id) !== Boolean(item.isLocked),
+      ),
+    );
+  const busy = generate.isPending || accept.isPending || edit.isPending;
   return (
     <section className="admin-page">
       <span className="eyebrow">Siedem dni, jeden plan</span>
@@ -259,6 +342,65 @@ export function MealPlanPage() {
               Omów ten jadłospis z doradcą AI
             </Link>
           </p>
+          {editReady && (
+            <div className="plan-edit-toolbar">
+              {pendingLocks && (
+                <p className="input-hint">Blokady zapiszą się przy przeliczeniu lub podmianie.</p>
+              )}
+              {plan.canUndo && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  disabled={busy}
+                  onClick={() => edit.mutate({ type: 'undo' })}
+                >
+                  Cofnij ostatnią zmianę
+                </button>
+              )}
+              {edit.isError && !activeSwap && (
+                <p role="alert" className="error-message">
+                  {editError(edit.error)}{' '}
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => {
+                      edit.reset();
+                      void query.refetch();
+                    }}
+                  >
+                    Odśwież szkic
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
+          {activeSwap && (
+            <MealSwapDialog
+              key={activeSwap.itemId}
+              planId={plan.id}
+              userId={user?.id}
+              itemId={activeSwap.itemId}
+              mealName={activeSwap.mealName}
+              day={activeSwap.day}
+              expectedRevision={plan.editRevision!}
+              lockedItemIds={lockedItemIds}
+              busy={edit.isPending}
+              saveError={edit.isError ? editError(edit.error) : ''}
+              resetSaveError={edit.reset}
+              close={() => {
+                setSwap(undefined);
+                edit.reset();
+              }}
+              save={(mealId, expectedPreview) =>
+                edit.mutate({
+                  type: 'swap',
+                  itemId: activeSwap.itemId,
+                  mealId,
+                  expectedPreview,
+                })
+              }
+            />
+          )}
           <div
             className="plan-week"
             role="region"
@@ -297,9 +439,21 @@ export function MealPlanPage() {
                       bundle.explanation.days.find((entry) => entry.day === day.dayOfWeek)!.costPln,
                     )}
                   </p>
+                  {editReady && (
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={busy}
+                      aria-label={`Przelicz dzień ${day.dayOfWeek}`}
+                      onClick={() => edit.mutate({ type: 'reoptimize', day: day.dayOfWeek })}
+                    >
+                      Przelicz dzień
+                    </button>
+                  )}
                   <ol className="plan-meal-list">
                     {orderMealSlots.map((slot) => {
                       const item = day.items.find((item) => item.slot === slot)!;
+                      const locked = item.id !== undefined && lockedItemIds.includes(item.id);
                       return (
                         <li key={slot}>
                           <span className="eyebrow">{categoryLabels[slot]}</span>
@@ -309,6 +463,48 @@ export function MealPlanPage() {
                             {item.fatG} g
                           </p>
                           <strong>{pln(item.pricePln)}</strong>
+                          {editReady && item.id && (
+                            <div className="plan-meal-actions">
+                              <button
+                                type="button"
+                                className="button secondary"
+                                disabled={busy}
+                                aria-label={`Blokada pozycji ${item.mealName}`}
+                                aria-pressed={locked}
+                                onClick={() =>
+                                  setLocalLocks({
+                                    key: editKey,
+                                    ids: locked
+                                      ? lockedItemIds.filter((id) => id !== item.id)
+                                      : [...lockedItemIds, item.id!],
+                                  })
+                                }
+                              >
+                                {locked ? (
+                                  <Lock size={16} aria-hidden="true" />
+                                ) : (
+                                  <LockOpen size={16} aria-hidden="true" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                className="button secondary"
+                                disabled={busy || locked}
+                                aria-label={`Podmień ${item.mealName}`}
+                                onClick={() => {
+                                  edit.reset();
+                                  setSwap({
+                                    key: editKey,
+                                    itemId: item.id!,
+                                    mealName: item.mealName,
+                                    day: day.dayOfWeek,
+                                  });
+                                }}
+                              >
+                                Podmień
+                              </button>
+                            </div>
+                          )}
                         </li>
                       );
                     })}

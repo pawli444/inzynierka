@@ -28,3 +28,35 @@ minuty od uruchomienia serwisu.
 Testy HTTP pokrywają akceptację, nielegalne ponowienie, zmianę profilu/ceny,
 brak cichej zmiany snapshotu, current, uszkodzony plan, walidację checkoutu,
 Streams, idempotencję projekcji, archiwizację i blokadę usuwania ORDERED.
+
+## Edycja szkicu
+
+Właściciel szkicu może zablokować pozycje kłódką, przeliczyć wskazany dzień
+lub wybrać inną potrawę. Podgląd pokazuje koszt i wartości odżywcze przed i po
+zmianie oraz wszystkie posiłki, które solver zamienił tego dnia. Zapis i cofnięcie
+od razu odświeżają podsumowanie na otwartej stronie. Po akceptacji kolejna zmiana
+wymaga wygenerowania osobnego szkicu i jego ponownej akceptacji.
+
+| Operacja publiczna | Dane i działanie |
+| --- | --- |
+| `GET /api/v1/meal-plans/:id/items/:itemId/alternatives` | Do 20 dostępnych potraw z tej samej kategorii, po filtrach profilu i w kolejności dopasowania CBF. |
+| `POST /api/v1/meal-plans/:id/reoptimize` | `expectedRevision`, pełna lista `lockedItemIds` i opcjonalny `day` od 1 do 7. Z podanym dniem pozostałe posiłki są stałe. |
+| `POST /api/v1/meal-plans/:id/items/:itemId/swap` | `mealId`, `expectedRevision` i opcjonalna lista blokad. `preview: true` zwraca porównanie i `previewFingerprint` bez zapisu. Przy zapisie `expectedPreview` potwierdza dokładnie ten wynik. |
+| `POST /api/v1/meal-plans/:id/undo` | `expectedRevision`. Przywraca jadłospis i blokady sprzed ostatniego zapisu. |
+
+Każdy zapis sprawdza bieżący profil, wersję menu, reguły całego tygodnia i
+rewizję planu. Transakcja aktualizuje pozycje, dzienne sumy, metryki tygodnia
+i kopię do cofnięcia. Wyścig z akceptacją albo drugą edycją kończy się błędem
+409. Zmiana wyniku względem podglądu wymaga ponownego wyświetlenia porównania.
+Gdy wszystkie pozycje są zablokowane, serwis zapisuje blokady i zachowuje
+posiłki oraz obliczone wartości.
+
+Przeliczenie dnia używa modelu MILP z jedną dopuszczalną zmienną dla każdego
+stałego miejsca. Przeliczenie całego tygodnia korzysta z GA, który zachowuje
+zablokowane geny podczas tworzenia, krzyżowania i mutacji. Niezależny ewaluator
+sprawdza końcowy plan, w tym limit powtórzeń, alergeny i budżet całego tygodnia.
+
+Test integracyjny z odizolowanym PostgreSQL i Redis potwierdza odpowiedź HTTP
+poniżej 1 s dla podmiany dnia na kontrolowanym katalogu. Sprawdza także
+uprawnienia, nieaktualną rewizję, rozbieżny podgląd, cofnięcie i blokadę
+edycji po akceptacji. [Dokumentacja API](api-documentation.md).

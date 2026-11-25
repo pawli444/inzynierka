@@ -31,6 +31,35 @@ import { createGroqProvider } from './ai/groq.ts';
 import { AI_DISCLOSURE } from './ai/context.ts';
 import { explainStoredPlan, narratePlan } from './plans/explanation.ts';
 import { acceptPlan, currentPlan, validateOrderPlan } from './plans/lifecycle.ts';
+import { editDraftPlan, mealAlternatives, undoDraftEdit } from './plans/edit.ts';
+import { benchmarkJobs } from './benchmark/jobs.ts';
+import { createBenchmarkRouter } from './benchmark/routes.ts';
+
+const revision = z.int().nonnegative().max(2_147_483_646);
+const lockedItems = z
+  .array(z.uuid())
+  .max(35)
+  .refine((ids) => new Set(ids).size === ids.length);
+const reoptimizeInput = z
+  .object({
+    expectedRevision: revision,
+    day: z.int().min(1).max(7).optional(),
+    lockedItemIds: lockedItems,
+  })
+  .strict();
+const swapInput = z
+  .object({
+    expectedRevision: revision,
+    mealId: z.uuid(),
+    lockedItemIds: lockedItems.optional(),
+    preview: z.boolean().optional(),
+    expectedPreview: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+  })
+  .strict();
+const undoInput = z.object({ expectedRevision: revision }).strict();
 
 const route =
   (handler: RequestHandler): RequestHandler =>
@@ -47,10 +76,12 @@ export function createRecommendationsApp({
   optimize,
   cacheMetric,
   aiProvider,
+  benchmark = benchmarkJobs(db, redis),
 }: GenerateDependencies & {
   config: RecommendationsConfig;
   redis: Redis;
   aiProvider?: AiProvider;
+  benchmark?: ReturnType<typeof benchmarkJobs>;
   rateLimiterFactory?: typeof createRedisRateLimiter;
 }) {
   const limitProfile = validateLoadTestConfig(config);
@@ -68,6 +99,7 @@ export function createRecommendationsApp({
   });
   app.use(express.json({ limit: '100kb' }));
   app.use(validateRequestData);
+  app.use(createBenchmarkRouter(db, config.jwtSecret, benchmark));
   app.use(
     createAiRouter({ db, config, redis, provider: aiProvider, fetchImpl, rateLimiterFactory }),
   );
@@ -194,7 +226,14 @@ export function createRecommendationsApp({
   app.get(
     '/api/v1/meal-plans/:id',
     route(async (req, res) => {
-      res.json({ data: await getOwnedPlan(db, req.params.id, req.user!.id) });
+      const plan = await getOwnedPlan(db, req.params.id, req.user!.id);
+      const undo =
+        plan.status === 'DRAFT' &&
+        (await db.mealPlanUndo.findFirst({
+          where: { planId: plan.id, plan: { status: 'DRAFT', editRevision: plan.editRevision } },
+          select: { planId: true },
+        }));
+      res.json({ data: { ...plan, canUndo: Boolean(undo) } });
     }),
   );
   app.delete(
@@ -210,6 +249,75 @@ export function createRecommendationsApp({
     allowBodyFields(),
     route(async (req, res) => {
       res.json({ data: await acceptPlan(db, config, req.params.id, req.user!.id, fetchImpl) });
+    }),
+  );
+  const editDependencies = { db, config, fetchImpl };
+  const editLimiter = rateLimiterFactory({
+    redis,
+    max: 30,
+    windowMs: 3600000,
+    keyPrefix: 'plan-edits',
+    fallbackToMemory: true,
+  });
+  app.post(
+    '/api/v1/meal-plans/:id/reoptimize',
+    editLimiter,
+    route(async (req, res) => {
+      const parsed = reoptimizeInput.safeParse(req.body);
+      if (!parsed.success || !z.uuid().safeParse(req.params.id).success)
+        throw new ValidationError(
+          'Podaj wersję szkicu, identyfikatory blokad i opcjonalny dzień 1–7.',
+        );
+      const data = await editDraftPlan(editDependencies, {
+        id: req.params.id,
+        userId: req.user!.id,
+        ...parsed.data,
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
+    }),
+  );
+  app.get(
+    '/api/v1/meal-plans/:id/items/:itemId/alternatives',
+    route(async (req, res) => {
+      const parsed = z.object({ id: z.uuid(), itemId: z.uuid() }).safeParse(req.params);
+      if (!parsed.success) throw new ValidationError('Podaj szkic i pozycję posiłku.');
+      const data = await mealAlternatives(editDependencies, {
+        ...parsed.data,
+        userId: req.user!.id,
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
+    }),
+  );
+  app.post(
+    '/api/v1/meal-plans/:id/items/:itemId/swap',
+    editLimiter,
+    route(async (req, res) => {
+      const parsed = swapInput.safeParse(req.body);
+      const params = z.object({ id: z.uuid(), itemId: z.uuid() }).safeParse(req.params);
+      if (!parsed.success || !params.success)
+        throw new ValidationError('Podaj wersję szkicu, pozycję i nowy posiłek.');
+      const { mealId, ...options } = parsed.data;
+      const data = await editDraftPlan(editDependencies, {
+        ...options,
+        id: params.data.id,
+        userId: req.user!.id,
+        replacement: { itemId: params.data.itemId, mealId },
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
+    }),
+  );
+  app.post(
+    '/api/v1/meal-plans/:id/undo',
+    route(async (req, res) => {
+      const parsed = undoInput.safeParse(req.body);
+      if (!parsed.success || !z.uuid().safeParse(req.params.id).success)
+        throw new ValidationError('Podaj identyfikator i wersję szkicu.');
+      const data = await undoDraftEdit(editDependencies, {
+        id: req.params.id,
+        userId: req.user!.id,
+        ...parsed.data,
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
     }),
   );
   const explanationLimiter = rateLimiterFactory({

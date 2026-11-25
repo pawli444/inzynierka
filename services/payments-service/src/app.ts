@@ -21,11 +21,12 @@ import {
 } from '@nutriplan/common';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentsConfig } from './config.ts';
-import type { CheckoutClient } from './stripe.ts';
+import type { PaymentProvider } from './stripe.ts';
 import { checkout, checkoutBody, type CheckoutLogger } from './checkout.ts';
 import { applyStripeEvent, verifyWebhook } from './webhook.ts';
 import { paymentByOrder, listPayments } from './repository.ts';
 import { PaymentStatus } from './generated/prisma/enums.ts';
+import { MockProvider, mockOutcomes } from './mock-provider.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -46,12 +47,21 @@ export function createPaymentsApp({
   db: PrismaClient;
   redis: Redis;
   config: PaymentsConfig;
-  stripe: CheckoutClient;
+  stripe: PaymentProvider;
   fetchImpl?: typeof fetch;
   rateLimiterFactory?: typeof createRedisRateLimiter;
   now?: () => Date;
   logger?: CheckoutLogger;
 }) {
+  const mock = stripe instanceof MockProvider ? stripe : undefined;
+  if (Boolean(mock) !== Boolean(config.stripeMock))
+    throw new Error('Payment provider mode mismatch');
+  if (
+    mock &&
+    (process.env.NODE_ENV === 'production' ||
+      !['test', 'development'].includes(config.nodeEnv ?? ''))
+  )
+    throw new Error('STRIPE_MOCK is available only in test or development');
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -64,25 +74,64 @@ export function createPaymentsApp({
     token: config.serviceToken,
     readOutbox: () => outboxMetrics(db),
   });
-  app.post(
-    '/api/v1/payments/webhook',
-    express.raw({ type: 'application/json', limit: '100kb' }),
-    route(async (req, res) => {
-      const event = verifyWebhook(req.body, req.get('stripe-signature'), config.webhookSecret);
-      try {
-        await applyStripeEvent(db, stripe, event, req.correlationId!);
-      } catch (error) {
-        logger.warn(
-          { eventId: event.id, type: event.type, correlationId: req.correlationId },
-          'Stripe event reconciliation failed',
-        );
-        throw error;
-      }
-      res.json({ received: true });
-    }),
-  );
+  app.use((req, res, next) => {
+    res.once('finish', () => {
+      const path: unknown = req.route?.path;
+      if (
+        typeof path !== 'string' ||
+        !(path.startsWith('/api/v1/payments') || path === '/internal/payments/:orderId')
+      )
+        return;
+      logger.info(
+        {
+          method: req.method,
+          route: path,
+          statusCode: res.statusCode,
+          userId: req.user?.id,
+          correlationId: req.correlationId,
+        },
+        'Payment API request completed',
+      );
+    });
+    next();
+  });
+  if (!mock)
+    app.post(
+      '/api/v1/payments/webhook',
+      express.raw({ type: 'application/json', limit: '100kb' }),
+      route(async (req, res) => {
+        const event = verifyWebhook(req.body, req.get('stripe-signature'), config.webhookSecret);
+        try {
+          await applyStripeEvent(db, stripe, event, req.correlationId!, logger);
+        } catch (error) {
+          logger.warn({ correlationId: req.correlationId }, 'Stripe event reconciliation failed');
+          throw error;
+        }
+        res.json({ received: true });
+      }),
+    );
   app.use(express.json({ limit: '100kb' }));
   app.use(validateRequestData);
+  if (mock)
+    app.post(
+      '/api/v1/payments/mock/complete/:sessionId',
+      authenticate({ secret: config.jwtSecret }),
+      route(async (req, res) => {
+        const session = z
+          .string()
+          .regex(/^cs_test_mock_[a-f0-9]{64}$/)
+          .safeParse(req.params.sessionId);
+        const payload = z
+          .object({ outcome: z.enum(mockOutcomes) })
+          .strict()
+          .safeParse(req.body);
+        if (!session.success || !payload.success)
+          throw new ValidationError('Nieprawidłowa próba płatności testowej');
+        const observation = mock.observe(session.data, req.user!.id, payload.data.outcome);
+        await applyStripeEvent(db, mock, observation, req.correlationId!, logger);
+        res.json({ data: { sessionId: session.data, outcome: payload.data.outcome } });
+      }),
+    );
   const requireService: RequestHandler = (req, _res, next) => {
     const token = req.get('X-Service-Token') ?? '';
     if (
@@ -183,7 +232,7 @@ export function createPaymentsApp({
           code: normalized.code,
           correlationId: req.correlationId,
           method: req.method,
-          path: req.path,
+          route: typeof req.route?.path === 'string' ? req.route.path : undefined,
         },
         'Payment request failed',
       );

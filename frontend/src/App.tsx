@@ -1,23 +1,64 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { AdminLayout } from './components/AdminLayout';
 import { Layout } from './components/Layout';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { HomePage } from './pages/HomePage';
-import { HowItWorksPage } from './pages/HowItWorksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { AccountPage } from './pages/AccountPage';
 import { ProtectedRoute, AdminRoute, CourierRoute } from './components/ProtectedRoute';
-import { CourierRoutePage } from './pages/CourierRoutePage';
-import { AdminRoutesPage } from './pages/AdminRoutesPage';
-import { AdminOrderStatusPage } from './pages/AdminOrderStatusPage';
-import { MenuPage } from './pages/MenuPage';
-import { MealPlanPage } from './pages/MealPlanPage';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { PaymentReturnPage } from './pages/PaymentReturnPage';
-import { OrdersPage, OrderDetailsPage } from './pages/OrdersPage';
-import { lazy, Suspense } from 'react';
+
+const AdminLayout = lazy(() =>
+  import('./components/AdminLayout').then((module) => ({ default: module.AdminLayout })),
+);
+const AccountPage = lazy(() =>
+  import('./pages/AccountPage').then((module) => ({ default: module.AccountPage })),
+);
+const AdminOrderStatusPage = lazy(() =>
+  import('./pages/AdminOrderStatusPage').then((module) => ({
+    default: module.AdminOrderStatusPage,
+  })),
+);
+const AdminRoutesPage = lazy(() =>
+  import('./pages/AdminRoutesPage').then((module) => ({ default: module.AdminRoutesPage })),
+);
+const AdminBenchmarksPage = lazy(() => import('./pages/AdminBenchmarksPage'));
+const CheckoutPage = lazy(() =>
+  import('./pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
+);
+const CalorieCalculatorPage = lazy(() => import('./pages/CalorieCalculatorPage'));
+const CourierRoutePage = lazy(() =>
+  import('./pages/CourierRoutePage').then((module) => ({ default: module.CourierRoutePage })),
+);
+const DeliveriesPage = lazy(() =>
+  import('./pages/DeliveriesPage').then((module) => ({ default: module.DeliveriesPage })),
+);
+const HowItWorksPage = lazy(() =>
+  import('./pages/HowItWorksPage').then((module) => ({ default: module.HowItWorksPage })),
+);
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })),
+);
+const MealPlanPage = lazy(() =>
+  import('./pages/MealPlanPage').then((module) => ({ default: module.MealPlanPage })),
+);
+const MenuPage = lazy(() =>
+  import('./pages/MenuPage').then((module) => ({ default: module.MenuPage })),
+);
+const PaymentReturnPage = lazy(() =>
+  import('./pages/PaymentReturnPage').then((module) => ({ default: module.PaymentReturnPage })),
+);
+const RegisterPage = lazy(() =>
+  import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })),
+);
+const UnsubscribePage = lazy(() =>
+  import('./pages/UnsubscribePage').then((module) => ({ default: module.UnsubscribePage })),
+);
+const OrdersPage = lazy(() =>
+  import('./pages/OrdersPage').then((module) => ({ default: module.OrdersPage })),
+);
+const OrderDetailsPage = lazy(() =>
+  import('./pages/OrdersPage').then((module) => ({ default: module.OrderDetailsPage })),
+);
+
 const NutritionProfilePage = lazy(() =>
   import('./pages/NutritionProfilePage').then((module) => ({
     default: module.NutritionProfilePage,
@@ -41,55 +82,31 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="calculator" element={<CalorieCalculatorPage />} />
         <Route path="menu" element={<MenuPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="notification-preferences/unsubscribe" element={<UnsubscribePage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<AccountPage />} />
-          <Route
-            path="advisor"
-            element={
-              <Suspense fallback={<p role="status">Wczytuję doradcę…</p>}>
-                <AdvisorPage />
-              </Suspense>
-            }
-          />
+          <Route path="advisor" element={<AdvisorPage />} />
           <Route path="meal-plan" element={<MealPlanPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="orders/success" element={<PaymentReturnPage />} />
           <Route path="orders/cancel" element={<PaymentReturnPage cancelledReturn />} />
           <Route path="orders" element={<OrdersPage />} />
+          <Route path="deliveries" element={<DeliveriesPage />} />
           <Route path="orders/:id" element={<OrderDetailsPage />} />
-          <Route
-            path="profile"
-            element={
-              <Suspense fallback={<p role="status">Wczytuję kreator…</p>}>
-                <NutritionProfilePage />
-              </Suspense>
-            }
-          />
+          <Route path="profile" element={<NutritionProfilePage />} />
         </Route>
         <Route element={<AdminRoute />}>
           <Route element={<AdminLayout />}>
             <Route path="admin" element={<Navigate to="/admin/menu" replace />} />
-            <Route
-              path="admin/menu"
-              element={
-                <Suspense fallback={<p role="status">Wczytuję katalog…</p>}>
-                  <AdminMenuPage />
-                </Suspense>
-              }
-            />
-            <Route
-              path="admin/menu/import"
-              element={
-                <Suspense fallback={<p role="status">Wczytuję import…</p>}>
-                  <AdminMenuImportPage />
-                </Suspense>
-              }
-            />
+            <Route path="admin/menu" element={<AdminMenuPage />} />
+            <Route path="admin/menu/import" element={<AdminMenuImportPage />} />
             <Route path="admin/orders/status" element={<AdminOrderStatusPage />} />
             <Route path="admin/routes" element={<AdminRoutesPage />} />
+            <Route path="admin/benchmarks" element={<AdminBenchmarksPage />} />
           </Route>
         </Route>
         <Route element={<CourierRoute />}>

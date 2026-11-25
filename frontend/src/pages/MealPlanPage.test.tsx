@@ -1,11 +1,19 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { MealPlanPage } from './MealPlanPage';
-import { getPlanBundle, generateMealPlan, acceptMealPlan } from '../api/meal-plans';
+import {
+  getPlanBundle,
+  generateMealPlan,
+  acceptMealPlan,
+  getMealAlternatives,
+  swapDraftMeal,
+  undoDraftEdit,
+  reoptimizeDraft,
+} from '../api/meal-plans';
 import { mealPlanFixture } from '../test/meal-plan-fixture';
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'meal-plan-test-owner' } }),
@@ -15,12 +23,32 @@ vi.mock('../api/meal-plans', async (original) => ({
   getPlanBundle: vi.fn(),
   generateMealPlan: vi.fn(),
   acceptMealPlan: vi.fn(),
+  getMealAlternatives: vi.fn(),
+  swapDraftMeal: vi.fn(),
+  undoDraftEdit: vi.fn(),
+  reoptimizeDraft: vi.fn(),
 }));
 const clients: QueryClient[] = [];
 beforeEach(() => {
   vi.mocked(getPlanBundle).mockReset().mockResolvedValue(mealPlanFixture());
   vi.mocked(generateMealPlan).mockReset().mockResolvedValue(mealPlanFixture().plan);
   vi.mocked(acceptMealPlan).mockReset();
+  vi.mocked(getMealAlternatives).mockReset();
+  vi.mocked(swapDraftMeal).mockReset();
+  vi.mocked(undoDraftEdit).mockReset();
+  vi.mocked(reoptimizeDraft).mockReset();
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    },
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    },
+  });
 });
 afterEach(() => {
   cleanup();
@@ -64,6 +92,103 @@ it('generates a week, shows all 35 slots and requires acceptance before checkout
     `/checkout?mealPlanId=${accepted.plan.id}`,
   );
   expect(acceptMealPlan).toHaveBeenCalledWith(accepted.plan.id, expect.anything());
+  expect(screen.queryByRole('button', { name: 'Podmień Posiłek 1-1' })).not.toBeInTheDocument();
+});
+it('previews and saves a meal swap, keeps a locked meal, and restores the visible day on undo', async () => {
+  const source = mealPlanFixture();
+  const id = source.plan.id;
+  const [original, locked] = source.plan.days[0].items;
+  const candidate = {
+    id: '00000000-0000-4000-8000-000000000500',
+    name: 'Nowy posiłek',
+    pricePln: 1300,
+    calories: 425,
+    proteinG: 25,
+    carbsG: 50,
+    fatG: 11,
+  };
+  const saved = structuredClone(source.plan);
+  saved.editRevision = 1;
+  saved.totalCostPln += 300;
+  saved.days[0].calories += 25;
+  saved.days[0].items[0] = {
+    ...original,
+    mealId: candidate.id,
+    mealName: candidate.name,
+    pricePln: candidate.pricePln,
+    calories: candidate.calories,
+  };
+  saved.days[0].items[1].isLocked = true;
+  const before = {
+    objectiveValue: 0.3,
+    days: source.explanation.days,
+    totalCostPln: source.plan.totalCostPln,
+  };
+  const after = {
+    ...before,
+    totalCostPln: saved.totalCostPln,
+    days: before.days.map((entry) =>
+      entry.day === 1 ? { ...entry, costPln: 5300, calories: saved.days[0].calories } : entry,
+    ),
+  };
+  const changes = [{ day: 1, slot: original.slot, from: original.mealName, to: candidate.name }];
+  vi.mocked(getMealAlternatives).mockResolvedValue([candidate]);
+  vi.mocked(swapDraftMeal)
+    .mockResolvedValueOnce({
+      plan: null,
+      canUndo: false,
+      comparison: { before, after },
+      changes,
+      previewFingerprint: 'f'.repeat(64),
+    })
+    .mockResolvedValueOnce({ plan: saved, canUndo: true, comparison: { before, after }, changes });
+  vi.mocked(undoDraftEdit).mockResolvedValue({
+    plan: { ...source.plan, editRevision: 2 },
+    canUndo: false,
+    comparison: { before: after, after: before },
+    changes: [],
+  });
+  const user = mount(`/meal-plan?id=${id}`);
+  await user.click(
+    await screen.findByRole('button', { name: `Blokada pozycji ${locked.mealName}` }),
+  );
+  expect(screen.getByRole('button', { name: `Podmień ${locked.mealName}` })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: `Podmień ${original.mealName}` }));
+  const dialog = within(await screen.findByRole('dialog'));
+  await user.selectOptions(
+    await dialog.findByLabelText('Alternatywa według dopasowania'),
+    candidate.id,
+  );
+  await user.click(dialog.getByRole('button', { name: 'Pokaż wpływ zmiany' }));
+  expect(await dialog.findByRole('table')).toHaveTextContent('53,00');
+  expect(screen.getByRole('heading', { name: original.mealName })).toBeVisible();
+  expect(swapDraftMeal).toHaveBeenCalledWith(id, original.id, {
+    expectedRevision: 0,
+    mealId: candidate.id,
+    lockedItemIds: [locked.id],
+    preview: true,
+  });
+  await user.click(dialog.getByRole('button', { name: 'Zastosuj podmianę' }));
+  expect(await screen.findByRole('heading', { name: candidate.name })).toBeVisible();
+  expect(swapDraftMeal).toHaveBeenLastCalledWith(id, original.id, {
+    expectedRevision: 0,
+    mealId: candidate.id,
+    lockedItemIds: [locked.id],
+    expectedPreview: 'f'.repeat(64),
+  });
+  expect(
+    screen.getByRole('button', { name: `Blokada pozycji ${locked.mealName}` }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('meter', { name: 'Kalorie: 2025 / 2000 kcal' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Cofnij ostatnią zmianę' }));
+  expect(await screen.findByRole('heading', { name: original.mealName })).toBeVisible();
+  expect(
+    within(screen.getAllByRole('article')[0]).getByRole('meter', {
+      name: 'Kalorie: 2000 / 2000 kcal',
+    }),
+  ).toBeVisible();
+  expect(undoDraftEdit).toHaveBeenCalledWith(id, 1);
+  expect(getPlanBundle).toHaveBeenCalledTimes(1);
 });
 it('blocks invalid dates and shows a loading state while generating', async () => {
   const user = mount();

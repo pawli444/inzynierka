@@ -14,6 +14,8 @@ export async function migrateDelivery(db: Pool) {
       '002_geocoding',
       '003_nearest_neighbor',
       '004_courier_api',
+      '005_delivery_reminders',
+      '006_couriers',
     ]) {
       const version = file.slice(0, 3);
       if (

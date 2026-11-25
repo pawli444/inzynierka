@@ -16,6 +16,7 @@ import {
 } from '@nutriplan/common';
 import { windowSchema } from './orders.ts';
 import { createRoutesApi, type DeliveryApiDependencies } from './routes-api.ts';
+import { createDeliveryTrackingApi } from './tracking.ts';
 export function createDeliveryApp({
   db,
   jwtSecret,
@@ -95,6 +96,7 @@ export function createDeliveryApp({
     }),
   );
   app.use(createRoutesApi(db, jwtSecret, apiDependencies));
+  app.use(createDeliveryTrackingApi(db, jwtSecret));
   app.use(notFoundHandler);
   app.use(createErrorHandler());
   return app;

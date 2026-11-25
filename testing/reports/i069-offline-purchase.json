@@ -1,0 +1,38 @@
+{
+  "task": "I-069",
+  "date": "2026-11-24T22:34:46.983Z",
+  "integration": {
+    "suite": "services/payments-service/__tests__/checkout.integration.test.ts",
+    "passed": 35,
+    "failed": 0,
+    "externalSocketsBlocked": true,
+    "mockOutcomes": ["success", "declined", "timeout", "expired"]
+  },
+  "productionStartup": {
+    "nodeEnv": "production",
+    "stripeMock": true,
+    "exitCode": 1,
+    "error": "STRIPE_MOCK is available only in test or development"
+  },
+  "k6Smoke": {
+    "version": "2.4.0",
+    "runner": "node --import tsx scripts/security-system-smoke.ts --load --build",
+    "durationMs": 63303,
+    "virtualUsers": 1,
+    "fixtureAccounts": 4,
+    "iterations": 10,
+    "httpRequests": 115,
+    "httpFailures": 0,
+    "checksPassed": 175,
+    "checksFailed": 0,
+    "businessFailures": 0,
+    "crudP95Ms": 99.231,
+    "crudP99Ms": 460.122,
+    "allThresholdsPassed": true,
+    "succeededPayments": 10,
+    "confirmedOrders": 10,
+    "stripeNetworkAttempts": 0,
+    "externalNetworkAttempts": 0,
+    "cleanupComplete": true
+  }
+}

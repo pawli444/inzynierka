@@ -39,6 +39,7 @@ export const replayGroups = [
     'payment.expired',
     'order.cancelled',
     'delivery.scheduled',
+    'delivery.reminder',
     'delivery.completed',
     'mealplan.generated',
   ].map((type) => ({ stream: `events:${type}`, group: 'notifications-email' })),

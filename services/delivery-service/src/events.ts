@@ -4,7 +4,7 @@ import { eventEnvelopeSchema } from '@nutriplan/contracts';
 export async function appendDeliveryEvent(
   tx: PoolClient,
   id: string,
-  type: 'delivery.scheduled' | 'delivery.completed',
+  type: 'delivery.scheduled' | 'delivery.completed' | 'delivery.reminder',
   extra: Record<string, unknown>,
   correlationId: string,
   now: Date,

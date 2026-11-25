@@ -5,7 +5,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, AxiosHeaders } from 'axios';
 import type { OrderStatus } from '@nutriplan/contracts';
 import { AdminOrderStatusPage } from './AdminOrderStatusPage';
-import { getOrderHistory, changeOrderStatus } from '../api/orders';
+import {
+  getOrderHistory,
+  changeOrderStatus,
+  getAdminOrders,
+  getAdminOrderStats,
+} from '../api/orders';
 
 const orderId = 'b9c8b471-869b-4b8f-9a63-6ac9a27c5327';
 vi.mock('../contexts/AuthContext', () => ({
@@ -15,6 +20,8 @@ vi.mock('../api/orders', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/orders')>()),
   getOrderHistory: vi.fn(),
   changeOrderStatus: vi.fn(),
+  getAdminOrders: vi.fn(),
+  getAdminOrderStats: vi.fn(),
 }));
 const getHistory = vi.mocked(getOrderHistory);
 const changeStatus = vi.mocked(changeOrderStatus);
@@ -26,6 +33,10 @@ afterEach(() => {
 beforeEach(() => {
   getHistory.mockReset();
   changeStatus.mockReset();
+  vi.mocked(getAdminOrders)
+    .mockReset()
+    .mockResolvedValue({ data: [], meta: { page: 1, total: 0, totalPages: 0 } });
+  vi.mocked(getAdminOrderStats).mockReset();
 });
 function view(status: OrderStatus = 'CONFIRMED') {
   return {
@@ -83,6 +94,45 @@ it('validates the identifier before loading and sends the canonical UUID', async
   await user.clear(screen.getByLabelText('Identyfikator zamówienia'));
   await load(user);
   expect(getHistory).toHaveBeenCalledWith(orderId, expect.any(AbortSignal));
+});
+
+it('filters the administrator list, opens a result and loads statistics with the same filters', async () => {
+  getHistory.mockResolvedValue(view());
+  vi.mocked(getAdminOrders).mockResolvedValue({
+    data: [
+      {
+        id: orderId,
+        userId: orderId,
+        orderNumber: 'NP-2026-000123',
+        status: 'CONFIRMED',
+        totalPln: 35000,
+        currency: 'PLN',
+        createdAt: '2026-11-11T12:00:00.000Z',
+        startDate: '2026-11-20T00:00:00.000Z',
+        endDate: '2026-11-26T00:00:00.000Z',
+      },
+    ],
+    meta: { page: 1, total: 1, totalPages: 1 },
+  });
+  vi.mocked(getAdminOrderStats).mockResolvedValue({
+    data: [{ date: '2026-11-11', status: 'CONFIRMED', count: 1, totalPln: 35000 }],
+    meta: { from: '2026-11-01', to: '2026-11-25' },
+  });
+  const user = mount();
+  await user.selectOptions(screen.getByLabelText('Status'), 'CONFIRMED');
+  await user.click(screen.getByRole('button', { name: 'Filtruj zamówienia' }));
+  await waitFor(() =>
+    expect(getAdminOrders).toHaveBeenLastCalledWith(
+      { status: 'CONFIRMED' },
+      1,
+      expect.any(AbortSignal),
+    ),
+  );
+  await user.click(await screen.findByRole('button', { name: 'NP-2026-000123' }));
+  expect(await screen.findByRole('heading', { name: 'NP-2026-000123' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Pokaż statystyki' }));
+  expect(await screen.findByRole('table')).toHaveTextContent('350,00');
+  expect(getAdminOrderStats).toHaveBeenCalledWith({ status: 'CONFIRMED' }, expect.any(AbortSignal));
 });
 
 it('requires a reason, disables duplicate submission and sends the expected previous state', async () => {

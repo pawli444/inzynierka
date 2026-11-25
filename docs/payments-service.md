@@ -13,7 +13,35 @@ W `.env` potrzebne są `STRIPE_SECRET_KEY=sk_test_…`, `STRIPE_SUCCESS_URL` i
 `STRIPE_CANCEL_URL`. Compose przekazuje też wspólne JWT_SECRET, SERVICE_TOKEN,
 adresy baz i orders-service. Klucz `sk_live_` jest odrzucany przy starcie,
 również przy NODE_ENV=production. Klucz nigdy nie trafia do frontendu.
-STRIPE_MOCK=true pozostaje niedostępne do I-069. Ten etap nie wymaga SendGrid.
+Konfiguracja lokalna może też korzystać z trybu opisanego poniżej.
+
+## Lokalne testy płatności
+
+Ustaw `STRIPE_MOCK=true` oraz `NODE_ENV=development` lub `test`.
+Serwis uruchomi się bez klucza i sekretu webhooka Stripe. Sesje przechowuje
+w pamięci pojedynczej instancji i usuwa je przy restarcie. Używaj testowej bazy
+oraz nowych zamówień. Aplikacja z `NODE_ENV=production` odrzuca tę konfigurację
+przed uruchomieniem.
+
+Wywołaj zwykły checkout i przekaż zwrócone `sessionId` w żądaniu z tokenem
+właściciela zamówienia. URL w domenie `checkout.mock.invalid` jest
+identyfikatorem sesji dla testów API.
+
+```http
+POST /api/v1/payments/mock/complete/<sessionId>
+Authorization: Bearer <access-token>
+Content-Type: application/json
+
+{"outcome":"success"}
+```
+
+Wybierz `success` dla opłacenia, `declined` dla odrzuconej próby,
+`timeout` dla HTTP 503 bez zmiany płatności lub `expired` dla wygaśnięcia.
+Po sukcesie worker publikuje zdarzenie, a saga potwierdza zamówienie.
+`npm run test:load -- --scenario smoke --build` sprawdza całą ścieżkę
+przez gateway na odizolowanym stosie bez klucza Stripe.
+
+## Utworzenie sesji
 
 ```http
 POST /api/v1/payments/checkout
@@ -38,6 +66,22 @@ Pierwsze utworzenie daje 201, odtworzenie istniejącego zamiaru/sesji 200 z
 `Idempotency-Replayed: true`. Odpowiedź ma Cache-Control: no-store.
 Wywołania są ograniczone przez Redis do 10 na godzinę na użytkownika, także
 pomiędzy instancjami. Awaria limitera zwraca 503; nie omija ograniczenia.
+
+## Limity i audyt
+
+Nowe zamówienie może kosztować najwyżej **5000 zł**. Orders sprawdza sumę
+zweryfikowanych pozycji przed zapisem. Payments stosuje ten sam limit przed
+zapisem nowego zamiaru płatności. Wyższa kwota zwraca HTTP 400. Odtworzenie
+wcześniej zapisanego zamiaru korzysta z jego zamrożonej kwoty.
+
+Log audytowy zapisuje szablon trasy, status HTTP, identyfikator korelacji
+i identyfikator użytkownika, jeśli jest uwierzytelniony. Rejestr zaakceptowanych
+obserwacji dostawcy zapisuje też lokalne identyfikatory płatności i zamówienia.
+Rozbieżność kwot generuje log `error` i blokuje zdarzenie potwierdzające
+płatność. Wykrycie szóstego odrzucenia płatności tego użytkownika w ruchomym
+oknie 24 godzin oraz odnotowanie łącznego zwrotu większego niż 1000 zł dla
+płatności generują alert `error`. Zliczane są zapisane zdarzenia, a ponowne
+dostarczenie tego samego zdarzenia nie podbija licznika.
 
 ## Trwały zamiar i ponawianie
 

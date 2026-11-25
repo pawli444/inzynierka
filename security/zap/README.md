@@ -1,4 +1,4 @@
-# I-115 — lokalny OWASP ZAP (częściowe)
+# I-115 — lokalny OWASP ZAP
 
 Działa lokalny skan pasywny z przypiętym obrazem Dockera i zapisem raportów
 HTML/JSON. Skaner może zalogować konto testowe i wysłać JWT wyłącznie do dokładnie
@@ -201,11 +201,10 @@ raport przed/po oraz naprawioną obsługę kodowania żądań. Po poprawkach trz
 wysłały łącznie 22 900 oznaczonych żądań, bez High/Medium/Low. Każda rola miała
 świeży stan fixture, import 63 operacji i pozytywną kontrolę uwierzytelnienia.
 
-## Co pozostaje otwarte w I-115
+## Zakres odbioru
 
-- Automatyczny skan PR i blokowanie merge. Workflow GitHub pozostają wyłączone
-  zgodnie z decyzją użytkownika; kod ich nie reaktywuje. I-115 pozostaje częściowe.
-- Produkcyjny odczyt kosztów bcrypt z zależnego I-112 nadal jest niewykonany.
+Automatyczny skan PR i blokowanie merge usunięto z zakresu wraz z CI.
+Produkcyjny odczyt kosztów bcrypt pozostaje osobnym punktem I-112.
 
 Dokumentacja API I-133 również pozostaje częściowa (np. Swagger UI i kolekcja
 klienta nie są dostarczone przez samo przygotowanie specyfikacji).

@@ -77,6 +77,9 @@ export function createProfileRouter(
       res.json({ data });
     }),
   );
+  router.get('/api/v1/users/nutrition-config', (_req, res) => {
+    res.json({ data: { bmrFormula: config.bmrFormula ?? 'MIFFLIN_ST_JEOR' } });
+  });
   router.use(
     '/api/v1',
     authenticate({ secret: config.jwtSecret }),

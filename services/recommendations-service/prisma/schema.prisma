@@ -102,8 +102,10 @@ model MealPlan {
   objectiveValue      Float
   solveTimeMs         Int
   feasible            Boolean
+  editRevision        Int           @default(0)
   createdAt           DateTime      @default(now())
   days                MealPlanDay[]
+  undo                MealPlanUndo?
 
   @@index([userId, weekStart])
 }
@@ -139,9 +141,16 @@ model MealPlanItem {
   dietTags      String[]
   ingredientCodes String[]
   mealVersion   Int
+  isLocked      Boolean     @default(false)
   day           MealPlanDay @relation(fields: [dayId], references: [id], onDelete: Cascade)
 
   @@unique([dayId, slot])
+}
+
+model MealPlanUndo {
+  planId String   @id
+  items  Json
+  plan   MealPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
 }
 
 model OutboxEvent {

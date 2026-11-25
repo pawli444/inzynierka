@@ -90,6 +90,14 @@ oczekiwanie w kolejce HTTP. Jednostką histogramów są sekundy. Dashboard
 wylicza p50/p95/p99 przez `histogram_quantile`: to przybliżenia z kubełków,
 nie identyczne percentyle jak bezpośredni pomiar żądań k6.
 
+## Alerty
+
+Prometheus pokazuje alerty pod `http://localhost:9090/alerts`. Próg to ponad
+5% odpowiedzi HTTP 5xx lub p95 powyżej 1 s dla danej usługi. Każdy warunek
+jest liczony na podstawie ostatnich 5 minut. Alert wymaga 5 minut
+nieprzerwanego przekroczenia progu.
+Alerty są widoczne w Prometheusie. Profil lokalny nie wysyła powiadomień.
+
 ## Weryfikacja
 
 ```sh

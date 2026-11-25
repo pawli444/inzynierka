@@ -9,11 +9,17 @@ import {
   ValidationError,
   logger as defaultLogger,
 } from '@nutriplan/common';
-import { orderMealSlots, orderStatusSchema } from '@nutriplan/contracts';
+import {
+  MAX_ORDER_TOTAL_PLN,
+  MIN_PAYABLE_TOTAL_PLN,
+  orderMealSlots,
+  orderStatusSchema,
+} from '@nutriplan/contracts';
 import type Stripe from 'stripe';
 import type { Payment, PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentsConfig } from './config.ts';
-import { STRIPE_API_VERSION, type CheckoutClient } from './stripe.ts';
+import { STRIPE_API_VERSION, type PaymentProvider } from './stripe.ts';
+import { MOCK_CHECKOUT_ORIGIN } from './mock-provider.ts';
 
 export const checkoutBody = z
   .object({
@@ -32,7 +38,7 @@ const orderSchema = z.object({
   totalPln: money.positive(),
   subtotalPln: money.positive(),
   deliveryFeePln: money,
-  discountPln: z.literal(0), // Discounts belong to a later extension; never misprice them here.
+  discountPln: money,
   currency: z.literal('PLN'),
   startDate: z.string().datetime(),
   endDate: z.string().datetime(),
@@ -108,7 +114,11 @@ function assertAmountAndDays(order: Order) {
   }
   if (dates.size !== 7 || slots.size !== 35 || Date.parse(order.endDate) !== start + 6 * 86400000)
     throw new ServiceUnavailableError('Zamówienie nie obejmuje siedmiu pełnych dni');
-  if (subtotal !== order.subtotalPln || subtotal + order.deliveryFeePln !== order.totalPln)
+  if (
+    subtotal !== order.subtotalPln ||
+    subtotal + order.deliveryFeePln - order.discountPln !== order.totalPln ||
+    (order.discountPln > 0 && subtotal - order.discountPln < MIN_PAYABLE_TOTAL_PLN)
+  )
     throw new ServiceUnavailableError('Kwota zamówienia nie zgadza się z pozycjami');
 }
 
@@ -132,14 +142,28 @@ function createRequest(
   config: PaymentsConfig,
   expiresAt: number,
 ): Stripe.Checkout.SessionCreateParams {
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = order.items.map((item) => ({
-    quantity: item.quantity,
-    price_data: {
-      currency: 'pln',
-      unit_amount: item.unitPricePln,
-      product_data: { name: `${item.deliveryDate.slice(0, 10)} — ${item.mealName}`.slice(0, 500) },
-    },
-  }));
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] =
+    order.discountPln > 0
+      ? [
+          {
+            quantity: 1,
+            price_data: {
+              currency: 'pln',
+              unit_amount: order.subtotalPln - order.discountPln,
+              product_data: { name: 'Tygodniowy plan posiłków po rabacie' },
+            },
+          },
+        ]
+      : order.items.map((item) => ({
+          quantity: item.quantity,
+          price_data: {
+            currency: 'pln',
+            unit_amount: item.unitPricePln,
+            product_data: {
+              name: `${item.deliveryDate.slice(0, 10)} — ${item.mealName}`.slice(0, 500),
+            },
+          },
+        }));
   if (order.deliveryFeePln > 0)
     lineItems.push({
       quantity: 1,
@@ -219,7 +243,7 @@ export async function checkout({
 }: {
   db: PrismaClient;
   config: PaymentsConfig;
-  stripe: CheckoutClient;
+  stripe: PaymentProvider;
   orderId: string;
   userId: string;
   correlationId: string;
@@ -236,6 +260,8 @@ export async function checkout({
   let payment = await db.payment.findUnique({ where: { orderId } });
   let replayed = Boolean(payment);
   if (!payment) {
+    if (order.totalPln > MAX_ORDER_TOTAL_PLN)
+      throw new ValidationError(`Maksymalna kwota zamówienia to ${MAX_ORDER_TOTAL_PLN / 100} zł`);
     const startedAt = now();
     assertLeadTime(order, startedAt);
     const id = randomUUID();
@@ -336,12 +362,10 @@ export async function checkout({
   } catch {
     throw new ServiceUnavailableError('Brak adresu sesji Stripe');
   }
-  if (
-    url.protocol !== 'https:' ||
-    url.hostname !== 'checkout.stripe.com' ||
-    url.username ||
-    url.password
-  )
+  const validDestination = config.stripeMock
+    ? url.origin === MOCK_CHECKOUT_ORIGIN && url.pathname === `/sessions/${session.id}`
+    : url.hostname === 'checkout.stripe.com';
+  if (url.protocol !== 'https:' || !validDestination || url.username || url.password)
     throw new ServiceUnavailableError('Nieprawidłowy adres sesji Stripe');
   logger.info(
     { paymentId: payment.id, orderId, amountPln: payment.amountPln, correlationId, replayed },

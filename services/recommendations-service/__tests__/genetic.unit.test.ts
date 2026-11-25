@@ -77,6 +77,23 @@ function validChromosome(meals: readonly CandidateMeal[]) {
   });
 }
 
+it('keeps fixed genes through initialization, crossover and mutation in the genetic worker', async () => {
+  const rules = { ...DEFAULT_OPTIMIZER_RULES, days: 1 };
+  const result = await new GeneticOptimizer({
+    config: { ...testConfig, crossoverRate: 1, mutationRate: 1, targetedMutationRate: 1 },
+  }).solve(profile, pool(), {
+    rules,
+    fixedAssignments: [
+      { day: 1, slot: 'BREAKFAST', mealId: 'BREAKFAST-4' },
+      { day: 1, slot: 'LUNCH', mealId: 'LUNCH-4' },
+    ],
+  });
+  expect(result.feasible).toBe(true);
+  expect(result.plan?.days[0].items.map(({ meal }) => meal.id)).toEqual(
+    expect.arrayContaining(['BREAKFAST-4', 'LUNCH-4']),
+  );
+});
+
 describe('genetic representation and operators', () => {
   it('decodes a 35-gene chromosome into 7 × 5 category-correct slots', () => {
     const meals = pool();

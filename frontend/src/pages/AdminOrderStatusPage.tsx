@@ -1,4 +1,5 @@
 import { ListSkeleton } from '../components/ListSkeleton';
+import { AdminOrderOverview } from '../components/AdminOrderOverview';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -41,15 +42,18 @@ export function AdminOrderStatusPage() {
     onSuccess: async () => {
       setReason('');
       setSuccess('Zapisano zmianę statusu.');
-      await client.invalidateQueries({ queryKey });
+      await Promise.all([
+        client.invalidateQueries({ queryKey }),
+        client.invalidateQueries({ queryKey: ['admin-orders', user?.id] }),
+        client.invalidateQueries({ queryKey: ['admin-order-stats', user?.id] }),
+      ]);
     },
     onError: async () => {
       await client.invalidateQueries({ queryKey });
     },
   });
-  const load = (event: FormEvent) => {
-    event.preventDefault();
-    const parsed = z.string().uuid().safeParse(inputId.trim());
+  const openOrder = (value: string) => {
+    const parsed = z.string().uuid().safeParse(value.trim());
     if (!parsed.success) {
       setInputError('Podaj pełny identyfikator zamówienia w formacie UUID.');
       return;
@@ -59,8 +63,13 @@ export function AdminOrderStatusPage() {
     setSuccess('');
     change.reset();
     const id = parsed.data.toLowerCase();
+    setInputId(id);
     if (loadedId === id) void history.refetch();
     else setLoadedId(id);
+  };
+  const load = (event: FormEvent) => {
+    event.preventDefault();
+    openOrder(inputId);
   };
   const next = history.data?.meta.allowedNextStatuses[0];
   const submit = (event: FormEvent) => {
@@ -89,6 +98,7 @@ export function AdminOrderStatusPage() {
       </span>
       <h1>Zamówienie pod kontrolą.</h1>
       <p className="lead">Sprawdź historię i zapisz kolejny etap realizacji.</p>
+      <AdminOrderOverview userId={user?.id} openOrder={openOrder} busy={change.isPending} />
       <form className="order-lookup" onSubmit={load} noValidate>
         <div className="form-field">
           <label htmlFor="order-id">Identyfikator zamówienia</label>

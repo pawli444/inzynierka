@@ -37,15 +37,17 @@ Wszystkie dalsze polecenia wykonuj w głównym katalogu repozytorium.
 | Zmienna w `.env`                                                     | Kiedy potrzebna                                            | Skąd ją wziąć                                                          |
 | -------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET`, `SERVICE_TOKEN` | Zawsze                                                     | Generuje lokalny skrypt z następnej sekcji                             |
-| `STRIPE_SECRET_KEY=sk_test_…`                                        | Do startu pełnego stosu, w tym payments-service            | Własny sandbox / tryb testowy w [Stripe](https://docs.stripe.com/keys) |
+| `STRIPE_SECRET_KEY=sk_test_…`                                        | Gdy payments-service łączy się ze Stripe                   | Własny sandbox / tryb testowy w [Stripe](https://docs.stripe.com/keys) |
 | `STRIPE_WEBHOOK_SECRET=whsec_…`                                      | Do potwierdzania płatności testowych przez lokalny webhook | Osobny sekret ze Stripe CLI; instrukcja poniżej                        |
 | `GROQ_API_KEY`                                                       | Czat i narracja po zgodzie użytkownika                     | [GroqCloud → API Keys](https://console.groq.com/keys)                  |
 | `ORS_API_KEY`                                                        | Rzeczywiste geokodowanie i wyznaczanie tras                | [Panel HeiGIT / ORS](https://playground.heigit.org/)                   |
-| `SENDGRID_API_KEY`, `EMAIL_FROM`                                     | Dopiero gdy wybierzesz `EMAIL_TRANSPORT=sendgrid`          | Konto SendGrid i zweryfikowany nadawca; **zbędne do lokalnego startu** |
+| `SENDGRID_API_KEY`, `EMAIL_FROM`, `SENDGRID_DAILY_LIMIT`             | Dopiero gdy wybierzesz `EMAIL_TRANSPORT=sendgrid`          | Konto SendGrid, zweryfikowany nadawca i limit konta                    |
 
 Groq i ORS nie blokują samego startu. Bez Groq czat nie wygeneruje odpowiedzi.
 Dla demonstracji tras bez klucza ORS można jawnie ustawić `ORS_MOCK=true`;
-wynik jest wtedy symulacją. `STRIPE_MOCK=true` nie jest zaimplementowane.
+wynik jest wtedy symulacją. Testy API płatności mogą działać lokalnie bez
+klucza Stripe przy `STRIPE_MOCK=true` i `NODE_ENV=development` lub `test`.
+Instrukcję zawiera [dokumentacja płatności](docs/payments-service.md#lokalne-testy-płatności).
 Frontend przekierowuje do Checkout i nie potrzebuje klucza `pk_test_…`.
 Pozostaw `EMAIL_TRANSPORT=mailhog`: wiadomości odbierze lokalny **Mailpit**.
 Nazwy `mailhog` i `MAILHOG_*` zachowano dla zgodności konfiguracji.
@@ -75,9 +77,14 @@ Klucze pozostają w ignorowanym `.env`; nie dodawaj ich do plików TSX ani zmien
    ./scripts/generate-secrets.sh
    ```
 
-   Otwórz `.env` w edytorze i wpisz własny `STRIPE_SECRET_KEY` w trybie testowym.
-   Skrypt uzupełnia tylko puste sekrety lokalne; nie wypisuje ich i nie zmienia
-   istniejących wartości. Na początek pozostaw domyślne porty i transport Mailpit.
+   Skrypt uzupełnia tylko puste sekrety lokalne. Na początek pozostaw domyślne
+   porty i transport Mailpit. W `.env` wybierz tryb płatności.
+
+   - **Lokalne testy API:** ustaw `STRIPE_MOCK=true` i pozostaw puste
+     `STRIPE_SECRET_KEY` i `STRIPE_WEBHOOK_SECRET`.
+   - **Stripe Checkout w przeglądarce:** pozostaw `STRIPE_MOCK=false` i ustaw
+     testowy `STRIPE_SECRET_KEY`. Sekret webhooka uzupełnia Stripe CLI według
+     [instrukcji poniżej](#potwierdzanie-płatności-lokalnych).
 
 3. Uruchom backend, migracje i dane demonstracyjne:
 
@@ -108,7 +115,7 @@ Klucze pozostają w ignorowanym `.env`; nie dodawaj ich do plików TSX ani zmien
 | ------------------------------ | ------------------------------------------------------------------ |
 | <http://localhost:5173>        | Aplikacja React                                                    |
 | <http://localhost:8080/health> | Zdrowie gatewaya                                                   |
-| <http://localhost:8080/docs/>  | Swagger UI: 64 publiczne operacje                                  |
+| <http://localhost:8080/docs/>  | Swagger UI: 90 publicznych operacji                                |
 | <http://localhost:8025>        | Mailpit: lokalne wiadomości, także reset hasła                     |
 | <http://localhost:8081>        | Adminer: serwer `postgres`, użytkownik `nutriplan`, hasło z `.env` |
 
@@ -233,7 +240,7 @@ Nie zastępuje sprawdzenia całej instrukcji przez osobę nieznającą projektu.
 | `connection failed`, `ECONNREFUSED`              | `docker compose ps` i `make logs`; sprawdź, czy PostgreSQL/Redis są zdrowe i czy migracje się zakończyły.                                                                                                                                   |
 | Nieprawidłowe hasło PostgreSQL po zmianie `.env` | Hasło zapisane w istniejącym wolumenie nie zmienia się od edycji pliku. Przywróć konfigurację zgodną z tą bazą albo wykonaj świadomą zmianę hasła w bazie.                                                                                  |
 | Port 5432, 6379, 8080 lub 5173 jest zajęty       | Zatrzymaj poprzednią instancję. Porty infrastruktury można zmienić przez `POSTGRES_PORT`/`REDIS_PORT`; helper migracji/seedu uwzględnia port PostgreSQL. Zmiana portu gatewaya wymaga także aktualizacji proxy w `frontend/vite.config.ts`. |
-| payments-service nie startuje                    | Ustaw rzeczywisty testowy `STRIPE_SECRET_KEY`; produkcyjne `sk_live_…` i niezaimplementowany mock są odrzucane.                                                                                                                             |
+| payments-service nie startuje                    | Do Stripe Checkout ustaw `STRIPE_SECRET_KEY=sk_test_…`. Do lokalnych testów API ustaw `STRIPE_MOCK=true` w środowisku `development` lub `test`.                                                                                             |
 | Zamówienie nadal oczekuje na płatność            | Sprawdź `stripe:listen`, sekret webhooka i logi payments/orders; ponownie utwórz kontener po zmianie sekretu.                                                                                                                               |
 | Czat bez odpowiedzi                              | Sprawdź `GROQ_API_KEY`, zgodę na przetwarzanie, dostępność modelu i limit dostawcy.                                                                                                                                                         |
 | Geokodowanie/trasa nie działa                    | Sprawdź ORS, limity i adres; po wyczerpaniu limitu poczekaj. `ORS_MOCK=true` służy wyłącznie jawnej symulacji.                                                                                                                              |

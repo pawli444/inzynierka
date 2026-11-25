@@ -10,12 +10,22 @@ Algorytm zaczyna w depocie, wybiera najbliższy nieodwiedzony przystanek według
 odległości wychodzącej, odwiedza wszystkie dokładnie raz i wraca do depotu.
 Równe odległości rozstrzyga kolejność wejścia. Nie zakłada symetrii macierzy;
 powrót korzysta z osobnej wartości ostatni przystanek → depot.
-Złożoność to O(N²), bez losowości. Multi-start jest opcjonalny i nie został wdrożony.
-Nie wykonano badania NN kontra 2-opt; I-088 pozostaje odłożone.
+Podstawowy wariant ma złożoność O(N²) i działa domyślnie. Administrator może
+wybrać multi-start, który wymusza kolejno każdy pierwszy przystanek.
+Wszystkie obiegi zaczynają się i kończą w depocie. Wygrywa najkrótszy obieg,
+a przy remisie decyduje czas jazdy.
+
+Wariant 2-opt rozpoczyna od podstawowego NN i odwraca fragmenty sekwencji
+przystanków. Dla kierunkowej macierzy sprawdza także każdy odwrócony odcinek
+wewnątrz fragmentu. Przyjmuje tylko poprawy dystansu, które nie zwiększają
+dystansu zapisanego po zaokrągleniu odcinków. Kończy po pełnym przebiegu bez
+poprawy lub po wykorzystaniu budżetu 40 ms sprawdzanego między kandydatami.
+Badanie porównawcze I-088 wraz z raportem pozostaje osobnym etapem.
 
 ## Zapis i ETA
 
-`planNearestNeighborRoute` przyjmuje courierId, date, departureAt, depot i deliveryIds.
+`planNearestNeighborRoute` przyjmuje courierId, date, departureAt, depot, deliveryIds
+oraz opcjonalny algorithm. Wybrany wariant zapisuje razem z trasą.
 Najpierw pobiera uporządkowaną macierz i rozwiązuje problem, następnie w transakcji
 blokuje dzień kuriera i wiersze dostaw w stabilnej kolejności. Ponownie sprawdza
 SCHEDULED, VERIFIED, dzień i współrzędne, zanim zapisze Route/RouteStop i ASSIGNED.
@@ -45,7 +55,9 @@ Niezależne wyliczenie wszystkich 24 permutacji daje optimum 26, więc test nie
 przypisuje heurystyce gwarancji optymalności. Sto deterministycznych instancji
 sprawdza domknięcie obiegu, pojedyncze odwiedzenie i sumę skierowanych odcinków.
 Sprawdzono też remisy, błędne wejście, pusty obieg i limit <100 ms dla 30 przystanków.
-To test akceptacyjny aplikacji, nie benchmark badawczy.
+Na kierunkowej macierzy z trzema przystankami multi-start skraca trasę z 12 do 5.
+Test 2-opt porównuje wynik z podstawowym NN na 200 deterministycznych instancjach
+i niezależnie przelicza obie wartości dystansu.
 
 Integracja PostgreSQL/Redis z ORS_MOCK sprawdza sekwencję RouteStop, doliczanie
 5 minut obsługi do kolejnych ETA, powrót, zgodność sum, rollback, konflikt dat

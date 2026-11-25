@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { createLogger, encryptResetToken, decryptResetToken } from '@nutriplan/common';
 import { eventEnvelopeSchema } from '@nutriplan/contracts';
 import { renderTemplate, type TemplateName } from './templates.ts';
-import type { MailTransport, MailMessage } from './mail.ts';
+import type { MailTransport } from './mail.ts';
+import type { StoredMailMessage } from './notifications.ts';
+import { findRecipient, loadInternal, type RecipientSource } from './recipients.ts';
 const logger = createLogger({ service: 'notifications-service' });
 const mapping: Record<string, { template: TemplateName; producer: string }> = {
   'user.registered': { template: 'WELCOME', producer: 'users-service' },
@@ -17,25 +19,14 @@ const mapping: Record<string, { template: TemplateName; producer: string }> = {
   'payment.expired': { template: 'PAYMENT_EXPIRED', producer: 'payments-service' },
   'order.cancelled': { template: 'ORDER_CANCELLED', producer: 'orders-service' },
   'delivery.scheduled': { template: 'DELIVERY_TOMORROW', producer: 'delivery-service' },
+  'delivery.reminder': { template: 'DELIVERY_REMINDER', producer: 'delivery-service' },
   'delivery.completed': { template: 'DELIVERY_COMPLETED', producer: 'delivery-service' },
   'mealplan.generated': { template: 'MEAL_PLAN_READY', producer: 'recommendations-service' },
 };
 export const notificationEventTypes = Object.keys(mapping);
-export interface EventJobConfig {
-  serviceToken: string;
+export interface EventJobConfig extends RecipientSource {
   frontendUrl: string;
-  usersUrl: string;
   ordersUrl: string;
-  fetchImpl?: typeof fetch;
-}
-async function internal(config: EventJobConfig, origin: string, path: string) {
-  const response = await (config.fetchImpl ?? fetch)(new URL(path, origin), {
-    headers: { 'X-Service-Token': config.serviceToken },
-    signal: AbortSignal.timeout(4000),
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error('Recipient dependency unavailable');
-  return (await response.json()).data;
 }
 
 export async function enqueueDomainEvent(
@@ -58,22 +49,17 @@ export async function enqueueDomainEvent(
     return;
   const payload = event.payload;
   let userId = payload.userId;
+  let orderCancelled = false;
   if (event.type.startsWith('delivery.')) {
     const orderId = z.uuid().parse(payload.orderId);
-    const order = await internal(config, config.ordersUrl, `/internal/orders/${orderId}`);
+    const order = await loadInternal(config, config.ordersUrl, `/internal/orders/${orderId}`);
     if (!order || order.id !== orderId) throw new Error('Delivery order unavailable');
     userId = order.userId;
+    orderCancelled = event.type === 'delivery.reminder' && order.status === 'CANCELLED';
   }
   const recipientId = z.uuid().parse(userId);
-  const contact = await internal(config, config.usersUrl, `/internal/users/${recipientId}/contact`);
-  const recipient =
-    contact === null
-      ? null
-      : z
-          .object({ id: z.uuid(), email: z.email(), firstName: z.string().min(1).max(200) })
-          .parse(contact);
-  if (recipient && recipient.id !== recipientId) throw new Error('Recipient identity mismatch');
-  let message: MailMessage | undefined;
+  const recipient = orderCancelled ? null : await findRecipient(config, recipientId);
+  let message: StoredMailMessage | undefined;
   let expiresAt: Date | null = null;
   if (!recipient)
     logger.warn(
@@ -101,11 +87,16 @@ export async function enqueueDomainEvent(
       data.amount = payload.amount;
       data.currency = payload.currency;
     }
-    if (event.type.startsWith('delivery.')) data.deliveryDate = payload.deliveryDate;
+    if (event.type.startsWith('delivery.')) {
+      const date = z.iso.date().parse(payload.deliveryDate);
+      data.deliveryDate = date;
+      if (event.type === 'delivery.reminder') expiresAt = new Date(`${date}T00:00:00Z`);
+    }
     if (event.type === 'mealplan.generated') data.mealPlanId = payload.mealPlanId;
     message = {
       to: recipient.email,
       ...renderTemplate(target.template, data),
+      template: target.template,
       messageId: `<${event.eventId}@nutriplan.local>`,
     };
   }

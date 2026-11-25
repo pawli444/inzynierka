@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 export function AdminLayout() {
   return (
@@ -11,10 +12,13 @@ export function AdminLayout() {
           <NavLink to="/admin/menu/import">Import CSV</NavLink>
           <NavLink to="/admin/orders/status">Statusy zamówień</NavLink>
           <NavLink to="/admin/routes">Trasy dostaw</NavLink>
+          <NavLink to="/admin/benchmarks">Benchmarki</NavLink>
         </nav>
       </aside>
       <div className="admin-content">
-        <Outlet />
+        <Suspense fallback={<p role="status">Wczytuję stronę…</p>}>
+          <Outlet />
+        </Suspense>
       </div>
     </div>
   );

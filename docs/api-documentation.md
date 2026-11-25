@@ -2,19 +2,19 @@
 
 Każda z ośmiu aplikacji serwerowych udostępnia lokalny Swagger UI pod `/docs/`
 i specyfikację pod `/docs/openapi.json`. `/docs` przekierowuje na `/docs/`.
-Dokumentacja gatewaya agreguje **64 publiczne operacje biznesowe** siedmiu serwisów.
+Dokumentacja gatewaya agreguje **90 publicznych operacji biznesowych** siedmiu serwisów.
 Dane dokumentów są statyczne; odczyt dokumentacji nie łączy się z bazą.
 
 | Aplikacja       | Adres lokalny po uruchomieniu aplikacji | Zakres                                                 |
 | --------------- | --------------------------------------- | ------------------------------------------------------ |
-| Gateway         | `http://localhost:8080/docs/`           | Wszystkie 64 operacje                                  |
+| Gateway         | `http://localhost:8080/docs/`           | Wszystkie 73 operacji                                  |
 | Users           | `http://localhost:3001/docs/`           | Auth, profil, adresy, ograniczenia, admin użytkowników |
 | Menu            | `http://localhost:3002/docs/`           | Katalog, wyszukiwanie, admin i import CSV              |
 | Orders          | `http://localhost:3003/docs/`           | Zamówienia i zmiana stanu admina                       |
 | Recommendations | `http://localhost:3004/docs/`           | Plany, wyjaśnienia i rozmowy AI                        |
 | Payments        | `http://localhost:3005/docs/`           | Checkout, statusy i webhook Stripe                     |
-| Notifications   | `http://localhost:3006/docs/`           | Historia i ponowienie powiadomień przez admina         |
-| Delivery        | `http://localhost:3007/docs/`           | Preferencje dostaw, admin i kurier                     |
+| Notifications   | `http://localhost:3006/docs/`           | Preferencje, wypisanie i administracja powiadomieniami |
+| Delivery        | `http://localhost:3007/docs/`           | Status dostaw, preferencje, admin i kurier             |
 
 Port serwisu musi być dostępny w danym sposobie uruchomienia. W produkcyjnym
 Compose bazy i mikroserwisy pozostają prywatne: korzystaj z
@@ -29,7 +29,7 @@ dozwolone. W produkcji używaj originu wpisanego w `PRODUCTION_ALLOWED_ORIGINS`.
 
 `GET /health` opisuje stan procesu; `GET /health/ready` sprawdza wymagane
 zależności siedmiu serwisów. Gateway ma własny agregujący `/health`.
-To trasy operacyjne poza liczbą 64. `/metrics` i `/internal/*` pozostają chronione
+To trasy operacyjne poza liczbą 90. `/metrics` i `/internal/*` pozostają chronione
 według istniejących reguł i nie są publikowane w specyfikacji publicznego API.
 
 ## Wywołanie z tokenem
@@ -102,7 +102,7 @@ serwery, a raport nie zawiera JWT. [Wynik](../testing/reports/i133-swagger-brows
 ## Kolekcja Postmana
 
 Zaimportuj [nutriplan.postman_collection.json](postman/nutriplan.postman_collection.json).
-To 64 żądania z przykładami odpowiedzi i polami identyfikatorów jako zmiennymi.
+To 90 żądań z przykładami odpowiedzi i polami identyfikatorów jako zmiennymi.
 Ustaw lokalnie `baseUrl`, np. `http://localhost:8080` lub własny adres HTTPS.
 Wybieraj pojedyncze żądania; kolekcja zawiera także zmiany i usuwanie danych.
 

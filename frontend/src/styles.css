@@ -248,6 +248,12 @@
   .form-field input[aria-invalid='true'] {
     @apply border-red-700;
   }
+  .calculator-field {
+    @apply block min-w-0 space-y-2 text-sm font-medium;
+  }
+  .calculator-field :is(input, select) {
+    @apply w-full rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink focus:border-forest focus:ring-2 focus:ring-forest/10;
+  }
   .field-error {
     @apply mt-2 text-sm text-red-800;
   }
@@ -576,6 +582,31 @@
   }
   .plan-meal-list strong {
     @apply text-sm;
+  }
+  .plan-edit-toolbar {
+    @apply mb-4 flex flex-wrap items-center gap-3 empty:hidden;
+  }
+  .plan-meal-actions {
+    @apply mt-3 flex flex-wrap items-center gap-2;
+  }
+  .plan-meal-actions button[aria-pressed='true'] {
+    @apply bg-forest text-white;
+  }
+  .plan-swap-impact {
+    @apply my-4 text-sm;
+  }
+  .plan-swap-impact table {
+    @apply mb-3 w-full text-left;
+  }
+  .plan-swap-impact caption {
+    @apply mb-2 text-left font-semibold text-forest;
+  }
+  .plan-swap-impact th,
+  .plan-swap-impact td {
+    @apply border-b border-forest/10 py-2 pr-2;
+  }
+  .plan-swap-impact ul {
+    @apply list-disc pl-5;
   }
 }
 

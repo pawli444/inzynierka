@@ -15,6 +15,7 @@ import {
   getOrder,
   getPayment,
   openCheckout,
+  validateDiscount,
 } from '../api/checkout';
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'checkout-test-owner' } }),
@@ -28,6 +29,7 @@ vi.mock('../api/checkout', async (original) => ({
   getOrder: vi.fn(),
   getPayment: vi.fn(),
   openCheckout: vi.fn(),
+  validateDiscount: vi.fn(),
 }));
 const planId = mealPlanFixture().plan.id,
   orderId = '00000000-0000-4000-8000-000000000020';
@@ -75,6 +77,7 @@ beforeEach(() => {
   vi.mocked(createOrder).mockReset().mockResolvedValue({ id: orderId });
   vi.mocked(getOrder).mockReset().mockResolvedValue(order);
   vi.mocked(getPayment).mockReset().mockResolvedValue(payment);
+  vi.mocked(validateDiscount).mockReset();
   vi.mocked(openCheckout)
     .mockReset()
     .mockRejectedValue(new Error('fixture stops before external redirect'));
@@ -97,6 +100,31 @@ function mount(path = `/checkout?mealPlanId=${planId}`, returnPage = false) {
   );
   return userEvent.setup();
 }
+it('shows and sends the verified discount, then displays the saved amount for payment', async () => {
+  vi.mocked(validateDiscount).mockResolvedValue({
+    code: 'TEST10',
+    subtotalPln: 35000,
+    discountPln: 3500,
+    totalPln: 31500,
+  });
+  vi.mocked(getOrder).mockResolvedValue({ ...order, totalPln: 31500, discountPln: 3500 });
+  const user = mount();
+  await user.type(await screen.findByLabelText('Kod rabatowy'), 'test10');
+  expect(screen.getByRole('button', { name: 'Utwórz zamówienie' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Sprawdź kod' }));
+  expect(await screen.findByText(/Rabat 35,00.*Do zapłaty 315,00/)).toBeVisible();
+  expect(validateDiscount).toHaveBeenCalledWith(planId, 'TEST10');
+  await user.click(screen.getByRole('checkbox', { name: /Akceptuję regulamin/ }));
+  await user.click(screen.getByRole('button', { name: 'Utwórz zamówienie' }));
+  expect(await screen.findByRole('heading', { name: 'Zamówienie NP-TEST' })).toBeVisible();
+  expect(createOrder).toHaveBeenCalledWith(
+    expect.objectContaining({
+      mealPlanId: planId,
+      discount: { code: 'TEST10', totalPln: 31500 },
+    }),
+  );
+  expect(screen.getByText('315,00 zł')).toBeVisible();
+});
 it('requires terms and freezes the chosen address before creating an order', async () => {
   const user = mount();
   await screen.findByLabelText('Adres dostawy');

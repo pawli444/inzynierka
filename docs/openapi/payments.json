@@ -289,7 +289,7 @@
       "post": {
         "operationId": "createStripeCheckout",
         "summary": "Utwórz lub odtwórz sesję Checkout",
-        "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.",
+        "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.",
         "responses": {
           "200": {
             "description": "Utwórz lub odtwórz sesję Checkout",

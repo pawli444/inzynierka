@@ -54,6 +54,7 @@ export class GeneticOptimizer implements Optimizer {
           meals,
           profile,
           rules,
+          fixedAssignments: options.fixedAssignments,
           config: {
             ...this.#config,
             seed: options.seed ?? this.#config.seed,

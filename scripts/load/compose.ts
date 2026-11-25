@@ -7,6 +7,7 @@ export function loadOverride(options: {
   project: string;
   image: string;
   trace?: boolean;
+  stripeMock?: boolean;
 }) {
   const q = JSON.stringify;
   return `services:
@@ -22,7 +23,7 @@ ${options.trace ? "      NUTRIPLAN_PERF_TRACE: '1'\n" : ''}${
       NUTRIPLAN_LOAD_TEST_ID: ${q(options.project)}
 `
         : ''
-    }    volumes:
+    }${name === 'payments-service' && options.stripeMock ? "      NODE_ENV: test\n      STRIPE_MOCK: 'true'\n" : ''}    volumes:
       - ${q(resolve('scripts/load/network-audit.ts') + ':/fixture/network-audit.ts:ro')}
 ${name === 'menu-service' ? `      - ${q(resolve('data') + ':/app/data:ro')}\n` : ''}    healthcheck:
       interval: 2s

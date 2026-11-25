@@ -424,6 +424,16 @@
                     "type": "string",
                     "format": "uuid"
                   },
+                  "algorithm": {
+                    "type": "string",
+                    "enum": [
+                      "NEAREST_NEIGHBOR",
+                      "NEAREST_NEIGHBOR_MULTI_START",
+                      "NEAREST_NEIGHBOR_2OPT"
+                    ],
+                    "default": "NEAREST_NEIGHBOR",
+                    "example": "NEAREST_NEIGHBOR_MULTI_START"
+                  },
                   "departureTime": {
                     "type": "string",
                     "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
@@ -441,11 +451,524 @@
               "example": {
                 "date": "2026-11-30",
                 "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
-                "departureTime": "06:00"
+                "departureTime": "06:00",
+                "algorithm": "NEAREST_NEIGHBOR_MULTI_START"
               }
             }
           }
         },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/routes/couriers/{id}": {
+      "put": {
+        "operationId": "saveCourierProfile",
+        "summary": "Zapisz ustawienia aktywnego kuriera",
+        "description": "Wymagana rola ADMIN. Godziny pracy UTC z tego samego dnia. Stosowane w przydziale wielu tras.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourierProfile"
+              },
+              "example": {
+                "capacityBoxes": 100,
+                "workFrom": "06:00",
+                "workTo": "12:00",
+                "area": [
+                  20.9,
+                  51.9,
+                  21.03,
+                  52.1
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil kuriera",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "capacityBoxes": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 2147483647
+                        },
+                        "workFrom": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "workTo": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "area": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "nullable": true,
+                          "description": "Prostokąt WGS 84 [zachód, południe, wschód, północ]. Null dopuszcza wszystkie lokalizacje."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "capacityBoxes",
+                        "workFrom",
+                        "workTo",
+                        "area"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                    "capacityBoxes": 100,
+                    "workFrom": "06:00",
+                    "workTo": "12:00",
+                    "area": [
+                      20.9,
+                      51.9,
+                      21.03,
+                      52.1
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/routes/allocate": {
+      "post": {
+        "operationId": "allocateCourierRoutes",
+        "summary": "Rozdziel i zapisz dostawy dla wielu kurierów",
+        "description": "Wymagana rola ADMIN. Każdy kurier musi mieć profil. Planowanie respektuje pojemność, obszar i godziny pracy. Wszystkie trasy, przystanki, przypisania i zdarzenia są zapisywane atomowo. Brak dopuszczalnego przydziału daje 400, a konflikt zapisu 409.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "courierIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 2,
+                    "maxItems": 5,
+                    "uniqueItems": true
+                  },
+                  "algorithm": {
+                    "type": "string",
+                    "enum": [
+                      "NEAREST_NEIGHBOR",
+                      "NEAREST_NEIGHBOR_MULTI_START",
+                      "NEAREST_NEIGHBOR_2OPT"
+                    ],
+                    "default": "NEAREST_NEIGHBOR"
+                  }
+                },
+                "required": [
+                  "date",
+                  "courierIds"
+                ]
+              },
+              "example": {
+                "date": "2026-11-30",
+                "courierIds": [
+                  "4ef18856-d747-4217-97a8-4e86491a8e20",
+                  "00000000-0000-4000-8000-000000000002"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Utworzone trasy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 5,
+                      "items": {
+                        "$ref": "#/components/schemas/AllocatedRoute"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "route": {
+                        "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                        "courierId": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                        "date": "2026-11-30",
+                        "algorithm": "string",
+                        "status": "PLANNED",
+                        "totalDistanceM": 0,
+                        "totalDurationS": 0,
+                        "drivingDurationS": 0,
+                        "serviceDurationS": 0,
+                        "delaySeconds": 0,
+                        "stopCount": 0,
+                        "departureAt": "2019-08-24T14:15:22Z",
+                        "estimatedReturnAt": "2019-08-24T14:15:22Z",
+                        "startedAt": "2019-08-24T14:15:22Z",
+                        "completedAt": "2019-08-24T14:15:22Z",
+                        "matrixSource": "ORS"
+                      },
+                      "stops": [
+                        {
+                          "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                          "sequence": 0,
+                          "deliveryId": "73dc828d-801d-4d29-b7e4-e046662a5901",
+                          "estimatedAt": "2019-08-24T14:15:22Z",
+                          "completedAt": "2019-08-24T14:15:22Z",
+                          "legDistanceM": 0,
+                          "legDurationS": 0,
+                          "status": "SCHEDULED",
+                          "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                          "deliveryDate": "2019-08-24",
+                          "street": "ul. Przykładowa 1",
+                          "city": "Warszawa",
+                          "postalCode": "00-001",
+                          "timeWindowFrom": "06:00",
+                          "timeWindowTo": "06:00"
+                        }
+                      ],
+                      "boxCount": 5
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/routes/compare": {
+      "get": {
+        "operationId": "compareCourierRouteMap",
+        "summary": "Porównaj NN i NN+2-opt dla zweryfikowanych dostaw",
+        "description": "Wymagana rola ADMIN. Porównuje trasy na wspólnych punktach i macierzy. Wywołanie nie zapisuje trasy ani nie przypisuje dostaw.",
+        "responses": {
+          "200": {
+            "description": "Porównaj NN i NN+2-opt dla zweryfikowanych dostaw",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteMap"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "depot": [
+                      21.01,
+                      52.22
+                    ],
+                    "stops": [
+                      {
+                        "sequence": 1,
+                        "point": [
+                          21.02,
+                          52.23
+                        ],
+                        "address": "ul. Testowa 1, Warszawa",
+                        "estimatedAt": null,
+                        "status": "SCHEDULED"
+                      },
+                      {
+                        "sequence": 2,
+                        "point": [
+                          21.03,
+                          52.24
+                        ],
+                        "address": "ul. Testowa 2, Warszawa",
+                        "estimatedAt": null,
+                        "status": "SCHEDULED"
+                      }
+                    ],
+                    "paths": [
+                      {
+                        "algorithm": "NEAREST_NEIGHBOR",
+                        "source": "ORS",
+                        "coordinates": [
+                          [
+                            21.01,
+                            52.22
+                          ],
+                          [
+                            21.02,
+                            52.23
+                          ],
+                          [
+                            21.03,
+                            52.24
+                          ],
+                          [
+                            21.01,
+                            52.22
+                          ]
+                        ],
+                        "distanceM": 6300,
+                        "drivingTimeS": 960
+                      },
+                      {
+                        "algorithm": "NEAREST_NEIGHBOR_2OPT",
+                        "source": "ORS",
+                        "coordinates": [
+                          [
+                            21.01,
+                            52.22
+                          ],
+                          [
+                            21.03,
+                            52.24
+                          ],
+                          [
+                            21.02,
+                            52.23
+                          ],
+                          [
+                            21.01,
+                            52.22
+                          ]
+                        ],
+                        "distanceM": 6200,
+                        "drivingTimeS": 910
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-11-30"
+          }
+        ],
         "x-required-roles": [
           "ADMIN"
         ],
@@ -634,6 +1157,153 @@
                         "postalCode": "00-001",
                         "timeWindowFrom": "06:00",
                         "timeWindowTo": "06:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "x-required-roles": [
+          "ADMIN",
+          "COURIER"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/{id}/map": {
+      "get": {
+        "operationId": "getCourierRouteMap",
+        "summary": "Mapa zapisanej trasy kuriera",
+        "description": "Wymagana rola COURIER lub ADMIN. Kurier odczytuje własną trasę. Znaczniki zachowują kolejność zapisanej trasy.",
+        "responses": {
+          "200": {
+            "description": "Mapa zapisanej trasy kuriera",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteMap"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "depot": [
+                      21.01,
+                      52.22
+                    ],
+                    "stops": [
+                      {
+                        "sequence": 1,
+                        "point": [
+                          21.02,
+                          52.23
+                        ],
+                        "address": "ul. Testowa 1, Warszawa",
+                        "estimatedAt": "2026-11-30T06:20:00Z",
+                        "status": "ASSIGNED"
+                      },
+                      {
+                        "sequence": 2,
+                        "point": [
+                          21.03,
+                          52.24
+                        ],
+                        "address": "ul. Testowa 2, Warszawa",
+                        "estimatedAt": "2026-11-30T06:20:00Z",
+                        "status": "ASSIGNED"
+                      }
+                    ],
+                    "paths": [
+                      {
+                        "algorithm": "NEAREST_NEIGHBOR",
+                        "source": "ORS",
+                        "coordinates": [
+                          [
+                            21.01,
+                            52.22
+                          ],
+                          [
+                            21.02,
+                            52.23
+                          ],
+                          [
+                            21.03,
+                            52.24
+                          ],
+                          [
+                            21.01,
+                            52.22
+                          ]
+                        ],
+                        "distanceM": 6300,
+                        "drivingTimeS": 960
                       }
                     ]
                   }
@@ -978,6 +1648,220 @@
         "x-required-roles": [
           "COURIER"
         ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/deliveries": {
+      "get": {
+        "operationId": "listMyDeliveries",
+        "summary": "Lista własnych dostaw z ETA",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "00000000-0000-4000-8000-000000000002"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Strona dostaw zalogowanego użytkownika",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeliveryTrackingItem"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "hasNextPage": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "limit",
+                        "hasNextPage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "orderId": "00000000-0000-4000-8000-000000000002",
+                      "deliveryDate": "2030-01-15",
+                      "status": "ASSIGNED",
+                      "timeWindowFrom": "06:00",
+                      "timeWindowTo": "10:00",
+                      "estimatedAt": "2030-01-15T08:25:00.000Z",
+                      "deliveredAt": null
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 25,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/deliveries/{id}": {
+      "get": {
+        "operationId": "getMyDelivery",
+        "summary": "Status i ETA własnej dostawy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status i ETA dostawy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeliveryTrackingItem"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "orderId": "00000000-0000-4000-8000-000000000002",
+                    "deliveryDate": "2030-01-15",
+                    "status": "ASSIGNED",
+                    "timeWindowFrom": "06:00",
+                    "timeWindowTo": "10:00",
+                    "estimatedAt": "2030-01-15T08:25:00.000Z",
+                    "deliveredAt": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
         "security": [
           {
             "bearerAuth": []
@@ -1338,6 +2222,232 @@
           "stops"
         ],
         "nullable": true
+      },
+      "DeliveryTrackingItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "ASSIGNED",
+              "IN_TRANSIT",
+              "DELIVERED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "timeWindowFrom": {
+            "type": "string",
+            "pattern": "^[0-9]{2}:[0-9]{2}$"
+          },
+          "timeWindowTo": {
+            "type": "string",
+            "pattern": "^[0-9]{2}:[0-9]{2}$"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deliveredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "deliveryDate",
+          "status",
+          "timeWindowFrom",
+          "timeWindowTo",
+          "estimatedAt",
+          "deliveredAt"
+        ]
+      },
+      "MapPoint": {
+        "type": "array",
+        "description": "WGS 84 [długość, szerokość] w stopniach.",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "example": [
+          21.02,
+          52.23
+        ]
+      },
+      "RouteMap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "depot": {
+            "$ref": "#/components/schemas/MapPoint"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sequence": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "point": {
+                  "$ref": "#/components/schemas/MapPoint"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "estimatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sequence",
+                "point",
+                "address",
+                "estimatedAt",
+                "status"
+              ]
+            }
+          },
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "algorithm": {
+                  "type": "string",
+                  "enum": [
+                    "NEAREST_NEIGHBOR",
+                    "NEAREST_NEIGHBOR_MULTI_START",
+                    "NEAREST_NEIGHBOR_2OPT"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "ORS",
+                    "DIRECT",
+                    "MOCK"
+                  ]
+                },
+                "coordinates": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "$ref": "#/components/schemas/MapPoint"
+                  }
+                },
+                "distanceM": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "drivingTimeS": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "algorithm",
+                "source",
+                "coordinates",
+                "distanceM",
+                "drivingTimeS"
+              ]
+            }
+          }
+        },
+        "required": [
+          "depot",
+          "stops",
+          "paths"
+        ]
+      },
+      "CourierProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "capacityBoxes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 2147483647
+          },
+          "workFrom": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "workTo": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "area": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "nullable": true,
+            "description": "Prostokąt WGS 84 [zachód, południe, wschód, północ]. Null dopuszcza wszystkie lokalizacje."
+          }
+        },
+        "required": [
+          "capacityBoxes",
+          "workFrom",
+          "workTo",
+          "area"
+        ]
+      },
+      "AllocatedRoute": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "$ref": "#/components/schemas/CourierRoute"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStop"
+            }
+          },
+          "boxCount": {
+            "type": "integer",
+            "minimum": 5
+          }
+        },
+        "required": [
+          "route",
+          "stops",
+          "boxCount"
+        ]
       }
     },
     "responses": {

@@ -1,8 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import type Redis from 'ioredis';
-import { createLogger, decryptResetToken } from '@nutriplan/common';
-import type { MailTransport, MailMessage } from './mail.ts';
+import { createLogger, decryptResetToken, ServiceUnavailableError } from '@nutriplan/common';
+import type { MailTransport } from './mail.ts';
+import { marketingPreference } from './preferences.ts';
+import { legacyCriticalTemplate } from './templates.ts';
+import type { StoredMailMessage } from './notifications.ts';
+import type { DeliveryPolicy } from './delivery-policy.ts';
 const logger = createLogger({ service: 'notifications-service' });
 const releaseScript =
   'if redis.call("GET",KEYS[1]) == ARGV[1] then return redis.call("DEL",KEYS[1]) else return 0 end';
@@ -12,7 +16,11 @@ export async function dispatchQueuedNotifications(
   transport: MailTransport,
   serviceToken: string,
   redis: Redis,
-  { limit = 20, now = new Date() }: { limit?: number; now?: Date } = {},
+  {
+    limit = 20,
+    now = new Date(),
+    deliveryPolicy,
+  }: { limit?: number; now?: Date; deliveryPolicy?: DeliveryPolicy } = {},
 ) {
   for (let i = 0; i < limit; i++) {
     const client = await db.connect();
@@ -45,7 +53,15 @@ export async function dispatchQueuedNotifications(
         failureCode = null;
       let attempts = row.attempts as number,
         nextAttemptAt: Date | null = null;
+      const consent = row.marketingUserId
+        ? await marketingPreference(client, row.marketingUserId, true)
+        : undefined;
       if (row.expiresAt && row.expiresAt <= now) failureCode = 'MESSAGE_EXPIRED';
+      else if (
+        row.marketingUserId &&
+        (!consent?.enabled || consent.revision !== row.consentRevision)
+      )
+        failureCode = 'MARKETING_DISABLED';
       else if (attempts >= 3) {
         status = 'DEAD_LETTER';
         failureCode = 'ATTEMPTS_EXHAUSTED';
@@ -56,13 +72,25 @@ export async function dispatchQueuedNotifications(
           [row.id, attempts, now],
         );
         try {
-          const message: MailMessage = JSON.parse(
+          const { template, ...message }: StoredMailMessage = JSON.parse(
             decryptResetToken(row.encryptedMessage, `notification-body:${serviceToken}`),
           );
-          const result = await transport.send(message);
-          status = result?.skipped ? 'SKIPPED' : 'SENT';
-          providerId = result?.providerId ?? null;
-        } catch {
+          const skip = await deliveryPolicy?.reserve(message, {
+            id: row.id,
+            mode: transport.mode,
+            template:
+              template ?? (row.sourceEventId ? legacyCriticalTemplate(message.subject) : undefined),
+          });
+          if (skip) {
+            attempts--;
+            failureCode = skip;
+          } else {
+            const result = await transport.send(message);
+            status = result?.skipped ? 'SKIPPED' : 'SENT';
+            providerId = result?.providerId ?? null;
+          }
+        } catch (error) {
+          if (error instanceof ServiceUnavailableError) throw error;
           status = attempts >= 3 ? 'DEAD_LETTER' : 'FAILED';
           failureCode = 'TRANSPORT_FAILURE';
           if (status === 'FAILED')

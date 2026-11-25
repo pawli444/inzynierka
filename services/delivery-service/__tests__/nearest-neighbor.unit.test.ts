@@ -1,4 +1,5 @@
 import { NearestNeighborOptimizer } from '../src/nearest-neighbor.ts';
+import { TwoOptOptimizer } from '../src/two-opt.ts';
 import type { Matrix } from '../src/matrix.ts';
 import type { Point } from '../src/ors-client.ts';
 function fixture(distances: number[][]): {
@@ -90,6 +91,23 @@ it('breaks equal-distance ties by input order and handles an empty circuit', () 
     new NearestNeighborOptimizer().solve(empty.depot, empty.stops, empty.matrix),
   ).toMatchObject({ sequence: [0, 0], totalDistance: 0, totalDuration: 0 });
 });
+it('tries a forced first stop while keeping depot legs in their original direction', () => {
+  const { depot, stops, matrix } = fixture([
+    [0, 1, 2, 9],
+    [9, 0, 1, 1],
+    [9, 1, 0, 9],
+    [1, 20, 20, 0],
+  ]);
+  expect(new NearestNeighborOptimizer().solve(depot, stops, matrix)).toMatchObject({
+    sequence: [0, 1, 2, 3, 0],
+    totalDistance: 12,
+  });
+  expect(new NearestNeighborOptimizer(true).solve(depot, stops, matrix)).toMatchObject({
+    sequence: [0, 2, 1, 3, 0],
+    totalDistance: 5,
+    totalDuration: 10,
+  });
+});
 it('rejects mismatched point order, duplicate IDs and invalid matrix weights', () => {
   const input = fixture([
       [0, 1, 2],
@@ -110,13 +128,78 @@ it('rejects mismatched point order, duplicate IDs and invalid matrix weights', (
   input.matrix.distances[0][1] = NaN;
   expect(() => optimizer.solve(input.depot, input.stops, input.matrix)).toThrow('matrix');
 });
-it('solves thirty stops within the application acceptance budget', () => {
+it.each([false, true])('solves thirty stops within 100 ms (multi-start=%s)', (multiStart) => {
   const input = fixture(
     Array.from({ length: 31 }, (_, i) =>
       Array.from({ length: 31 }, (__, j) => Math.abs(i - j) * 100),
     ),
   );
-  const result = new NearestNeighborOptimizer().solve(input.depot, input.stops, input.matrix);
+  const result = new NearestNeighborOptimizer(multiStart).solve(
+    input.depot,
+    input.stops,
+    input.matrix,
+  );
   expect(result.sequence).toHaveLength(32);
   expect(result.computeTimeMs).toBeLessThan(100);
+});
+
+it('2-opt improves the hand-calculated tour and can return the initial tour at its deadline', () => {
+  const { depot, stops, matrix } = fixture([
+    [0, 2, 9, 10, 7],
+    [2, 0, 6, 4, 3],
+    [9, 6, 0, 8, 5],
+    [10, 4, 8, 0, 6],
+    [7, 3, 5, 6, 0],
+  ]);
+  expect(new TwoOptOptimizer().solve(depot, stops, matrix)).toMatchObject({
+    sequence: [0, 1, 3, 2, 4, 0],
+    totalDistance: 26,
+    totalDuration: 52,
+  });
+  expect(new TwoOptOptimizer(0).solve(depot, stops, matrix)).toMatchObject({
+    sequence: [0, 1, 4, 2, 3, 0],
+    totalDistance: 28,
+  });
+});
+
+it('2-opt charges reversed internal edges on a directed matrix', () => {
+  const { depot, stops, matrix } = fixture([
+    [0, 1, 3, 100],
+    [10, 0, 1, 2],
+    [10, 500, 0, 20],
+    [1, 100, 100, 0],
+  ]);
+  expect(new TwoOptOptimizer().solve(depot, stops, matrix)).toMatchObject({
+    sequence: [0, 1, 2, 3, 0],
+    totalDistance: 23,
+    totalDuration: 46,
+  });
+});
+
+it('2-opt never worsens nearest neighbor on 200 deterministic directed instances', () => {
+  let seed = 55072;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0);
+  for (let trial = 0; trial < 200; trial++) {
+    const size = 2 + (random() % 25);
+    const { depot, stops, matrix } = fixture(
+      Array.from({ length: size }, (_, i) =>
+        Array.from({ length: size }, (__, j) => (i === j ? 0 : (random() % 1000) / 10)),
+      ),
+    );
+    const initial = new NearestNeighborOptimizer().solve(depot, stops, matrix);
+    const improved = new TwoOptOptimizer().solve(depot, stops, matrix);
+    const sum = (sequence: number[], round = false) =>
+      sequence.slice(1).reduce((total, point, i) => {
+        const edge = matrix.distances[sequence[i]][point];
+        return total + (round ? Math.round(edge) : edge);
+      }, 0);
+    expect(improved.sequence[0]).toBe(0);
+    expect(improved.sequence.at(-1)).toBe(0);
+    expect(improved.sequence.slice(1, -1).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: size - 1 }, (_, index) => index + 1),
+    );
+    expect(improved.totalDistance).toBe(sum(improved.sequence));
+    expect(improved.totalDistance).toBeLessThanOrEqual(initial.totalDistance);
+    expect(sum(improved.sequence, true)).toBeLessThanOrEqual(sum(initial.sequence, true));
+  }
 });

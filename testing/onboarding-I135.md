@@ -53,6 +53,10 @@ Nie potwierdzono jeszcze przejścia instrukcji przez osobę nieznającą projekt
    — **PASS, 23,554 s** — dodatkowo odrzuca brak `NODE_ENV`, tryb produkcyjny
    i zewnętrzny host bazy. Osobny test [`.dockerignore`](reports/i135-dockerignore.json)
    — **PASS** — potwierdził, że prywatny plik kont demo nie trafia do obrazu.
+7. Ponowna kontrola 2026-11-24 objęła 82 testy frontendu, jego kompilację
+   do tymczasowego katalogu i sprawdzenie 13 par diagramów po przeglądzie źródeł.
+   Smoke k6 ukończył 10 zakupów z lokalnym mockiem płatności.
+   [Raport I-069](reports/i069-offline-purchase.json).
 
 Pierwszy filtr testów przypadkowo łączył `.unit.test.ts$|benchmark`, przez co
 uruchomił także integrację PostgreSQL bez bazy na porcie 5433: ten przypadek
@@ -78,22 +82,29 @@ README. Nie montuje socketu hosta ani jego zależności, cache, envów i certyfi
 Magazyn Dockera ma tmpfs 7 GiB z kontrolą zużycia, workspace 2 GiB, a cały helper
 limit 10 GiB RAM / 4 CPU i niezależny timeout. Wymaga 12 GiB RAM hosta.
 
-Używa syntetycznej konfiguracji Stripe, bez wywołań do dostawcy. Kontroluje
-logowanie trzech ról przez prawdziwy gateway i users-service, zaimportowane menu,
-OpenAPI oraz wejście Reacta i proxy API/Swagger uruchomione przez `make frontend`.
-Nie wykonuje ponownie testu płatności ani całego badania solverów.
+Korzysta z `STRIPE_MOCK=true` i pustych pól klucza oraz sekretu webhooka.
+Sprawdza logowanie trzech ról przez gateway i users-service, zaimportowane
+menu, OpenAPI oraz wejście Reacta i proxy API/Swagger przez `make frontend`.
+Konto demonstracyjne klienta generuje i akceptuje plan 7 dni × 5 posiłków.
+Test wysyła lokalną płatność przez API, sprawdza jej kwotę i czeka, aż saga
+zmieni stan zamówienia na `CONFIRMED`.
 
 To kontener ze współdzielonym jądrem hosta, nie drugi komputer ani próba przez
 niezależnego człowieka. Wyniku nie wolno utożsamiać z pełnym odbiorem I-135.
 
-Ostatnia próba: [raport cold start](reports/i135-cold-f2e7e5bf-c950-49bd-a9b2-6fab6a5bab77.json)
-— **PASS, 4 min 49 s**. W pustym, odizolowanym silniku Docker
-przeszły instalacja zależności, `make up`, `make seed`, trzy logowania przez
-gateway, menu, OpenAPI oraz frontend z proxy. Fikstura zakończyła sprzątanie;
-nie pozostały jej kontenery ani wolumeny. Raport podaje zużycie szczytowe i zakres
-testu, ale nadal nie jest testem osobnej maszyny ani ręcznego odbioru.
+Rozszerzona próba z 2026-11-25 przeszła w **4 min 43 s**. Czas obejmuje
+przygotowanie pustego silnika Docker, instalację zależności, `make up`,
+`make seed`, trzy logowania, generowanie planu, potwierdzenie zamówienia
+i start frontendu z proxy. Po zakończeniu liczba kontenerów i wolumenów
+w silniku testowym wyniosła zero. [Raport próby](reports/i135-cold-ecee2672-3095-4335-a118-381863c5c4cc.json).
 
 ## Pozostały odbiór
+
+W aktualnym środowisku deweloperskim ponownie potwierdzono `make wait`,
+`make bench`, lokalne uruchomienie frontendu i bramy API, walidację OpenAPI
+oraz kompilację produkcyjną frontendu. Chromium sprawdziło również wejście
+bez konta na ekran informacji o usłudze i kalkulator. To dodatkowe sprawdzenia
+lokalne na maszynie z istniejącymi zależnościami.
 
 Pozostają nieodhaczone kryteria w planie: uruchomienie na czystej maszynie
 w <15 minut, przejście instrukcji przez osobę nieznającą projektu oraz pełne

@@ -1,4 +1,4 @@
-import { Router, type RequestHandler } from 'express';
+import { Router, type RequestHandler, type Response } from 'express';
 import type Redis from 'ioredis';
 import { z } from 'zod';
 import {
@@ -8,6 +8,7 @@ import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
+  normalizeError,
   ServiceUnavailableError,
   ValidationError,
 } from '@nutriplan/common';
@@ -29,6 +30,10 @@ const route =
   (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
   };
+
+function writeEvent(response: Response, event: object) {
+  if (!response.destroyed) response.write(`data: ${JSON.stringify(event)}\n\n`);
+}
 
 export function createAiRouter({
   db,
@@ -118,6 +123,11 @@ export function createAiRouter({
     }),
     route(async (req, res) => {
       const started = Date.now();
+      const wantsStream = req
+        .get('accept')
+        ?.split(',')
+        .some((value) => value.trim() === 'text/event-stream');
+      res.vary('Accept');
       const text = z
         .object({ content: z.string().trim().min(1).max(2000) })
         .strict()
@@ -178,49 +188,76 @@ export function createAiRouter({
           })),
         text.data.content,
       );
-      const reply = refusal
-        ? { text: refusal.text, tokensUsed: 0, latencyMs: 0, model: 'local-policy' }
-        : await provider.complete(messages, Math.max(1, 15000 - (Date.now() - started) - 250));
-      if (Date.now() - started >= 15000)
-        throw new ServiceUnavailableError('Doradca AI przekroczył limit czasu');
-      const content = `${redactPersonalData(checkedAdvisorOutput(reply.text))}\n\n${AI_DISCLAIMER}`;
-      const saved = await db.$transaction(
-        async (tx) => {
-          const updated = await tx.aiConversation.updateMany({
-            where: { id: conversation.id, userId: req.user!.id, revision: conversation.revision },
-            data: { revision: { increment: 1 } },
-          });
-          if (!updated.count)
-            throw new ConflictError('Conversation changed; refresh before retrying');
-          await tx.aiMessage.create({
-            data: {
-              conversationId: conversation.id,
-              role: 'USER',
-              content: redactPersonalData(text.data.content),
-              ordinal: conversation.revision * 2,
-            },
-          });
-          const message = await tx.aiMessage.create({
-            data: {
-              conversationId: conversation.id,
-              role: 'ASSISTANT',
-              content,
-              tokensUsed: reply.tokensUsed,
-              latencyMs: reply.latencyMs,
-              model: reply.model,
-              ordinal: conversation.revision * 2 + 1,
-            },
-          });
-          if (Date.now() - started >= 15000)
-            throw new ServiceUnavailableError('Doradca AI przekroczył limit czasu');
-          return message;
-        },
-        {
-          timeout: Math.max(1, 15000 - (Date.now() - started)),
-          maxWait: Math.max(1, 15000 - (Date.now() - started)),
-        },
-      );
-      res.status(201).json({ data: saved });
+      if (wantsStream) {
+        res.status(200).set({
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-store, no-transform',
+          'X-Accel-Buffering': 'no',
+        });
+        writeEvent(res, { type: 'processing' });
+      }
+      try {
+        const reply = refusal
+          ? { text: refusal.text, tokensUsed: 0, latencyMs: 0, model: 'local-policy' }
+          : await provider.complete(messages, Math.max(1, 15000 - (Date.now() - started) - 250));
+        if (Date.now() - started >= 15000)
+          throw new ServiceUnavailableError('Doradca AI przekroczył limit czasu');
+        const content = `${redactPersonalData(checkedAdvisorOutput(reply.text))}\n\n${AI_DISCLAIMER}`;
+        const saved = await db.$transaction(
+          async (tx) => {
+            const updated = await tx.aiConversation.updateMany({
+              where: { id: conversation.id, userId: req.user!.id, revision: conversation.revision },
+              data: { revision: { increment: 1 } },
+            });
+            if (!updated.count)
+              throw new ConflictError('Conversation changed; refresh before retrying');
+            await tx.aiMessage.create({
+              data: {
+                conversationId: conversation.id,
+                role: 'USER',
+                content: redactPersonalData(text.data.content),
+                ordinal: conversation.revision * 2,
+              },
+            });
+            const message = await tx.aiMessage.create({
+              data: {
+                conversationId: conversation.id,
+                role: 'ASSISTANT',
+                content,
+                tokensUsed: reply.tokensUsed,
+                latencyMs: reply.latencyMs,
+                model: reply.model,
+                ordinal: conversation.revision * 2 + 1,
+              },
+            });
+            if (Date.now() - started >= 15000)
+              throw new ServiceUnavailableError('Doradca AI przekroczył limit czasu');
+            return message;
+          },
+          {
+            timeout: Math.max(1, 15000 - (Date.now() - started)),
+            maxWait: Math.max(1, 15000 - (Date.now() - started)),
+          },
+        );
+        if (!wantsStream) {
+          res.status(201).json({ data: saved });
+          return;
+        }
+        // Publish only after the entire output passes policy checks and the transaction commits.
+        for (const segment of saved.content.split(/(?<=\n\n)/))
+          writeEvent(res, { type: 'delta', text: segment });
+        writeEvent(res, { type: 'message', data: saved });
+        res.end();
+      } catch (error) {
+        if (!wantsStream) throw error;
+        const { code, statusCode } = normalizeError(error);
+        if (statusCode >= 500)
+          console.warn(
+            JSON.stringify({ event: 'ai_stream_failed', code, correlationId: req.correlationId }),
+          );
+        writeEvent(res, { type: 'error', status: statusCode, code });
+        res.end();
+      }
     }),
   );
   return router;
