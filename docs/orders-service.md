@@ -205,3 +205,8 @@ Obie operacje zwracają aktualny stan subskrypcji. Anulowanie jest końcowe.
 Próba wstrzymania anulowanej subskrypcji kończy się odpowiedzią 409.
 Stan i historia złożonego zamówienia pozostają dostępne na jego własnym ekranie.
 Zakładanie subskrypcji i automatyczne odnowienia są otwartą częścią I-062.
+
+Dla aktywnych subskrypcji worker zapisuje przypomnienie i znacznik kolejki
+w jednej transakcji od progu 48 godzin przed planowanym odnowieniem.
+Konsument sprawdza aktualny harmonogram i status w serwisie zamówień przed
+dodaniem wiadomości do kolejki. Wiadomość wygasa w chwili odnowienia.

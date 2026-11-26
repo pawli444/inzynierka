@@ -105,7 +105,7 @@ Snapshoty posiłków i zamówień również nie mają sztucznie dorysowanych FK 
 
 ## Zdarzenia i granice gwarancji
 
-[Katalog zdarzeń](event-catalog.json) zawiera 18 typów z kontraktów i rzeczywiste
+[Katalog zdarzeń](event-catalog.json) zawiera 19 typów z kontraktów i rzeczywiste
 subskrypcje pięciu grup. Pełna macierz jest poniżej.
 
 <!-- event-matrix:start -->
@@ -125,6 +125,7 @@ subskrypcje pięciu grup. Pełna macierz jest poniżej.
 | payment.refunded              | payments-service        | orders-saga-v1, notifications-email                               |
 | order.confirmed               | orders-service          | delivery-orders-v1                                                |
 | order.cancelled               | orders-service          | payments-compensation-v1, delivery-orders-v1, notifications-email |
+| subscription.renewal.reminder | orders-service          | notifications-email                                               |
 | delivery.scheduled            | delivery-service        | notifications-email                                               |
 | delivery.reminder             | delivery-service        | notifications-email                                               |
 | delivery.completed            | delivery-service        | orders-saga-v1, notifications-email                               |

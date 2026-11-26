@@ -87,6 +87,7 @@ const producers: Record<string, string> = {
   menu: 'menu-service',
   mealplan: 'recommendations-service',
   order: 'orders-service',
+  subscription: 'orders-service',
   payment: 'payments-service',
   delivery: 'delivery-service',
 };

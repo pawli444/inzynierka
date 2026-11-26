@@ -143,6 +143,20 @@ export function createOrdersApp({
       res.json({ data: await orderSnapshot(db, req.params.id) });
     }),
   );
+  app.get(
+    '/internal/subscriptions/:id',
+    requireService,
+    route(async (req, res) => {
+      const id = z.uuid().safeParse(req.params.id);
+      if (!id.success) throw new ValidationError('Nieprawidłowy identyfikator subskrypcji');
+      const subscription = await db.subscription.findUnique({
+        where: { id: id.data.toLowerCase() },
+        select: { id: true, userId: true, status: true, nextRenewalAt: true, nextWeekStart: true },
+      });
+      if (!subscription) throw new NotFoundError('Nie znaleziono subskrypcji');
+      res.set('Cache-Control', 'no-store').json({ data: subscription });
+    }),
+  );
   app.use(
     '/api/v1/subscriptions',
     authenticate({ secret: config.jwtSecret }),

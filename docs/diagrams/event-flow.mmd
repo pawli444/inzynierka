@@ -3,7 +3,7 @@ flowchart LR
     users["users-service / 5 typów user.*"]
     menu["menu-service / menu.updated"]
     rec["recommendations-service / mealplan.generated"]
-    orders["orders-service / 4 typy order.*"]
+    orders["orders-service / 4 typy order.* i subscription.renewal.reminder"]
     pay["payments-service / 4 typy payment.*"]
     delivery["delivery-service / 3 typy delivery.*"]
   end
@@ -15,7 +15,7 @@ flowchart LR
   delivery -->|publisher| stream
   stream["Redis Streams / events:typ / XADD po odczycie PENDING z PostgreSQL"]
   subgraph consumers["Niezależne grupy konsumentów"]
-    email["notifications-email / 14 typów / TX kolejki e-mail + ProcessedEvent"]
+    email["notifications-email / 15 typów / TX kolejki e-mail + ProcessedEvent"]
     saga["orders-saga-v1 / payment.succeeded, failed, expired, refunded; delivery.completed"]
     deliveries["delivery-orders-v1 / order.confirmed, order.cancelled, order.status.changed z REFUNDED"]
     compensation["payments-compensation-v1 / order.cancelled z potwierdzoną płatnością"]

@@ -118,6 +118,7 @@ erDiagram
     timestamp cancelledAt "nullable"
     timestamp createdAt "not-null"
     timestamp updatedAt "not-null"
+    timestamp renewalReminderQueuedAt "nullable"
   }
   Order ||--o{ CompletedDelivery : "orderId"
   DiscountCode |o--o{ Order : "discountCodeId"

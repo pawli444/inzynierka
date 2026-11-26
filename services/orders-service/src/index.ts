@@ -6,6 +6,7 @@ import { createOrdersApp } from './app.ts';
 import { publishOrderEvents } from './outbox.ts';
 import { createSagaConsumer } from './saga-consumer.ts';
 import { processCancellations } from './cancellations.ts';
+import { queueSubscriptionReminders } from './subscriptions.ts';
 import { randomUUID } from 'node:crypto';
 
 const config = loadOrdersConfig();
@@ -53,6 +54,21 @@ const cancel = async () => {
 const cancellationTimer = setInterval(cancel, 2000);
 cancellationTimer.unref();
 void cancel();
+let reminding = false;
+const remind = async () => {
+  if (reminding) return;
+  reminding = true;
+  try {
+    await queueSubscriptionReminders(db);
+  } catch {
+    logger.warn({}, 'Subscription reminder worker temporarily unavailable');
+  } finally {
+    reminding = false;
+  }
+};
+const reminderTimer = setInterval(remind, 30_000);
+reminderTimer.unref();
+void remind();
 const consume = async () => {
   if (consuming) return;
   consuming = true;
@@ -71,6 +87,7 @@ const shutdown = () => {
   clearInterval(timer);
   clearInterval(sagaTimer);
   clearInterval(cancellationTimer);
+  clearInterval(reminderTimer);
   server.close(async () => {
     await Promise.allSettled([db.$disconnect(), closeRedisClient()]);
     process.exit(0);

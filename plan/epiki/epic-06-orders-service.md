@@ -236,7 +236,7 @@ zgodzie i integracji harmonogramu z płatnościami.
 - [ ] Zadanie cykliczne generujące nowy plan i zamówienie
 - [ ] Integracja ze Stripe Subscriptions lub ponowne obciążenie zapisanej metody płatności
 - [x] `POST /api/v1/subscriptions/:id/pause` i `/cancel`
-- [ ] Powiadomienie e-mail 48 h przed odnowieniem
+- [x] Powiadomienie e-mail 48 h przed odnowieniem
 
 **Kryteria akceptacji:**
 - [ ] Aktywna subskrypcja generuje zamówienie w wyznaczonym terminie

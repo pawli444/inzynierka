@@ -23,10 +23,18 @@ const db = new Pool({ connectionString: url, options: `-c search_path=${schema}`
 const redis = new Redis(process.env.TEST_REDIS_URL ?? 'redis://:test-only-password@localhost:6380');
 const userId = randomUUID(),
   orderId = randomUUID(),
+  subscriptionId = randomUUID(),
   email = `${randomUUID()}@example.com`;
 const secret = 'test-notification-event-service-token';
 let responseStatus = 200,
   contactCalls = 0;
+let subscriptionStatus = 'ACTIVE';
+const subscriptionNotice = {
+  subscriptionId,
+  userId,
+  renewsAt: '2030-01-18T00:00:00.000Z',
+  weekStart: '2030-01-21',
+};
 const server = createServer((req, res) => {
   if (req.headers['x-service-token'] !== secret) {
     res.writeHead(403).end();
@@ -35,6 +43,21 @@ const server = createServer((req, res) => {
   if (req.url === `/internal/orders/${orderId}`) {
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ data: { id: orderId, userId } }));
+    return;
+  }
+  if (req.url === `/internal/subscriptions/${subscriptionId}`) {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        data: {
+          id: subscriptionId,
+          userId,
+          status: subscriptionStatus,
+          nextRenewalAt: '2030-01-18T00:00:00.000Z',
+          nextWeekStart: '2030-01-21T00:00:00.000Z',
+        },
+      }),
+    );
     return;
   }
   if (req.url === `/internal/users/${userId}/contact`) {
@@ -55,7 +78,7 @@ const noop = createMailTransport({ EMAIL_TRANSPORT: 'noop' });
 function event(type: string) {
   const producer = type.startsWith('user.')
     ? 'users-service'
-    : type.startsWith('order.')
+    : type.startsWith('order.') || type === 'subscription.renewal.reminder'
       ? 'orders-service'
       : type.startsWith('payment.')
         ? 'payments-service'
@@ -69,15 +92,18 @@ function event(type: string) {
     occurredAt: new Date().toISOString(),
     correlationId: randomUUID(),
     producer,
-    payload: {
-      userId,
-      orderId,
-      mealPlanId: randomUUID(),
-      amount: 35000,
-      currency: 'PLN',
-      deliveryDate: '2030-01-15',
-      encryptedToken: encryptResetToken('secret-reset-token', secret),
-    },
+    payload:
+      type === 'subscription.renewal.reminder'
+        ? subscriptionNotice
+        : {
+            userId,
+            orderId,
+            mealPlanId: randomUUID(),
+            amount: 35000,
+            currency: 'PLN',
+            deliveryDate: '2030-01-15',
+            encryptedToken: encryptResetToken('secret-reset-token', secret),
+          },
   };
 }
 beforeAll(async () => {
@@ -105,7 +131,37 @@ beforeAll(async () => {
   }
 });
 beforeEach(async () => {
+  subscriptionStatus = 'ACTIVE';
   await db.query('TRUNCATE "Notification","ProcessedEvent","ConsumerFailure"');
+});
+
+it('sends one current subscription reminder and skips reminders invalidated by cancellation', async () => {
+  const reminder = event('subscription.renewal.reminder');
+  const raw = JSON.stringify(reminder);
+  await Promise.all([
+    enqueueDomainEvent(raw, db, smtp, config),
+    enqueueDomainEvent(raw, db, smtp, config),
+  ]);
+  const sent: string[] = [];
+  const transport = {
+    async send(message: { text: string }) {
+      sent.push(message.text);
+    },
+  };
+  await dispatchQueuedNotifications(db, transport, secret, redis, {
+    now: new Date('2030-01-16T00:01:00.000Z'),
+  });
+  subscriptionStatus = 'CANCELLED';
+  await enqueueDomainEvent(
+    JSON.stringify(event('subscription.renewal.reminder')),
+    db,
+    smtp,
+    config,
+  );
+  expect(sent).toEqual([expect.stringContaining('2030-01-21')]);
+  expect((await db.query('SELECT "expiresAt", status FROM "Notification"')).rows).toEqual([
+    { expiresAt: new Date('2030-01-18T00:00:00.000Z'), status: 'SENT' },
+  ]);
 });
 afterAll(async () => {
   await new Promise<void>((resolve, reject) =>

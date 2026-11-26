@@ -504,6 +504,16 @@
         "file": "services/orders-service/__tests__/states.integration.test.ts",
         "title": "lets only the owner pause and cancel a weekly subscription without altering the initial order"
       }
+    },
+    {
+      "method": "GET",
+      "path": "/internal/subscriptions/:id",
+      "file": "services/orders-service/src/app.ts",
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/orders-service/__tests__/states.integration.test.ts",
+        "title": "queues one transactional reminder at 48 hours for an active subscription and verifies the source snapshot"
+      }
     }
   ]
 }

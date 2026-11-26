@@ -11,6 +11,7 @@ import { createOrdersDatabase } from '../src/database.ts';
 import { createOrdersApp } from '../src/app.ts';
 import { transition } from '../src/states.ts';
 import { applySagaEvent } from '../src/saga.ts';
+import { queueSubscriptionReminders } from '../src/subscriptions.ts';
 
 const schema = `states_test_${randomUUID().replaceAll('-', '')}`;
 const url = new URL(ordersDatabaseUrl(process.env, true));
@@ -51,6 +52,7 @@ beforeAll(async () => {
       '202611250001_discount_codes',
       '202611250002_checkout_cancellations',
       '202611260001_subscriptions',
+      '202611260002_subscription_reminders',
     ])
       await connection.query(
         await readFile(
@@ -63,9 +65,8 @@ beforeAll(async () => {
   }
 });
 
-it('lets only the owner pause and cancel a weekly subscription without altering the initial order', async () => {
-  const order = await fixture('CONFIRMED');
-  const subscription = await db.subscription.create({
+const weeklySubscription = (order: { id: string; userId: string }) =>
+  db.subscription.create({
     data: {
       userId: order.userId,
       initialOrderId: order.id,
@@ -76,6 +77,10 @@ it('lets only the owner pause and cancel a weekly subscription without altering 
       nextRenewalAt: new Date('2030-01-18'),
     },
   });
+
+it('lets only the owner pause and cancel a weekly subscription without altering the initial order', async () => {
+  const order = await fixture('CONFIRMED');
+  const subscription = await weeklySubscription(order);
   const path = `/api/v1/subscriptions/${subscription.id}`;
   const owner = { Authorization: `Bearer ${token(order.userId)}` };
   await request(app).post(`${path}/pause`).expect(401);
@@ -110,6 +115,60 @@ it('lets only the owner pause and cancel a weekly subscription without altering 
     status: 'CONFIRMED',
   });
   expect(await db.orderStatusHistory.count({ where: { orderId: order.id } })).toBe(1);
+});
+
+it('queues one transactional reminder at 48 hours for an active subscription and verifies the source snapshot', async () => {
+  const activeOrder = await fixture('CONFIRMED');
+  const pausedOrder = await fixture('CONFIRMED');
+  const [active, paused] = await Promise.all([
+    weeklySubscription(activeOrder),
+    weeklySubscription(pausedOrder),
+  ]);
+  const owner = token(pausedOrder.userId);
+  await request(app)
+    .post(`/api/v1/subscriptions/${paused.id}/pause`)
+    .auth(owner, { type: 'bearer' })
+    .expect(200);
+  const path = `/internal/subscriptions/${active.id}`;
+  await request(app).get(path).expect(403);
+  const snapshot = await request(app)
+    .get(path)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  expect(snapshot.body.data).toEqual({
+    id: active.id,
+    userId: activeOrder.userId,
+    status: 'ACTIVE',
+    nextRenewalAt: '2030-01-18T00:00:00.000Z',
+    nextWeekStart: '2030-01-21T00:00:00.000Z',
+  });
+  const eventType = 'subscription.renewal.reminder';
+  const previous = await db.outboxEvent.findMany({
+    where: { type: eventType },
+    select: { id: true },
+  });
+  expect(await queueSubscriptionReminders(db, new Date('2030-01-15T23:59:59.999Z'))).toBe(0);
+  const due = new Date('2030-01-16T00:00:00.000Z');
+  const counts = await Promise.all([
+    queueSubscriptionReminders(db, due),
+    queueSubscriptionReminders(db, due),
+  ]);
+  expect(counts.reduce((sum, count) => sum + count, 0)).toBe(1);
+  expect(await queueSubscriptionReminders(db, due)).toBe(0);
+  const events = await db.outboxEvent.findMany({
+    where: { type: eventType, id: { notIn: previous.map(({ id }) => id) } },
+  });
+  expect(events.map(({ payload }) => payload)).toEqual([
+    expect.objectContaining({
+      occurredAt: due.toISOString(),
+      payload: {
+        subscriptionId: active.id,
+        userId: activeOrder.userId,
+        renewsAt: '2030-01-18T00:00:00.000Z',
+        weekStart: '2030-01-21',
+      },
+    }),
+  ]);
 });
 afterAll(async () => {
   await db.$disconnect();

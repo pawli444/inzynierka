@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { createLogger, encryptResetToken, decryptResetToken } from '@nutriplan/common';
-import { eventEnvelopeSchema } from '@nutriplan/contracts';
+import {
+  eventEnvelopeSchema,
+  subscriptionRenewalReminderPayloadSchema,
+} from '@nutriplan/contracts';
 import { renderTemplate, type TemplateName } from './templates.ts';
 import type { MailTransport } from './mail.ts';
 import type { StoredMailMessage } from './notifications.ts';
@@ -19,6 +22,10 @@ const mapping: Record<string, { template: TemplateName; producer: string }> = {
   'payment.expired': { template: 'PAYMENT_EXPIRED', producer: 'payments-service' },
   'payment.refunded': { template: 'REFUND_PROCESSED', producer: 'payments-service' },
   'order.cancelled': { template: 'ORDER_CANCELLED', producer: 'orders-service' },
+  'subscription.renewal.reminder': {
+    template: 'SUBSCRIPTION_RENEWAL_REMINDER',
+    producer: 'orders-service',
+  },
   'delivery.scheduled': { template: 'DELIVERY_TOMORROW', producer: 'delivery-service' },
   'delivery.reminder': { template: 'DELIVERY_REMINDER', producer: 'delivery-service' },
   'delivery.completed': { template: 'DELIVERY_COMPLETED', producer: 'delivery-service' },
@@ -50,18 +57,36 @@ export async function enqueueDomainEvent(
     return;
   const payload = event.payload;
   let userId = payload.userId;
-  let orderCancelled = false;
+  let skipRecipient = false;
+  const renewal =
+    event.type === 'subscription.renewal.reminder'
+      ? subscriptionRenewalReminderPayloadSchema.parse(payload)
+      : null;
+  if (renewal) {
+    const snapshot = await loadInternal(
+      config,
+      config.ordersUrl,
+      `/internal/subscriptions/${renewal.subscriptionId}`,
+    );
+    skipRecipient =
+      !snapshot ||
+      snapshot.status !== 'ACTIVE' ||
+      snapshot.id !== renewal.subscriptionId ||
+      snapshot.userId !== renewal.userId ||
+      snapshot.nextRenewalAt !== renewal.renewsAt ||
+      snapshot.nextWeekStart !== `${renewal.weekStart}T00:00:00.000Z`;
+  }
   if (event.type.startsWith('delivery.')) {
     const orderId = z.uuid().parse(payload.orderId);
     const order = await loadInternal(config, config.ordersUrl, `/internal/orders/${orderId}`);
     if (!order || order.id !== orderId) throw new Error('Delivery order unavailable');
     userId = order.userId;
-    orderCancelled =
+    skipRecipient =
       event.type === 'delivery.reminder' &&
       (order.status === 'CANCELLED' || order.status === 'REFUNDED');
   }
   const recipientId = z.uuid().parse(userId);
-  const recipient = orderCancelled ? null : await findRecipient(config, recipientId);
+  const recipient = skipRecipient ? null : await findRecipient(config, recipientId);
   let message: StoredMailMessage | undefined;
   let expiresAt: Date | null = null;
   if (!recipient)
@@ -96,6 +121,15 @@ export async function enqueueDomainEvent(
       if (event.type === 'delivery.reminder') expiresAt = new Date(`${date}T00:00:00Z`);
     }
     if (event.type === 'mealplan.generated') data.mealPlanId = payload.mealPlanId;
+    if (renewal) {
+      expiresAt = new Date(renewal.renewsAt);
+      data.renewalDate = new Intl.DateTimeFormat('pl-PL', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+        timeZone: 'Europe/Warsaw',
+      }).format(expiresAt);
+      data.weekStart = renewal.weekStart;
+    }
     message = {
       to: recipient.email,
       ...renderTemplate(target.template, data),

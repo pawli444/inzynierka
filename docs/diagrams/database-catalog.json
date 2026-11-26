@@ -25,7 +25,8 @@
     "services/orders-service/prisma/migrations/202611250001_discount_codes/migration.sql": "cf860308c3fffad4cb4dfc98163704e47769b5e0a276b561f4873b55551fb82e",
     "services/orders-service/prisma/migrations/202611250002_checkout_cancellations/migration.sql": "2ff1a74759cde3f2766489c4dab63607020c9c9ffc6b3cdd8209a91f7f07fdf1",
     "services/orders-service/prisma/migrations/202611260001_subscriptions/migration.sql": "7e906ecb32c063be5dd0047886964a799a943a2e87aff45b67edad9e5825e95e",
-    "services/orders-service/prisma/schema.prisma": "9db976e12dfef9c5ddc0dadc5952f8d6536bb55ea7d4b7f32b5d278ee0420f1a",
+    "services/orders-service/prisma/migrations/202611260002_subscription_reminders/migration.sql": "56c5e0b0c8dd97bb1e7425f0e360c3b39f95fb804b5894b5ee5c1dcbb0da2845",
+    "services/orders-service/prisma/schema.prisma": "d29933a7bef7c972bbf921f2ca06f0a6cf0261da26a0f9159bbd4e8f62a89e38",
     "services/payments-service/prisma/migrations/202611110001_payments/migration.sql": "0573a5566e6b64c9c54557d8a4997478f2ef4b446db11e54307cc7b31489c597",
     "services/payments-service/prisma/migrations/202611110002_webhook_sequence/migration.sql": "bc8ca1af24a65b0f360aa254efe18fa74d4aa6fea59eb02ff3952c7937d9a382",
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
@@ -5412,6 +5413,18 @@
           "numeric_precision": null,
           "numeric_scale": null,
           "ordinal_position": 14
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "renewalReminderQueuedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 15
         }
       ],
       "constraints": [

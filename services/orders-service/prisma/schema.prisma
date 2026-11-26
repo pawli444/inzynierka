@@ -96,6 +96,7 @@ model Subscription {
   status              SubscriptionStatus    @default(ACTIVE)
   nextWeekStart       DateTime              @db.Date
   nextRenewalAt       DateTime
+  renewalReminderQueuedAt DateTime?
   pausedAt            DateTime?
   cancelledAt         DateTime?
   createdAt           DateTime              @default(now())

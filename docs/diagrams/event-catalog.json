@@ -5,12 +5,12 @@
     "libs/common/src/event-bus.ts": "6d8b39fe53a097d684b58d1b22080cf832697325c9eeed72c50970e17cf63f71",
     "libs/common/src/outbox.ts": "d1ce84a790e2d76ae20edff7f8c498d786e599c3d97251c9e2a41f95874428bc",
     "libs/common/src/stream-consumer.ts": "0425d084a2a9c797ceedbe1d7852f111f940825243e982a1617f5a880096e9c7",
-    "libs/contracts/src/events.ts": "aa11d444df1a3267c13e6f8d7646e75979094bd1ca19f52f0272ec8f22f535d4",
-    "scripts/diagrams/events.ts": "69621eb19e1860889959eb6126b7ec78618c5bb2144e7d37d49465553631ae12",
+    "libs/contracts/src/events.ts": "bd6d10b9bbb79eb952309f6f25c303da69583e1b996b5ba3276446621d27b83f",
+    "scripts/diagrams/events.ts": "ced23e0e53aad58ac5ca7132660e14e28173869a285e3511f0a5fa6529a06e32",
     "services/delivery-service/src/consumer.ts": "d66245fb541527c75bb0faa00e7b5acf03af82c164b1ac49299f1a597508c6d0",
     "services/delivery-service/src/events.ts": "2b26197699af209bdaff77b60530dcfc9b07b0bef54d96b7e17e5aef299d5a14",
     "services/notifications-service/src/consumer.ts": "a8b303842d59a6d532ea4084c8e121a90b4269709790ffd9ebfd955e3b163c26",
-    "services/notifications-service/src/event-jobs.ts": "3ab7866c2e8c12f291ecda16ace9f5a8c2e12897773510908ebd7d4eabeb732a",
+    "services/notifications-service/src/event-jobs.ts": "1ee6f85ee6f0f556920bc9cf35b347a4b924d132be04b647d30a648dbc954c85",
     "services/orders-service/src/saga-consumer.ts": "36e36d37f5470cdf89d2aee474ba94a0b584f9494a3d0d862d615ffc63879aeb",
     "services/orders-service/src/saga.ts": "4b14a06b46b360790cea785c41fae2044159ee37af60f4baf62221b6753e7df1",
     "services/payments-service/src/cancellation-compensation.ts": "47ba66b63f9fcbdf62674d9c838a8dd7f1271670632479e83a91c7067b3dfd20",
@@ -62,6 +62,7 @@
         "payment.expired",
         "payment.refunded",
         "order.cancelled",
+        "subscription.renewal.reminder",
         "delivery.scheduled",
         "delivery.reminder",
         "delivery.completed",
@@ -196,6 +197,14 @@
       "consumerGroups": [
         "payments-compensation-v1",
         "delivery-orders-v1",
+        "notifications-email"
+      ]
+    },
+    {
+      "type": "subscription.renewal.reminder",
+      "stream": "events:subscription.renewal.reminder",
+      "producer": "orders-service",
+      "consumerGroups": [
         "notifications-email"
       ]
     },

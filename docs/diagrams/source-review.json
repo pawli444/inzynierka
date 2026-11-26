@@ -84,7 +84,7 @@
     "frontend/src/App.tsx": "8ae54deba96bc2e47b4a64230b06f6534263e4c5c14960b4c99b9cc4c5e170c0",
     "libs/common/src/outbox.ts": "d1ce84a790e2d76ae20edff7f8c498d786e599c3d97251c9e2a41f95874428bc",
     "libs/common/src/stream-consumer.ts": "0425d084a2a9c797ceedbe1d7852f111f940825243e982a1617f5a880096e9c7",
-    "libs/contracts/src/events.ts": "aa11d444df1a3267c13e6f8d7646e75979094bd1ca19f52f0272ec8f22f535d4",
+    "libs/contracts/src/events.ts": "bd6d10b9bbb79eb952309f6f25c303da69583e1b996b5ba3276446621d27b83f",
     "libs/contracts/src/orders.ts": "363f10d1ee289d90b516a5c0ce3704b697583870d138e1bd7063333e9939c90c",
     "services/api-gateway/src/app.ts": "5cc34c0bdf3adf54e3da1a545f6ce89532a7eca4421a602d4b10bf4f616a1fd9",
     "services/delivery-service/src/consumer.ts": "d66245fb541527c75bb0faa00e7b5acf03af82c164b1ac49299f1a597508c6d0",
@@ -96,7 +96,7 @@
     "services/delivery-service/src/tracking.ts": "4e9fe0b456ab6188fe43d7ae67e0e7c3416c3f1c90c78d90d7981b1f9e4e377e",
     "services/notifications-service/src/consumer.ts": "a8b303842d59a6d532ea4084c8e121a90b4269709790ffd9ebfd955e3b163c26",
     "services/notifications-service/src/delivery-policy.ts": "c0715d751b1b2aaf08edeb96212df920bff8b24b10874a7824183a2625929e59",
-    "services/notifications-service/src/event-jobs.ts": "3ab7866c2e8c12f291ecda16ace9f5a8c2e12897773510908ebd7d4eabeb732a",
+    "services/notifications-service/src/event-jobs.ts": "1ee6f85ee6f0f556920bc9cf35b347a4b924d132be04b647d30a648dbc954c85",
     "services/notifications-service/src/mail.ts": "b5b5e533ac0829af35d2ead7afdda51423a7687502e07c4fa2a2665918205f81",
     "services/notifications-service/src/preferences.ts": "bc31034898b00568491f5385a598cf5f3d5d2b08d9be64cde78c5534347d91cd",
     "services/notifications-service/src/queue.ts": "1d6740bf02e79579ccee785cfcddbb628323f892f6e2f0154c6a39b83b893cbe",
@@ -137,7 +137,7 @@
     "c4-containers.mmd": "779ba8f63320ac88180555e97766ab96f7dd67eabb736588a0b9d57459e6ea2f",
     "c4-context.mmd": "3bc6f6e38ebe583bef682b553dbf9dd80455100e8132d4e2ce93af061e7d3ea4",
     "c4-recommendations.mmd": "de2c3c6a779368d6370cf52b8062bce6dd8a8c5da63fa0d8a083230706148e3b",
-    "event-flow.mmd": "2c76006f4ca3ed623a9b0542971766c178fc216b8dc26892827fba573fb22fe9",
+    "event-flow.mmd": "aeeb01c8b2726c08f5bf622d33a2853117718bd0f540f8fcfd74692ed01c8325",
     "order-saga.mmd": "fbd2021c54cbda67a8578303f129f63ac5feeae68e2857e1738738e89b55cfdd",
     "plan-generation.mmd": "509d78914878aa9aae884921c3539dec78b75bcf8ee06dd1b6537dfe4980c2b0"
   }

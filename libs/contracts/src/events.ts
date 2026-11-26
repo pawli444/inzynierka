@@ -16,6 +16,7 @@ export const eventTypes = [
   'payment.refunded',
   'order.confirmed',
   'order.cancelled',
+  'subscription.renewal.reminder',
   'delivery.scheduled',
   'delivery.reminder',
   'delivery.completed',
@@ -46,3 +47,12 @@ export const orderCreatedPayloadSchema = z.object({
   amount: z.number().int().nonnegative(),
   currency: z.string().length(3),
 });
+
+export const subscriptionRenewalReminderPayloadSchema = z
+  .object({
+    subscriptionId: z.uuid(),
+    userId: z.uuid(),
+    renewsAt: z.iso.datetime(),
+    weekStart: z.iso.date(),
+  })
+  .strict();

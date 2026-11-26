@@ -67,6 +67,11 @@ const definitions = {
     subject: 'NutriPlan — zamówienie anulowane',
     body: 'Zamówienie {{orderId}} zostało anulowane. Aktualny status i szczegóły znajdziesz w aplikacji.',
   },
+  SUBSCRIPTION_RENEWAL_REMINDER: {
+    schema: base.extend({ renewalDate: z.string().min(1).max(80), weekStart: z.iso.date() }),
+    subject: 'NutriPlan — przypomnienie o odnowieniu subskrypcji',
+    body: 'Jeśli Twoja subskrypcja pozostanie aktywna, odnowienie jest zaplanowane na {{renewalDate}} (czas polski). Plan obejmie tydzień od {{weekStart}}. Status subskrypcji sprawdzisz w aplikacji.',
+  },
   REFUND_PROCESSED: {
     schema: paid,
     subject: 'NutriPlan — zwrot płatności',
@@ -186,6 +191,8 @@ export function previewTemplate(template: TemplateName) {
     amount: 35000,
     currency: 'PLN',
     deliveryDate: '2030-01-15',
+    renewalDate: '18 stycznia 2030 o 01:00',
+    weekStart: '2030-01-21',
     actionUrl: 'http://localhost:5173/reset-password#token=EXAMPLE',
     unsubscribeUrl: 'http://localhost:5173/notification-preferences/unsubscribe#token=EXAMPLE',
   };

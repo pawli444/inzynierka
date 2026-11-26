@@ -44,6 +44,7 @@ export const replayGroups = [
     'payment.expired',
     'payment.refunded',
     'order.cancelled',
+    'subscription.renewal.reminder',
     'delivery.scheduled',
     'delivery.reminder',
     'delivery.completed',
