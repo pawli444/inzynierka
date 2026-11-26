@@ -10,6 +10,7 @@ import {
   type OptimizationProfile,
   type OptimizerRules,
 } from '../src/index.ts';
+import { solveHybrid } from '../src/benchmark/hybrid.ts';
 
 const compactRules: OptimizerRules = {
   ...DEFAULT_OPTIMIZER_RULES,
@@ -104,6 +105,55 @@ it('fixes the requested MILP assignment without restricting the other day', asyn
 });
 
 describe('MILP model', () => {
+  it('imposes a cutoff on the same objective and distinguishes cutoff infeasibility', async () => {
+    const upperBound = 0.02;
+    const model = buildMilpModel(compactPool, compactProfile, compactRules, [], upperBound);
+    expect(model.problem.subjectTo.at(-1)).toMatchObject({
+      name: 'incumbent_objective_upper_bound',
+      vars: model.problem.objective.vars,
+      bnds: { ub: upperBound },
+    });
+    const milp = new MilpOptimizer();
+    const allowed = await milp.solve(compactProfile, compactPool, {
+      rules: compactRules,
+      objectiveUpperBound: upperBound,
+    });
+    const impossible = await milp.solve(compactProfile, compactPool, {
+      rules: compactRules,
+      objectiveUpperBound: 0,
+    });
+    expect(allowed.status).toBe('OPTIMAL');
+    expect(allowed.evaluation!.objectiveValue).toBeLessThanOrEqual(upperBound);
+    expect(impossible.status).toBe('NO_FEASIBLE_PLAN');
+  });
+
+  it('retains an independently validated genetic plan when the exact stage times out', async () => {
+    const input = { profile: compactProfile, mealPool: compactPool, rules: compactRules };
+    const meal = compactPool[0];
+    const plan = { days: [1, 2].map((day) => ({ day, items: [{ slot: meal.category, meal }] })) };
+    const exact = new MilpOptimizer({
+      runWorker: async () => ({ result: null, watchdogTimedOut: true }),
+    });
+    const { result, cutoff } = await solveHybrid(
+      input,
+      'seed',
+      {
+        solve: async () => ({
+          algorithm: 'GENETIC',
+          status: 'FEASIBLE',
+          plan,
+          feasible: true,
+          solveTimeMs: 0,
+          evaluation: null,
+        }),
+      },
+      exact,
+    );
+    expect(result.plan).toEqual(plan);
+    expect(result.status).toBe('FEASIBLE');
+    expect(cutoff).toBeGreaterThan(result.evaluation!.objectiveValue);
+  });
+
   it('builds category-only binaries, deviation variables, and all C1-C9 rows', () => {
     const built = buildMilpModel(compactPool, compactProfile, compactRules);
     expect(built.stats).toEqual({

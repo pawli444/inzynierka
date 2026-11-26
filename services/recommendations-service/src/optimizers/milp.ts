@@ -33,6 +33,10 @@ export interface MilpOptimizerDependencies {
   runWorker?: typeof solveMilpInWorker;
 }
 
+interface MilpOptions extends OptimizerOptions {
+  objectiveUpperBound?: number;
+}
+
 export class MilpOptimizer implements Optimizer {
   readonly name = 'MILP' as const;
   readonly #log: (entry: MilpLogEntry) => void;
@@ -51,7 +55,7 @@ export class MilpOptimizer implements Optimizer {
   async solve(
     profile: OptimizationProfile,
     mealPool: readonly CandidateMeal[],
-    options: OptimizerOptions = {},
+    options: MilpOptions = {},
   ): Promise<OptimizerResult> {
     const wallStartedAt = performance.now();
     const rules = options.rules ?? DEFAULT_OPTIMIZER_RULES;
@@ -78,7 +82,13 @@ export class MilpOptimizer implements Optimizer {
         };
       }
 
-      const model = buildMilpModel(allowedMeals, profile, rules, options.fixedAssignments);
+      const model = buildMilpModel(
+        allowedMeals,
+        profile,
+        rules,
+        options.fixedAssignments,
+        options.objectiveUpperBound,
+      );
       this.#log({ event: 'milp_model_built', model: model.stats, timeLimitMs });
       const outcome = await this.#runWorker(
         model.problem,
@@ -152,12 +162,15 @@ export class MilpOptimizer implements Optimizer {
       if (solverStatus === GLP_NOFEAS) {
         return {
           algorithm: this.name,
-          status: 'INFEASIBLE',
+          status: options.objectiveUpperBound === undefined ? 'INFEASIBLE' : 'NO_FEASIBLE_PLAN',
           plan: null,
           solveTimeMs: solverTimeMs,
           feasible: false,
           evaluation: null,
-          message: 'GLPK proved that constraints C1-C9 are jointly infeasible',
+          message:
+            options.objectiveUpperBound === undefined
+              ? 'GLPK proved that constraints C1-C9 are jointly infeasible'
+              : 'GLPK proved the model infeasible with the objective upper bound',
           diagnostics: baseDiagnostics,
         };
       }

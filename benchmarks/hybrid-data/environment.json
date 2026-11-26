@@ -1,0 +1,41 @@
+{
+  "environment": {
+    "codeCommit": "1a61ee86fb3f299275e536e08c3552d755b78b4e",
+    "codeDirty": true,
+    "sourceHash": "90f7c259b9f251bf190fd019389e72f9a92ec8a9e12686b1637cedb68c710d1d",
+    "nodeVersion": "v24.21.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logicalCpus": 12,
+    "totalMemoryBytes": 16616525824
+  },
+  "protocol": {
+    "masterSeed": "nutriplan-i041-v1",
+    "scenarios": [
+      "S1",
+      "S2",
+      "S6",
+      "S8",
+      "S10"
+    ],
+    "variants": [
+      "GREEDY",
+      "MILP",
+      "GENETIC",
+      "HYBRID"
+    ],
+    "instancesPerScenario": 2,
+    "warmup": "S3 evaluation: one run of each variant, excluded from CSV",
+    "split": "evaluation",
+    "pool": "full hard-filtered menu",
+    "budget": {
+      "totalMs": 4000,
+      "geneticNativeMs": 800,
+      "geneticHardMs": 1150,
+      "workerReserveMs": 250
+    },
+    "configurationId": "i038-4e1e081836dd"
+  }
+}

@@ -2,6 +2,8 @@
 
 Pomiar tras NN i NN + 2-opt ma osobny [raport I-088](routing-report.md) z danymi
 i poleceniem odtworzenia. Poniższa instrukcja dotyczy algorytmów jadłospisu.
+[Pilotaż I-041](hybrid-report.md) porównuje cztery warianty w budżecie 4 s
+i mierzy wpływ granicy funkcji celu na etap MILP.
 
 Harness badania zgodny z [metodyką §4.5](../plan/04-optymalizacja-badanie.md):
 generator S1–S10, runner MILP/GA/greedy, rozgrzewka, wspólny pomiar i ewaluacja,

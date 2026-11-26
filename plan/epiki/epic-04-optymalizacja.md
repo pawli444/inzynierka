@@ -380,7 +380,7 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-041 — Rozwiązanie hybrydowe: GA jako warm start dla MILP
+### I-041 — Rozwiązanie hybrydowe: granica wyniku GA w MILP
 
 **Etykiety:** `research` `P3` · **Estymata:** 8 h · **Zależności:** I-040
 
@@ -389,15 +389,19 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 **Cel:** połączenie szybkości metaheurystyki z dokładnością metody dokładnej.
 
 **Zadania:**
-- [ ] GA generuje rozwiązanie w ograniczonym czasie (np. 1 s)
-- [ ] Wartość funkcji celu z GA jako ograniczenie górne w modelu MILP (cutoff)
-- [ ] Pomiar przyspieszenia MILP dzięki ograniczeniu przestrzeni przeszukiwania
-- [ ] Dodanie hybrydy jako czwartego wariantu w benchmarku
-- [ ] Analiza: czy hybryda bije obie metody osobno
+- [x] GA generuje rozwiązanie w ograniczonym czasie (np. 1 s)
+- [x] Wartość funkcji celu z GA jako ograniczenie górne w modelu MILP (cutoff)
+- [x] Pomiar przyspieszenia MILP dzięki ograniczeniu przestrzeni przeszukiwania
+- [x] Dodanie hybrydy jako czwartego wariantu w benchmarku
+- [x] Analiza: czy hybryda bije obie metody osobno
 
 **Kryteria akceptacji:**
-- [ ] Hybryda uwzględniona w `results.csv` i raporcie
-- [ ] Zmierzone i opisane przyspieszenie (lub jego brak)
+- [x] Hybryda uwzględniona w `results.csv` i raporcie
+- [x] Zmierzone i opisane przyspieszenie (lub jego brak)
+
+[Raport](../../benchmarks/hybrid-report.md) obejmuje cztery warianty na 10
+instancjach i sparowany pomiar kontrolny. W przyjętym limicie granica nie
+przyspieszyła etapu MILP, a sam GA uzyskał lepszy lub równy wynik hybrydzie.
 
 ---
 

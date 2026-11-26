@@ -209,6 +209,7 @@ export function buildMilpModel(
   profile: OptimizationProfile,
   rules: OptimizerRules,
   fixed: readonly FixedAssignment[] = [],
+  objectiveUpperBound?: number,
 ): BuiltMilpModel {
   assertModelInputs(meals, profile, rules);
   const assignments: MilpAssignment[] = [];
@@ -347,6 +348,17 @@ export function buildMilpModel(
     vars: assignments.map(({ variable, meal }) => ({ name: variable, coef: meal.pricePln })),
     bnds: { type: GLP_UP, lb: 0, ub: profile.weeklyBudgetPln },
   });
+
+  if (objectiveUpperBound !== undefined) {
+    if (!Number.isFinite(objectiveUpperBound) || objectiveUpperBound < 0) {
+      throw new RangeError('Objective upper bound must be finite and nonnegative');
+    }
+    constraints.push({
+      name: 'incumbent_objective_upper_bound',
+      vars: objectiveVariables.map((variable) => ({ ...variable })),
+      bnds: { type: GLP_UP, lb: 0, ub: objectiveUpperBound },
+    });
+  }
 
   const problem: LP = {
     name: 'nutriplan_meal_plan',
