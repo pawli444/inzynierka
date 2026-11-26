@@ -226,17 +226,19 @@ granice UTC, sumy, uprawnienia i wpis audytowy widoczny w historii.
 **Cel:** automatyczne odnawianie zamówienia co tydzień.
 
 **Stan częściowy.** Serwis rekomendacji udostępnia wewnętrzne przygotowanie
-planu odnowienia z limitem kwoty i trwałym kluczem powtórzenia. Zadanie
-cykliczne i aktywacja po zgodzie na płatność są osobnymi etapami I-062.
+planu odnowienia z limitem kwoty i trwałym kluczem powtórzenia. Serwis
+zamówień przechowuje harmonogram i obsługuje decyzje właściciela o wstrzymaniu
+lub anulowaniu. Uruchomienie odnowień wymaga aktywacji po zweryfikowanej
+zgodzie i integracji harmonogramu z płatnościami.
 
 **Zadania:**
-- [ ] Model `Subscription` (użytkownik, częstotliwość, aktywna, następne odnowienie)
+- [x] Model `Subscription` (użytkownik, częstotliwość, aktywna, następne odnowienie)
 - [ ] Zadanie cykliczne generujące nowy plan i zamówienie
 - [ ] Integracja ze Stripe Subscriptions lub ponowne obciążenie zapisanej metody płatności
-- [ ] `POST /api/v1/subscriptions/:id/pause` i `/cancel`
+- [x] `POST /api/v1/subscriptions/:id/pause` i `/cancel`
 - [ ] Powiadomienie e-mail 48 h przed odnowieniem
 
 **Kryteria akceptacji:**
 - [ ] Aktywna subskrypcja generuje zamówienie w wyznaczonym terminie
 - [ ] Wstrzymana subskrypcja nie generuje zamówień
-- [ ] Anulowanie nie usuwa historii zamówień
+- [x] Anulowanie nie usuwa historii zamówień

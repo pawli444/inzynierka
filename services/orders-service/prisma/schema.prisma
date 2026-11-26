@@ -67,10 +67,42 @@ model Order {
   history         OrderStatusHistory[]
   completedDeliveries CompletedDelivery[]
   cancellation    OrderCancellation?
+  subscription    Subscription?
 
   @@unique([userId, idempotencyKey])
   @@index([userId, status])
   @@index([discountCodeId, userId])
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum SubscriptionFrequency {
+  WEEKLY
+}
+
+model Subscription {
+  id                  String                @id @default(uuid())
+  userId              String
+  initialOrderId      String                @unique
+  initialOrder        Order                 @relation(fields: [initialOrderId], references: [id], onDelete: Restrict)
+  paymentMandateId    String                @unique
+  consentVersion      String
+  maxTotalPln         Int
+  frequency           SubscriptionFrequency @default(WEEKLY)
+  status              SubscriptionStatus    @default(ACTIVE)
+  nextWeekStart       DateTime              @db.Date
+  nextRenewalAt       DateTime
+  pausedAt            DateTime?
+  cancelledAt         DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, nextRenewalAt])
 }
 
 model OrderCancellation {

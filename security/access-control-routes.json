@@ -484,6 +484,26 @@
         "file": "services/payments-service/__tests__/checkout.integration.test.ts",
         "title": "atomically closes checkout without a payment intent and refuses future checkout creation"
       }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/subscriptions/:id/cancel",
+      "file": "services/orders-service/src/app.ts",
+      "policy": "CLIENT_OWNER",
+      "test": {
+        "file": "services/orders-service/__tests__/states.integration.test.ts",
+        "title": "lets only the owner pause and cancel a weekly subscription without altering the initial order"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/subscriptions/:id/pause",
+      "file": "services/orders-service/src/app.ts",
+      "policy": "CLIENT_OWNER",
+      "test": {
+        "file": "services/orders-service/__tests__/states.integration.test.ts",
+        "title": "lets only the owner pause and cancel a weekly subscription without altering the initial order"
+      }
     }
   ]
 }

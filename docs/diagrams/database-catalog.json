@@ -24,7 +24,8 @@
     "services/orders-service/prisma/migrations/202611110003_saga/migration.sql": "24a871e6ffa2718f76bba33de5e9ef427e7551b947be155538bcb741f6209821",
     "services/orders-service/prisma/migrations/202611250001_discount_codes/migration.sql": "cf860308c3fffad4cb4dfc98163704e47769b5e0a276b561f4873b55551fb82e",
     "services/orders-service/prisma/migrations/202611250002_checkout_cancellations/migration.sql": "2ff1a74759cde3f2766489c4dab63607020c9c9ffc6b3cdd8209a91f7f07fdf1",
-    "services/orders-service/prisma/schema.prisma": "20164171cc28f6b0de826a4d9688628d84f8bfc7ee7099562c896b379753d326",
+    "services/orders-service/prisma/migrations/202611260001_subscriptions/migration.sql": "7e906ecb32c063be5dd0047886964a799a943a2e87aff45b67edad9e5825e95e",
+    "services/orders-service/prisma/schema.prisma": "9db976e12dfef9c5ddc0dadc5952f8d6536bb55ea7d4b7f32b5d278ee0420f1a",
     "services/payments-service/prisma/migrations/202611110001_payments/migration.sql": "0573a5566e6b64c9c54557d8a4997478f2ef4b446db11e54307cc7b31489c597",
     "services/payments-service/prisma/migrations/202611110002_webhook_sequence/migration.sql": "bc8ca1af24a65b0f360aa254efe18fa74d4aa6fea59eb02ff3952c7937d9a382",
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
@@ -5243,6 +5244,174 @@
           "numeric_precision": null,
           "numeric_scale": null,
           "ordinal_position": 2
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "id",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "userId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "initialOrderId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "paymentMandateId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 4
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "consentVersion",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 5
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "maxTotalPln",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 6
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "frequency",
+          "data_type": "USER-DEFINED",
+          "udt_name": "SubscriptionFrequency",
+          "is_nullable": "NO",
+          "column_default": "'WEEKLY'::\"SubscriptionFrequency\"",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 7
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "status",
+          "data_type": "USER-DEFINED",
+          "udt_name": "SubscriptionStatus",
+          "is_nullable": "NO",
+          "column_default": "'ACTIVE'::\"SubscriptionStatus\"",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 8
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "nextWeekStart",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 9
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "nextRenewalAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 10
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "pausedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 11
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "cancelledAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 12
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 13
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 14
         }
       ],
       "constraints": [
@@ -5453,6 +5622,65 @@
           ],
           "referenced_columns": [],
           "definition": "PRIMARY KEY (\"eventId\")"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_initialOrderId_fkey",
+          "kind": "f",
+          "referenced_table": "Order",
+          "columns": [
+            "initialOrderId"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "definition": "FOREIGN KEY (\"initialOrderId\") REFERENCES \"Order\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_maxTotalPln_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "maxTotalPln"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((\"maxTotalPln\" > 0))"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_nextWeekStart_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "nextWeekStart"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((EXTRACT(isodow FROM \"nextWeekStart\") = (1)::numeric))"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "id"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_status_timestamps_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "status",
+            "pausedAt",
+            "cancelledAt"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((((status = 'ACTIVE'::\"SubscriptionStatus\") AND (\"pausedAt\" IS NULL) AND (\"cancelledAt\" IS NULL)) OR ((status = 'PAUSED'::\"SubscriptionStatus\") AND (\"pausedAt\" IS NOT NULL) AND (\"cancelledAt\" IS NULL)) OR ((status = 'CANCELLED'::\"SubscriptionStatus\") AND (\"cancelledAt\" IS NOT NULL))))"
         }
       ],
       "indexes": [
@@ -5718,6 +5946,63 @@
             "processedAt"
           ],
           "definition": "CREATE INDEX \"ProcessedEvent_processedAt_idx\" ON public.\"ProcessedEvent\" USING btree (\"processedAt\")"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_initialOrderId_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "initialOrderId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Subscription_initialOrderId_key\" ON public.\"Subscription\" USING btree (\"initialOrderId\")"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_paymentMandateId_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "paymentMandateId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Subscription_paymentMandateId_key\" ON public.\"Subscription\" USING btree (\"paymentMandateId\")"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "id"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Subscription_pkey\" ON public.\"Subscription\" USING btree (id)"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_status_nextRenewalAt_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "status",
+            "nextRenewalAt"
+          ],
+          "definition": "CREATE INDEX \"Subscription_status_nextRenewalAt_idx\" ON public.\"Subscription\" USING btree (status, \"nextRenewalAt\")"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_userId_createdAt_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "userId",
+            "createdAt"
+          ],
+          "definition": "CREATE INDEX \"Subscription_userId_createdAt_idx\" ON public.\"Subscription\" USING btree (\"userId\", \"createdAt\")"
         }
       ]
     },

@@ -50,6 +50,7 @@ beforeAll(async () => {
       '202611110003_saga',
       '202611250001_discount_codes',
       '202611250002_checkout_cancellations',
+      '202611260001_subscriptions',
     ])
       await connection.query(
         await readFile(
@@ -60,6 +61,55 @@ beforeAll(async () => {
   } finally {
     connection.release();
   }
+});
+
+it('lets only the owner pause and cancel a weekly subscription without altering the initial order', async () => {
+  const order = await fixture('CONFIRMED');
+  const subscription = await db.subscription.create({
+    data: {
+      userId: order.userId,
+      initialOrderId: order.id,
+      paymentMandateId: randomUUID(),
+      consentVersion: 'weekly-v1',
+      maxTotalPln: 40000,
+      nextWeekStart: new Date('2030-01-21'),
+      nextRenewalAt: new Date('2030-01-18'),
+    },
+  });
+  const path = `/api/v1/subscriptions/${subscription.id}`;
+  const owner = { Authorization: `Bearer ${token(order.userId)}` };
+  await request(app).post(`${path}/pause`).expect(401);
+  await request(app).post(`${path}/pause`).set(owner).send({ status: 'ACTIVE' }).expect(400);
+  await request(app)
+    .post(`${path}/cancel`)
+    .auth(token(randomUUID()), { type: 'bearer' })
+    .expect(404);
+  await request(app)
+    .post(`${path}/cancel`)
+    .auth(token(order.userId, 'ADMIN'), { type: 'bearer' })
+    .expect(403);
+  const paused = await request(app).post(`${path}/pause`).set(owner).expect(200);
+  expect(paused.body.data).toMatchObject({
+    status: 'PAUSED',
+    frequency: 'WEEKLY',
+    initialOrderId: order.id,
+    cancelledAt: null,
+  });
+  expect(paused.body.data).not.toHaveProperty('paymentMandateId');
+  const replay = await request(app).post(`${path}/pause`).set(owner).expect(200);
+  expect(replay.body.data).toEqual(paused.body.data);
+  const cancelled = await request(app).post(`${path}/cancel`).set(owner).expect(200);
+  expect(cancelled.body.data).toMatchObject({
+    status: 'CANCELLED',
+    pausedAt: paused.body.data.pausedAt,
+  });
+  expect(cancelled.body.data.cancelledAt).toEqual(expect.any(String));
+  await request(app).post(`${path}/cancel`).set(owner).expect(200, cancelled.body);
+  await request(app).post(`${path}/pause`).set(owner).expect(409);
+  expect(await db.order.findUnique({ where: { id: order.id } })).toMatchObject({
+    status: 'CONFIRMED',
+  });
+  expect(await db.orderStatusHistory.count({ where: { orderId: order.id } })).toBe(1);
 });
 afterAll(async () => {
   await db.$disconnect();

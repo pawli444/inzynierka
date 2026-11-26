@@ -2426,6 +2426,207 @@
           }
         ]
       }
+    },
+    "/api/v1/subscriptions/{id}/pause": {
+      "post": {
+        "operationId": "pauseSubscription",
+        "summary": "Wstrzymuje własną tygodniową subskrypcję",
+        "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9c331f6d-6042-46dc-a042-b649200d21a2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stan subskrypcji",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Subscription"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "9c331f6d-6042-46dc-a042-b649200d21a2",
+                    "initialOrderId": "1cd25fae-94b8-4e60-b7eb-ea47fe0f9b68",
+                    "status": "PAUSED",
+                    "frequency": "WEEKLY",
+                    "maxTotalPln": 40000,
+                    "nextWeekStart": "2030-01-21T00:00:00.000Z",
+                    "nextRenewalAt": "2030-01-18T00:00:00.000Z",
+                    "pausedAt": "2030-01-15T12:00:00.000Z",
+                    "cancelledAt": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Brak własnej subskrypcji",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Nie znaleziono subskrypcji",
+                    "correlationId": "66a8ab07-a744-47bd-801c-1ac6e8c960c1"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/subscriptions/{id}/cancel": {
+      "post": {
+        "operationId": "cancelSubscription",
+        "summary": "Anuluje własną tygodniową subskrypcję",
+        "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9c331f6d-6042-46dc-a042-b649200d21a2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stan subskrypcji",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Subscription"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "9c331f6d-6042-46dc-a042-b649200d21a2",
+                    "initialOrderId": "1cd25fae-94b8-4e60-b7eb-ea47fe0f9b68",
+                    "status": "CANCELLED",
+                    "frequency": "WEEKLY",
+                    "maxTotalPln": 40000,
+                    "nextWeekStart": "2030-01-21T00:00:00.000Z",
+                    "nextRenewalAt": "2030-01-18T00:00:00.000Z",
+                    "pausedAt": "2030-01-15T12:00:00.000Z",
+                    "cancelledAt": "2030-01-16T12:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Brak własnej subskrypcji",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Nie znaleziono subskrypcji",
+                    "correlationId": "66a8ab07-a744-47bd-801c-1ac6e8c960c1"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -3050,6 +3251,67 @@
           "enabled",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "Subscription": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "initialOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "CANCELLED"
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "WEEKLY"
+            ]
+          },
+          "maxTotalPln": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nextWeekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextRenewalAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pausedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "initialOrderId",
+          "status",
+          "frequency",
+          "maxTotalPln",
+          "nextWeekStart",
+          "nextRenewalAt",
+          "pausedAt",
+          "cancelledAt"
         ]
       }
     },

@@ -196,6 +196,8 @@ it('routes private notification preferences and the public unsubscribe action to
 
 it.each([
   { service: 'orders', path: '/api/v1/admin/orders/test/status', method: 'patch' },
+  { service: 'orders', path: '/api/v1/subscriptions/test/pause', method: 'post' },
+  { service: 'orders', path: '/api/v1/subscriptions/test/cancel', method: 'post' },
   { service: 'orders', path: '/api/v1/admin/orders?status=CONFIRMED', method: 'get' },
   { service: 'orders', path: '/api/v1/admin/orders/stats?from=2030-01-15', method: 'get' },
   { service: 'payments', path: '/api/v1/admin/payments', method: 'get' },

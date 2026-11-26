@@ -33,6 +33,7 @@ import {
 } from './discounts.ts';
 import { adminNextStates, transition } from './states.ts';
 import { cancellationBody, requestCancellation } from './cancellations.ts';
+import { changeSubscriptionStatus } from './subscriptions.ts';
 import {
   adminOrderStats,
   listAdminOrders,
@@ -142,6 +143,28 @@ export function createOrdersApp({
       res.json({ data: await orderSnapshot(db, req.params.id) });
     }),
   );
+  app.use(
+    '/api/v1/subscriptions',
+    authenticate({ secret: config.jwtSecret }),
+    requireRole('CLIENT'),
+  );
+  for (const action of ['pause', 'cancel'] as const) {
+    app.post(
+      `/api/v1/subscriptions/:id/${action}`,
+      allowBodyFields(),
+      route(async (req, res) => {
+        const parsed = z.uuid().safeParse(req.params.id);
+        if (!parsed.success) throw new ValidationError('Nieprawidłowy identyfikator subskrypcji');
+        const data = await changeSubscriptionStatus(
+          db,
+          parsed.data.toLowerCase(),
+          req.user!.id,
+          action,
+        );
+        res.set('Cache-Control', 'no-store').json({ data });
+      }),
+    );
+  }
   app.use('/api/v1/orders', authenticate({ secret: config.jwtSecret }));
   app.get(
     '/api/v1/orders',

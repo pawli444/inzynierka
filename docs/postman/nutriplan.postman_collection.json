@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "NutriPlan — publiczne API",
-    "description": "92 operacji z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane — nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.",
+    "description": "94 operacji z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane — nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -30177,6 +30177,935 @@
                     }
                   }
                 }
+              },
+              "status": "Usługa lub ochrona Redis jest niedostępna.",
+              "code": 503,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"SERVICE_UNAVAILABLE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Wstrzymuje własną tygodniową subskrypcję",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions",
+                "{{id}}",
+                "pause"
+              ],
+              "query": []
+            },
+            "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+          },
+          "response": [
+            {
+              "name": "Stan subskrypcji",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Stan subskrypcji",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": \"9c331f6d-6042-46dc-a042-b649200d21a2\",\n    \"initialOrderId\": \"1cd25fae-94b8-4e60-b7eb-ea47fe0f9b68\",\n    \"status\": \"PAUSED\",\n    \"frequency\": \"WEEKLY\",\n    \"maxTotalPln\": 40000,\n    \"nextWeekStart\": \"2030-01-21T00:00:00.000Z\",\n    \"nextRenewalAt\": \"2030-01-18T00:00:00.000Z\",\n    \"pausedAt\": \"2030-01-15T12:00:00.000Z\",\n    \"cancelledAt\": null\n  }\n}"
+            },
+            {
+              "name": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"FORBIDDEN\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Brak własnej subskrypcji",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Brak własnej subskrypcji",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Nie znaleziono subskrypcji\",\n    \"correlationId\": \"66a8ab07-a744-47bd-801c-1ac6e8c960c1\"\n  }\n}"
+            },
+            {
+              "name": "Konflikt, np. zajęty e-mail.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Konflikt, np. zajęty e-mail.",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"CONFLICT\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Przekroczony rozmiar body.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Przekroczony rozmiar body.",
+              "code": 413,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"PAYLOAD_TOO_LARGE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+              "code": 415,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNSUPPORTED_MEDIA_TYPE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Limit prób został przekroczony.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Limit prób został przekroczony.",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"RATE_LIMITED\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Nieoczekiwany błąd wewnętrzny.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Nieoczekiwany błąd wewnętrzny.",
+              "code": 500,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"INTERNAL_ERROR\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Usługa lub ochrona Redis jest niedostępna.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/pause",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "pause"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia status PAUSED. Powtórzone wstrzymanie zwraca bieżący stan. Po anulowaniu zwraca 409. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Usługa lub ochrona Redis jest niedostępna.",
+              "code": 503,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"SERVICE_UNAVAILABLE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Anuluje własną tygodniową subskrypcję",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions",
+                "{{id}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+          },
+          "response": [
+            {
+              "name": "Stan subskrypcji",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Stan subskrypcji",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": \"9c331f6d-6042-46dc-a042-b649200d21a2\",\n    \"initialOrderId\": \"1cd25fae-94b8-4e60-b7eb-ea47fe0f9b68\",\n    \"status\": \"CANCELLED\",\n    \"frequency\": \"WEEKLY\",\n    \"maxTotalPln\": 40000,\n    \"nextWeekStart\": \"2030-01-21T00:00:00.000Z\",\n    \"nextRenewalAt\": \"2030-01-18T00:00:00.000Z\",\n    \"pausedAt\": \"2030-01-15T12:00:00.000Z\",\n    \"cancelledAt\": \"2030-01-16T12:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"FORBIDDEN\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Brak własnej subskrypcji",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Brak własnej subskrypcji",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Nie znaleziono subskrypcji\",\n    \"correlationId\": \"66a8ab07-a744-47bd-801c-1ac6e8c960c1\"\n  }\n}"
+            },
+            {
+              "name": "Przekroczony rozmiar body.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Przekroczony rozmiar body.",
+              "code": 413,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"PAYLOAD_TOO_LARGE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+              "code": 415,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNSUPPORTED_MEDIA_TYPE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Limit prób został przekroczony.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Limit prób został przekroczony.",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"RATE_LIMITED\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Nieoczekiwany błąd wewnętrzny.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Nieoczekiwany błąd wewnętrzny.",
+              "code": 500,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"INTERNAL_ERROR\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Usługa lub ochrona Redis jest niedostępna.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/subscriptions/{{id}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "subscriptions",
+                    "{{id}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "Ustawia terminalny status CANCELLED. Złożone zamówienia zachowują historię. Powtórzone anulowanie zwraca bieżący stan. Dostęp wyłącznie dla właściciela z rolą CLIENT. Żądanie bez ciała lub z pustym obiektem JSON.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
               },
               "status": "Usługa lub ochrona Redis jest niedostępna.",
               "code": 503,

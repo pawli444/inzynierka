@@ -36,6 +36,7 @@ const routes = [
   { prefix: '/api/v1/users', service: 'users' },
   { prefix: '/api/v1/meals', service: 'menu' },
   { prefix: '/api/v1/orders', service: 'orders' },
+  { prefix: '/api/v1/subscriptions', service: 'orders' },
   { prefix: '/api/v1/recommendations', service: 'recommendations' },
   { prefix: '/api/v1/meal-plans', service: 'recommendations' },
   { prefix: '/api/v1/ai', service: 'recommendations' },

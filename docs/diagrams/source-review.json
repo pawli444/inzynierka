@@ -86,7 +86,7 @@
     "libs/common/src/stream-consumer.ts": "0425d084a2a9c797ceedbe1d7852f111f940825243e982a1617f5a880096e9c7",
     "libs/contracts/src/events.ts": "aa11d444df1a3267c13e6f8d7646e75979094bd1ca19f52f0272ec8f22f535d4",
     "libs/contracts/src/orders.ts": "363f10d1ee289d90b516a5c0ce3704b697583870d138e1bd7063333e9939c90c",
-    "services/api-gateway/src/app.ts": "5338afd727fba329680cb251920b55892cd64bf0397ffd769b931325b8b33c49",
+    "services/api-gateway/src/app.ts": "5cc34c0bdf3adf54e3da1a545f6ce89532a7eca4421a602d4b10bf4f616a1fd9",
     "services/delivery-service/src/consumer.ts": "d66245fb541527c75bb0faa00e7b5acf03af82c164b1ac49299f1a597508c6d0",
     "services/delivery-service/src/orders.ts": "b28336160dfdc1fff4bb2c8e3c0c45c6ee59e3f3e1d6c653f559eac07f16d03f",
     "services/delivery-service/src/ors-config.ts": "85f7f5937241bb4b9d444924613651784482928884af43f32e258fecf553bdfa",
@@ -134,7 +134,7 @@
     "services/recommendations-service/src/server.ts": "e0f83076e659c2a044f306ab5c572e3a4b442011b667230447b8acd31b9de8ee"
   },
   "diagramHashes": {
-    "c4-containers.mmd": "0c77cbd1dbf285b1f6301bb0a4628934cc49f15dce5a9651ea4eea6d4231ae1c",
+    "c4-containers.mmd": "779ba8f63320ac88180555e97766ab96f7dd67eabb736588a0b9d57459e6ea2f",
     "c4-context.mmd": "3bc6f6e38ebe583bef682b553dbf9dd80455100e8132d4e2ce93af061e7d3ea4",
     "c4-recommendations.mmd": "de2c3c6a779368d6370cf52b8062bce6dd8a8c5da63fa0d8a083230706148e3b",
     "event-flow.mmd": "2c76006f4ca3ed623a9b0542971766c178fc216b8dc26892827fba573fb22fe9",

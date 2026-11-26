@@ -15,6 +15,7 @@ it('requires an audited policy and existing negative test for every parameterize
   expect(new Set(manifest.routes.map(key)).size).toBe(manifest.routes.length);
   const policies = [
     'OWNER_ALL_ROLES',
+    'CLIENT_OWNER',
     'OWNER_OR_ADMIN',
     'COURIER_OWNER',
     'COURIER_OWNER_OR_ADMIN_READ',

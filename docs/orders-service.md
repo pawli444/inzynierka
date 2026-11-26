@@ -196,3 +196,12 @@ Weryfikacja obejmuje HTTP z PostgreSQL, trzy zamówienia jednego właściciela
 i obce zamówienie, paginację/filtr, IDOR, migawkę 35 pozycji, porządek slotów,
 ochronę internal oraz brak skutków redirectu/cancel. Sprawdzono także odczyt
 listy przez działający gateway i blokadę publicznej ścieżki internal.
+
+## Wstrzymanie i anulowanie subskrypcji tygodniowej
+
+`POST /api/v1/subscriptions/:id/pause` i `POST /api/v1/subscriptions/:id/cancel`
+wymagają JWT właściciela z rolą `CLIENT`. Przyjmują puste żądanie albo `{}`.
+Obie operacje zwracają aktualny stan subskrypcji. Anulowanie jest końcowe.
+Próba wstrzymania anulowanej subskrypcji kończy się odpowiedzią 409.
+Stan i historia złożonego zamówienia pozostają dostępne na jego własnym ekranie.
+Zakładanie subskrypcji i automatyczne odnowienia są otwartą częścią I-062.
