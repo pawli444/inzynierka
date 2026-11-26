@@ -10,8 +10,8 @@
     {
       "source": "c4-containers.mmd",
       "svg": "c4-containers.svg",
-      "sourceSha256": "779ba8f63320ac88180555e97766ab96f7dd67eabb736588a0b9d57459e6ea2f",
-      "svgSha256": "7dbeb284ea2b2d691e3473494d229beda1f7672521272d4272c300449a9d55f5",
+      "sourceSha256": "cc8ddac410e2ec27ad596ae4635a2abba65e206fe8e122fe713625c07294bc43",
+      "svgSha256": "efbcdb1f23dcad758ad3755ccfbe830d264589428549a3a17defafc21ac90165",
       "width": 2539,
       "height": 1786
     },
@@ -26,9 +26,9 @@
     {
       "source": "c4-recommendations.mmd",
       "svg": "c4-recommendations.svg",
-      "sourceSha256": "de2c3c6a779368d6370cf52b8062bce6dd8a8c5da63fa0d8a083230706148e3b",
-      "svgSha256": "7bb0447ecd883769436d675231b00fb86b36aa11d697fd8657316280b34309d5",
-      "width": 3308,
+      "sourceSha256": "891ae4303c43761879d3046ccb80ce4141f378050b5e296a97ae35a289c5bdf3",
+      "svgSha256": "f57f56bc49d15c1583a5f48ff1306d513205a3c33247a11e7fbd233804685a85",
+      "width": 3294,
       "height": 1569
     },
     {
@@ -58,10 +58,10 @@
     {
       "source": "erd-orders.mmd",
       "svg": "erd-orders.svg",
-      "sourceSha256": "02201a1e562fcd2908bc04320b0be4b142aea4b4ac5d85a76711d0b3cd00b86a",
-      "svgSha256": "f7b59267987c9e72a23db30e0e9a393516ee7d5bb429b41bbd8f5ca39143c6e9",
-      "width": 2688,
-      "height": 2110
+      "sourceSha256": "284cc9b79518d00543da532f5a75e1bb7f50e6462f8a2a6f1887b55d1fc9d324",
+      "svgSha256": "e9baf226d8fa0e48d00bcaebbcac5f5820e8b3123afd256b91a6475b96fabf1d",
+      "width": 2741,
+      "height": 2223
     },
     {
       "source": "erd-payments.mmd",

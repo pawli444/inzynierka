@@ -121,6 +121,9 @@ beforeAll(async () => {
               '202611110003_saga',
               '202611250001_discount_codes',
               '202611250002_checkout_cancellations',
+              '202611260001_subscriptions',
+              '202611260002_subscription_reminders',
+              '202611260003_subscription_orders',
             ];
       for (const migration of migrations)
         await connection.query(

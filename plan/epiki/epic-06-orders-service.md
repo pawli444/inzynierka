@@ -228,17 +228,18 @@ granice UTC, sumy, uprawnienia i wpis audytowy widoczny w historii.
 **Stan częściowy.** Serwis rekomendacji udostępnia wewnętrzne przygotowanie
 planu odnowienia z limitem kwoty i trwałym kluczem powtórzenia. Serwis
 zamówień przechowuje harmonogram i obsługuje decyzje właściciela o wstrzymaniu
-lub anulowaniu. Uruchomienie odnowień wymaga aktywacji po zweryfikowanej
-zgodzie i integracji harmonogramu z płatnościami.
+lub anulowaniu. Przypomnienie poprzedza utworzenie zamówienia z 35 pozycjami i
+limitem kwoty. Do aktywacji przez użytkownika potrzeba jeszcze zweryfikowanej
+zgody i obsługi płatności za odnowienie.
 
 **Zadania:**
 - [x] Model `Subscription` (użytkownik, częstotliwość, aktywna, następne odnowienie)
-- [ ] Zadanie cykliczne generujące nowy plan i zamówienie
+- [x] Zadanie cykliczne generujące nowy plan i zamówienie
 - [ ] Integracja ze Stripe Subscriptions lub ponowne obciążenie zapisanej metody płatności
 - [x] `POST /api/v1/subscriptions/:id/pause` i `/cancel`
 - [x] Powiadomienie e-mail 48 h przed odnowieniem
 
 **Kryteria akceptacji:**
-- [ ] Aktywna subskrypcja generuje zamówienie w wyznaczonym terminie
-- [ ] Wstrzymana subskrypcja nie generuje zamówień
+- [x] Aktywna subskrypcja generuje zamówienie w wyznaczonym terminie
+- [x] Wstrzymana subskrypcja nie generuje zamówień
 - [x] Anulowanie nie usuwa historii zamówień

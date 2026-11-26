@@ -4,7 +4,49 @@ import {
   subscriptionRenewalReminderPayloadSchema,
 } from '@nutriplan/contracts';
 import { randomUUID } from 'node:crypto';
-import type { PrismaClient } from './generated/prisma/client.ts';
+import type { Prisma, PrismaClient, Subscription } from './generated/prisma/client.ts';
+
+export const renewalLeadTimeMs = 48 * 3_600_000;
+export const renewalIntervalMs = 7 * 86_400_000;
+
+export function nextSubscriptionWeek(subscription: Subscription, weeks = 1) {
+  return {
+    nextWeekStart: new Date(subscription.nextWeekStart.getTime() + weeks * renewalIntervalMs),
+    nextRenewalAt: new Date(subscription.nextRenewalAt.getTime() + weeks * renewalIntervalMs),
+    nextRenewalId: randomUUID(),
+    nextRenewalAttemptAt: null,
+    renewalReminderQueuedAt: null,
+  };
+}
+
+export interface RenewalOrderContext {
+  subscriptionId: string;
+  renewalId: string;
+}
+
+export async function lockRenewalForOrder(
+  tx: Prisma.TransactionClient,
+  renewal: RenewalOrderContext,
+  order: { userId: string; startDate: Date; amount: number },
+) {
+  await tx.$queryRaw`SELECT id FROM "Subscription" WHERE id = ${renewal.subscriptionId} FOR UPDATE`;
+  const subscription = await tx.subscription.findUnique({ where: { id: renewal.subscriptionId } });
+  const now = Date.now();
+  if (
+    !subscription ||
+    subscription.status !== 'ACTIVE' ||
+    subscription.userId !== order.userId ||
+    subscription.nextRenewalId !== renewal.renewalId ||
+    subscription.nextRenewalAt.getTime() > now ||
+    subscription.nextWeekStart.getTime() !== order.startDate.getTime() ||
+    !subscription.renewalReminderQueuedAt ||
+    subscription.renewalReminderQueuedAt.getTime() + renewalLeadTimeMs > now ||
+    order.startDate.getTime() < now + renewalLeadTimeMs ||
+    order.amount > subscription.maxTotalPln
+  )
+    throw new ConflictError('Odnowienie nie jest już dostępne');
+  return subscription;
+}
 
 const publicSubscription = {
   id: true,
@@ -51,7 +93,7 @@ export async function changeSubscriptionStatus(
 }
 
 export async function queueSubscriptionReminders(db: PrismaClient, now = new Date()) {
-  const latest = new Date(now.getTime() + 48 * 3_600_000);
+  const latest = new Date(now.getTime() + renewalLeadTimeMs);
   return db.$transaction(async (tx) => {
     const due = await tx.$queryRaw<
       { id: string; userId: string; nextWeekStart: Date; nextRenewalAt: Date }[]

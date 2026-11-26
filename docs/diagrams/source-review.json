@@ -101,7 +101,7 @@
     "services/notifications-service/src/preferences.ts": "bc31034898b00568491f5385a598cf5f3d5d2b08d9be64cde78c5534347d91cd",
     "services/notifications-service/src/queue.ts": "1d6740bf02e79579ccee785cfcddbb628323f892f6e2f0154c6a39b83b893cbe",
     "services/orders-service/src/cancellations.ts": "0374ba310734aa8f1557f205bc9514884140860b1b7b4e10bac38a62cd131c10",
-    "services/orders-service/src/checkout.ts": "072af0b65dfa7b2fdc5ef4574777d8aa38d48fab5d8764fdd14d28140bd1b197",
+    "services/orders-service/src/checkout.ts": "fe9f03dad0187dc5b4fc6f1892866e8893ae46e0b2e8c594240ff48b819b1d39",
     "services/orders-service/src/saga-consumer.ts": "36e36d37f5470cdf89d2aee474ba94a0b584f9494a3d0d862d615ffc63879aeb",
     "services/orders-service/src/saga.ts": "4b14a06b46b360790cea785c41fae2044159ee37af60f4baf62221b6753e7df1",
     "services/orders-service/src/states.ts": "6cbdbe7568e85abe6b417b1a011f9e2bb89969b682b7312bcb8a4dad14f7ef10",
@@ -114,7 +114,7 @@
     "services/payments-service/src/refunds.ts": "42466f52b9c5fed7b6d386face5e1251c953519ab9c07c077c9e640f36e825a0",
     "services/payments-service/src/webhook.ts": "ceea8fb4b709197debd34f55de370e8b8d2719f765bf37b18e58275945974674",
     "services/recommendations-service/src/ai/routes.ts": "06736d18d7ddfb0591466e643ea4568d9f6af4cf2adeba3a0a947676601e421a",
-    "services/recommendations-service/src/app.ts": "a38775fb12cf67fccb87d8addaafe348506459b371a408d2e04d707d1641ace3",
+    "services/recommendations-service/src/app.ts": "44a85f845cf573137ea6e6fb69d89ba31d0b3c3a912aa415bc44aa41d617197b",
     "services/recommendations-service/src/benchmark/jobs.ts": "0c5df196f9796f9a36c5228ccf6cbf59d5b6cee107390471936d0d662697b14f",
     "services/recommendations-service/src/benchmark/routes.ts": "08e558f2cfac2e3814a469d0336f4451024a3b11d8fb7a866ca1ddacb42d4aca",
     "services/recommendations-service/src/config/generation-policy.ts": "bd4f1913251dc14d636373daf738eeb6cd0f68eb417cc1db19a635665d2796d8",
@@ -126,7 +126,7 @@
     "services/recommendations-service/src/plans/explanation.ts": "6c125f73ea4e557486184a4d8df0b30fd89e354b7bd4cc413594111ea8572832",
     "services/recommendations-service/src/plans/generate.ts": "e9e801b691fbe8b0d3b4b87c016146adf768594266de8abc4ade7bb569b675c4",
     "services/recommendations-service/src/plans/generation-queue.ts": "a606c1f1599f2d97798a62d5d3b0b60d4e907b3a7864a7c4084f99504bac2320",
-    "services/recommendations-service/src/plans/lifecycle.ts": "e6b3b35dd5a63b1398464a1163bb843f73d4b9561227683bff11edcc84c682e8",
+    "services/recommendations-service/src/plans/lifecycle.ts": "89694f1c0a5a9765e5961dffb29cef9c7f0949a5584a8b792455d035a1e812fa",
     "services/recommendations-service/src/plans/order-projection.ts": "fff53679f59bf5df0e4802c88a8540e3da4e61cd2f14a82e11ec6a4cd897ee0a",
     "services/recommendations-service/src/plans/pool-cache.ts": "2bc3c3d00d36efe243af9b88f9b88f57ce6d63cd0ac596c7fda787449697184f",
     "services/recommendations-service/src/plans/renewals.ts": "f6ae41e320af987a59c761c688e04d38ecd760bd587a3d4674258571fd5cab7f",
@@ -134,9 +134,9 @@
     "services/recommendations-service/src/server.ts": "e0f83076e659c2a044f306ab5c572e3a4b442011b667230447b8acd31b9de8ee"
   },
   "diagramHashes": {
-    "c4-containers.mmd": "779ba8f63320ac88180555e97766ab96f7dd67eabb736588a0b9d57459e6ea2f",
+    "c4-containers.mmd": "cc8ddac410e2ec27ad596ae4635a2abba65e206fe8e122fe713625c07294bc43",
     "c4-context.mmd": "3bc6f6e38ebe583bef682b553dbf9dd80455100e8132d4e2ce93af061e7d3ea4",
-    "c4-recommendations.mmd": "de2c3c6a779368d6370cf52b8062bce6dd8a8c5da63fa0d8a083230706148e3b",
+    "c4-recommendations.mmd": "891ae4303c43761879d3046ccb80ce4141f378050b5e296a97ae35a289c5bdf3",
     "event-flow.mmd": "aeeb01c8b2726c08f5bf622d33a2853117718bd0f540f8fcfd74692ed01c8325",
     "order-saga.mmd": "fbd2021c54cbda67a8578303f129f63ac5feeae68e2857e1738738e89b55cfdd",
     "plan-generation.mmd": "509d78914878aa9aae884921c3539dec78b75bcf8ee06dd1b6537dfe4980c2b0"

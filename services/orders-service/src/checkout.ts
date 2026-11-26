@@ -18,6 +18,11 @@ import {
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { OrdersConfig } from './config.ts';
 import { discountQuote } from './discounts.ts';
+import {
+  lockRenewalForOrder,
+  nextSubscriptionWeek,
+  type RenewalOrderContext,
+} from './subscriptions.ts';
 
 const DAY_MS = 86400000;
 export const checkoutBody = z
@@ -210,11 +215,12 @@ function fetchOffer(
   config: OrdersConfig,
   userId: string,
   mealPlanId: string,
+  renewalId?: string,
 ) {
   return request(
     config.recommendationsUrl,
     `/internal/meal-plans/${mealPlanId}/validate-order`,
-    { method: 'POST', body: JSON.stringify({ userId }) },
+    { method: 'POST', body: JSON.stringify({ userId, renewalId }) },
     'offer',
   );
 }
@@ -253,6 +259,7 @@ export async function createOrder({
   correlationId,
   checkoutStartedAt = new Date(),
   fetchImpl = fetch,
+  renewal,
 }: {
   db: PrismaClient;
   config: OrdersConfig;
@@ -262,7 +269,14 @@ export async function createOrder({
   correlationId: string;
   checkoutStartedAt?: Date;
   fetchImpl?: typeof fetch;
+  renewal?: RenewalOrderContext;
 }) {
+  if (
+    renewal
+      ? key !== `renewal:${renewal.renewalId}` || body.discountCode
+      : key.startsWith('renewal:')
+  )
+    throw new ValidationError('Nieprawidłowy klucz zamówienia');
   const hash = checkoutHash(body);
   const recover = async () => {
     const existing = await db.order.findUnique({
@@ -286,7 +300,7 @@ export async function createOrder({
   let rawAddress: unknown;
   try {
     [rawOffer, rawAddress] = await Promise.all([
-      fetchOffer(request, config, userId, body.mealPlanId),
+      fetchOffer(request, config, userId, body.mealPlanId, renewal?.renewalId),
       request(
         config.usersUrl,
         `/internal/users/${userId}/address${body.addressId ? `?addressId=${body.addressId}` : ''}`,
@@ -322,6 +336,13 @@ export async function createOrder({
             })
           : undefined;
         const total = discount?.totalPln ?? subtotal;
+        const subscription =
+          renewal &&
+          (await lockRenewalForOrder(tx, renewal, {
+            userId,
+            startDate,
+            amount: total,
+          }));
         const [{ value }] = await tx.$queryRaw<
           { value: bigint }[]
         >`SELECT nextval('"OrderNumberSequence"') AS value`;
@@ -342,6 +363,7 @@ export async function createOrder({
             endDate: new Date(startDate.getTime() + 6 * DAY_MS),
             addressSnapshot: address.data.data,
             offerSnapshot: offer,
+            renewalSubscriptionId: subscription?.id,
             checkoutStartedAt,
             items: { create: items },
             history: { create: { to: 'PENDING_PAYMENT', reason: 'Złożenie zamówienia' } },
@@ -374,6 +396,11 @@ export async function createOrder({
             payload: { ...envelope, payload },
           },
         });
+        if (subscription)
+          await tx.subscription.update({
+            where: { id: subscription.id },
+            data: nextSubscriptionWeek(subscription),
+          });
         return created;
       },
       { isolationLevel: 'ReadCommitted' },

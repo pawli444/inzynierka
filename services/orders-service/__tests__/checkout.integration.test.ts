@@ -1,4 +1,5 @@
 import { issueAccessToken } from '@nutriplan/common';
+import { jest } from '@jest/globals';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -12,6 +13,7 @@ import { createOrdersApp } from '../src/app.ts';
 import { publishOrderEvents } from '../src/outbox.ts';
 import { transition } from '../src/states.ts';
 import { assertDeliveryLeadTime } from '../src/checkout.ts';
+import { processSubscriptionRenewals } from '../src/subscription-renewals.ts';
 import { createRecommendationsDatabase } from '../../recommendations-service/src/database.ts';
 import { createRecommendationsApp } from '../../recommendations-service/src/app.ts';
 import {
@@ -80,12 +82,24 @@ beforeAll(async () => {
         'utf8',
       ),
     );
+    for (const migration of [
+      '202611260001_subscriptions',
+      '202611260002_subscription_reminders',
+      '202611260003_subscription_orders',
+    ])
+      await connection.query(
+        await readFile(
+          new URL(`../prisma/migrations/${migration}/migration.sql`, import.meta.url),
+          'utf8',
+        ),
+      );
     await connection.query(`SET search_path TO "${recoSchema}"`);
     for (const migration of [
       '202611110001_meal_plans',
       '202611110003_plan_projection',
       '202611110004_consumer_failures',
       '202611250001_plan_edits',
+      '202611260001_renewal_plan',
     ])
       await connection.query(
         await readFile(
@@ -245,8 +259,82 @@ async function fixture({
       .auth(access, { type: 'bearer' })
       .set('Idempotency-Key', key)
       .send(payload);
-  return { app, token, userId, plan: saved, address, state, submit };
+  return { app, token, userId, plan: saved, address, state, submit, fetchImpl };
 }
+
+async function dueSubscription() {
+  const source = await fixture();
+  const initial = await source.submit().expect(201);
+  await db.order.update({ where: { id: initial.body.data.id }, data: { status: 'CONFIRMED' } });
+  const nextWeekStart = new Date(new Date().toISOString().slice(0, 10));
+  nextWeekStart.setUTCDate(nextWeekStart.getUTCDate() + 7 + ((8 - nextWeekStart.getUTCDay()) % 7));
+  const subscription = await db.subscription.create({
+    data: {
+      userId: source.userId,
+      initialOrderId: initial.body.data.id,
+      nextWeekStart,
+      nextRenewalAt: new Date(Date.now() - 120_000),
+      renewalReminderQueuedAt: new Date(Date.now() - 49 * 3_600_000),
+      paymentMandateId: randomUUID(),
+      consentVersion: 'weekly-v1',
+      maxTotalPln: 35000,
+    },
+  });
+  return { ...source, subscription };
+}
+
+it('creates one capped 35-meal renewal across concurrent workers and advances its weekly schedule atomically', async () => {
+  const { subscription, fetchImpl, submit } = await dueSubscription();
+  const retry = jest.fn();
+  await Promise.all([
+    processSubscriptionRenewals(db, config, fetchImpl, retry),
+    processSubscriptionRenewals(db, config, fetchImpl, retry),
+  ]);
+  expect(retry).not.toHaveBeenCalled();
+  const orders = await db.order.findMany({
+    where: { renewalSubscriptionId: subscription.id },
+    include: { items: true, history: true },
+  });
+  expect(orders).toHaveLength(1);
+  const [order] = orders;
+  expect(order).toMatchObject({
+    totalPln: 35000,
+    startDate: subscription.nextWeekStart,
+    status: 'PENDING_PAYMENT',
+  });
+  expect(order.items).toHaveLength(35);
+  expect(order.history).toHaveLength(1);
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: order.id, type: 'order.created' } }),
+  ).toBe(1);
+  const updated = await db.subscription.findUniqueOrThrow({ where: { id: subscription.id } });
+  expect(updated.nextWeekStart.getTime()).toBe(
+    subscription.nextWeekStart.getTime() + 7 * 86_400_000,
+  );
+  expect(updated.nextRenewalId).not.toBe(subscription.nextRenewalId);
+  expect(updated.renewalReminderQueuedAt).toBeNull();
+  await submit(order.idempotencyKey, { mealPlanId: order.mealPlanId }).expect(400);
+});
+
+it('does not create a renewal after a pause commits while the planner is in flight', async () => {
+  const { subscription, fetchImpl, app, token } = await dueSubscription();
+  const mockFetch: typeof fetch = async (url, init) => {
+    if (new URL(String(url)).pathname === '/internal/meal-plans/renewal') {
+      await request(app)
+        .post(`/api/v1/subscriptions/${subscription.id}/pause`)
+        .auth(token, { type: 'bearer' })
+        .expect(200);
+    }
+    return fetchImpl(url, init);
+  };
+  await processSubscriptionRenewals(db, config, mockFetch);
+  expect(await db.order.count({ where: { renewalSubscriptionId: subscription.id } })).toBe(0);
+  expect(await db.subscription.findUnique({ where: { id: subscription.id } })).toMatchObject({
+    status: 'PAUSED',
+    nextWeekStart: subscription.nextWeekStart,
+    nextRenewalId: subscription.nextRenewalId,
+  });
+});
 
 const discountPath = '/api/v1/admin/orders/discounts';
 function rules() {

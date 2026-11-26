@@ -23,7 +23,7 @@ flowchart LR
   redis[("Redis<br/>Pule, limity, Streams")]
   groq["System zewnętrzny<br/>Groq / HTTPS"]
   gateway -->|REST / HTTP| http
-  orders -->|REST internal / klucz i limit odnowienia| http
+  orders -->|REST internal / przygotowanie i walidacja z kluczem odnowienia| http
   http -->|generowanie| generate
   http -->|cykl życia planu| plans
   http -->|czat i narracja| ai

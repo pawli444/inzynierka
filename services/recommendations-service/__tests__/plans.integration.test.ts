@@ -322,6 +322,14 @@ it('isolates renewal plan generation and reuses one accepted capped plan on retr
   expect(results[0].body.data).toMatchObject({ status: 'ACCEPTED', totalCostPln: 35000 });
   const id = results[0].body.data.id;
   expect(await db.outboxEvent.count({ where: { aggregateId: id } })).toBe(1);
+  const orderable = (body: object) =>
+    request(app)
+      .post(`/internal/meal-plans/${id}/validate-order`)
+      .set('X-Service-Token', config.serviceToken)
+      .send(body);
+  await orderable({ userId: body.userId }).expect(409);
+  await orderable({ userId: body.userId, renewalId: randomUUID() }).expect(409);
+  await orderable({ userId: body.userId, renewalId: body.renewalId }).expect(200);
   await send({ ...body, userId: randomUUID() }).expect(409);
   await send({ ...body, maxTotalPln: 36000 }).expect(409);
 });

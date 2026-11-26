@@ -479,6 +479,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": true,
+            "description": "Klucz powtórzenia zamówienia. Prefiks renewal: jest zarezerwowany dla workera subskrypcji.",
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9._:-]{1,128}$",

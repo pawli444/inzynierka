@@ -68,8 +68,11 @@ model Order {
   completedDeliveries CompletedDelivery[]
   cancellation    OrderCancellation?
   subscription    Subscription?
+  renewalSubscriptionId String?
+  renewalSubscription   Subscription? @relation("SubscriptionOrders", fields: [renewalSubscriptionId], references: [id], onDelete: Restrict)
 
   @@unique([userId, idempotencyKey])
+  @@unique([renewalSubscriptionId, startDate])
   @@index([userId, status])
   @@index([discountCodeId, userId])
 }
@@ -96,11 +99,14 @@ model Subscription {
   status              SubscriptionStatus    @default(ACTIVE)
   nextWeekStart       DateTime              @db.Date
   nextRenewalAt       DateTime
+  nextRenewalId       String                @unique @default(dbgenerated("gen_random_uuid()::text"))
+  nextRenewalAttemptAt DateTime?
   renewalReminderQueuedAt DateTime?
   pausedAt            DateTime?
   cancelledAt         DateTime?
   createdAt           DateTime              @default(now())
   updatedAt           DateTime              @updatedAt
+  renewalOrders       Order[]               @relation("SubscriptionOrders")
 
   @@index([userId, createdAt])
   @@index([status, nextRenewalAt])

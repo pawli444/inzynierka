@@ -55,6 +55,7 @@ erDiagram
     timestamp createdAt "not-null"
     timestamp updatedAt "not-null"
     text discountCodeId FK "nullable"
+    text renewalSubscriptionId FK "nullable"
   }
   OrderCancellation {
     text orderId PK,FK "not-null"
@@ -119,9 +120,12 @@ erDiagram
     timestamp createdAt "not-null"
     timestamp updatedAt "not-null"
     timestamp renewalReminderQueuedAt "nullable"
+    text nextRenewalId UK "not-null"
+    timestamp nextRenewalAttemptAt "nullable"
   }
   Order ||--o{ CompletedDelivery : "orderId"
   DiscountCode |o--o{ Order : "discountCodeId"
+  Subscription |o--o{ Order : "renewalSubscriptionId"
   Order ||--o| OrderCancellation : "orderId"
   Order ||--o{ OrderItem : "orderId"
   Order ||--o{ OrderStatusHistory : "orderId"

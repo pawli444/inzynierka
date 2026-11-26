@@ -26,7 +26,8 @@
     "services/orders-service/prisma/migrations/202611250002_checkout_cancellations/migration.sql": "2ff1a74759cde3f2766489c4dab63607020c9c9ffc6b3cdd8209a91f7f07fdf1",
     "services/orders-service/prisma/migrations/202611260001_subscriptions/migration.sql": "7e906ecb32c063be5dd0047886964a799a943a2e87aff45b67edad9e5825e95e",
     "services/orders-service/prisma/migrations/202611260002_subscription_reminders/migration.sql": "56c5e0b0c8dd97bb1e7425f0e360c3b39f95fb804b5894b5ee5c1dcbb0da2845",
-    "services/orders-service/prisma/schema.prisma": "d29933a7bef7c972bbf921f2ca06f0a6cf0261da26a0f9159bbd4e8f62a89e38",
+    "services/orders-service/prisma/migrations/202611260003_subscription_orders/migration.sql": "cdac50c838142eaccfe2ed9959a2a523ece3efe56e2d003db003b6f5d95e902a",
+    "services/orders-service/prisma/schema.prisma": "075c72a68836bac5a0812e7c7b04fbe1400bdf895d184e7f7635bfc700573b7e",
     "services/payments-service/prisma/migrations/202611110001_payments/migration.sql": "0573a5566e6b64c9c54557d8a4997478f2ef4b446db11e54307cc7b31489c597",
     "services/payments-service/prisma/migrations/202611110002_webhook_sequence/migration.sql": "bc8ca1af24a65b0f360aa254efe18fa74d4aa6fea59eb02ff3952c7937d9a382",
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
@@ -4803,6 +4804,18 @@
           "ordinal_position": 20
         },
         {
+          "table_name": "Order",
+          "column_name": "renewalSubscriptionId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 21
+        },
+        {
           "table_name": "OrderCancellation",
           "column_name": "orderId",
           "data_type": "text",
@@ -5425,6 +5438,30 @@
           "numeric_precision": null,
           "numeric_scale": null,
           "ordinal_position": 15
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "nextRenewalId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": "(gen_random_uuid())::text",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 16
+        },
+        {
+          "table_name": "Subscription",
+          "column_name": "nextRenewalAttemptAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 17
         }
       ],
       "constraints": [
@@ -5515,6 +5552,19 @@
           ],
           "referenced_columns": [],
           "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "Order",
+          "name": "Order_renewalSubscriptionId_fkey",
+          "kind": "f",
+          "referenced_table": "Subscription",
+          "columns": [
+            "renewalSubscriptionId"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "definition": "FOREIGN KEY (\"renewalSubscriptionId\") REFERENCES \"Subscription\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
         },
         {
           "table_name": "Order",
@@ -5800,6 +5850,18 @@
         },
         {
           "table_name": "Order",
+          "name": "Order_renewalSubscriptionId_startDate_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "renewalSubscriptionId",
+            "startDate"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Order_renewalSubscriptionId_startDate_key\" ON public.\"Order\" USING btree (\"renewalSubscriptionId\", \"startDate\")"
+        },
+        {
+          "table_name": "Order",
           "name": "Order_userId_idempotencyKey_key",
           "is_unique": true,
           "is_primary": false,
@@ -5970,6 +6032,17 @@
             "initialOrderId"
           ],
           "definition": "CREATE UNIQUE INDEX \"Subscription_initialOrderId_key\" ON public.\"Subscription\" USING btree (\"initialOrderId\")"
+        },
+        {
+          "table_name": "Subscription",
+          "name": "Subscription_nextRenewalId_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "nextRenewalId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Subscription_nextRenewalId_key\" ON public.\"Subscription\" USING btree (\"nextRenewalId\")"
         },
         {
           "table_name": "Subscription",

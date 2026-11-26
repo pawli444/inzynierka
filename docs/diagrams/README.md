@@ -60,7 +60,7 @@ Uzupełnia go poniższa tabela; scenariusze pokazują diagramy procesów.
 | orders / saga   | payments                 | Niezależne potwierdzenie dowodu płatności                    |
 | payments        | orders                   | Właściciel, stan i kwota przed Checkout                      |
 | delivery        | orders, users            | Snapshot zamówienia oraz weryfikacja kuriera                 |
-| notifications   | users, orders            | Kontakt odbiorcy oraz kontekst zamówienia przy dostawie      |
+| notifications   | users, orders            | Kontakt odbiorcy oraz kontekst dostawy lub subskrypcji        |
 
 To wewnętrzny HTTP z tokenem usługi, korelacją i limitami czasu. Diagram sagi
 pomija powtarzanie nginx/gateway przy każdym wywołaniu klienta. Orders weryfikuje

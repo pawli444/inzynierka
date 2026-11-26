@@ -303,8 +303,8 @@
       "path": "/internal/meal-plans/:id/validate-order",
       "file": "services/recommendations-service/src/app.ts",
       "line": 133,
-      "validation": "strict plan/chat DTO or empty accept/delete action",
-      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+      "validation": "Ścisłe DTO z UUID użytkownika i opcjonalnym UUID odnowienia, które musi odpowiadać zapisanemu planowi.",
+      "evidence": "services/recommendations-service/__tests__/plans.integration.test.ts"
     },
     {
       "method": "POST",

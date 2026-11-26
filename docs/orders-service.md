@@ -204,9 +204,18 @@ wymagają JWT właściciela z rolą `CLIENT`. Przyjmują puste żądanie albo `{
 Obie operacje zwracają aktualny stan subskrypcji. Anulowanie jest końcowe.
 Próba wstrzymania anulowanej subskrypcji kończy się odpowiedzią 409.
 Stan i historia złożonego zamówienia pozostają dostępne na jego własnym ekranie.
-Zakładanie subskrypcji i automatyczne odnowienia są otwartą częścią I-062.
+Zakładanie subskrypcji i pobranie płatności za odnowienie są otwartą częścią I-062.
 
 Dla aktywnych subskrypcji worker zapisuje przypomnienie i znacznik kolejki
 w jednej transakcji od progu 48 godzin przed planowanym odnowieniem.
 Konsument sprawdza aktualny harmonogram i status w serwisie zamówień przed
 dodaniem wiadomości do kolejki. Wiadomość wygasa w chwili odnowienia.
+
+Worker przygotowuje plan po upływie 48 godzin od zapisania przypomnienia do
+outboxa, z co najmniej 48 godzinami do pierwszej dostawy. Powtórzenie używa
+tego samego identyfikatora odnowienia. Blokada rekordu subskrypcji przed
+zapisem zamówienia pozwala uwzględnić m.in. wstrzymanie w trakcie liczenia
+planu. Profil, menu, adres i kwota są ponownie sprawdzane przed złożeniem.
+Zamówienie oczekujące na płatność, jego historia, zdarzenie i przesunięcie
+harmonogramu zapisują się razem. Po utracie okna dostawy worker przechodzi
+do kolejnego tygodnia. Prefiks klucza `renewal:` jest zarezerwowany dla workera.

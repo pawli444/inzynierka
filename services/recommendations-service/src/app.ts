@@ -176,10 +176,20 @@ export function createRecommendationsApp({
         !timingSafeEqual(Buffer.from(token), Buffer.from(config.serviceToken))
       )
         throw new ForbiddenError();
-      const parsed = z.object({ userId: z.string().uuid() }).strict().safeParse(req.body);
-      if (!parsed.success) throw new ValidationError('Expected userId');
+      const parsed = z
+        .object({ userId: z.uuid(), renewalId: z.uuid().optional() })
+        .strict()
+        .safeParse(req.body);
+      if (!parsed.success) throw new ValidationError('Expected userId and optional renewalId');
       res.json({
-        data: await validateOrderPlan(db, config, req.params.id, parsed.data.userId, fetchImpl),
+        data: await validateOrderPlan(
+          db,
+          config,
+          req.params.id,
+          parsed.data.userId,
+          fetchImpl,
+          parsed.data.renewalId,
+        ),
       });
     }),
   );

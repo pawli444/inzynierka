@@ -171,9 +171,12 @@ export async function validateOrderPlan(
   id: string,
   userId: string,
   fetchImpl?: typeof fetch,
+  renewalId?: string,
 ) {
   const plan = await getOwnedPlan(db, id, userId);
   if (plan.status !== 'ACCEPTED') throw new ConflictError('Order requires an ACCEPTED plan');
+  const renewal = await db.renewalPlan.findUnique({ where: { planId: id }, select: { key: true } });
+  if (renewal?.key !== renewalId) throw new ConflictError('Meal plan does not match the renewal');
   const now = new Date();
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   if (plan.weekStart.getTime() < today) throw new ValidationError('Plan starts in the past');

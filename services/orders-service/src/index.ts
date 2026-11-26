@@ -7,6 +7,7 @@ import { publishOrderEvents } from './outbox.ts';
 import { createSagaConsumer } from './saga-consumer.ts';
 import { processCancellations } from './cancellations.ts';
 import { queueSubscriptionReminders } from './subscriptions.ts';
+import { processSubscriptionRenewals } from './subscription-renewals.ts';
 import { randomUUID } from 'node:crypto';
 
 const config = loadOrdersConfig();
@@ -55,20 +56,23 @@ const cancellationTimer = setInterval(cancel, 2000);
 cancellationTimer.unref();
 void cancel();
 let reminding = false;
-const remind = async () => {
+const renewSubscriptions = async () => {
   if (reminding) return;
   reminding = true;
   try {
     await queueSubscriptionReminders(db);
+    await processSubscriptionRenewals(db, config, fetch, (subscriptionId) =>
+      logger.warn({ subscriptionId }, 'Subscription renewal will retry within its delivery window'),
+    );
   } catch {
-    logger.warn({}, 'Subscription reminder worker temporarily unavailable');
+    logger.warn({}, 'Subscription worker temporarily unavailable');
   } finally {
     reminding = false;
   }
 };
-const reminderTimer = setInterval(remind, 30_000);
+const reminderTimer = setInterval(renewSubscriptions, 30_000);
 reminderTimer.unref();
-void remind();
+void renewSubscriptions();
 const consume = async () => {
   if (consuming) return;
   consuming = true;
