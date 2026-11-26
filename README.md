@@ -210,8 +210,9 @@ To pilot, nie nowe badanie końcowe. Pliki wynikowe nie są nadpisywane; przy
 ponownym uruchomieniu wybierz nową nazwę. Badanie końcowe ma osobny protokół,
 zamrożone parametry i PostgreSQL: [benchmarks/README.md](benchmarks/README.md).
 
-Izolowany smoke k6 zapisuje też wykresy. Przy pierwszym uruchomieniu przygotuj
-środowisko Python, a potem uruchom test:
+Izolowany smoke k6 zapisuje też wykresy. Do przygotowania wykresów potrzebujesz
+Pythona 3, modułu `venv` i pip. Przy pierwszym uruchomieniu przygotuj środowisko
+Pythona, a potem uruchom test:
 
 ```bash
 npm run benchmark:report:setup

@@ -121,6 +121,27 @@ Dockera wraz z jego kontenerami i wolumenami.
 Odpowiedź miała status HTTP 200. Raport zawierał jeden wpis informacyjny,
 zero Low, Medium i High. To pasywne sprawdzenie jednego adresu.
 
+`npm run test:e2e -- --build` na wydaniu `2fae2fa` wykonało wszystkie trzy
+scenariusze w Chromium bez ponowień. Świeży stos wykonał migracje, zarejestrował
+klienta, potwierdził zamówienie po lokalnej płatności i pokazał dodany przez
+administratora posiłek w menu klienta. Obrazy zbudowano w prywatnym silniku
+Dockera z osobnym wolumenem roboczym. Runner usunął kontenery, obrazy sesji
+i cache tego silnika.
+
+Pierwsza próba `make load` w prywatnym Dockerze ujawniła błąd odczytu pliku
+`0600` z danymi syntetycznymi. Kontener k6 używa teraz UID i GID użytkownika
+Linuksa. Przy uruchomieniu jako root plik i katalog wyników dostają właściciela
+`1000:1000`, a k6 zachowuje uprawnienia zwykłego użytkownika. Przed powtórką
+potwierdzono odczyt pliku `0600` i zapis raportu przez rzeczywisty kontener.
+
+Pełny scenariusz `smoke` k6 z poprawką przeszedł na świeżym projekcie Compose.
+Obsłużył 95 żądań, potwierdził 8 z 8 zamówień i zaliczył wszystkie progi.
+Dla CRUD odnotowano p95 = 168,3 ms i p99 = 440,8 ms. Skrypt zapisał wykresy
+PNG oraz SVG. Przebieg wykorzystał bezpośrednio wewnętrzny runner wywoływany
+przez `make load` i osobny eksport wykresów. Próba całego polecenia w zagnieżdżonym
+silniku po poprawce przekroczyła limit czasu podczas startu stosu. W obu próbach
+użyto lokalnego mocka płatności i usunięto kontenery testowe.
+
 ## Pozostały odbiór
 
 W aktualnym środowisku deweloperskim ponownie potwierdzono `make wait`,
@@ -129,10 +150,9 @@ oraz kompilację produkcyjną frontendu. Chromium sprawdziło również wejście
 bez konta na ekran informacji o usłudze i kalkulator. To dodatkowe sprawdzenia
 lokalne na maszynie z istniejącymi zależnościami.
 
-Pozostają nieodhaczone kryteria w planie: uruchomienie na czystej maszynie
-w <15 minut, przejście instrukcji przez osobę nieznającą projektu oraz pełne
-potwierdzenie wszystkich poleceń README. Automatyczne próby i wcześniejsze
-raporty testów wskazują wykonany zakres; nie zastępują brakującego odbioru.
+Do odbioru pozostaje uruchomienie na czystej maszynie w <15 minut, przejście
+instrukcji przez osobę nieznającą projektu oraz pełne potwierdzenie poleceń
+README, w tym procedury ze Stripe CLI na własnym koncie testowym.
 
 Nie aktywowano SendGrid ani workflow. Tymczasowe browsery, biblioteki, PNG
 podglądowe, cache Vite/Jest i pliki robocze z I-133/I-134 usunięto: **310,7 MiB**.

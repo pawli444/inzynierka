@@ -1,11 +1,12 @@
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
-import { writeFile, readFile } from 'node:fs/promises';
+import { chown, writeFile, readFile } from 'node:fs/promises';
 import { cpus, totalmem, release } from 'node:os';
 import { join } from 'node:path';
 import { issueAccessToken } from '../../libs/common/src/security/access-token.ts';
 import { productionApps } from '../security/production-compose.ts';
 import type { SystemHarness } from '../security/system-scenarios.ts';
 import type { LoadFixture, LoadUser } from '../../load-tests/types.ts';
+import { loadRunnerIdentity } from './compose.ts';
 import {
   startResourceSampling,
   prepareQuerySampling,
@@ -223,9 +224,15 @@ COMMIT;`,
   for (const account of accounts)
     account.token = issueAccessToken({ id: account.id, role: 'CLIENT' }, options.jwtSecret);
   const fixture: LoadFixture = { users: accounts, weekStart };
-  await writeFile(join(options.temporary, 'load-users.json'), JSON.stringify(fixture), {
+  const usersFile = join(options.temporary, 'load-users.json');
+  await writeFile(usersFile, JSON.stringify(fixture), {
     mode: 0o600,
   });
+  if (process.getuid?.() === 0) {
+    const { uid, gid } = loadRunnerIdentity();
+    // Docker mounts these paths directly. The load generator still runs as a non-root user.
+    await Promise.all([chown(usersFile, uid, gid), chown(options.output, uid, gid)]);
+  }
   const cacheBefore = cacheCounters();
   if (options.trace) prepareQuerySampling(sql);
   const stopSampling = options.trace

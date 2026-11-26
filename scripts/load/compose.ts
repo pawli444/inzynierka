@@ -1,6 +1,13 @@
 import { resolve, join } from 'node:path';
 import { productionApps } from '../security/production-compose.ts';
 
+export function loadRunnerIdentity() {
+  const uid = process.getuid?.();
+  const gid = process.getgid?.();
+  if (uid === undefined || gid === undefined) throw new Error('The load runner requires Linux');
+  return uid === 0 ? { uid: 1000, gid: 1000 } : { uid, gid };
+}
+
 export function loadOverride(options: {
   temporary: string;
   output: string;
@@ -10,6 +17,7 @@ export function loadOverride(options: {
   stripeMock?: boolean;
 }) {
   const q = JSON.stringify;
+  const { uid, gid } = loadRunnerIdentity();
   return `services:
 ${productionApps
   .map(
@@ -47,7 +55,7 @@ ${
   fixture-k6:
     image: ${q(options.image)}
     profiles: [load-generator]
-    user: '1000:1000'
+    user: ${q(`${uid}:${gid}`)}
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
