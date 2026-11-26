@@ -1,0 +1,5 @@
+CREATE TABLE "RenewalPlan" (
+  "key" TEXT PRIMARY KEY,
+  "planId" TEXT NOT NULL UNIQUE REFERENCES "MealPlan"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+  "maxTotalPln" INTEGER NOT NULL CHECK ("maxTotalPln" > 0)
+);

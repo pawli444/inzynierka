@@ -91,6 +91,7 @@ export async function generatePlan(
     weekStart: string;
     strategy?: OptimizerStrategy;
     correlationId?: string;
+    renewal?: { key: string; maxTotalPln: number };
   },
 ) {
   planStartDate(input.weekStart);
@@ -147,7 +148,7 @@ export async function generatePlan(
     targetProteinG: source.targetProteinG,
     targetCarbsG: source.targetCarbsG,
     targetFatG: source.targetFatG,
-    weeklyBudgetPln: source.weeklyBudgetPln,
+    weeklyBudgetPln: Math.min(source.weeklyBudgetPln, input.renewal?.maxTotalPln ?? Infinity),
     excludedAllergens: restrictions('ALLERGEN'),
     requiredDietTags: restrictions('DIET_TYPE'),
     dislikedIngredientCodes: restrictions('DISLIKED_INGREDIENT'),
@@ -231,6 +232,7 @@ export async function generatePlan(
     return await saveGeneratedPlan(db, {
       userId: input.userId,
       weekStart: input.weekStart,
+      renewal: input.renewal,
       candidate: outcome.result.plan,
       profile,
       rules,

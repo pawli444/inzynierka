@@ -29,6 +29,7 @@ const reviews: Record<string, string[]> = {
     'services/recommendations-service/src/server.ts',
     'services/recommendations-service/src/plans/generate.ts',
     'services/recommendations-service/src/plans/repository.ts',
+    'services/recommendations-service/src/plans/renewals.ts',
     'services/recommendations-service/src/plans/lifecycle.ts',
     'services/recommendations-service/src/plans/explanation.ts',
     'services/recommendations-service/src/ai/routes.ts',

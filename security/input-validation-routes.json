@@ -292,6 +292,14 @@
     },
     {
       "method": "POST",
+      "path": "/internal/meal-plans/renewal",
+      "file": "services/recommendations-service/src/app.ts",
+      "line": 123,
+      "validation": "Token serwisu, ścisłe DTO z UUID, data w formacie ISO i limit w groszach. Klucz odnowienia jest związany z właścicielem, tygodniem i limitem.",
+      "evidence": "services/recommendations-service/__tests__/plans.integration.test.ts"
+    },
+    {
+      "method": "POST",
       "path": "/internal/meal-plans/:id/validate-order",
       "file": "services/recommendations-service/src/app.ts",
       "line": 133,

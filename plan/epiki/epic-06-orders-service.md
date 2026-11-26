@@ -225,6 +225,10 @@ granice UTC, sumy, uprawnienia i wpis audytowy widoczny w historii.
 
 **Cel:** automatyczne odnawianie zamówienia co tydzień.
 
+**Stan częściowy.** Serwis rekomendacji udostępnia wewnętrzne przygotowanie
+planu odnowienia z limitem kwoty i trwałym kluczem powtórzenia. Zadanie
+cykliczne i aktywacja po zgodzie na płatność są osobnymi etapami I-062.
+
 **Zadania:**
 - [ ] Model `Subscription` (użytkownik, częstotliwość, aktywna, następne odnowienie)
 - [ ] Zadanie cykliczne generujące nowy plan i zamówienie

@@ -106,8 +106,16 @@ model MealPlan {
   createdAt           DateTime      @default(now())
   days                MealPlanDay[]
   undo                MealPlanUndo?
+  renewal             RenewalPlan?
 
   @@index([userId, weekStart])
+}
+
+model RenewalPlan {
+  key         String   @id
+  planId      String   @unique
+  maxTotalPln Int
+  plan        MealPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
 }
 
 model MealPlanDay {

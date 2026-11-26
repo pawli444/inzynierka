@@ -37,7 +37,8 @@
     "services/recommendations-service/prisma/migrations/202611110003_plan_projection/migration.sql": "6da4d71df766f981055f5eeaf101e78200666aaffa2cbc5629f19836b27ac273",
     "services/recommendations-service/prisma/migrations/202611110004_consumer_failures/migration.sql": "f8424c8641350718f47811aa8c170b4fcfd2ddd179ccbc39738f8223688a8582",
     "services/recommendations-service/prisma/migrations/202611250001_plan_edits/migration.sql": "93345183a412c285a20e34f5e3d1c66e5015ad0ae960adb395b82cf565868fbd",
-    "services/recommendations-service/prisma/schema.prisma": "185a6bb443e05f6bb67f207c724bcd712da9dad08de8f23ebe6855abe4a2e324",
+    "services/recommendations-service/prisma/migrations/202611260001_renewal_plan/migration.sql": "a802630c846c6d802f1abacc819a143fee9e746ce6311464232b6dfcb3947e77",
+    "services/recommendations-service/prisma/schema.prisma": "d0698c25b6c9d1c3825e6495a75f47632468381c81a6ce3b988d6fd074596978",
     "services/users-service/prisma/migrations/202611020001_accounts/migration.sql": "d263b6e6fce5f17ebd2d5709e805c38edea8f79b0cb06dec14551f804c39dce7",
     "services/users-service/prisma/migrations/202611020002_profile_security/migration.sql": "e37394c58e6cfe56eb5289b789c077872c9dd57a41a74d505574d9b842b8aa7c",
     "services/users-service/prisma/schema.prisma": "0105ddea3c77c2d14909649e22e6f9de6c6705037e85c7afbf3810058f9e2036"
@@ -3693,6 +3694,42 @@
           "numeric_precision": null,
           "numeric_scale": null,
           "ordinal_position": 2
+        },
+        {
+          "table_name": "RenewalPlan",
+          "column_name": "key",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "RenewalPlan",
+          "column_name": "planId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "RenewalPlan",
+          "column_name": "maxTotalPln",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 3
         }
       ],
       "constraints": [
@@ -3857,6 +3894,52 @@
           ],
           "referenced_columns": [],
           "definition": "PRIMARY KEY (\"eventId\")"
+        },
+        {
+          "table_name": "RenewalPlan",
+          "name": "RenewalPlan_maxTotalPln_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "maxTotalPln"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((\"maxTotalPln\" > 0))"
+        },
+        {
+          "table_name": "RenewalPlan",
+          "name": "RenewalPlan_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "key"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (key)"
+        },
+        {
+          "table_name": "RenewalPlan",
+          "name": "RenewalPlan_planId_fkey",
+          "kind": "f",
+          "referenced_table": "MealPlan",
+          "columns": [
+            "planId"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "definition": "FOREIGN KEY (\"planId\") REFERENCES \"MealPlan\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "RenewalPlan",
+          "name": "RenewalPlan_planId_key",
+          "kind": "u",
+          "referenced_table": null,
+          "columns": [
+            "planId"
+          ],
+          "referenced_columns": [],
+          "definition": "UNIQUE (\"planId\")"
         }
       ],
       "indexes": [
@@ -4114,6 +4197,28 @@
             "processedAt"
           ],
           "definition": "CREATE INDEX \"ProcessedEvent_processedAt_idx\" ON public.\"ProcessedEvent\" USING btree (\"processedAt\")"
+        },
+        {
+          "table_name": "RenewalPlan",
+          "name": "RenewalPlan_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "key"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"RenewalPlan_pkey\" ON public.\"RenewalPlan\" USING btree (key)"
+        },
+        {
+          "table_name": "RenewalPlan",
+          "name": "RenewalPlan_planId_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "planId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"RenewalPlan_planId_key\" ON public.\"RenewalPlan\" USING btree (\"planId\")"
         }
       ]
     },

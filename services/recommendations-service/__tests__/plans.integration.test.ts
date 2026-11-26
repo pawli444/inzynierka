@@ -107,6 +107,7 @@ beforeAll(async () => {
       '202611110003_plan_projection',
       '202611110004_consumer_failures',
       '202611250001_plan_edits',
+      '202611260001_renewal_plan',
     ])
       await connection.query(
         await readFile(
@@ -297,6 +298,32 @@ it('protects draft edits and alternatives, preserves locks, previews impact and 
   expect(all.plan.days.every((day) => day.items.every((item) => item.isLocked))).toBe(true);
   await request(app).patch(`${base}/accept`).auth(token, { type: 'bearer' }).expect(200);
   await send(`${base}/reoptimize`, { expectedRevision: 3, lockedItemIds: [] }).expect(409);
+});
+
+it('isolates renewal plan generation and reuses one accepted capped plan on retry', async () => {
+  const { app, data } = httpFixture();
+  const monday = new Date();
+  monday.setUTCDate(monday.getUTCDate() + 7 + ((8 - monday.getUTCDay()) % 7));
+  const body = {
+    userId: data.userId,
+    renewalId: randomUUID(),
+    weekStart: monday.toISOString().slice(0, 10),
+    maxTotalPln: 35000,
+  };
+  const path = '/internal/meal-plans/renewal';
+  const send = (input: object) =>
+    request(app).post(path).set('X-Service-Token', config.serviceToken).send(input);
+  await request(app).post(path).send(body).expect(403);
+  await send({ ...body, unexpected: true }).expect(400);
+  await send({ ...body, maxTotalPln: 34999 }).expect(422);
+  expect(await db.renewalPlan.findUnique({ where: { key: body.renewalId } })).toBeNull();
+  const results = await Promise.all([send(body).expect(200), send(body).expect(200)]);
+  expect(results[0].body).toEqual(results[1].body);
+  expect(results[0].body.data).toMatchObject({ status: 'ACCEPTED', totalCostPln: 35000 });
+  const id = results[0].body.data.id;
+  expect(await db.outboxEvent.count({ where: { aggregateId: id } })).toBe(1);
+  await send({ ...body, userId: randomUUID() }).expect(409);
+  await send({ ...body, maxTotalPln: 36000 }).expect(409);
 });
 
 it('generates and retrieves a plan through HTTP and publishes a valid event to Redis Streams', async () => {

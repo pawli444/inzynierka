@@ -24,6 +24,7 @@ export const planDetail = {
 };
 
 export interface SavePlanInput {
+  renewal?: { key: string; maxTotalPln: number };
   optimizationAttempts?: OptimizationAttempt[];
   generationPolicy?: typeof GENERATION_POLICY;
   rejectedMeals?: Array<{ mealId: string; mealName: string; reasons: string[] }>;
@@ -109,6 +110,11 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
       code: 'INVALID_MEAL_PLAN',
       details: evaluation.constraintViolations,
     });
+  if (data.renewal && evaluation.totalCost > data.renewal.maxTotalPln)
+    throw new AppError('Koszt przekracza limit odnowienia', {
+      statusCode: 422,
+      code: 'RENEWAL_PRICE_LIMIT',
+    });
   return db.$transaction(
     async (tx) => {
       checkDeadline();
@@ -116,6 +122,13 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
         data: {
           userId: data.userId,
           weekStart: date,
+          ...(data.renewal
+            ? {
+                renewal: { create: data.renewal },
+                status: 'ACCEPTED',
+                acceptedAt: new Date(),
+              }
+            : {}),
           algorithm: data.algorithm,
           targetCalories: data.profile.targetCalories,
           actualCalories: Math.round(

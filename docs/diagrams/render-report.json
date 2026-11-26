@@ -26,9 +26,9 @@
     {
       "source": "c4-recommendations.mmd",
       "svg": "c4-recommendations.svg",
-      "sourceSha256": "776a8afa7c7ebae7758b4d45c1d81238da21204d421ab16898e4184a22ed9981",
-      "svgSha256": "78afe37f634b9918d25a1b8c9cca07091cdf6625a3457b73c5353fb592778db4",
-      "width": 3233,
+      "sourceSha256": "de2c3c6a779368d6370cf52b8062bce6dd8a8c5da63fa0d8a083230706148e3b",
+      "svgSha256": "7bb0447ecd883769436d675231b00fb86b36aa11d697fd8657316280b34309d5",
+      "width": 3308,
       "height": 1569
     },
     {
@@ -74,8 +74,8 @@
     {
       "source": "erd-recommendations.mmd",
       "svg": "erd-recommendations.svg",
-      "sourceSha256": "761df1924aedc589d7b6ea82be412db22026b9b953444a3fc6f82ca04ac82ca0",
-      "svgSha256": "a59bb5f36b44987e740e754a77e7be1e98ef9176de3dace8cba7dc2574ddb5d2",
+      "sourceSha256": "6dade690ec334ceee1d3155dc4a70d893227ea56045d1afe1d59ff05fba4f0d2",
+      "svgSha256": "fdb8c277c6a3c8118e796a50bcbed611e618c34a22b54a90c8455eb3d196d017",
       "width": 3136,
       "height": 1921
     },

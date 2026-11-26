@@ -34,6 +34,7 @@ import { acceptPlan, currentPlan, validateOrderPlan } from './plans/lifecycle.ts
 import { editDraftPlan, mealAlternatives, undoDraftEdit } from './plans/edit.ts';
 import { benchmarkJobs } from './benchmark/jobs.ts';
 import { createBenchmarkRouter } from './benchmark/routes.ts';
+import { prepareRenewalPlan, renewalPlanBody } from './plans/renewals.ts';
 
 const revision = z.int().nonnegative().max(2_147_483_646);
 const lockedItems = z
@@ -113,6 +114,35 @@ export function createRecommendationsApp({
       res.json({ status: 'ready' });
     }),
   );
+  const generationDependencies: GenerateDependencies = {
+    db,
+    config,
+    fetchImpl,
+    optimize,
+    cache: redis,
+    cacheMetric,
+    observeSolver: (attempt, wallMs) =>
+      metrics.observeSolver(
+        attempt.algorithm,
+        attempt.status,
+        attempt.modelVariant ?? 'OTHER',
+        wallMs,
+      ),
+  };
+  app.post(
+    '/internal/meal-plans/renewal',
+    route(async (req, res) => {
+      const token = Buffer.from(req.get('X-Service-Token') ?? '');
+      const expected = Buffer.from(config.serviceToken);
+      if (token.length !== expected.length || !timingSafeEqual(token, expected))
+        throw new ForbiddenError();
+      const input = renewalPlanBody.safeParse(req.body);
+      if (!input.success) throw new ValidationError('Nieprawidłowe dane odnowienia');
+      res.json({
+        data: await prepareRenewalPlan(generationDependencies, input.data, req.correlationId),
+      });
+    }),
+  );
   app.get(
     '/internal/meal-plans/:id',
     route(async (req, res) => {
@@ -172,30 +202,13 @@ export function createRecommendationsApp({
         .safeParse(req.body);
       if (!parsed.success)
         throw new ValidationError('Expected weekStart (YYYY-MM-DD) and optional algorithm');
-      const plan = await generatePlan(
-        {
-          db,
-          config,
-          fetchImpl,
-          optimize,
-          cache: redis,
-          cacheMetric,
-          observeSolver: (attempt, wallMs) =>
-            metrics.observeSolver(
-              attempt.algorithm,
-              attempt.status,
-              attempt.modelVariant ?? 'OTHER',
-              wallMs,
-            ),
-        },
-        {
-          userId: req.user!.id,
-          role: req.user!.role as 'CLIENT' | 'ADMIN' | 'COURIER',
-          weekStart: parsed.data.weekStart,
-          strategy: parsed.data.algorithm,
-          correlationId: req.correlationId,
-        },
-      );
+      const plan = await generatePlan(generationDependencies, {
+        userId: req.user!.id,
+        role: req.user!.role as 'CLIENT' | 'ADMIN' | 'COURIER',
+        weekStart: parsed.data.weekStart,
+        strategy: parsed.data.algorithm,
+        correlationId: req.correlationId,
+      });
       res.status(201).json({ data: plan });
     }),
   );

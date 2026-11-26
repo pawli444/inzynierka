@@ -119,7 +119,13 @@ erDiagram
     text eventId PK "not-null"
     timestamp processedAt "not-null"
   }
+  RenewalPlan {
+    text key PK "not-null"
+    text planId FK,UK "not-null"
+    int4 maxTotalPln "not-null"
+  }
   AiConversation ||--o{ AiMessage : "conversationId"
   MealPlan ||--o{ MealPlanDay : "planId"
   MealPlanDay ||--o{ MealPlanItem : "dayId"
   MealPlan ||--o| MealPlanUndo : "planId"
+  MealPlan ||--o| RenewalPlan : "planId"

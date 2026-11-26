@@ -3,6 +3,7 @@ title: C4 — poziom 3 / komponenty recommendations-service
 ---
 flowchart LR
   gateway["Kontener zewnętrzny<br/>api-gateway / REST + JWT"]
+  orders["Kontener zewnętrzny<br/>orders-service / przygotowanie odnowienia"]
   users["Kontener zewnętrzny<br/>users-service / profil i wersja"]
   menu["Kontener zewnętrzny<br/>menu-service / oferta i wersja"]
   subgraph recommendation["Usługa rekomendacji / Node"]
@@ -22,6 +23,7 @@ flowchart LR
   redis[("Redis<br/>Pule, limity, Streams")]
   groq["System zewnętrzny<br/>Groq / HTTPS"]
   gateway -->|REST / HTTP| http
+  orders -->|REST internal / klucz i limit odnowienia| http
   http -->|generowanie| generate
   http -->|cykl życia planu| plans
   http -->|czat i narracja| ai
