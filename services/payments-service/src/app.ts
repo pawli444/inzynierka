@@ -5,6 +5,7 @@ import type Redis from 'ioredis';
 import {
   attachApiDocs,
   attachServiceMetrics,
+  allowBodyFields,
   apiSecurityHeaders,
   validateRequestData,
   apiCors,
@@ -30,6 +31,7 @@ import { PaymentStatus } from './generated/prisma/enums.ts';
 import { MockProvider, mockOutcomes } from './mock-provider.ts';
 import { issueRefund, refundBody } from './refunds.ts';
 import { closeCheckout } from './close-checkout.ts';
+import { chargeRenewal } from './renewal-payment.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -175,8 +177,30 @@ export function createPaymentsApp({
       const payment = await paymentByOrder(db, orderId(req.params.orderId));
       res.set('Cache-Control', 'no-store');
       res.json({
-        data: { ...payment.data, userId: payment.userId, stripeSessionId: payment.stripeSessionId },
+        data: {
+          ...payment.data,
+          userId: payment.userId,
+          stripeSessionId: payment.stripeSessionId,
+          ...payment.internalProof,
+        },
       });
+    }),
+  );
+  app.post(
+    '/internal/payments/:orderId/renewal',
+    requireService,
+    allowBodyFields(),
+    route(async (req, res) => {
+      const status = await chargeRenewal({
+        db,
+        stripe,
+        config,
+        orderId: orderId(req.params.orderId),
+        correlationId: req.correlationId!,
+        fetchImpl,
+        now,
+      });
+      res.set('Cache-Control', 'no-store').json({ data: { status } });
     }),
   );
   app.post(

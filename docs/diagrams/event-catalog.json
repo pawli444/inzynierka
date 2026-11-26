@@ -12,7 +12,7 @@
     "services/notifications-service/src/consumer.ts": "a8b303842d59a6d532ea4084c8e121a90b4269709790ffd9ebfd955e3b163c26",
     "services/notifications-service/src/event-jobs.ts": "1ee6f85ee6f0f556920bc9cf35b347a4b924d132be04b647d30a648dbc954c85",
     "services/orders-service/src/saga-consumer.ts": "36e36d37f5470cdf89d2aee474ba94a0b584f9494a3d0d862d615ffc63879aeb",
-    "services/orders-service/src/saga.ts": "4b14a06b46b360790cea785c41fae2044159ee37af60f4baf62221b6753e7df1",
+    "services/orders-service/src/saga.ts": "ade4f1bb29e563784888a5fba331187422805ebfb25925841a165739cb7e496b",
     "services/payments-service/src/cancellation-compensation.ts": "47ba66b63f9fcbdf62674d9c838a8dd7f1271670632479e83a91c7067b3dfd20",
     "services/recommendations-service/src/plans/cache-invalidation.ts": "79c73a63da53be129dbbb094260165d9abd02674c176f115b9684026d5242f55",
     "services/recommendations-service/src/plans/order-projection.ts": "fff53679f59bf5df0e4802c88a8540e3da4e61cd2f14a82e11ec6a4cd897ee0a"

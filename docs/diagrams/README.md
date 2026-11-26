@@ -57,7 +57,7 @@ Uzupełnia go poniższa tabela; scenariusze pokazują diagramy procesów.
 | api-gateway     | siedem usług biznesowych | Publiczne API, przekazanie zweryfikowanej tożsamości         |
 | recommendations | users, menu              | Świeży profil, menu i wersje; ponowna kontrola przed zapisem |
 | orders          | users, recommendations   | Adres, zaakceptowany i aktualny plan, snapshot zamówienia    |
-| orders / saga   | payments                 | Niezależne potwierdzenie dowodu płatności                    |
+| orders / saga   | payments                 | Dowód płatności i zapisanej zgody, zlecenie odnowienia        |
 | payments        | orders                   | Właściciel, stan i kwota przed Checkout                      |
 | delivery        | orders, users            | Snapshot zamówienia oraz weryfikacja kuriera                 |
 | notifications   | users, orders            | Kontakt odbiorcy oraz kontekst dostawy lub subskrypcji        |

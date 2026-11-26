@@ -91,7 +91,7 @@ async function reserveRefund(
     if (
       payment.status !== 'SUCCEEDED' ||
       !payment.stripePaymentIntentId ||
-      !payment.stripeSessionId
+      (!payment.stripeSessionId && !payment.renewalMandateId)
     )
       throw new ConflictError('Zwrot wymaga potwierdzonej płatności');
     if (payment.requiresReview || payment.observedRefundedPln > (await confirmedTotal(tx, id)))
@@ -139,7 +139,7 @@ async function recordObservation(
     !Object.hasOwn(providerStatuses, remote.status ?? '') ||
     remote.currency !== payment.currency.toLowerCase() ||
     !payment.stripePaymentIntentId ||
-    !payment.stripeSessionId ||
+    (!payment.stripeSessionId && !payment.renewalMandateId) ||
     stripeId(remote.payment_intent) !== payment.stripePaymentIntentId ||
     !Number.isSafeInteger(remote.amount) ||
     remote.amount <= 0 ||
@@ -202,6 +202,7 @@ async function recordObservation(
         orderId: payment.orderId,
         userId: payment.userId,
         sessionId: payment.stripeSessionId,
+        ...(payment.renewalMandateId ? { paymentIntentId: payment.stripePaymentIntentId } : {}),
         amount: total,
         currency: payment.currency,
         refundedAt: observedAt.toISOString(),

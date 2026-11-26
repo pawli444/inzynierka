@@ -514,6 +514,16 @@
         "file": "services/orders-service/__tests__/states.integration.test.ts",
         "title": "queues one transactional reminder at 48 hours for an active subscription and verifies the source snapshot"
       }
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payments/:orderId/renewal",
+      "file": "services/payments-service/src/app.ts",
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "title": "activates from verified consent and settles a renewal once despite a lost Stripe response",
+        "file": "services/payments-service/__tests__/checkout.integration.test.ts"
+      }
     }
   ]
 }

@@ -52,6 +52,8 @@ model Payment {
   updatedAt             DateTime      @updatedAt
   refunds               Refund[]
   mandate               PaymentMandate?
+  renewalMandateId      String?
+  renewalMandate        PaymentMandate? @relation("RenewalPayments", fields: [renewalMandateId], references: [paymentId], onDelete: Restrict)
 
   @@index([userId, createdAt])
   @@index([status, sessionExpiresAt])
@@ -66,6 +68,7 @@ model PaymentMandate {
   verifiedAt           DateTime?
   stripeCustomerId     String?
   stripePaymentMethodId String?
+  renewals              Payment[] @relation("RenewalPayments")
 }
 
 model Refund {

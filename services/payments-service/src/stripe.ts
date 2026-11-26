@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 // Persist this version with the intent so deployments do not alter a retry's contract.
 export const STRIPE_API_VERSION = '2026-10-28.endive' as const;
 export interface PaymentProvider {
+  paymentIntents?: Pick<Stripe['paymentIntents'], 'create' | 'retrieve' | 'confirm' | 'cancel'>;
   expire?(
     id: string,
     params?: Stripe.Checkout.SessionExpireParams,
@@ -41,6 +42,7 @@ export function createStripeProvider(secretKey: string): PaymentProvider {
     retrieve: (id, params, options) => client.checkout.sessions.retrieve(id, params, options),
     expire: (id, params, options) => client.checkout.sessions.expire(id, params, options),
     refunds: client.refunds,
+    paymentIntents: client.paymentIntents,
   };
 }
 

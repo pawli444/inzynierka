@@ -11,6 +11,7 @@ import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentProvider } from './stripe.ts';
 import { observeRefund } from './refunds.ts';
 import { verifySavedMethod } from './mandate.ts';
+import { observeRenewalIntent } from './renewal-payment.ts';
 
 const verifier = new Stripe('sk_test_signature_verification_only');
 const REFUND_ALERT_PLN = 100_000;
@@ -49,6 +50,40 @@ export async function applyStripeEvent(
   verifiedSession?: Stripe.Checkout.Session,
 ) {
   const object = event.data.object;
+  if (
+    [
+      'payment_intent.succeeded',
+      'payment_intent.payment_failed',
+      'payment_intent.canceled',
+    ].includes(event.type) &&
+    object.object === 'payment_intent' &&
+    object.metadata?.renewalMandateId
+  ) {
+    if (event.livemode)
+      throw new ValidationError('Płatność odnowienia wymaga trybu testowego Stripe');
+    const payment = await db.payment.findUnique({ where: { id: object.metadata.paymentId || '' } });
+    if (payment?.renewalMandateId) {
+      if (!stripe.paymentIntents)
+        throw new ServiceUnavailableError('Nie można uzgodnić odnowienia');
+      const latest = await stripe.paymentIntents
+        .retrieve(
+          object.id,
+          {},
+          {
+            apiVersion: payment.stripeApiVersion,
+            timeout: 4000,
+            maxNetworkRetries: 0,
+          },
+        )
+        .catch(() => {
+          throw new ServiceUnavailableError('Nie można uzgodnić odnowienia');
+        });
+      if (latest.id !== object.id)
+        throw new ValidationError('Identyfikator odnowienia nie odpowiada zdarzeniu');
+      await observeRenewalIntent(db, payment, latest, correlationId);
+    }
+    return;
+  }
   if (['refund.created', 'refund.updated', 'refund.failed'].includes(event.type)) {
     if (event.livemode || object.object !== 'refund')
       throw new ValidationError('Nieprawidłowe zdarzenie zwrotu Stripe');

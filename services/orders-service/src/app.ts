@@ -33,7 +33,7 @@ import {
 } from './discounts.ts';
 import { adminNextStates, transition } from './states.ts';
 import { cancellationBody, requestCancellation } from './cancellations.ts';
-import { changeSubscriptionStatus } from './subscriptions.ts';
+import { changeSubscriptionStatus, listSubscriptions } from './subscriptions.ts';
 import {
   adminOrderStats,
   listAdminOrders,
@@ -140,7 +140,20 @@ export function createOrdersApp({
     requireService,
     validOrderId,
     route(async (req, res) => {
-      res.json({ data: await orderSnapshot(db, req.params.id) });
+      const order = await orderSnapshot(db, req.params.id);
+      const renewalSubscription = order.renewalSubscriptionId
+        ? await db.subscription.findUnique({
+            where: { id: order.renewalSubscriptionId },
+            select: {
+              id: true,
+              userId: true,
+              paymentMandateId: true,
+              status: true,
+              maxTotalPln: true,
+            },
+          })
+        : undefined;
+      res.json({ data: { ...order, ...(renewalSubscription ? { renewalSubscription } : {}) } });
     }),
   );
   app.get(
@@ -161,6 +174,22 @@ export function createOrdersApp({
     '/api/v1/subscriptions',
     authenticate({ secret: config.jwtSecret }),
     requireRole('CLIENT'),
+  );
+  app.get(
+    '/api/v1/subscriptions',
+    route(async (req, res) => {
+      const query = z
+        .object({
+          page: z.coerce.number().int().min(1).max(10_000).default(1),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+        })
+        .strict()
+        .safeParse(req.query);
+      if (!query.success) throw new ValidationError('Nieprawidłowa paginacja subskrypcji');
+      res
+        .set('Cache-Control', 'no-store')
+        .json(await listSubscriptions(db, req.user!.id, query.data.page, query.data.limit));
+    }),
   );
   for (const action of ['pause', 'cancel'] as const) {
     app.post(

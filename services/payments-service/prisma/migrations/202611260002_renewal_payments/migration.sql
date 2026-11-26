@@ -1,0 +1,2 @@
+ALTER TABLE "Payment" ADD COLUMN "renewalMandateId" TEXT
+  REFERENCES "PaymentMandate"("paymentId") ON DELETE RESTRICT ON UPDATE CASCADE;

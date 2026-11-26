@@ -2,7 +2,7 @@
 
 Każda z ośmiu aplikacji serwerowych udostępnia lokalny Swagger UI pod `/docs/`
 i specyfikację pod `/docs/openapi.json`. `/docs` przekierowuje na `/docs/`.
-Dokumentacja gatewaya agreguje **94 publiczne operacje biznesowe** siedmiu serwisów.
+Dokumentacja gatewaya agreguje **95 publicznych operacji biznesowych** siedmiu serwisów.
 Dane dokumentów są statyczne; odczyt dokumentacji nie łączy się z bazą.
 
 | Aplikacja       | Adres lokalny po uruchomieniu aplikacji | Zakres                                                 |

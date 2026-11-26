@@ -59,6 +59,7 @@ erDiagram
     text cardLast4 "nullable"
     text cardBrand "nullable"
     int4 observedRefundedPln "not-null"
+    text renewalMandateId FK "nullable"
   }
   PaymentMandate {
     text paymentId PK,FK "not-null"
@@ -93,5 +94,6 @@ erDiagram
     timestamp providerObservedAt "nullable"
     timestamp lastAttemptAt "nullable"
   }
+  PaymentMandate |o--o{ Payment : "renewalMandateId"
   Payment ||--o| PaymentMandate : "paymentId"
   Payment ||--o{ Refund : "paymentId"

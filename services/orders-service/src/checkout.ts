@@ -364,6 +364,7 @@ export async function createOrder({
             addressSnapshot: address.data.data,
             offerSnapshot: offer,
             renewalSubscriptionId: subscription?.id,
+            nextRenewalPaymentAt: subscription ? new Date() : undefined,
             checkoutStartedAt,
             items: { create: items },
             history: { create: { to: 'PENDING_PAYMENT', reason: 'Złożenie zamówienia' } },

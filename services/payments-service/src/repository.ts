@@ -28,11 +28,25 @@ export async function paymentByOrder(db: PrismaClient, orderId: string) {
       ...paymentSelect,
       userId: true,
       stripeSessionId: true,
+      stripePaymentIntentId: true,
+      renewalMandateId: true,
+      mandate: { select: { termsVersion: true, maxTotalPln: true, verifiedAt: true } },
     },
   });
   if (!payment) throw new NotFoundError('Płatność nie istnieje');
-  const { userId, stripeSessionId, ...summary } = payment;
-  return { userId, stripeSessionId, data: publicSummary(summary) };
+  const { userId, stripeSessionId, stripePaymentIntentId, renewalMandateId, mandate, ...summary } =
+    payment;
+  const internalProof = {
+    ...(renewalMandateId && stripePaymentIntentId
+      ? { renewalPaymentIntentId: stripePaymentIntentId }
+      : {}),
+    ...(mandate?.verifiedAt
+      ? {
+          verifiedMandate: { termsVersion: mandate.termsVersion, maxTotalPln: mandate.maxTotalPln },
+        }
+      : {}),
+  };
+  return { userId, stripeSessionId, internalProof, data: publicSummary(summary) };
 }
 
 export async function listPayments(

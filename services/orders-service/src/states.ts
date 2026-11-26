@@ -31,17 +31,27 @@ const invalid = (message: string) =>
 const succeededPayload = z.object({
   orderId: z.string().uuid(),
   paymentId: z.string().uuid(),
-  sessionId: z.string().min(1),
+  sessionId: z.string().min(1).nullable(),
+  paymentIntentId: z
+    .string()
+    .regex(/^pi_[A-Za-z0-9_]+$/)
+    .optional(),
   amount: z.number().int().positive(),
   currency: z.literal('PLN'),
   paidAt: z.string().datetime(),
 });
 const expiredPayload = z.object({
   orderId: z.string().uuid(),
-  sessionId: z.string().min(1),
+  sessionId: z.string().min(1).nullable(),
+  paymentIntentId: z
+    .string()
+    .regex(/^pi_[A-Za-z0-9_]+$/)
+    .optional(),
   expiredAt: z.string().datetime(),
 });
 const refundedPayload = succeededPayload.omit({ paidAt: true });
+const hasPaymentReference = (proof: { sessionId: string | null; paymentIntentId?: string }) =>
+  (proof.sessionId !== null) !== Boolean(proof.paymentIntentId);
 export const cancellable = ['PENDING_PAYMENT', 'PAID', 'CONFIRMED'] satisfies OrderStatus[];
 
 export async function lockOrder(tx: Prisma.TransactionClient, id: string) {
@@ -98,6 +108,7 @@ export async function transitionInTransaction(
         order.status !== 'PENDING_PAYMENT' ||
         event.data.type !== 'payment.expired' ||
         !proof.success ||
+        !hasPaymentReference(proof.data) ||
         proof.data.orderId !== id
       )
         throw invalid('Anulowanie wymaga potwierdzenia payment.expired');
@@ -106,6 +117,7 @@ export async function transitionInTransaction(
       if (
         event.data.type !== 'payment.refunded' ||
         !proof.success ||
+        !hasPaymentReference(proof.data) ||
         proof.data.orderId !== id ||
         proof.data.amount !== order.totalPln ||
         proof.data.currency !== order.currency
@@ -116,6 +128,7 @@ export async function transitionInTransaction(
       if (
         event.data.type !== 'payment.succeeded' ||
         !proof.success ||
+        !hasPaymentReference(proof.data) ||
         proof.data.orderId !== id ||
         proof.data.amount !== order.totalPln ||
         proof.data.currency !== order.currency

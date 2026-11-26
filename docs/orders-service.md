@@ -204,7 +204,9 @@ wymagają JWT właściciela z rolą `CLIENT`. Przyjmują puste żądanie albo `{
 Obie operacje zwracają aktualny stan subskrypcji. Anulowanie jest końcowe.
 Próba wstrzymania anulowanej subskrypcji kończy się odpowiedzią 409.
 Stan i historia złożonego zamówienia pozostają dostępne na jego własnym ekranie.
-Zakładanie subskrypcji i pobranie płatności za odnowienie są otwartą częścią I-062.
+`GET /api/v1/subscriptions` zwraca wyłącznie subskrypcje zalogowanego klienta,
+z paginacją i bez danych metody płatności. Aktywacja następuje po odebraniu
+potwierdzenia pierwszej płatności i zgody z serwisu płatności.
 
 Dla aktywnych subskrypcji worker zapisuje przypomnienie i znacznik kolejki
 w jednej transakcji od progu 48 godzin przed planowanym odnowieniem.
@@ -219,3 +221,9 @@ planu. Profil, menu, adres i kwota są ponownie sprawdzane przed złożeniem.
 Zamówienie oczekujące na płatność, jego historia, zdarzenie i przesunięcie
 harmonogramu zapisują się razem. Po utracie okna dostawy worker przechodzi
 do kolejnego tygodnia. Prefiks klucza `renewal:` jest zarezerwowany dla workera.
+
+Po zapisaniu zamówienia osobny krok ponawia uzgodnienie należności przez
+serwis płatności. Odmowa lub dodatkowa autoryzacja w banku wstrzymuje
+subskrypcję i pozostawia zamówienie oraz historię do obsługi. Wstrzymanie
+anuluje kolejne zlecenia, a rozpoczęte uzgodnienie może zakończyć się po
+zmianie stanu. Opłacone zamówienie można rozliczyć standardowym zwrotem.

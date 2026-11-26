@@ -18,6 +18,8 @@ import { MockProvider } from '../src/mock-provider.ts';
 import { STRIPE_API_VERSION, type PaymentProvider } from '../src/stripe.ts';
 import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from '../src/reconciliation.ts';
 import { createSagaConsumer, SAGA_GROUP } from '../../orders-service/src/saga-consumer.ts';
+import { applySagaEvent } from '../../orders-service/src/saga.ts';
+import { processRenewalCharges } from '../../orders-service/src/subscription-renewals.ts';
 import { publishPaymentEvents } from '../src/outbox.ts';
 import { publishOrderEvents } from '../../orders-service/src/outbox.ts';
 import { EventBus } from '@nutriplan/common';
@@ -64,6 +66,10 @@ const config = {
 type FakeSession = Record<string, unknown> & { id: string };
 const sessions = new Map<string, FakeSession>();
 const intents = new Map<string, { body: string; session: FakeSession }>();
+const renewalIntents = new Map<string, Stripe.PaymentIntent>();
+const renewalKeys = new Map<string, string>();
+let loseRenewalConfirmation = false;
+let renewalConfirmationStatus: Stripe.PaymentIntent['status'] = 'succeeded';
 const refunds = new Map<string, Stripe.Refund>();
 const refundKeys = new Map<string, string>();
 const calls: { method: string; path: string; key?: string; body: string; version?: string }[] = [];
@@ -116,6 +122,7 @@ beforeAll(async () => {
               '202611250001_refund_requests',
               '202611250002_checkout_closures',
               '202611260001_payment_mandate',
+              '202611260002_renewal_payments',
             ]
           : [
               '202611110001_orders',
@@ -126,6 +133,7 @@ beforeAll(async () => {
               '202611260001_subscriptions',
               '202611260002_subscription_reminders',
               '202611260003_subscription_orders',
+              '202611260004_renewal_payment_jobs',
             ];
       for (const migration of migrations)
         await connection.query(
@@ -175,6 +183,54 @@ beforeAll(async () => {
       return;
     }
     const pathname = new URL(req.url!, 'http://localhost').pathname;
+    if (pathname.startsWith('/v1/payment_intents')) {
+      const params = new URLSearchParams(raw);
+      const existing = renewalKeys.get(key ?? '');
+      if (existing) {
+        res.end(JSON.stringify(renewalIntents.get(existing)));
+        return;
+      }
+      if (pathname === '/v1/payment_intents') {
+        const intent = {
+          id: `pi_test_${randomUUID().replaceAll('-', '')}`,
+          object: 'payment_intent',
+          livemode: false,
+          status: 'requires_confirmation',
+          amount: Number(params.get('amount')),
+          amount_received: 0,
+          currency: params.get('currency'),
+          customer: params.get('customer'),
+          payment_method: params.get('payment_method'),
+          metadata: Object.fromEntries(
+            ['userId', 'orderId', 'paymentId', 'renewalMandateId'].map((field) => [
+              field,
+              params.get('metadata[' + field + ']'),
+            ]),
+          ),
+        } as Stripe.PaymentIntent;
+        renewalIntents.set(intent.id, intent);
+        renewalKeys.set(key!, intent.id);
+        res.end(JSON.stringify(intent));
+        return;
+      }
+      const intent = renewalIntents.get(pathname.split('/')[3]);
+      if (!intent) {
+        res.writeHead(404).end(JSON.stringify({ error: { type: 'invalid_request_error' } }));
+        return;
+      }
+      if (pathname.endsWith('/confirm')) {
+        intent.status = renewalConfirmationStatus;
+        intent.amount_received = intent.status === 'succeeded' ? intent.amount : 0;
+        renewalKeys.set(key!, intent.id);
+        if (loseRenewalConfirmation) {
+          res.writeHead(503).end(JSON.stringify({ error: { type: 'api_error' } }));
+          return;
+        }
+      }
+      if (pathname.endsWith('/cancel') && intent.status !== 'succeeded') intent.status = 'canceled';
+      res.end(JSON.stringify(intent));
+      return;
+    }
     if (req.method === 'POST' && pathname.endsWith('/expire')) {
       const session = sessions.get(pathname.split('/').at(-2)!);
       if (session) onExpire?.(session);
@@ -287,6 +343,7 @@ beforeAll(async () => {
     retrieve: sdk.checkout.sessions.retrieve.bind(sdk.checkout.sessions),
     expire: sdk.checkout.sessions.expire.bind(sdk.checkout.sessions),
     refunds: sdk.refunds,
+    paymentIntents: sdk.paymentIntents,
   };
   await redis.ping();
 });
@@ -297,6 +354,10 @@ beforeEach(async () => {
   await redis.flushdb();
   sessions.clear();
   intents.clear();
+  renewalIntents.clear();
+  renewalKeys.clear();
+  loseRenewalConfirmation = false;
+  renewalConfirmationStatus = 'succeeded';
   refunds.clear();
   refundKeys.clear();
   time = new Date();
@@ -319,9 +380,14 @@ afterAll(async () => {
   await admin.end();
 });
 
-async function fixture({ amountPln = 35000, userId = randomUUID(), monday = false } = {}) {
+async function fixture({
+  amountPln = 35000,
+  userId = randomUUID(),
+  monday = false,
+  days = 5,
+} = {}) {
   const id = randomUUID();
-  const start = new Date(new Date(time.getTime() + 5 * 86400000).toISOString().slice(0, 10));
+  const start = new Date(new Date(time.getTime() + days * 86400000).toISOString().slice(0, 10));
   if (monday) start.setUTCDate(start.getUTCDate() + ((8 - start.getUTCDay()) % 7));
   return orders.order.create({
     data: {
@@ -848,6 +914,156 @@ it('binds recurring consent to one immutable test Checkout and verifies the save
     .auth(token(order.userId), { type: 'bearer' })
     .expect(200);
   expect(JSON.stringify(publicPayment.body)).not.toContain('pm_test_renewal');
+});
+
+it('activates from verified consent and settles a renewal once despite a lost Stripe response', async () => {
+  const original = await fixture({ monday: true });
+  const enabled = makeApp({ subscriptionCheckoutEnabled: true });
+  const res = await request(enabled)
+    .post('/api/v1/payments/checkout')
+    .auth(token(original.userId), { type: 'bearer' })
+    .send({
+      orderId: original.id,
+      recurringConsent: { termsVersion: 'weekly-v1', accepted: true, maxTotalPln: 40000 },
+    })
+    .expect(201);
+  const { paymentId, sessionId } = res.body.data;
+  const session = sessions.get(sessionId)!;
+  Object.assign(session, {
+    status: 'complete',
+    payment_status: 'paid',
+    customer: 'cus_test_subscription',
+    payment_intent: {
+      id: 'pi_test_initial',
+      livemode: false,
+      status: 'succeeded',
+      customer: 'cus_test_subscription',
+      setup_future_usage: 'off_session',
+      amount: original.totalPln,
+      amount_received: original.totalPln,
+      currency: 'pln',
+      payment_method: 'pm_test_subscription',
+      metadata: { orderId: original.id, userId: original.userId, paymentId },
+    },
+  });
+  await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+  const ordersConfig = {
+    ...config,
+    usersUrl: 'http://users.test',
+    recommendationsUrl: 'http://reco.test',
+    paymentsUrl: 'http://payments.test',
+    subscriptionBillingEnabled: true,
+  };
+  const callPayments: typeof fetch = async (resource, init) => {
+    const url = new URL(String(resource));
+    const call = (
+      init?.method === 'POST'
+        ? request(enabled).post(url.pathname)
+        : request(enabled).get(url.pathname)
+    ).set('X-Service-Token', config.serviceToken);
+    if (init?.headers && new Headers(init.headers as HeadersInit).get('X-Correlation-Id'))
+      call.set(
+        'X-Correlation-Id',
+        new Headers(init.headers as HeadersInit).get('X-Correlation-Id')!,
+      );
+    const response = await call;
+    return Response.json(response.body, { status: response.status });
+  };
+  const settle = async (id: string, type = 'payment.succeeded') => {
+    const event = await db.outboxEvent.findFirstOrThrow({ where: { aggregateId: id, type } });
+    await applySagaEvent(orders, ordersConfig, event.payload, {
+      fetchImpl: callPayments,
+      now: time,
+    });
+  };
+  await settle(paymentId);
+  await settle(paymentId);
+  const subscription = await orders.subscription.findUniqueOrThrow({
+    where: { initialOrderId: original.id },
+  });
+  expect(subscription).toMatchObject({
+    userId: original.userId,
+    maxTotalPln: 40000,
+    status: 'ACTIVE',
+    paymentMandateId: paymentId,
+  });
+  const pending = await fixture({ userId: original.userId, monday: true });
+  const renewal = await orders.order.update({
+    where: { id: pending.id },
+    data: { renewalSubscriptionId: subscription.id, nextRenewalPaymentAt: new Date() },
+  });
+  const path = `/internal/payments/${renewal.id}/renewal`;
+  await request(enabled).post(path).expect(403);
+  await request(enabled)
+    .post(path)
+    .set('X-Service-Token', config.serviceToken)
+    .send({ amount: 1 })
+    .expect(400);
+  await pay(enabled, renewal).expect(409);
+  loseRenewalConfirmation = true;
+  await Promise.all([
+    processRenewalCharges(orders, ordersConfig, callPayments),
+    processRenewalCharges(orders, ordersConfig, callPayments),
+  ]);
+  const settled = await db.payment.findUniqueOrThrow({ where: { orderId: renewal.id } });
+  expect(settled).toMatchObject({
+    renewalMandateId: paymentId,
+    status: 'SUCCEEDED',
+    stripeSessionId: null,
+    eventSequence: 1,
+  });
+  await settle(settled.id);
+  expect(await orders.order.findUnique({ where: { id: renewal.id } })).toMatchObject({
+    status: 'CONFIRMED',
+    nextRenewalPaymentAt: null,
+  });
+  expect(renewalIntents.size).toBe(1);
+  const confirmation = calls.filter((call) => call.path.endsWith('/confirm'));
+  expect(confirmation).toHaveLength(1);
+  expect(new URLSearchParams(confirmation[0].body).get('off_session')).toBe('true');
+  await request(enabled).post(path).set('X-Service-Token', config.serviceToken).expect(200);
+  expect(calls.filter((call) => call.path.endsWith('/confirm'))).toHaveLength(1);
+  const refunded = await request(enabled)
+    .post(`/api/v1/admin/payments/${settled.id}/refund`)
+    .auth(token(randomUUID(), 'ADMIN'), { type: 'bearer' })
+    .set('Idempotency-Key', randomUUID())
+    .send({ full: true })
+    .expect(201);
+  expect(refunded.body.data).toMatchObject({ status: 'SUCCEEDED' });
+  await settle(settled.id, 'payment.refunded');
+  expect(await orders.order.findUnique({ where: { id: renewal.id } })).toMatchObject({
+    status: 'REFUNDED',
+  });
+
+  loseRenewalConfirmation = false;
+  renewalConfirmationStatus = 'requires_action';
+  const next = await fixture({ userId: original.userId, monday: true, days: 12 });
+  await orders.order.update({
+    where: { id: next.id },
+    data: {
+      renewalSubscriptionId: subscription.id,
+      nextRenewalPaymentAt: new Date(),
+    },
+  });
+  await processRenewalCharges(orders, ordersConfig, callPayments);
+  const failed = await db.payment.findUniqueOrThrow({ where: { orderId: next.id } });
+  expect(failed.status).toBe('FAILED');
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: failed.id, type: 'payment.failed' } }),
+  ).toBe(1);
+  expect(await orders.subscription.findUnique({ where: { id: subscription.id } })).toMatchObject({
+    status: 'PAUSED',
+  });
+  expect(await orders.order.findUnique({ where: { id: next.id } })).toMatchObject({
+    status: 'PENDING_PAYMENT',
+    nextRenewalPaymentAt: null,
+  });
+  await sendWebhook(
+    webhook('payment_intent.payment_failed', renewalIntents.get(failed.stripePaymentIntentId!)!),
+  ).expect(200);
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: failed.id, type: 'payment.failed' } }),
+  ).toBe(1);
 });
 
 it('rejects missing, forged and modified signatures without recording a payment effect', async () => {

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { AppError, logger as defaultLogger } from '@nutriplan/common';
-import type { PrismaClient } from './generated/prisma/client.ts';
+import type { Payment, PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentsConfig } from './config.ts';
 import type { PaymentProvider } from './stripe.ts';
 import { checkout, validateSession, type CheckoutLogger } from './checkout.ts';
@@ -31,6 +31,7 @@ export async function reconcilePayments({
     const rows = await db.payment.findMany({
       where: {
         id: { gt: after },
+        renewalMandateId: null,
         status: { in: ['CREATED', 'PROCESSING'] },
         requiresReview: false,
         OR: [
@@ -39,6 +40,7 @@ export async function reconcilePayments({
           { stripeSessionId: null, creationStartedAt: { lte: new Date(time.getTime() - 60000) } },
         ],
       },
+      include: { mandate: true },
       orderBy: { id: 'asc' },
       take: 50,
     });
@@ -48,7 +50,7 @@ export async function reconcilePayments({
       totals.checked++;
       const correlationId = randomUUID();
       try {
-        let payment = row;
+        let payment: Payment = row;
         if (!payment.stripeSessionId) {
           // This comparison is independent of orders-service availability.
           if (now().getTime() >= payment.creationRetryUntil.getTime()) {
@@ -81,6 +83,14 @@ export async function reconcilePayments({
               now,
               fetchImpl,
               logger,
+              recurringConsent:
+                row.mandate?.termsVersion === 'weekly-v1'
+                  ? {
+                      termsVersion: 'weekly-v1',
+                      accepted: true,
+                      maxTotalPln: row.mandate.maxTotalPln,
+                    }
+                  : undefined,
             });
           } catch (error) {
             // Checkout saves the recovered ID before reporting a closed session.

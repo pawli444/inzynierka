@@ -455,6 +455,13 @@
       "file": "services/orders-service/src/app.ts",
       "validation": "UUID w ścieżce, ciało puste lub pusty obiekt JSON",
       "evidence": "services/orders-service/__tests__/states.integration.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payments/:orderId/renewal",
+      "file": "services/payments-service/src/app.ts",
+      "validation": "Puste ciało, UUID w ścieżce, kwota i upoważnienie z bazy i autorytatywnego zamówienia.",
+      "evidence": "services/payments-service/__tests__/checkout.integration.test.ts"
     }
   ]
 }

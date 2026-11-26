@@ -27,14 +27,16 @@
     "services/orders-service/prisma/migrations/202611260001_subscriptions/migration.sql": "7e906ecb32c063be5dd0047886964a799a943a2e87aff45b67edad9e5825e95e",
     "services/orders-service/prisma/migrations/202611260002_subscription_reminders/migration.sql": "56c5e0b0c8dd97bb1e7425f0e360c3b39f95fb804b5894b5ee5c1dcbb0da2845",
     "services/orders-service/prisma/migrations/202611260003_subscription_orders/migration.sql": "cdac50c838142eaccfe2ed9959a2a523ece3efe56e2d003db003b6f5d95e902a",
-    "services/orders-service/prisma/schema.prisma": "075c72a68836bac5a0812e7c7b04fbe1400bdf895d184e7f7635bfc700573b7e",
+    "services/orders-service/prisma/migrations/202611260004_renewal_payment_jobs/migration.sql": "ab58babd1581fd1946fe34480e99254dd74e0420bd6017e6ae5218fd7dbe899a",
+    "services/orders-service/prisma/schema.prisma": "9b8f3357051fa875072aeba8878bfb3c9f7825170b6a11eef5360cfd8e304789",
     "services/payments-service/prisma/migrations/202611110001_payments/migration.sql": "0573a5566e6b64c9c54557d8a4997478f2ef4b446db11e54307cc7b31489c597",
     "services/payments-service/prisma/migrations/202611110002_webhook_sequence/migration.sql": "bc8ca1af24a65b0f360aa254efe18fa74d4aa6fea59eb02ff3952c7937d9a382",
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
     "services/payments-service/prisma/migrations/202611250001_refund_requests/migration.sql": "f15209065c80434826eacc933713728f917d2d85b8d4f492fd564c93ede741c0",
     "services/payments-service/prisma/migrations/202611250002_checkout_closures/migration.sql": "0a7b6e84c66da1f1f7a778b556e378076f7e62198a4344a50157848632d90b3e",
     "services/payments-service/prisma/migrations/202611260001_payment_mandate/migration.sql": "f7030b3c9a8cc706bf7bb626b90d36ed741249ed3751beeccca29fffa948c696",
-    "services/payments-service/prisma/schema.prisma": "2b25451b65d033a2c92b694df5fc934ae19b7d52fa71692a1a07eccc55372ab1",
+    "services/payments-service/prisma/migrations/202611260002_renewal_payments/migration.sql": "afcad1aa53734a4170e3cd3c69ca4259d6b8f3aa27134c09a2d0059341bbed9a",
+    "services/payments-service/prisma/schema.prisma": "122fbfbd1c0369feb6901f07d3725f2aeb62b319aa3f2688d7637be0ab399ac8",
     "services/recommendations-service/prisma/migrations/202611100001_benchmark_runs/migration.sql": "899f4a16a6328dc43ad559c98a099da7458fa087e43ad5c65140eafbf56a3a29",
     "services/recommendations-service/prisma/migrations/202611110001_meal_plans/migration.sql": "33473af691255310d3c4f6fc6b1c649e99894207540e55f1f9aa0759c01e5f7e",
     "services/recommendations-service/prisma/migrations/202611110002_ai_conversations/migration.sql": "dfa0107f4cb4a32857e12b81c6f769dc3a378013609bed7f2034dd344e25ff48",
@@ -4817,6 +4819,18 @@
           "ordinal_position": 21
         },
         {
+          "table_name": "Order",
+          "column_name": "nextRenewalPaymentAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 22
+        },
+        {
           "table_name": "OrderCancellation",
           "column_name": "orderId",
           "data_type": "text",
@@ -5829,6 +5843,17 @@
         },
         {
           "table_name": "Order",
+          "name": "Order_nextRenewalPaymentAt_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "nextRenewalPaymentAt"
+          ],
+          "definition": "CREATE INDEX \"Order_nextRenewalPaymentAt_idx\" ON public.\"Order\" USING btree (\"nextRenewalPaymentAt\")"
+        },
+        {
+          "table_name": "Order",
           "name": "Order_orderNumber_key",
           "is_unique": true,
           "is_primary": false,
@@ -6720,6 +6745,18 @@
           "ordinal_position": 23
         },
         {
+          "table_name": "Payment",
+          "column_name": "renewalMandateId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 24
+        },
+        {
           "table_name": "PaymentMandate",
           "column_name": "paymentId",
           "data_type": "text",
@@ -7146,6 +7183,19 @@
           ],
           "referenced_columns": [],
           "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "Payment",
+          "name": "Payment_renewalMandateId_fkey",
+          "kind": "f",
+          "referenced_table": "PaymentMandate",
+          "columns": [
+            "renewalMandateId"
+          ],
+          "referenced_columns": [
+            "paymentId"
+          ],
+          "definition": "FOREIGN KEY (\"renewalMandateId\") REFERENCES \"PaymentMandate\"(\"paymentId\") ON UPDATE CASCADE ON DELETE RESTRICT"
         },
         {
           "table_name": "Payment",

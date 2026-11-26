@@ -70,9 +70,11 @@ model Order {
   subscription    Subscription?
   renewalSubscriptionId String?
   renewalSubscription   Subscription? @relation("SubscriptionOrders", fields: [renewalSubscriptionId], references: [id], onDelete: Restrict)
+  nextRenewalPaymentAt   DateTime?
 
   @@unique([userId, idempotencyKey])
   @@unique([renewalSubscriptionId, startDate])
+  @@index([nextRenewalPaymentAt])
   @@index([userId, status])
   @@index([discountCodeId, userId])
 }

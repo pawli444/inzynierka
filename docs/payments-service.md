@@ -186,5 +186,21 @@ wraz z żądaniem przed wywołaniem operatora. Identyfikatory `PaymentMethod` i 
 pozostają w bazie płatności. Potwierdzenie metody wymaga opłaconej sesji i
 danych pobranych z operatora, zgodnych z zamówieniem, użytkownikiem, kwotą i
 przeznaczeniem `off_session`. Powtórzenie Checkout wymaga identycznej zgody.
-To etap I-062 poprzedzający aktywację subskrypcji i rozliczanie odnowień.
-[Stripe Checkout i zapisywanie metody](https://docs.stripe.com/api/checkout/sessions/create)
+Włącznik `STRIPE_SUBSCRIPTION_CONSENT_TEST` jest domyślnie wyłączony. Dotyczy
+lokalnego serwisu zamówień i płatności w środowisku deweloperskim lub testowym
+z testowym Stripe. Klient API może do `POST /api/v1/payments/checkout` dołączyć
+`recurringConsent` z `accepted: true`, `termsVersion: "weekly-v1"` i uzgodnioną
+kwotą `maxTotalPln` w groszach. Zgoda dotyczy tygodniowych odnowień do podanego
+limitu i kończy się po wstrzymaniu lub anulowaniu. Interfejs React nadal
+obsługuje płatność jednorazową.
+
+Po utworzeniu zamówienia odnowienia serwis płatności najpierw zapisuje
+identyfikator `PaymentIntent`, następnie ponownie sprawdza uprawnienie i
+potwierdza obciążenie zapisanej metody. Każda operacja ma własny klucz
+idempotencji. Wynik banku uzgadniany jest tym samym `PaymentIntent`, także przy
+utracie odpowiedzi lub po podpisanym webhooku. Status `requires_action`
+wstrzymuje subskrypcję i uruchamia powiadomienie o nieudanej płatności.
+Regresje integracyjne korzystają z lokalnego emulatora odpowiedzi Stripe.
+Sprawdzono aktywację po zweryfikowaniu zgody, pojedyncze rozliczenie pomimo
+utraconej odpowiedzi, zwrot oraz wstrzymanie po żądaniu dodatkowej autoryzacji.
+[Stripe Checkout](https://docs.stripe.com/api/checkout/sessions/create) · [Stripe PaymentIntent](https://docs.stripe.com/api/payment_intents/create)

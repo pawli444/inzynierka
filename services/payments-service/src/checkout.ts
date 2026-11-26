@@ -43,6 +43,16 @@ const orderSchema = z.object({
   discountPln: money,
   currency: z.literal('PLN'),
   cancellation: z.object({ actorId: z.uuid() }).nullish(),
+  renewalSubscriptionId: z.uuid().nullish(),
+  renewalSubscription: z
+    .object({
+      id: z.uuid(),
+      userId: z.uuid(),
+      paymentMandateId: z.uuid(),
+      status: z.enum(['ACTIVE', 'PAUSED', 'CANCELLED']),
+      maxTotalPln: money.positive(),
+    })
+    .nullish(),
   startDate: z.string().datetime(),
   endDate: z.string().datetime(),
   items: z
@@ -87,7 +97,7 @@ function cancellationConflict() {
   return new ConflictError('Zamówienie jest anulowane. Checkout jest niedostępny');
 }
 
-async function loadOrder(
+export async function loadOrder(
   config: PaymentsConfig,
   id: string,
   correlationId: string,
@@ -112,7 +122,7 @@ async function loadOrder(
   return parsed.data.data;
 }
 
-function assertAmountAndDays(order: Order) {
+export function assertAmountAndDays(order: Order) {
   const subtotal = order.items.reduce((sum, item) => sum + item.unitPricePln * item.quantity, 0);
   const start = Date.parse(order.startDate);
   const dates = new Set<string>();
@@ -273,6 +283,7 @@ export async function checkout({
   const order = await loadOrder(config, orderId, correlationId, fetchImpl);
   // ADMIN cannot pay on behalf of another user either.
   if (order.userId !== userId) throw new ForbiddenError();
+  if (order.renewalSubscriptionId) throw new ConflictError('Płatność cykliczną rozlicza scheduler');
   if (order.cancellation) throw cancellationConflict();
   if (order.status !== 'PENDING_PAYMENT')
     throw new ConflictError('Zamówienie nie oczekuje na płatność');

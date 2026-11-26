@@ -54,6 +54,7 @@ beforeAll(async () => {
       '202611260001_subscriptions',
       '202611260002_subscription_reminders',
       '202611260003_subscription_orders',
+      '202611260004_renewal_payment_jobs',
     ])
       await connection.query(
         await readFile(
@@ -84,6 +85,15 @@ it('lets only the owner pause and cancel a weekly subscription without altering 
   const subscription = await weeklySubscription(order);
   const path = `/api/v1/subscriptions/${subscription.id}`;
   const owner = { Authorization: `Bearer ${token(order.userId)}` };
+  await request(app).get('/api/v1/subscriptions').expect(401);
+  await request(app).get('/api/v1/subscriptions?limit=0').set(owner).expect(400);
+  const list = await request(app).get('/api/v1/subscriptions').set(owner).expect(200);
+  expect(list.body.data).toEqual([expect.objectContaining({ id: subscription.id })]);
+  const otherList = await request(app)
+    .get('/api/v1/subscriptions')
+    .auth(token(randomUUID()), { type: 'bearer' })
+    .expect(200);
+  expect(otherList.body.data).toEqual([]);
   await request(app).post(`${path}/pause`).expect(401);
   await request(app).post(`${path}/pause`).set(owner).send({ status: 'ACTIVE' }).expect(400);
   await request(app)

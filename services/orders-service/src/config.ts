@@ -7,6 +7,7 @@ export interface OrdersConfig {
   usersUrl: string;
   recommendationsUrl: string;
   paymentsUrl?: string;
+  subscriptionBillingEnabled?: boolean;
   allowedOrigins: string[];
 }
 
@@ -28,6 +29,9 @@ export function loadOrdersConfig(env: NodeJS.ProcessEnv = process.env): OrdersCo
     usersUrl: env.USERS_SERVICE_URL ?? 'http://localhost:3001',
     recommendationsUrl: env.RECOMMENDATIONS_SERVICE_URL ?? 'http://localhost:3004',
     paymentsUrl: env.PAYMENTS_SERVICE_URL ?? 'http://localhost:3005',
+    subscriptionBillingEnabled:
+      env.STRIPE_SUBSCRIPTION_CONSENT_TEST === 'true' &&
+      ['development', 'test'].includes(env.NODE_ENV ?? 'development'),
     allowedOrigins: (env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
       .split(',')
       .map((v) => v.trim()),

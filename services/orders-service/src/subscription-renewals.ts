@@ -1,4 +1,5 @@
 import { ServiceUnavailableError } from '@nutriplan/common';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { createOrder } from './checkout.ts';
 import type { OrdersConfig } from './config.ts';
@@ -100,4 +101,68 @@ export async function processSubscriptionRenewals(
       onRetry(subscription.id);
     }
   }
+}
+
+const paymentReceipt = z.object({
+  data: z.object({
+    status: z.enum(['CREATED', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'EXPIRED', 'REFUNDED']),
+  }),
+});
+
+export async function processRenewalCharges(
+  db: PrismaClient,
+  config: OrdersConfig,
+  fetchImpl = fetch,
+  onRetry: (orderId: string) => void = () => undefined,
+) {
+  if (!config.subscriptionBillingEnabled) return;
+  const now = new Date();
+  const jobs = await db.order.findMany({
+    where: {
+      status: 'PENDING_PAYMENT',
+      cancellation: null,
+      nextRenewalPaymentAt: { lte: now },
+      startDate: { gt: now },
+    },
+    orderBy: [{ nextRenewalPaymentAt: 'asc' }, { id: 'asc' }],
+    take: batchSize,
+    select: { id: true, nextRenewalPaymentAt: true, renewalSubscriptionId: true },
+  });
+  await Promise.all(
+    jobs.map(async (job) => {
+      if (!job.renewalSubscriptionId) return;
+      const leased = await db.order.updateMany({
+        where: { id: job.id, nextRenewalPaymentAt: job.nextRenewalPaymentAt },
+        data: { nextRenewalPaymentAt: new Date(now.getTime() + retryDelayMs) },
+      });
+      if (!leased.count) return;
+      try {
+        const response = await fetchImpl(
+          new URL(
+            `/internal/payments/${job.id}/renewal`,
+            config.paymentsUrl ?? 'http://localhost:3005',
+          ),
+          {
+            method: 'POST',
+            headers: { 'X-Service-Token': config.serviceToken, 'X-Correlation-Id': randomUUID() },
+            signal: AbortSignal.timeout(19_000),
+          },
+        );
+        if (!response.ok)
+          throw new ServiceUnavailableError('Płatność odnowienia oczekuje na uzgodnienie');
+        const { status } = paymentReceipt.parse(await response.json()).data;
+        if (status === 'CREATED' || status === 'PROCESSING') return;
+        await db.$transaction(async (tx) => {
+          await tx.order.update({ where: { id: job.id }, data: { nextRenewalPaymentAt: null } });
+          if (status === 'FAILED')
+            await tx.subscription.updateMany({
+              where: { id: job.renewalSubscriptionId!, status: 'ACTIVE' },
+              data: { status: 'PAUSED', pausedAt: new Date() },
+            });
+        });
+      } catch {
+        onRetry(job.id);
+      }
+    }),
+  );
 }

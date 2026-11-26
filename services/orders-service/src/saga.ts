@@ -1,9 +1,14 @@
 import { z } from 'zod';
-import { eventEnvelopeSchema } from '@nutriplan/contracts';
+import {
+  eventEnvelopeSchema,
+  MAX_ORDER_TOTAL_PLN,
+  MIN_PAYABLE_TOTAL_PLN,
+} from '@nutriplan/contracts';
 import { NotFoundError, ServiceUnavailableError, ValidationError } from '@nutriplan/common';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { OrdersConfig } from './config.ts';
 import { lockOrder, transitionInTransaction } from './states.ts';
+import { activateWeeklySubscription } from './subscriptions.ts';
 
 export const sagaEventTypes = [
   'payment.succeeded',
@@ -17,6 +22,10 @@ const paymentPayload = z.object({
   paymentId: z.string().uuid(),
   userId: z.string().uuid(),
   sessionId: z.string().startsWith('cs_test_').nullable(),
+  paymentIntentId: z
+    .string()
+    .regex(/^pi_[A-Za-z0-9_]+$/)
+    .optional(),
   amount: z.number().int().positive(),
   currency: z.literal('PLN'),
   paidAt: z.string().datetime().optional(),
@@ -28,6 +37,16 @@ const paymentSnapshot = z.object({
     orderId: z.string().uuid(),
     userId: z.string().uuid(),
     stripeSessionId: z.string().nullable(),
+    renewalPaymentIntentId: z
+      .string()
+      .regex(/^pi_[A-Za-z0-9_]+$/)
+      .optional(),
+    verifiedMandate: z
+      .object({
+        termsVersion: z.literal('weekly-v1'),
+        maxTotalPln: z.int().min(MIN_PAYABLE_TOTAL_PLN).max(MAX_ORDER_TOTAL_PLN),
+      })
+      .optional(),
     amountPln: z.number().int().positive(),
     currency: z.literal('PLN'),
     status: z.enum(['CREATED', 'PROCESSING', 'SUCCEEDED', 'EXPIRED', 'FAILED', 'REFUNDED']),
@@ -61,7 +80,8 @@ export async function applySagaEvent(
   if (!delivery) {
     const proof = paymentPayload.parse(payload);
     if (
-      (event.type !== 'payment.failed' && !proof.sessionId) ||
+      (event.type !== 'payment.failed' && !proof.sessionId && !proof.paymentIntentId) ||
+      (proof.sessionId && proof.paymentIntentId) ||
       (event.type === 'payment.succeeded' && !proof.paidAt) ||
       (event.type === 'payment.expired' && !proof.expiredAt)
     )
@@ -91,6 +111,7 @@ export async function applySagaEvent(
       verified.userId !== proof.userId ||
       verified.amountPln !== proof.amount ||
       verified.currency !== proof.currency ||
+      verified.renewalPaymentIntentId !== proof.paymentIntentId ||
       (proof.sessionId !== null && verified.stripeSessionId !== proof.sessionId)
     )
       throw new ValidationError('Payment proof mismatch');
@@ -167,6 +188,7 @@ export async function applySagaEvent(
       if (
         order.userId !== proof.userId ||
         order.totalPln !== proof.amount ||
+        Boolean(order.renewalSubscriptionId) !== Boolean(proof.paymentIntentId) ||
         order.currency !== proof.currency
       )
         throw new ValidationError('Payment does not match order');
@@ -202,7 +224,7 @@ export async function applySagaEvent(
             now,
           );
         if (order.status === 'PAID' && order.startDate > now && !cancellation)
-          await transitionInTransaction(
+          order = await transitionInTransaction(
             tx,
             order.id,
             'CONFIRMED',
@@ -211,6 +233,13 @@ export async function applySagaEvent(
             event.correlationId,
             now,
           );
+        if (
+          config.subscriptionBillingEnabled &&
+          verified!.verifiedMandate &&
+          !cancellation &&
+          order.status === 'CONFIRMED'
+        )
+          await activateWeeklySubscription(tx, order, verified!.id, verified!.verifiedMandate, now);
       } else if (
         event.type === 'payment.expired' &&
         verified!.status === 'EXPIRED' &&

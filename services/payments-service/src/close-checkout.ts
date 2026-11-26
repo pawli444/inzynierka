@@ -8,6 +8,7 @@ import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentProvider } from './stripe.ts';
 import { intentHash, lockCheckout, validateSession, type CheckoutLogger } from './checkout.ts';
 import { applyStripeEvent } from './webhook.ts';
+import { cancelRenewalIntent } from './renewal-payment.ts';
 
 const cancellationOrder = z.object({
   data: z.object({
@@ -88,6 +89,16 @@ export async function closeCheckout({
     intentHash(initial.sessionCreateRequest) !== initial.sessionCreateHash
   )
     throw new ConflictError('Zapisana płatność nie zgadza się z zamówieniem');
+
+  if (initial.renewalMandateId) {
+    if (!initial.stripePaymentIntentId)
+      return { ...proof, status: 'NO_INTENT' as const, paymentId: null };
+    const state = await cancelRenewalIntent(db, stripe, initial, correlationId);
+    if (state === 'SUCCEEDED') return { ...proof, status: 'PAID' as const, paymentId: initial.id };
+    if (state === 'REFUNDED' || state === 'EXPIRED')
+      return { ...proof, status: state, paymentId: initial.id };
+    throw new ServiceUnavailableError('Płatność odnowienia wymaga uzgodnienia przed anulowaniem');
+  }
 
   const terminal = (payment: typeof initial) => {
     if (!payment.stripeSessionId) return;

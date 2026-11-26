@@ -168,6 +168,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: 3003
+      STRIPE_SUBSCRIPTION_CONSENT_TEST: ${STRIPE_SUBSCRIPTION_CONSENT_TEST:-false}
       EVENT_CONSUMERS_PAUSED: ${EVENT_CONSUMERS_PAUSED:-false}
       PAYMENTS_SERVICE_URL: http://payments-service:3005
       OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
@@ -219,6 +220,7 @@ services:
       STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-http://localhost:5173/orders/success}
       STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-http://localhost:5173/orders/cancel}
       STRIPE_MOCK: ${STRIPE_MOCK:-false}
+      STRIPE_SUBSCRIPTION_CONSENT_TEST: ${STRIPE_SUBSCRIPTION_CONSENT_TEST:-false}
       EVENT_CONSUMERS_PAUSED: ${EVENT_CONSUMERS_PAUSED:-false}
       OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}

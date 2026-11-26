@@ -1,10 +1,10 @@
-import { ConflictError, NotFoundError } from '@nutriplan/common';
+import { ConflictError, NotFoundError, paginationMeta } from '@nutriplan/common';
 import {
   eventEnvelopeSchema,
   subscriptionRenewalReminderPayloadSchema,
 } from '@nutriplan/contracts';
 import { randomUUID } from 'node:crypto';
-import type { Prisma, PrismaClient, Subscription } from './generated/prisma/client.ts';
+import type { Order, Prisma, PrismaClient, Subscription } from './generated/prisma/client.ts';
 
 export const renewalLeadTimeMs = 48 * 3_600_000;
 export const renewalIntervalMs = 7 * 86_400_000;
@@ -22,6 +22,35 @@ export function nextSubscriptionWeek(subscription: Subscription, weeks = 1) {
 export interface RenewalOrderContext {
   subscriptionId: string;
   renewalId: string;
+}
+
+export async function activateWeeklySubscription(
+  tx: Prisma.TransactionClient,
+  order: Order,
+  paymentId: string,
+  mandate: { termsVersion: 'weekly-v1'; maxTotalPln: number },
+  now: Date,
+) {
+  if (order.startDate.getUTCDay() !== 1 || order.renewalSubscriptionId) return;
+  let nextWeek = order.startDate.getTime() + renewalIntervalMs;
+  const renewalOffset = 72 * 3_600_000;
+  if (nextWeek <= now.getTime() + renewalOffset + renewalLeadTimeMs) {
+    const delay = now.getTime() + renewalOffset + renewalLeadTimeMs - nextWeek;
+    nextWeek += (Math.floor(delay / renewalIntervalMs) + 1) * renewalIntervalMs;
+  }
+  await tx.subscription.upsert({
+    where: { initialOrderId: order.id },
+    update: {},
+    create: {
+      userId: order.userId,
+      initialOrderId: order.id,
+      paymentMandateId: paymentId,
+      consentVersion: mandate.termsVersion,
+      maxTotalPln: mandate.maxTotalPln,
+      nextWeekStart: new Date(nextWeek),
+      nextRenewalAt: new Date(nextWeek - renewalOffset),
+    },
+  });
 }
 
 export async function lockRenewalForOrder(
@@ -59,6 +88,29 @@ const publicSubscription = {
   pausedAt: true,
   cancelledAt: true,
 } as const;
+
+export async function listSubscriptions(
+  db: PrismaClient,
+  userId: string,
+  page: number,
+  limit: number,
+) {
+  const where = { userId };
+  const [data, total] = await db.$transaction(
+    [
+      db.subscription.findMany({
+        where,
+        select: publicSubscription,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      db.subscription.count({ where }),
+    ],
+    { isolationLevel: 'RepeatableRead' },
+  );
+  return { data, meta: paginationMeta({ page, limit, total }) };
+}
 
 export async function changeSubscriptionStatus(
   db: PrismaClient,
