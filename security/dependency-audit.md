@@ -16,6 +16,14 @@ Dowody:
 
 ## Wyniki
 
+Kontrola lokalna z 26 listopada objęła 119 commitów i zależności npm. Gitleaks
+zgłosił trzy sumy SHA-256 i historyczną atrapę klucza w teście instalacji.
+Sumy odtworzono z plików w tych samych commitach. Atrapę zweryfikowano
+w skrypcie testu bez wywołań Stripe. Po zapisaniu czterech dokładnych wyjątków
+skan dał zero nierozstrzygniętych wpisów i zero prywatnych plików `.env`
+w historii. `npm audit` zwrócił 29 Moderate, 0 High i 0 Critical. Wyniki
+skanu obrazów poniżej pochodzą z 16 listopada.
+
 `npm audit --audit-level=high`: **0 High, 0 Critical**, 27 Moderate, 3 Low.
 Niższe poziomy pozostają widoczne w raporcie; nie uruchamiano automatycznego
 `npm audit fix --force` ani sugerowanych przez npm zmian głównych wersji.

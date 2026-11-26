@@ -47,6 +47,19 @@ techniczne można uruchomić poleceniem `npm run test:e2e -- --rehearsal --build
 Ich raport obejmuje rejestrację, GA i MILP, czat, płatność, Mailpit i trasę
 tego samego zamówienia. Czas techniczny mierzy pracę przeglądarki i usług.
 
+Zacznij pomiar po przygotowaniu okien i zalogowaniu administratora. Zatrzymaj go
+po ostatnim wniosku. Wlicz czekanie na solver, płatność testową i powrót do
+slajdów. Jeżeli w trakcie przełączysz się na nagranie, zapisz przyczynę i wykonaj
+od nowa próbę prezentacji na żywo.
+
+| Próba na żywo | Data | Czas od pierwszego slajdu do wniosków | Kroki pominięte lub przerwane |
+| --- | --- | --- | --- |
+| Pierwsza | | | |
+| Druga | | | |
+
+Dwie pełne próby zaliczają kryterium I-137, jeśli każda mieści się w przedziale
+8–10 minut i pokazuje ścieżkę aż do trasy z ETA.
+
 Przy braku sieci przełącz na slajdy i [nagranie offline](demo-offline.mp4).
 Warstwa opisowa filmu wskazuje symulacje Stripe, Groq i ORS. Przy ponownym
 nagrywaniu używaj kont testowych. Przed użyciem sprawdź odtwarzanie i usuń

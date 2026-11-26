@@ -1,0 +1,61 @@
+{
+  "task": "I-135",
+  "startedAt": "2026-11-26T19:12:39.740Z",
+  "helperImage": "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5",
+  "source": {
+    "files": 1062,
+    "sha256": "c8506d0968fee0a6bdb95a38f0779f43ac660620bec99d60ab0a8db631af46eb",
+    "excluded": [
+      "node_modules",
+      "generated",
+      "dist",
+      "private env/certificates",
+      "host npm cache"
+    ]
+  },
+  "initialDaemon": {
+    "id": "a795412b-3821-46a6-befb-d4bc9adc71dd",
+    "version": "29.1.3",
+    "driver": "overlay2",
+    "images": 0,
+    "containers": 0,
+    "volumes": 0,
+    "hostSocketMounted": false
+  },
+  "nestedQuotaVerified": {
+    "memoryBytes": 33554432,
+    "cpus": 0.5
+  },
+  "prerequisites": {
+    "node": "v24.22.3",
+    "npm": "11.11.0",
+    "compose": "5.0.0"
+  },
+  "system": {
+    "task": "I-135",
+    "scope": "Automated README start in a fresh container and empty nested Docker; not an unfamiliar human or separate physical machine",
+    "passed": true,
+    "cleanupComplete": true,
+    "durationMs": 376724.561039,
+    "checks": [
+      "Public env template and local secrets generator with keyless Stripe mock",
+      "Documented make up and make seed; gateway health returns 200",
+      "Three demo roles log in through the real gateway/users-service, with JWT and cookies",
+      "Seeded public menu and aggregated OpenAPI served by the real application",
+      "Client generated a 7×5 plan, paid with the local mock and reached CONFIRMED",
+      "make frontend serves React entry/module and proxies both API and Swagger"
+    ],
+    "failure": null
+  },
+  "remainingInnerContainers": "",
+  "remainingInnerVolumes": "",
+  "finishedAt": "2026-11-26T19:19:49.688Z",
+  "elapsedMs": 429933,
+  "peakStoreBytes": 4084895744,
+  "peakWorkspaceBytes": 847630336,
+  "scope": "Fresh privileged Linux container with a separate initially empty Docker daemon, exported working sources, no host dependencies/cache/secrets. Shares the host kernel; not a separate VM or public deployment.",
+  "cleanupComplete": true,
+  "cleanupFailures": [],
+  "passed": true,
+  "failures": []
+}

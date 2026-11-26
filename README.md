@@ -24,7 +24,7 @@ płatności ani wygenerowania planu; pochodzenie opisuje [manifest](docs/screens
 ## Wymagania
 
 - Linux lub WSL2; w WSL trzymaj repozytorium w katalogu Linuksa, np. `~/projects`.
-- Node.js **24**, npm, Git, GNU Make i OpenSSL. Przy nvm: `nvm install && nvm use`.
+- Node.js **24**, npm, Git, GNU Make, OpenSSL i curl. Przy nvm: `nvm install && nvm use`.
 - Docker Engine/Desktop z działającym `docker compose` v2 i prawem uruchamiania kontenerów.
 - Internet podczas instalacji i pierwszego budowania; klucze dostawców dla używanych integracji.
 - Wolne miejsce na obrazy i cache budowania. Duży test od zera opisany poniżej
@@ -210,17 +210,20 @@ To pilot, nie nowe badanie końcowe. Pliki wynikowe nie są nadpisywane; przy
 ponownym uruchomieniu wybierz nową nazwę. Badanie końcowe ma osobny protokół,
 zamrożone parametry i PostgreSQL: [benchmarks/README.md](benchmarks/README.md).
 
-Izolowany smoke k6 oraz lokalny pasywny ZAP:
+Izolowany smoke k6 zapisuje też wykresy. Przy pierwszym uruchomieniu przygotuj
+środowisko Python, a potem uruchom test:
 
 ```bash
+npm run benchmark:report:setup
 make load
-make zap
 ```
 
-`make load` buduje aktualne obrazy i uruchamia osobny stos. Wykresy wymagają
-środowiska Python przygotowanego przez `npm run benchmark:report:setup`. `make zap` wymaga
-uprzednio uruchomionego lokalnego API. Pełne opcje:
-[k6](load-tests/README.md), [ZAP i bezpieczeństwo](security/zap/README.md).
+`make load` buduje aktualne obrazy i uruchamia osobny stos. [Opcje k6](load-tests/README.md).
+
+Do lokalnego pasywnego testu ZAP najpierw uruchom API przez `make up`, a przy
+pierwszym uruchomieniu pobierz przypięty obraz zgodnie z instrukcją ZAP.
+Następnie `make zap` sprawdzi `/health`. [Przygotowanie ZAP](security/zap/README.md#uruchomienie-powtarzalnego-smoke-testu).
+
 Nie uruchamiaj pełnego badania, E2E i obciążenia jednocześnie na jednym komputerze.
 
 Weryfikacja nowych helperów migracji/seedu na osobnym, usuwanym PostgreSQL:

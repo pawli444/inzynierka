@@ -166,9 +166,10 @@ z JWT, a czysty test Docker potwierdził `/docs` przez HTTPS i zdrowy start usł
 - [ ] Wszystkie polecenia w README faktycznie działają
 
 **Status: częściowe.** README, instrukcje i generator kont są przygotowane.
-Automatyczna próba w pustym, odizolowanym silniku Docker przeszła w 4 min 43 s.
-Objęła start frontendu, wygenerowanie planu i potwierdzenie zamówienia
-z lokalnym mockiem płatności bez klucza Stripe.
+Automatyczna próba w pustym, odizolowanym silniku Dockera przeszła w 4 min 43 s.
+Ponowna próba po migracjach subskrypcji trwała 7 min 10 s. Obie objęły start
+frontendu, wygenerowanie planu i potwierdzenie zamówienia z lokalnym mockiem
+płatności bez klucza Stripe.
 Pozostają kryteria odbioru: cały start według nowej instrukcji na czystej
 maszynie w <15 min, próba przez osobę nieznającą projektu i potwierdzenie
 wszystkich poleceń. [Weryfikacja wykonanego zakresu](../../testing/onboarding-I135.md).

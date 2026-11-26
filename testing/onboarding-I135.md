@@ -110,6 +110,17 @@ przygotowanie pustego silnika Docker, instalację zależności, `make up`,
 i start frontendu z proxy. Po zakończeniu liczba kontenerów i wolumenów
 w silniku testowym wyniosła zero. [Raport próby](reports/i135-cold-ecee2672-3095-4335-a118-381863c5c4cc.json).
 
+Ponowna próba z 2026-11-26, po dodaniu migracji subskrypcji, przeszła w
+**7 min 10 s**. Potwierdziła logowanie wszystkich trzech ról, plan z 35
+posiłkami, płatność lokalnym mockiem i stan `CONFIRMED`. Sprawdziła też
+frontend Vite oraz jego proxy do API i Swaggera. Usunięto tymczasowy silnik
+Dockera wraz z jego kontenerami i wolumenami.
+[Raport ponownej próby](reports/i135-cold-9d49de52-5f6f-4e59-9d32-5379a875c1ae.json).
+
+`make zap` po pobraniu przypiętego obrazu sprawdziło lokalne `/health`.
+Odpowiedź miała status HTTP 200. Raport zawierał jeden wpis informacyjny,
+zero Low, Medium i High. To pasywne sprawdzenie jednego adresu.
+
 ## Pozostały odbiór
 
 W aktualnym środowisku deweloperskim ponownie potwierdzono `make wait`,

@@ -15,6 +15,21 @@ Parametry zamrożono po strojeniu na odrębnym zbiorze. Przy 4 s GA znalazł
 kryterium wyboru. Przy 10 s obie metody znalazły komplet. MILP uzyskał
 większą obserwowaną różnorodność. [Strojenie](../../benchmarks/tuning/report.md), [wyniki](../thesis/badanie-porownawcze.md).
 
+## Czy połączenie GA i MILP poprawiło wynik?
+
+W osobnym pilotażu hybryda przekazywała MILP górną granicę funkcji celu z planu
+znalezionego przez GA. Przy wspólnym budżecie 4 s sam GA uzyskał siedem lepszych
+wyników i jeden remis w ośmiu wykonalnych przypadkach. Etap MILP z granicą
+zużywał dostępny czas bez poprawienia zachowanego planu GA. Rozmiar próby
+ogranicza wniosek do badanego protokołu. [Pilotaż I-041](../../benchmarks/hybrid-report.md).
+
+## Co daje 2-opt przy planowaniu dostaw?
+
+Na 100 syntetycznych instancjach 2-opt poprawił 95 tras. Mediana skrócenia
+wyniosła 8,27%. Algorytm minimalizował odległość. W czterech instancjach
+mediana czasu przejazdu wzrosła, bo krawędzie grafu miały różne
+prędkości. [Benchmark I-088](../../benchmarks/routing-report.md).
+
 ## Jak chronisz dane powiązane z profilem żywieniowym?
 
 Serwisy sprawdzają role i własność zasobu. Sesja wykorzystuje rotację

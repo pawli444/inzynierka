@@ -9,3 +9,9 @@ f872dc0bdb2bd53d07007a50a1b0a14cba373623:services/delivery-service/__tests__/cou
 987a28c6de6be514e61c69b74f0fee227defc605:services/payments-service/__tests__/checkout.integration.test.ts:stripe-access-token:549
 # Historical getting-started curl example with an example account password; no provider key.
 a2fdfca8bcdf618027ef94f8f3a6de56725cfe42:09-jak-zaczac.md:generic-api-key:100
+# Historical architecture fingerprints. Each value equals SHA-256 of the listed source at that commit.
+99c6b4cf74193413e41266c2a449d4caf47c6744:docs/diagrams/source-review.json:generic-api-key:90
+42deaba408bca62ad5092d180af5466c32c4d913:docs/diagrams/source-review.json:generic-api-key:75
+42deaba408bca62ad5092d180af5466c32c4d913:docs/diagrams/database-catalog.json:generic-api-key:9
+# Historical synthetic Stripe fixture from keyless onboarding checks, used with no provider calls.
+e095c15783f6cfa47c02e71c82df9c98d02022f3:scripts/verify-readme-start.ts:stripe-access-token:23
