@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "NutriPlan — publiczne API",
-    "description": "91 operacji z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane — nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.",
+    "description": "92 operacji z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane — nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -29443,6 +29443,740 @@
                   "query": []
                 },
                 "description": "Zachowuje historyczne zamówienia i licznik użyć.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska."
+              },
+              "status": "Usługa lub ochrona Redis jest niedostępna.",
+              "code": 503,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"SERVICE_UNAVAILABLE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Zleć anulowanie zamówienia",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": ""
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Anulowanie zakończone",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Anulowanie zakończone",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": \"497f6eca-6276-4993-bfeb-53cbbbba6f08\",\n    \"status\": \"CANCELLED\",\n    \"cancellationStatus\": \"COMPLETED\"\n  }\n}"
+            },
+            {
+              "name": "Zapisano dyspozycję",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Zapisano dyspozycję",
+              "code": 202,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": \"497f6eca-6276-4993-bfeb-53cbbbba6f08\",\n    \"status\": \"PENDING_PAYMENT\",\n    \"cancellationStatus\": \"PENDING\"\n  }\n}"
+            },
+            {
+              "name": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Niepoprawne dane, nieznane pola, błędny lub wygasły token resetu.",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Brak ważnego JWT/sesji, błędne dane logowania lub nieaktywne konto.",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Niedozwolony Origin/Sec-Fetch-Site lub błędna ochrona CSRF.",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"FORBIDDEN\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Błąd 404",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Błąd 404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Konflikt, np. zajęty e-mail.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Konflikt, np. zajęty e-mail.",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"CONFLICT\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Przekroczony rozmiar body.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Przekroczony rozmiar body.",
+              "code": 413,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"PAYLOAD_TOO_LARGE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Nieobsługiwane kodowanie żądania (charset lub Content-Encoding).",
+              "code": 415,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNSUPPORTED_MEDIA_TYPE\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Limit prób został przekroczony.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Limit prób został przekroczony.",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"RATE_LIMITED\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Nieoczekiwany błąd wewnętrzny.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Nieoczekiwany błąd wewnętrzny.",
+              "code": 500,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"INTERNAL_ERROR\",\n    \"message\": \"string\",\n    \"correlationId\": \"string\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "Usługa lub ochrona Redis jest niedostępna.",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ],
+                  "query": []
+                },
+                "description": "ADMIN. Dostępne przed przygotowaniem zamówienia. Zapis dyspozycji blokuje Checkout i rozpoczęcie przygotowania. Powtórzenie odczytuje dotychczasową dyspozycję. Po potwierdzeniu płatności anulowanie uruchamia zwrot.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Prośba klienta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
               },
               "status": "Usługa lub ochrona Redis jest niedostępna.",
               "code": 503,

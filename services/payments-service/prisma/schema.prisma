@@ -82,6 +82,39 @@ model ProcessedWebhook {
   processedAt   DateTime @default(now())
 }
 
+model CheckoutClosure {
+  orderId               String    @id
+  createdAt             DateTime  @default(now())
+  compensationKey       String?   @unique
+  compensationActorId   String?
+  compensationNextAt    DateTime?
+  compensatedAt         DateTime?
+
+  @@index([compensatedAt, compensationNextAt])
+}
+
+model ConsumerFailure {
+  key           String   @id
+  eventId       String?
+  stream        String
+  consumerGroup String
+  streamId      String
+  fields        String   @db.Text
+  attempts      Int      @default(0)
+  status        String   @default("PENDING")
+  nextAttemptAt DateTime?
+  lastError     String
+  firstSeenAt   DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+model ProcessedEvent {
+  eventId     String   @id
+  processedAt DateTime @default(now())
+
+  @@index([processedAt])
+}
+
 model OutboxEvent {
   id            String @id @default(uuid())
   type          String

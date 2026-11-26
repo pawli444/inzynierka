@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
 import { closeRedisClient, createLogger, getRedisClient } from '@nutriplan/common';
 import { createPaymentsDatabase } from './database.ts';
 import { loadPaymentsConfig } from './config.ts';
@@ -8,6 +9,7 @@ import { MockProvider } from './mock-provider.ts';
 import { publishPaymentEvents } from './outbox.ts';
 import { reconcilePayments, RECONCILIATION_INTERVAL_MS } from './reconciliation.ts';
 import { reconcileRefunds } from './refunds.ts';
+import { createCompensationConsumer, processCompensations } from './cancellation-compensation.ts';
 
 const config = loadPaymentsConfig();
 const logger = createLogger({ service: 'payments-service' });
@@ -53,9 +55,36 @@ const reconcile = async () => {
 const reconciliationTimer = setInterval(reconcile, RECONCILIATION_INTERVAL_MS);
 reconciliationTimer.unref();
 void reconcile();
+const consumeCompensation = createCompensationConsumer(
+  db,
+  redis,
+  config,
+  `payments-${randomUUID()}`,
+);
+let compensating = false;
+const compensate = async () => {
+  if (compensating) return;
+  compensating = true;
+  try {
+    const [consumer, jobs] = await Promise.allSettled([
+      consumeCompensation(),
+      processCompensations(db, stripe, (orderId) =>
+        logger.warn({ orderId }, 'Cancellation refund awaits confirmation or review'),
+      ),
+    ]);
+    if (consumer.status === 'rejected' || jobs.status === 'rejected')
+      logger.warn({}, 'Cancellation refund worker temporarily unavailable');
+  } finally {
+    compensating = false;
+  }
+};
+const compensationTimer = setInterval(compensate, 2000);
+compensationTimer.unref();
+void compensate();
 const shutdown = () => {
   clearInterval(timer);
   clearInterval(reconciliationTimer);
+  clearInterval(compensationTimer);
   server.close(async () => {
     await Promise.allSettled([db.$disconnect(), closeRedisClient()]);
     process.exit(0);

@@ -3,7 +3,7 @@ import { eventEnvelopeSchema } from '@nutriplan/contracts';
 import { NotFoundError, ServiceUnavailableError, ValidationError } from '@nutriplan/common';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { OrdersConfig } from './config.ts';
-import { transitionInTransaction } from './states.ts';
+import { lockOrder, transitionInTransaction } from './states.ts';
 
 export const sagaEventTypes = [
   'payment.succeeded',
@@ -105,7 +105,7 @@ export async function applySagaEvent(
       throw new ServiceUnavailableError('Wygaśnięcie sesji nie zostało potwierdzone');
   }
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${payload.orderId}, 0))::text`;
+    await lockOrder(tx, payload.orderId);
     if (await tx.processedEvent.findUnique({ where: { eventId: event.eventId } })) return;
     let order = await tx.order.findUnique({ where: { id: payload.orderId } });
     if (!order) throw new NotFoundError('Zamówienie nie istnieje');
@@ -181,8 +181,14 @@ export async function applySagaEvent(
           now,
         );
       } else if (event.type === 'payment.succeeded' && verified!.status === 'SUCCEEDED') {
-        if (order.status === 'CANCELLED' || order.status === 'REFUNDED')
-          throw new ValidationError('Paid closed order requires manual review');
+        const cancellation = await tx.orderCancellation.findUnique({
+          where: { orderId: order.id },
+        });
+        if (order.status === 'CANCELLED' || order.status === 'REFUNDED') {
+          if (!cancellation) throw new ValidationError('Paid closed order requires manual review');
+          await tx.processedEvent.create({ data: { eventId: event.eventId } });
+          return;
+        }
         if (order.status === 'PENDING_PAYMENT')
           order = await transitionInTransaction(
             tx,
@@ -195,7 +201,7 @@ export async function applySagaEvent(
             event.correlationId,
             now,
           );
-        if (order.status === 'PAID' && order.startDate > now)
+        if (order.status === 'PAID' && order.startDate > now && !cancellation)
           await transitionInTransaction(
             tx,
             order.id,
@@ -208,7 +214,8 @@ export async function applySagaEvent(
       } else if (
         event.type === 'payment.expired' &&
         verified!.status === 'EXPIRED' &&
-        order.status === 'PENDING_PAYMENT'
+        order.status === 'PENDING_PAYMENT' &&
+        !(await tx.orderCancellation.findUnique({ where: { orderId: order.id } }))
       ) {
         await transitionInTransaction(
           tx,

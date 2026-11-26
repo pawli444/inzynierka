@@ -64,6 +64,7 @@ async function reserveRefund(
   actorId: string,
   amount: number | undefined,
   now: Date,
+  compensation: boolean,
 ) {
   return db.$transaction(async (tx) => {
     const payment = await lockPayment(tx, id);
@@ -74,6 +75,17 @@ async function reserveRefund(
       if (previous.requestedAmountPln !== (amount ?? null))
         throw new ConflictError('Klucz należy już do żądania zwrotu o innej kwocie');
       return { refund: previous, payment, replayed: true };
+    }
+    const closure = await tx.checkoutClosure.findUnique({ where: { orderId: payment.orderId } });
+    if (compensation) {
+      if (closure?.compensationKey !== requestKey || closure.compensationActorId !== actorId)
+        throw new ConflictError('Brak potwierdzenia kompensacji');
+      const unsettled = await tx.refund.count({
+        where: { paymentId: id, status: { in: ['REQUESTED', 'PENDING'] } },
+      });
+      if (unsettled) throw new ConflictError('Wcześniejszy zwrot czeka na potwierdzenie');
+    } else if (closure?.compensationKey && closure.compensationNextAt && !closure.compensatedAt) {
+      throw new ConflictError('Trwa automatyczny zwrot po anulowaniu');
     }
     if (payment.status === 'REFUNDED') throw new ValidationError('Płatność została już zwrócona');
     if (
@@ -264,6 +276,7 @@ export async function issueRefund({
   amount,
   correlationId,
   clock = () => new Date(),
+  compensation = false,
 }: {
   db: PrismaClient;
   stripe: PaymentProvider;
@@ -273,6 +286,7 @@ export async function issueRefund({
   amount?: number;
   correlationId: string;
   clock?: () => Date;
+  compensation?: boolean;
 }) {
   if (!stripe.refunds) throw new ServiceUnavailableError('Zwroty są niedostępne');
   const { payment, refund, replayed } = await reserveRefund(
@@ -282,6 +296,7 @@ export async function issueRefund({
     actorId,
     amount,
     clock(),
+    compensation,
   );
   const result = await sendRefund(db, stripe.refunds, payment, refund, correlationId, clock);
   return {

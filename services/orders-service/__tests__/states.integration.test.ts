@@ -49,6 +49,7 @@ beforeAll(async () => {
       '202611110002_order_states',
       '202611110003_saga',
       '202611250001_discount_codes',
+      '202611250002_checkout_cancellations',
     ])
       await connection.query(
         await readFile(

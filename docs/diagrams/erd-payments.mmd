@@ -1,5 +1,27 @@
 erDiagram
   %% payments: generated from PostgreSQL catalogs, not cross-service logical references.
+  CheckoutClosure {
+    text orderId PK "not-null"
+    timestamp createdAt "not-null"
+    text compensationKey UK "nullable"
+    text compensationActorId "nullable"
+    timestamp compensationNextAt "nullable"
+    timestamp compensatedAt "nullable"
+  }
+  ConsumerFailure {
+    text key PK "not-null"
+    text eventId "nullable"
+    text stream "not-null"
+    text consumerGroup "not-null"
+    text streamId "not-null"
+    text fields "not-null"
+    int4 attempts "not-null"
+    text status "not-null"
+    timestamp nextAttemptAt "nullable"
+    text lastError "not-null"
+    timestamp firstSeenAt "not-null"
+    timestamp updatedAt "not-null"
+  }
   OutboxEvent {
     text id PK "not-null"
     text type "not-null"
@@ -37,6 +59,10 @@ erDiagram
     text cardLast4 "nullable"
     text cardBrand "nullable"
     int4 observedRefundedPln "not-null"
+  }
+  ProcessedEvent {
+    text eventId PK "not-null"
+    timestamp processedAt "not-null"
   }
   ProcessedWebhook {
     text stripeEventId PK "not-null"

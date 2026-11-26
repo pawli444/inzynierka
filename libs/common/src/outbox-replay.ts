@@ -30,6 +30,7 @@ export const replayGroups = [
     'delivery.completed',
   ].map((type) => ({ stream: `events:${type}`, group: 'orders-saga-v1' })),
   { stream: 'events:order.created', group: 'recommendations-orders-v1' },
+  { stream: 'events:order.cancelled', group: 'payments-compensation-v1' },
   { stream: 'events:user.profile.updated', group: 'recommendations-cache-v1' },
   { stream: 'events:menu.updated', group: 'recommendations-cache-v1' },
   ...[

@@ -7,6 +7,10 @@ import { sagaEventTypes } from '../../services/orders-service/src/saga.ts';
 import { SAGA_GROUP } from '../../services/orders-service/src/saga-consumer.ts';
 import { deliveryGroup, deliveryStreams } from '../../services/delivery-service/src/consumer.ts';
 import { notificationEventTypes } from '../../services/notifications-service/src/event-jobs.ts';
+import {
+  compensationGroup,
+  compensationStream,
+} from '../../services/payments-service/src/cancellation-compensation.ts';
 
 const sourceFiles = [
   'scripts/diagrams/events.ts',
@@ -16,6 +20,7 @@ const sourceFiles = [
   'libs/common/src/stream-consumer.ts',
   'services/orders-service/src/saga.ts',
   'services/orders-service/src/saga-consumer.ts',
+  'services/payments-service/src/cancellation-compensation.ts',
   'services/delivery-service/src/consumer.ts',
   'services/delivery-service/src/events.ts',
   'services/notifications-service/src/event-jobs.ts',
@@ -40,6 +45,12 @@ const notification = await source('services/notifications-service/src/consumer.t
 const notificationGroup = notification.match(/group: '([^']+)'/)?.[1];
 assert.ok(notificationGroup);
 const groups = [
+  {
+    name: compensationGroup,
+    service: 'payments-service',
+    events: [compensationStream.replace(/^events:/, '')],
+    mode: 'SQL transaction: cancellation compensation job + ProcessedEvent before XACK',
+  },
   {
     name: SAGA_GROUP,
     service: 'orders-service',

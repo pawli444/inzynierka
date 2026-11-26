@@ -116,12 +116,12 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** obsługa anulowania opłaconego zamówienia.
 
 [Protokół anulowania i zwrotów](../../docs/payment-cancellation-protocol.md)
-opisuje decyzje przed wdrożeniem, w tym przypadek utraty odpowiedzi Stripe.
+opisuje stany i ponowienia, w tym przypadek utraty odpowiedzi Stripe.
 
 **Zadania:**
-- [ ] Przed dodaniem ręcznego cancel: protokół zamknięcia otwartej sesji Stripe i rozstrzygnięcia wyścigu z zapłatą; zapłacona sesja wymaga jawnej kompensacji
+- [x] `POST /api/v1/admin/orders/:id/cancel`: zapis dyspozycji, zamknięcie Checkout i rozstrzygnięcie wyścigu z zapłatą
 - [x] `POST /api/v1/admin/payments/:id/refund` — pełny lub częściowy
-- [ ] Konsument `order.cancelled` dla zamówień opłaconych → automatyczny zwrot (kompensacja sagi)
+- [x] Konsument `order.cancelled` dla zamówień opłaconych → automatyczny zwrot (kompensacja sagi)
 - [x] Zapis `Refund` z `stripeRefundId`
 - [x] Walidacja: suma zwrotów ≤ kwota płatności
 - [x] Publikacja `payment.refunded` po potwierdzeniu pełnej sumy
@@ -132,11 +132,11 @@ opisuje decyzje przed wdrożeniem, w tym przypadek utraty odpowiedzi Stripe.
 - [x] Dwa częściowe zwroty sumujące się do pełnej kwoty działają poprawnie
 - [x] Zamówienie po pełnym zwrocie ma status `REFUNDED`
 
-> Stan częściowy. Zewnętrzne żądania Stripe w testach kierowano do lokalnej
-> symulacji. Rezerwacja zabezpiecza równoległe żądania, a ponowienie po niepewnym
-> wyniku używa pierwotnego klucza. Potwierdzony pełny zwrot przechodzi przez
-> outbox, Streams i sagę zamówienia. Pozostają zamykanie aktywnego Checkout
-> na żądanie i automatyczny zwrot po `order.cancelled`.
+> Testy objęły lokalną symulację Stripe, PostgreSQL i Redis Streams.
+> Sprawdzono brak sesji, odzyskanie ID, utratę odpowiedzi po wygaśnięciu,
+> awarię dostawcy oraz zapłatę równocześnie z próbą zamknięcia Checkout.
+> Kompensacja przechodzi do `REFUNDED` i deduplikuje powtórzone zdarzenia.
+> [Raport anulowania](../../testing/reports/i068-cancellation-integration.json).
 
 ---
 

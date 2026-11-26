@@ -4,12 +4,12 @@ import { recoveryDatabase, recoveryRedisUrl } from './recovery-config.ts';
 
 const [service, key, flag] = process.argv.slice(2);
 if (
-  !['recommendations', 'notifications', 'orders', 'delivery'].includes(service) ||
+  !['recommendations', 'notifications', 'orders', 'payments', 'delivery'].includes(service) ||
   !key ||
   (flag && flag !== '--apply')
 )
   throw new Error(
-    'Usage: npm run events:redrive -- <recommendations|notifications|orders|delivery> <failure-key> [--apply]',
+    'Usage: npm run events:redrive -- <recommendations|notifications|orders|payments|delivery> <failure-key> [--apply]',
   );
 const { pool, db } = recoveryDatabase(service);
 let redis: ReturnType<typeof createRedisClient> | undefined;

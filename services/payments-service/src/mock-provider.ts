@@ -61,6 +61,13 @@ export class MockProvider implements PaymentProvider {
     return structuredClone(this.#session(id));
   }
 
+  async expire(id: string) {
+    const session = this.#session(id);
+    if (session.status !== 'open') throw new ConflictError('Sesja nie jest otwarta');
+    session.status = 'expired';
+    return structuredClone(session);
+  }
+
   readonly refunds: NonNullable<PaymentProvider['refunds']> = {
     create: async (params, options) => {
       if (!options?.idempotencyKey || !params.amount || !params.payment_intent)

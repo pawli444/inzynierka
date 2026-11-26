@@ -102,7 +102,10 @@ export async function adminOrderStats(
 export async function orderSnapshot(db: PrismaClient, id: string) {
   const order = await db.order.findUnique({
     where: { id },
-    include: { items: { orderBy: [{ deliveryDate: 'asc' }, { slot: 'asc' }] } },
+    include: {
+      items: { orderBy: [{ deliveryDate: 'asc' }, { slot: 'asc' }] },
+      cancellation: { select: { actorId: true } },
+    },
   });
   if (!order) throw new NotFoundError('Zamówienie nie istnieje');
   order.items.sort(

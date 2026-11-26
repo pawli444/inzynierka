@@ -66,10 +66,24 @@ model Order {
   items           OrderItem[]
   history         OrderStatusHistory[]
   completedDeliveries CompletedDelivery[]
+  cancellation    OrderCancellation?
 
   @@unique([userId, idempotencyKey])
   @@index([userId, status])
   @@index([discountCodeId, userId])
+}
+
+model OrderCancellation {
+  orderId       String @id
+  actorId       String
+  reason        String
+  correlationId String
+  createdAt     DateTime @default(now())
+  nextAttemptAt DateTime @default(now())
+  completedAt   DateTime?
+  order         Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([completedAt, nextAttemptAt])
 }
 
 enum DiscountType {

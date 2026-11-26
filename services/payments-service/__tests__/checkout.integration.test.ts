@@ -21,6 +21,11 @@ import { createSagaConsumer, SAGA_GROUP } from '../../orders-service/src/saga-co
 import { publishPaymentEvents } from '../src/outbox.ts';
 import { publishOrderEvents } from '../../orders-service/src/outbox.ts';
 import { EventBus } from '@nutriplan/common';
+import { processCancellations } from '../../orders-service/src/cancellations.ts';
+import {
+  createCompensationConsumer,
+  processCompensations,
+} from '../src/cancellation-compensation.ts';
 
 const prefix = `payments_test_${randomUUID().replaceAll('-', '')}`;
 const schemas = { payments: `${prefix}_payments`, orders: `${prefix}_orders` };
@@ -64,6 +69,8 @@ const calls: { method: string; path: string; key?: string; body: string; version
 let providerFailure = false;
 let badAmount = false;
 let onCreate: (() => Promise<void>) | undefined;
+let onExpire: ((session: FakeSession) => void) | undefined;
+let expireResponseLost = false;
 let onRefund: (() => Promise<void>) | undefined;
 let loseRefundResponse = false;
 let nextRefundStatus: Stripe.Refund['status'] = 'succeeded';
@@ -106,12 +113,14 @@ beforeAll(async () => {
               '202611110002_webhook_sequence',
               '202611110003_payment_card_summary',
               '202611250001_refund_requests',
+              '202611250002_checkout_closures',
             ]
           : [
               '202611110001_orders',
               '202611110002_order_states',
               '202611110003_saga',
               '202611250001_discount_codes',
+              '202611250002_checkout_cancellations',
             ];
       for (const migration of migrations)
         await connection.query(
@@ -161,6 +170,22 @@ beforeAll(async () => {
       return;
     }
     const pathname = new URL(req.url!, 'http://localhost').pathname;
+    if (req.method === 'POST' && pathname.endsWith('/expire')) {
+      const session = sessions.get(pathname.split('/').at(-2)!);
+      if (session) onExpire?.(session);
+      if (!session || session.status !== 'open') {
+        res.writeHead(400).end(JSON.stringify({ error: { type: 'invalid_request_error' } }));
+        return;
+      }
+      session.status = 'expired';
+      session.url = null;
+      if (expireResponseLost) {
+        res.writeHead(503).end(JSON.stringify({ error: { type: 'api_error' } }));
+        return;
+      }
+      res.end(JSON.stringify(session));
+      return;
+    }
     if (pathname.startsWith('/v1/refunds')) {
       if (req.method === 'GET') {
         const refund = refunds.get(pathname.split('/').at(-1)!);
@@ -255,6 +280,7 @@ beforeAll(async () => {
   stripe = {
     create: sdk.checkout.sessions.create.bind(sdk.checkout.sessions),
     retrieve: sdk.checkout.sessions.retrieve.bind(sdk.checkout.sessions),
+    expire: sdk.checkout.sessions.expire.bind(sdk.checkout.sessions),
     refunds: sdk.refunds,
   };
   await redis.ping();
@@ -273,6 +299,8 @@ beforeEach(async () => {
   providerFailure = false;
   badAmount = false;
   onCreate = undefined;
+  onExpire = undefined;
+  expireResponseLost = false;
   onRefund = undefined;
   loseRefundResponse = false;
   nextRefundStatus = 'succeeded';
@@ -1111,6 +1139,161 @@ it('waits for confirmed refund status before publishing and blocks another refun
   await sendWebhook(webhook('refund.updated', providerRefund)).expect(200);
   await refundPost(payment.id, key).send({ full: true }).expect(200);
   expect(await db.outboxEvent.count({ where: { type: 'payment.refunded' } })).toBe(1);
+});
+
+const cancelOrder = async (
+  id: string,
+  role = 'ADMIN',
+  body: object = { reason: 'Decyzja klienta' },
+) =>
+  request(ordersServer)
+    .post(`/api/v1/admin/orders/${id}/cancel`)
+    .auth(token(randomUUID(), role), { type: 'bearer' })
+    .send(body);
+
+async function cancelWorkers(
+  run: (
+    config: typeof config & { usersUrl: string; recommendationsUrl: string; paymentsUrl: string },
+  ) => Promise<void>,
+) {
+  const server = createServer(makeApp());
+  const paymentsUrl = `http://127.0.0.1:${await listen(server)}`;
+  try {
+    await run({ ...config, usersUrl: '', recommendationsUrl: '', paymentsUrl });
+  } finally {
+    await close(server);
+  }
+}
+
+it('restricts checkout cancellation to administrators and rejects invalid or already prepared orders', async () => {
+  const order = await fixture();
+  await request(ordersServer)
+    .post(`/api/v1/admin/orders/${order.id}/cancel`)
+    .send({ reason: 'Test' })
+    .expect(401);
+  for (const role of ['CLIENT', 'COURIER'])
+    expect((await cancelOrder(order.id, role)).status).toBe(403);
+  expect((await cancelOrder(order.id, 'ADMIN', { reason: ' ' })).status).toBe(400);
+  expect((await cancelOrder(order.id, 'ADMIN', { reason: 'Test', paid: false })).status).toBe(400);
+  await orders.order.update({ where: { id: order.id }, data: { status: 'IN_PREPARATION' } });
+  expect((await cancelOrder(order.id)).status).toBe(409);
+  expect(await orders.orderCancellation.count()).toBe(0);
+});
+
+it('atomically closes checkout without a payment intent and refuses future checkout creation', async () => {
+  const order = await fixture();
+  expect((await cancelOrder(order.id)).status).toBe(202);
+  await pay(makeApp(), order).expect(409);
+  await cancelWorkers(async (workerConfig) => {
+    const internal = `/internal/payments/${order.id}/close-checkout`;
+    await request(makeApp()).post(internal).send({}).expect(403);
+    await request(makeApp())
+      .post(internal)
+      .set('X-Service-Token', config.serviceToken)
+      .send({})
+      .expect(200);
+    await processCancellations(orders, workerConfig);
+    await processCancellations(orders, workerConfig);
+  });
+  expect((await cancelOrder(order.id)).body.data.status).toBe('CANCELLED');
+  expect(await db.payment.count()).toBe(0);
+  expect(sessions.size).toBe(0);
+  expect(await orders.outboxEvent.count({ where: { type: 'order.cancelled' } })).toBe(1);
+});
+
+it('reuses a checkout intent with a lost ID and confirms expiration after a lost response', async () => {
+  const order = await fixture();
+  const checkout = await pay(makeApp(), order).expect(201);
+  const payment = await db.payment.findUniqueOrThrow({ where: { orderId: order.id } });
+  await db.payment.update({ where: { id: payment.id }, data: { stripeSessionId: null } });
+  expect((await cancelOrder(order.id)).status).toBe(202);
+  expireResponseLost = true;
+  await cancelWorkers(async (workerConfig) => {
+    await processCancellations(orders, workerConfig);
+  });
+  expect(sessions.size).toBe(1);
+  expect(sessions.get(checkout.body.data.sessionId)!.status).toBe('expired');
+  expect(await db.payment.findUnique({ where: { id: payment.id } })).toMatchObject({
+    stripeSessionId: checkout.body.data.sessionId,
+    status: 'EXPIRED',
+  });
+  expect((await cancelOrder(order.id)).body.data.status).toBe('CANCELLED');
+  const creates = calls.filter(
+    (call) => call.method === 'POST' && call.path === '/v1/checkout/sessions',
+  );
+  expect(creates.map(({ key }) => key)).toEqual([order.id, order.id]);
+});
+
+it('blocks preparation and retries cancellation without changing order status during a Stripe outage', async () => {
+  const order = await fixture();
+  await pay(makeApp(), order).expect(201);
+  expect((await cancelOrder(order.id)).status).toBe(202);
+  providerFailure = true;
+  await cancelWorkers(async (workerConfig) => {
+    await processCancellations(orders, workerConfig);
+    expect((await orders.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'PENDING_PAYMENT',
+    );
+    expect(await orders.outboxEvent.count({ where: { type: 'order.cancelled' } })).toBe(0);
+    providerFailure = false;
+    await processCancellations(
+      orders,
+      workerConfig,
+      fetch,
+      undefined,
+      new Date(Date.now() + 31000),
+    );
+  });
+  expect((await cancelOrder(order.id)).body.data.status).toBe('CANCELLED');
+
+  const paidOrder = await fixture();
+  await orders.order.update({ where: { id: paidOrder.id }, data: { status: 'CONFIRMED' } });
+  expect((await cancelOrder(paidOrder.id)).status).toBe(202);
+  await request(ordersServer)
+    .patch(`/api/v1/admin/orders/${paidOrder.id}/status`)
+    .auth(token(randomUUID(), 'ADMIN'), { type: 'bearer' })
+    .send({ status: 'IN_PREPARATION', expectedStatus: 'CONFIRMED', reason: 'Test' })
+    .expect(409);
+});
+
+it('compensates a payment that wins the race against expiration and deduplicates cancellation events', async () => {
+  const order = await fixture();
+  const paid = await pay(makeApp(), order).expect(201);
+  onExpire = (session) => {
+    session.status = 'complete';
+    session.payment_status = 'paid';
+    session.payment_intent = 'pi_test_cancel_race';
+  };
+  expect((await cancelOrder(order.id)).status).toBe(202);
+  await cancelWorkers(async (workerConfig) => {
+    await processCancellations(orders, workerConfig);
+    expect((await orders.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'CANCELLED',
+    );
+    expect(sessions.get(paid.body.data.sessionId)!.status).toBe('complete');
+    const cancel = await orders.outboxEvent.findFirstOrThrow({
+      where: { type: 'order.cancelled' },
+    });
+    await publishOrderEvents(orders, redis);
+    const bus = new EventBus({ publisher: redis });
+    await bus.publishStored(cancel.payload);
+    await bus.publishStored({ ...(cancel.payload as object), eventId: randomUUID() });
+    const pump = createCompensationConsumer(db, redis, workerConfig, 'refund-compensation');
+    await pump();
+    await processCompensations(db, stripe);
+    await pump();
+    await processCompensations(db, stripe);
+    expect(refunds.size).toBe(1);
+    expect(await db.refund.count()).toBe(1);
+    expect(await db.outboxEvent.count({ where: { type: 'payment.refunded' } })).toBe(1);
+    await publishPaymentEvents(db, redis);
+    const saga = createSagaConsumer(orders, redis, workerConfig, 'cancel-race', () => {});
+    await saga();
+    expect((await orders.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'REFUNDED',
+    );
+    expect(await orders.outboxEvent.count({ where: { type: 'order.confirmed' } })).toBe(0);
+  });
 });
 
 it('scopes payment history to the JWT owner with stable pagination and status filtering', async () => {

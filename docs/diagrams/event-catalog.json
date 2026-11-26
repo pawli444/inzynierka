@@ -6,17 +6,26 @@
     "libs/common/src/outbox.ts": "d1ce84a790e2d76ae20edff7f8c498d786e599c3d97251c9e2a41f95874428bc",
     "libs/common/src/stream-consumer.ts": "0425d084a2a9c797ceedbe1d7852f111f940825243e982a1617f5a880096e9c7",
     "libs/contracts/src/events.ts": "aa11d444df1a3267c13e6f8d7646e75979094bd1ca19f52f0272ec8f22f535d4",
-    "scripts/diagrams/events.ts": "2f675232db5bd2d1286464b2adc72e7b3e367d9e3cbec049ebb9cece5a105024",
+    "scripts/diagrams/events.ts": "69621eb19e1860889959eb6126b7ec78618c5bb2144e7d37d49465553631ae12",
     "services/delivery-service/src/consumer.ts": "d66245fb541527c75bb0faa00e7b5acf03af82c164b1ac49299f1a597508c6d0",
     "services/delivery-service/src/events.ts": "2b26197699af209bdaff77b60530dcfc9b07b0bef54d96b7e17e5aef299d5a14",
     "services/notifications-service/src/consumer.ts": "a8b303842d59a6d532ea4084c8e121a90b4269709790ffd9ebfd955e3b163c26",
     "services/notifications-service/src/event-jobs.ts": "3ab7866c2e8c12f291ecda16ace9f5a8c2e12897773510908ebd7d4eabeb732a",
     "services/orders-service/src/saga-consumer.ts": "36e36d37f5470cdf89d2aee474ba94a0b584f9494a3d0d862d615ffc63879aeb",
-    "services/orders-service/src/saga.ts": "195f191721f5f089d1ab29d71008f39a68bf7c0a20e66373251bcd7e20d76b73",
+    "services/orders-service/src/saga.ts": "4b14a06b46b360790cea785c41fae2044159ee37af60f4baf62221b6753e7df1",
+    "services/payments-service/src/cancellation-compensation.ts": "47ba66b63f9fcbdf62674d9c838a8dd7f1271670632479e83a91c7067b3dfd20",
     "services/recommendations-service/src/plans/cache-invalidation.ts": "79c73a63da53be129dbbb094260165d9abd02674c176f115b9684026d5242f55",
     "services/recommendations-service/src/plans/order-projection.ts": "fff53679f59bf5df0e4802c88a8540e3da4e61cd2f14a82e11ec6a4cd897ee0a"
   },
   "groups": [
+    {
+      "name": "payments-compensation-v1",
+      "service": "payments-service",
+      "events": [
+        "order.cancelled"
+      ],
+      "mode": "SQL transaction: cancellation compensation job + ProcessedEvent before XACK"
+    },
     {
       "name": "orders-saga-v1",
       "service": "orders-service",
@@ -185,6 +194,7 @@
       "stream": "events:order.cancelled",
       "producer": "orders-service",
       "consumerGroups": [
+        "payments-compensation-v1",
         "delivery-orders-v1",
         "notifications-email"
       ]

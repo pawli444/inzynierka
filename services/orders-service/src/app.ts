@@ -32,6 +32,7 @@ import {
   listDiscountCodes,
 } from './discounts.ts';
 import { adminNextStates, transition } from './states.ts';
+import { cancellationBody, requestCancellation } from './cancellations.ts';
 import {
   adminOrderStats,
   listAdminOrders,
@@ -339,6 +340,25 @@ export function createOrdersApp({
           to: new Date(until.getTime() - DAY_MS).toISOString().slice(0, 10),
         },
       });
+    }),
+  );
+  app.post(
+    '/api/v1/admin/orders/:id/cancel',
+    validOrderId,
+    route(async (req, res) => {
+      const body = cancellationBody.safeParse(req.body);
+      if (!body.success) throw new ValidationError('Podaj wyłącznie powód anulowania');
+      const data = await requestCancellation(
+        db,
+        req.params.id,
+        req.user!.id,
+        body.data.reason,
+        req.correlationId!,
+      );
+      res
+        .set('Cache-Control', 'no-store')
+        .status(data.cancellationStatus === 'PENDING' ? 202 : 200)
+        .json({ data });
     }),
   );
   app.patch(

@@ -1,10 +1,17 @@
 # I-068 — protokół anulowania i zwrotów
 
-Zwroty administracyjne działają przez API. Automatyczna kompensacja
-oraz procedura anulowania aktywnego Checkout pozostają w planie.
 Zamówienie i płatność mają osobne bazy. Decyzję
 o zamknięciu płatności podejmuje payments-service na podstawie potwierdzonego
 stanu Stripe. Orders-service stosuje ją po odczytaniu i zweryfikowaniu dowodu.
+
+## Zlecenie anulowania
+
+Administrator wysyła `POST /api/v1/admin/orders/:id/cancel` z uzasadnieniem
+`{"reason":"Prośba klienta"}`. Zlecenie jest dostępne przed rozpoczęciem
+przygotowania. HTTP 202 oznacza, że trwa uzgadnianie płatności. Ponowne żądanie
+odczytuje tę samą dyspozycję. Zapis od razu blokuje przygotowanie i nowe sesje.
+Po potwierdzeniu zamknięcia zamówienie przyjmuje `CANCELLED` albo `REFUNDED`,
+jeśli był już zwrócony. Status zamówienia można odczytać zwykłym GET.
 
 ## Anulowanie podczas Checkout
 
@@ -21,19 +28,31 @@ stanu Stripe. Orders-service stosuje ją po odczytaniu i zweryfikowaniu dowodu.
    odpowiedzi payments-service odczytuje aktualny stan tej samej sesji.
    Porównuje identyfikatory, tryb testowy, kwotę i walutę z zapisanym
    zamiarem. Stan `expired/unpaid` daje dowód do istniejącego
-   `payment.expired`. Jeśli sesji nie było nawet w postaci zamiaru,
-   potwierdzenie pochodzi z trwałego wpisu, który blokuje późniejszy Checkout.
+   `payment.expired` i pozwala zakończyć dyspozycję. Gdy nie istnieje zapisany
+   zamiar utworzenia sesji, potwierdzenie pochodzi z trwałej blokady
+   późniejszego Checkout.
 4. Stan `complete/paid` rozstrzyga wyścig na korzyść płatności. Zlecenie
    anulowania może dalej wykonać kompensację wyłącznie w stanie zamówienia
    dopuszczającym anulowanie. Zdarzenie o zapłacie nie może przywrócić
    realizacji po zaakceptowanym anulowaniu. Wymaga to zapisania decyzji
    razem ze stanem i outboxem zamówienia. Stan niejednoznaczny albo
-   niedostępność Stripe zachowują dotychczasowy stan płatności i zamówienia.
+   niedostępność Stripe pozostawiają dyspozycję w kolejce. Worker ponawia
+   sprawdzenie po 30 s. Gdy nie można bezpiecznie odzyskać ID sesji,
+   operator uzgadnia ją z dostawcą przed zmianą stanu.
 
 Stripe opisuje stan sesji i warunki jej zamknięcia w dokumentacji
 [Checkout Session expiration](https://docs.stripe.com/api/checkout/sessions/expire).
 
 ## Zwroty i powtórzenia
+
+Grupa `payments-compensation-v1` odbiera `order.cancelled` z dowodem
+opłaconej płatności. Potwierdza aktualny stan zamówienia wewnętrznym REST,
+a następnie zapisuje zadanie zwrotu i potwierdzenie odbioru zdarzenia w
+jednej transakcji. Worker rezerwuje pozostałą kwotę po rozstrzygnięciu
+wcześniejszych zwrotów. Powtórzenie zdarzenia używa tego samego zadania.
+Potwierdzony pełny zwrot prowadzi do `REFUNDED`. Wyraźnie odrzucony
+lub anulowany przez Stripe zwrot wymaga ręcznego uzgodnienia i pozostawia
+zamówienie w stanie `CANCELLED`.
 
 - Ręczny zwrot i kompensacja rezerwują kwotę pod blokadą płatności.
   Dostępna kwota to zapłacona kwota w groszach pomniejszona o zwroty

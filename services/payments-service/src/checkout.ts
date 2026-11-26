@@ -16,7 +16,7 @@ import {
   orderStatusSchema,
 } from '@nutriplan/contracts';
 import type Stripe from 'stripe';
-import type { Payment, PrismaClient } from './generated/prisma/client.ts';
+import type { Payment, Prisma, PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentsConfig } from './config.ts';
 import { STRIPE_API_VERSION, type PaymentProvider } from './stripe.ts';
 import { MOCK_CHECKOUT_ORIGIN } from './mock-provider.ts';
@@ -40,6 +40,7 @@ const orderSchema = z.object({
   deliveryFeePln: money,
   discountPln: money,
   currency: z.literal('PLN'),
+  cancellation: z.object({ actorId: z.uuid() }).nullish(),
   startDate: z.string().datetime(),
   endDate: z.string().datetime(),
   items: z
@@ -73,6 +74,15 @@ export function intentHash(value: unknown): string {
   return createHash('sha256')
     .update(JSON.stringify(canonical(value)))
     .digest('hex');
+}
+
+export async function lockCheckout(tx: Prisma.TransactionClient, orderId: string) {
+  const key = `checkout:${orderId}`;
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))::text`;
+}
+
+function cancellationConflict() {
+  return new ConflictError('Zamówienie jest anulowane. Checkout jest niedostępny');
 }
 
 async function loadOrder(
@@ -254,12 +264,15 @@ export async function checkout({
   const order = await loadOrder(config, orderId, correlationId, fetchImpl);
   // ADMIN cannot pay on behalf of another user either.
   if (order.userId !== userId) throw new ForbiddenError();
+  if (order.cancellation) throw cancellationConflict();
   if (order.status !== 'PENDING_PAYMENT')
     throw new ConflictError('Zamówienie nie oczekuje na płatność');
   assertAmountAndDays(order);
-  let payment = await db.payment.findUnique({ where: { orderId } });
-  let replayed = Boolean(payment);
-  if (!payment) {
+  const { payment, replayed } = await db.$transaction(async (tx) => {
+    await lockCheckout(tx, orderId);
+    if (await tx.checkoutClosure.findUnique({ where: { orderId } })) throw cancellationConflict();
+    const previous = await tx.payment.findUnique({ where: { orderId } });
+    if (previous) return { payment: previous, replayed: true };
     if (order.totalPln > MAX_ORDER_TOTAL_PLN)
       throw new ValidationError(`Maksymalna kwota zamówienia to ${MAX_ORDER_TOTAL_PLN / 100} zł`);
     const startedAt = now();
@@ -267,29 +280,23 @@ export async function checkout({
     const id = randomUUID();
     const expiresAt = Math.floor(startedAt.getTime() / 1000) + 3600;
     const params = createRequest(order, id, config, expiresAt);
-    try {
-      payment = await db.payment.create({
-        data: {
-          id,
-          orderId,
-          userId,
-          amountPln: order.totalPln,
-          stripeCreateKey: orderId,
-          stripeApiVersion: STRIPE_API_VERSION,
-          sessionCreateRequest: JSON.parse(JSON.stringify(params)),
-          sessionCreateHash: intentHash(params),
-          sessionExpiresAt: new Date(expiresAt * 1000),
-          creationStartedAt: startedAt,
-          creationRetryUntil: new Date(startedAt.getTime() + 25 * 60000),
-        },
-      });
-    } catch (error) {
-      // A concurrent click may have committed the one immutable intent first.
-      payment = await db.payment.findUnique({ where: { orderId } });
-      if (!payment) throw error;
-      replayed = true;
-    }
-  }
+    const payment = await tx.payment.create({
+      data: {
+        id,
+        orderId,
+        userId,
+        amountPln: order.totalPln,
+        stripeCreateKey: orderId,
+        stripeApiVersion: STRIPE_API_VERSION,
+        sessionCreateRequest: JSON.parse(JSON.stringify(params)),
+        sessionCreateHash: intentHash(params),
+        sessionExpiresAt: new Date(expiresAt * 1000),
+        creationStartedAt: startedAt,
+        creationRetryUntil: new Date(startedAt.getTime() + 25 * 60000),
+      },
+    });
+    return { payment, replayed: false };
+  });
   if (payment.userId !== userId) throw new ForbiddenError();
   if (
     payment.amountPln !== order.totalPln ||
@@ -347,6 +354,7 @@ export async function checkout({
       await review(db, payment, 'STRIPE_SESSION_ID_CONFLICT', logger, correlationId);
   }
   // An expired date alone never confirms expiration or cancels the order.
+  if (await db.checkoutClosure.findUnique({ where: { orderId } })) throw cancellationConflict();
   if (
     session.status !== 'open' ||
     session.payment_status !== 'unpaid' ||

@@ -31,6 +31,11 @@ function fixture(status: OrderStatus) {
       updateMany: jest.fn(async () => ({ count: 1 })),
     },
     orderItem: { findMany: jest.fn(async () => dates) },
+    orderCancellation: {
+      findUnique: jest.fn<() => Promise<{ actorId: string; completedAt: Date | null } | null>>(
+        async () => null,
+      ),
+    },
     completedDelivery: { findMany: jest.fn(async () => dates) },
     orderStatusHistory: {
       findFirst: jest.fn(async () => ({ sequence: 4 })),
@@ -128,4 +133,23 @@ it('rejects stale administrator state and missing delivery receipts before any w
     code: 'INVALID_STATE_TRANSITION',
   });
   expect(delivery.tx.order.updateMany).not.toHaveBeenCalled();
+});
+
+it('requires the recorded cancellation and blocks preparation while cancellation is pending', async () => {
+  const { tx, move, order } = fixture('CONFIRMED');
+  const actorId = randomUUID();
+  const refundPaymentId = randomUUID();
+  const cause = { kind: 'cancellation' as const, actorId, refundPaymentId };
+  await expect(move('CANCELLED', cause)).rejects.toMatchObject({ statusCode: 409 });
+  tx.orderCancellation.findUnique.mockResolvedValue({ actorId, completedAt: null });
+  await expect(move('IN_PREPARATION')).rejects.toMatchObject({ statusCode: 409 });
+  await move('CANCELLED', cause);
+  expect(tx.outboxEvent.create).toHaveBeenCalledWith({
+    data: expect.objectContaining({
+      type: 'order.cancelled',
+      payload: expect.objectContaining({
+        payload: expect.objectContaining({ orderId: order.id, refundPaymentId, actorId }),
+      }),
+    }),
+  });
 });

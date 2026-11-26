@@ -56,6 +56,15 @@ erDiagram
     timestamp updatedAt "not-null"
     text discountCodeId FK "nullable"
   }
+  OrderCancellation {
+    text orderId PK,FK "not-null"
+    text actorId "not-null"
+    text reason "not-null"
+    text correlationId "not-null"
+    timestamp createdAt "not-null"
+    timestamp nextAttemptAt "not-null"
+    timestamp completedAt "nullable"
+  }
   OrderItem {
     text id PK "not-null"
     text orderId FK "not-null"
@@ -96,5 +105,6 @@ erDiagram
   }
   Order ||--o{ CompletedDelivery : "orderId"
   DiscountCode |o--o{ Order : "discountCodeId"
+  Order ||--o| OrderCancellation : "orderId"
   Order ||--o{ OrderItem : "orderId"
   Order ||--o{ OrderStatusHistory : "orderId"

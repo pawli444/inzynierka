@@ -23,12 +23,14 @@
     "services/orders-service/prisma/migrations/202611110002_order_states/migration.sql": "8eff7adb67f41b0b47da64cb4bfeca0dc9c2c843390e6b02360b597c8b0a98e8",
     "services/orders-service/prisma/migrations/202611110003_saga/migration.sql": "24a871e6ffa2718f76bba33de5e9ef427e7551b947be155538bcb741f6209821",
     "services/orders-service/prisma/migrations/202611250001_discount_codes/migration.sql": "cf860308c3fffad4cb4dfc98163704e47769b5e0a276b561f4873b55551fb82e",
-    "services/orders-service/prisma/schema.prisma": "52e051b66431770f84f4f2c350de9b92ceb95f8a0a09567b92273007fe206789",
+    "services/orders-service/prisma/migrations/202611250002_checkout_cancellations/migration.sql": "2ff1a74759cde3f2766489c4dab63607020c9c9ffc6b3cdd8209a91f7f07fdf1",
+    "services/orders-service/prisma/schema.prisma": "20164171cc28f6b0de826a4d9688628d84f8bfc7ee7099562c896b379753d326",
     "services/payments-service/prisma/migrations/202611110001_payments/migration.sql": "0573a5566e6b64c9c54557d8a4997478f2ef4b446db11e54307cc7b31489c597",
     "services/payments-service/prisma/migrations/202611110002_webhook_sequence/migration.sql": "bc8ca1af24a65b0f360aa254efe18fa74d4aa6fea59eb02ff3952c7937d9a382",
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
     "services/payments-service/prisma/migrations/202611250001_refund_requests/migration.sql": "f15209065c80434826eacc933713728f917d2d85b8d4f492fd564c93ede741c0",
-    "services/payments-service/prisma/schema.prisma": "52b3208f5aad176716605ee2b84993ef7d31ebb82af80c1d9f4b5655ff9e0be8",
+    "services/payments-service/prisma/migrations/202611250002_checkout_closures/migration.sql": "0a7b6e84c66da1f1f7a778b556e378076f7e62198a4344a50157848632d90b3e",
+    "services/payments-service/prisma/schema.prisma": "6409e467318ae22a589bfef61e7bdfcd9fc19e653ec17a883d13c1d50cf444f5",
     "services/recommendations-service/prisma/migrations/202611100001_benchmark_runs/migration.sql": "899f4a16a6328dc43ad559c98a099da7458fa087e43ad5c65140eafbf56a3a29",
     "services/recommendations-service/prisma/migrations/202611110001_meal_plans/migration.sql": "33473af691255310d3c4f6fc6b1c649e99894207540e55f1f9aa0759c01e5f7e",
     "services/recommendations-service/prisma/migrations/202611110002_ai_conversations/migration.sql": "dfa0107f4cb4a32857e12b81c6f769dc3a378013609bed7f2034dd344e25ff48",
@@ -4694,6 +4696,90 @@
           "ordinal_position": 20
         },
         {
+          "table_name": "OrderCancellation",
+          "column_name": "orderId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "OrderCancellation",
+          "column_name": "actorId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "OrderCancellation",
+          "column_name": "reason",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "OrderCancellation",
+          "column_name": "correlationId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 4
+        },
+        {
+          "table_name": "OrderCancellation",
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 5
+        },
+        {
+          "table_name": "OrderCancellation",
+          "column_name": "nextAttemptAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 6
+        },
+        {
+          "table_name": "OrderCancellation",
+          "column_name": "completedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 7
+        },
+        {
           "table_name": "OrderItem",
           "column_name": "id",
           "data_type": "text",
@@ -5158,6 +5244,30 @@
           "definition": "CHECK (((\"subtotalPln\" > 0) AND (\"deliveryFeePln\" >= 0) AND (\"discountPln\" >= 0) AND (\"totalPln\" > 0) AND (\"totalPln\" = ((\"subtotalPln\" + \"deliveryFeePln\") - \"discountPln\"))))"
         },
         {
+          "table_name": "OrderCancellation",
+          "name": "OrderCancellation_orderId_fkey",
+          "kind": "f",
+          "referenced_table": "Order",
+          "columns": [
+            "orderId"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "definition": "FOREIGN KEY (\"orderId\") REFERENCES \"Order\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "OrderCancellation",
+          "name": "OrderCancellation_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "orderId"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (\"orderId\")"
+        },
+        {
           "table_name": "OrderItem",
           "name": "OrderItem_orderId_fkey",
           "kind": "f",
@@ -5367,6 +5477,29 @@
           "definition": "CREATE INDEX \"Order_userId_status_idx\" ON public.\"Order\" USING btree (\"userId\", status)"
         },
         {
+          "table_name": "OrderCancellation",
+          "name": "OrderCancellation_completedAt_nextAttemptAt_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "completedAt",
+            "nextAttemptAt"
+          ],
+          "definition": "CREATE INDEX \"OrderCancellation_completedAt_nextAttemptAt_idx\" ON public.\"OrderCancellation\" USING btree (\"completedAt\", \"nextAttemptAt\")"
+        },
+        {
+          "table_name": "OrderCancellation",
+          "name": "OrderCancellation_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "orderId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"OrderCancellation_pkey\" ON public.\"OrderCancellation\" USING btree (\"orderId\")"
+        },
+        {
           "table_name": "OrderItem",
           "name": "OrderItem_orderId_deliveryDate_slot_key",
           "is_unique": true,
@@ -5485,6 +5618,222 @@
     },
     "payments": {
       "columns": [
+        {
+          "table_name": "CheckoutClosure",
+          "column_name": "orderId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "column_name": "compensationKey",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "column_name": "compensationActorId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 4
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "column_name": "compensationNextAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 5
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "column_name": "compensatedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 6
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "key",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "eventId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "stream",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "consumerGroup",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 4
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "streamId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 5
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "fields",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 6
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "attempts",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 7
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "status",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": "'PENDING'::text",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 8
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "nextAttemptAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 9
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "lastError",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 10
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "firstSeenAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 11
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 12
+        },
         {
           "table_name": "OutboxEvent",
           "column_name": "id",
@@ -5894,6 +6243,30 @@
           "ordinal_position": 23
         },
         {
+          "table_name": "ProcessedEvent",
+          "column_name": "eventId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "ProcessedEvent",
+          "column_name": "processedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
           "table_name": "ProcessedWebhook",
           "column_name": "stripeEventId",
           "data_type": "text",
@@ -6088,6 +6461,51 @@
       ],
       "constraints": [
         {
+          "table_name": "CheckoutClosure",
+          "name": "CheckoutClosure_compensationKey_key",
+          "kind": "u",
+          "referenced_table": null,
+          "columns": [
+            "compensationKey"
+          ],
+          "referenced_columns": [],
+          "definition": "UNIQUE (\"compensationKey\")"
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "name": "CheckoutClosure_compensation_fields_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "compensationKey",
+            "compensationActorId"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((((\"compensationKey\" IS NULL) AND (\"compensationActorId\" IS NULL)) OR ((\"compensationKey\" IS NOT NULL) AND (\"compensationActorId\" IS NOT NULL))))"
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "name": "CheckoutClosure_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "orderId"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (\"orderId\")"
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "name": "ConsumerFailure_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "key"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (key)"
+        },
+        {
           "table_name": "OutboxEvent",
           "name": "OutboxEvent_pkey",
           "kind": "p",
@@ -6182,6 +6600,17 @@
           "definition": "CHECK (((\"creationRetryUntil\" > \"creationStartedAt\") AND (\"creationRetryUntil\" < \"sessionExpiresAt\")))"
         },
         {
+          "table_name": "ProcessedEvent",
+          "name": "ProcessedEvent_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "eventId"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (\"eventId\")"
+        },
+        {
           "table_name": "ProcessedWebhook",
           "name": "ProcessedWebhook_pkey",
           "kind": "p",
@@ -6254,6 +6683,51 @@
         }
       ],
       "indexes": [
+        {
+          "table_name": "CheckoutClosure",
+          "name": "CheckoutClosure_compensatedAt_compensationNextAt_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "compensatedAt",
+            "compensationNextAt"
+          ],
+          "definition": "CREATE INDEX \"CheckoutClosure_compensatedAt_compensationNextAt_idx\" ON public.\"CheckoutClosure\" USING btree (\"compensatedAt\", \"compensationNextAt\")"
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "name": "CheckoutClosure_compensationKey_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "compensationKey"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"CheckoutClosure_compensationKey_key\" ON public.\"CheckoutClosure\" USING btree (\"compensationKey\")"
+        },
+        {
+          "table_name": "CheckoutClosure",
+          "name": "CheckoutClosure_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "orderId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"CheckoutClosure_pkey\" ON public.\"CheckoutClosure\" USING btree (\"orderId\")"
+        },
+        {
+          "table_name": "ConsumerFailure",
+          "name": "ConsumerFailure_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "key"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"ConsumerFailure_pkey\" ON public.\"ConsumerFailure\" USING btree (key)"
+        },
         {
           "table_name": "OutboxEvent",
           "name": "OutboxEvent_aggregateId_sequence_key",
@@ -6378,6 +6852,28 @@
             "createdAt"
           ],
           "definition": "CREATE INDEX \"Payment_userId_createdAt_idx\" ON public.\"Payment\" USING btree (\"userId\", \"createdAt\")"
+        },
+        {
+          "table_name": "ProcessedEvent",
+          "name": "ProcessedEvent_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "eventId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"ProcessedEvent_pkey\" ON public.\"ProcessedEvent\" USING btree (\"eventId\")"
+        },
+        {
+          "table_name": "ProcessedEvent",
+          "name": "ProcessedEvent_processedAt_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "processedAt"
+          ],
+          "definition": "CREATE INDEX \"ProcessedEvent_processedAt_idx\" ON public.\"ProcessedEvent\" USING btree (\"processedAt\")"
         },
         {
           "table_name": "ProcessedWebhook",

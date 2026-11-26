@@ -462,6 +462,28 @@
         "file": "services/users-service/__tests__/profile.integration.test.ts",
         "title": "replaces restrictions with shared allergen validation and versioning"
       }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/orders/:id/cancel",
+      "file": "services/orders-service/src/app.ts",
+      "line": 346,
+      "policy": "ADMIN",
+      "test": {
+        "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+        "title": "restricts checkout cancellation to administrators and rejects invalid or already prepared orders"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payments/:orderId/close-checkout",
+      "file": "services/payments-service/src/app.ts",
+      "line": 183,
+      "policy": "SERVICE_TOKEN",
+      "test": {
+        "file": "services/payments-service/__tests__/checkout.integration.test.ts",
+        "title": "atomically closes checkout without a payment intent and refuses future checkout creation"
+      }
     }
   ]
 }

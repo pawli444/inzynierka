@@ -219,6 +219,7 @@ services:
       STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-http://localhost:5173/orders/success}
       STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-http://localhost:5173/orders/cancel}
       STRIPE_MOCK: ${STRIPE_MOCK:-false}
+      EVENT_CONSUMERS_PAUSED: ${EVENT_CONSUMERS_PAUSED:-false}
       OUTBOX_PAUSED: ${OUTBOX_PAUSED:-false}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
       LOG_LEVEL: ${LOG_LEVEL:-debug}

@@ -29,6 +29,7 @@ import { paymentByOrder, listPayments } from './repository.ts';
 import { PaymentStatus } from './generated/prisma/enums.ts';
 import { MockProvider, mockOutcomes } from './mock-provider.ts';
 import { issueRefund, refundBody } from './refunds.ts';
+import { closeCheckout } from './close-checkout.ts';
 
 const route =
   (fn: RequestHandler): RequestHandler =>
@@ -176,6 +177,25 @@ export function createPaymentsApp({
       res.json({
         data: { ...payment.data, userId: payment.userId, stripeSessionId: payment.stripeSessionId },
       });
+    }),
+  );
+  app.post(
+    '/internal/payments/:orderId/close-checkout',
+    requireService,
+    route(async (req, res) => {
+      if (!z.object({}).strict().safeParse(req.body).success)
+        throw new ValidationError('Zamykanie Checkout nie przyjmuje danych w treści');
+      const data = await closeCheckout({
+        db,
+        config,
+        stripe,
+        orderId: orderId(req.params.orderId),
+        correlationId: req.correlationId!,
+        fetchImpl,
+        now,
+        logger,
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
     }),
   );
   app.get(

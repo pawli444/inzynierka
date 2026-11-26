@@ -5,6 +5,7 @@ import { loadOrdersConfig } from './config.ts';
 import { createOrdersApp } from './app.ts';
 import { publishOrderEvents } from './outbox.ts';
 import { createSagaConsumer } from './saga-consumer.ts';
+import { processCancellations } from './cancellations.ts';
 import { randomUUID } from 'node:crypto';
 
 const config = loadOrdersConfig();
@@ -35,6 +36,23 @@ const consumeSaga = createSagaConsumer(db, redis, config, `orders-${randomUUID()
   logger.warn({}, 'Saga message remains pending; inspect PostgreSQL DLQ after retries'),
 );
 let consuming = false;
+let cancelling = false;
+const cancel = async () => {
+  if (cancelling) return;
+  cancelling = true;
+  try {
+    await processCancellations(db, config, fetch, (orderId) =>
+      logger.warn({ orderId }, 'Order cancellation awaits verified payment closure'),
+    );
+  } catch {
+    logger.warn({}, 'Order cancellation worker temporarily unavailable');
+  } finally {
+    cancelling = false;
+  }
+};
+const cancellationTimer = setInterval(cancel, 2000);
+cancellationTimer.unref();
+void cancel();
 const consume = async () => {
   if (consuming) return;
   consuming = true;
@@ -52,6 +70,7 @@ void consume();
 const shutdown = () => {
   clearInterval(timer);
   clearInterval(sagaTimer);
+  clearInterval(cancellationTimer);
   server.close(async () => {
     await Promise.allSettled([db.$disconnect(), closeRedisClient()]);
     process.exit(0);

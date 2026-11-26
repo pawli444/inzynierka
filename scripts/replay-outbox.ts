@@ -58,6 +58,7 @@ try {
       'recommendations-service',
       'notifications-service',
       'orders-service',
+      'payments-service',
       'delivery-service',
     ])
       verifyPause(name, 'EVENT_CONSUMERS_PAUSED');

@@ -18,21 +18,26 @@ flowchart LR
     email["notifications-email / 14 typów / TX kolejki e-mail + ProcessedEvent"]
     saga["orders-saga-v1 / payment.succeeded, failed, expired, refunded; delivery.completed"]
     deliveries["delivery-orders-v1 / order.confirmed, order.cancelled, order.status.changed z REFUNDED"]
+    compensation["payments-compensation-v1 / order.cancelled z potwierdzoną płatnością"]
     projection["recommendations-orders-v1 / order.created → projekcja planu ORDERED"]
     cache["recommendations-cache-v1 / user.profile.updated i menu.updated → idempotentny DEL"]
   end
   stream --> email
   stream --> saga
   stream --> deliveries
+  stream --> compensation
   stream --> projection
   stream --> cache
   email --> sender["Osobny dispatcher: SMTP / SendGrid / noop. Zewnętrzna wysyłka może się powtórzyć."]
   saga --> ack["Po efekcie SQL i ProcessedEvent: XACK"]
   deliveries --> ack
+  compensation --> ack
+  compensation --> refund["Trwała kolejka kompensacji / zwrot przez Stripe TEST"]
   projection --> ack
   email --> ack
   cache --> cacheack["XACK po invalidacji; aktualność zabezpieczają też wersje REST"]
   saga -.-> retry["Błąd: ConsumerFailure / retry / DLQ. Odtwarzanie brokera z zachowanego outboxa, z idempotencją."]
   deliveries -.-> retry
+  compensation -.-> retry
   email -.-> retry
   projection -.-> retry

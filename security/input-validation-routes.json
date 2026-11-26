@@ -417,6 +417,22 @@
       "line": 207,
       "validation": "allowBodyFields + express-validator; nested restriction keys checked",
       "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/orders/:id/cancel",
+      "file": "services/orders-service/src/app.ts",
+      "line": 346,
+      "validation": "UUID, ścisły JSON z uzasadnieniem i sprawdzenie dopuszczalnego stanu.",
+      "evidence": "services/payments-service/__tests__/checkout.integration.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payments/:orderId/close-checkout",
+      "file": "services/payments-service/src/app.ts",
+      "line": 183,
+      "validation": "Wymaga tokenu serwisu, UUID zamówienia, pustego JSON i trwałej dyspozycji w serwisie zamówień.",
+      "evidence": "services/payments-service/__tests__/checkout.integration.test.ts"
     }
   ]
 }

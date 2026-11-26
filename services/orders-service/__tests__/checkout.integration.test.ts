@@ -71,6 +71,15 @@ beforeAll(async () => {
         'utf8',
       ),
     );
+    await connection.query(
+      await readFile(
+        new URL(
+          '../prisma/migrations/202611250002_checkout_cancellations/migration.sql',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
     await connection.query(`SET search_path TO "${recoSchema}"`);
     for (const migration of [
       '202611110001_meal_plans',

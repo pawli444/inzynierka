@@ -45,6 +45,7 @@ export async function applyStripeEvent(
   event: StripeObservation,
   correlationId: string,
   logger: CheckoutLogger = defaultLogger,
+  verifiedSession?: Stripe.Checkout.Session,
 ) {
   const object = event.data.object;
   if (['refund.created', 'refund.updated', 'refund.failed'].includes(event.type)) {
@@ -78,11 +79,14 @@ export async function applyStripeEvent(
   if (event.type.startsWith('checkout.session.')) {
     const incoming = object as Stripe.Checkout.Session;
     try {
-      session = await stripe.retrieve(
-        incoming.id,
-        { expand: ['payment_intent.latest_charge'] },
-        { apiVersion: initial.stripeApiVersion, timeout: 4000, maxNetworkRetries: 0 },
-      );
+      session =
+        verifiedSession ??
+        (await stripe.retrieve(
+          incoming.id,
+          { expand: ['payment_intent.latest_charge'] },
+          { apiVersion: initial.stripeApiVersion, timeout: 4000, maxNetworkRetries: 0 },
+        ));
+      if (session.id !== incoming.id) throw new Error('Stripe session ID mismatch');
     } catch {
       throw new ServiceUnavailableError('Nie można uzgodnić sesji Stripe');
     }

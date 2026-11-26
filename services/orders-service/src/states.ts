@@ -6,8 +6,8 @@ import type { Prisma, PrismaClient } from './generated/prisma/client.ts';
 
 export const nextStates: Record<OrderStatus, readonly OrderStatus[]> = {
   PENDING_PAYMENT: ['PAID', 'CANCELLED', 'REFUNDED'],
-  PAID: ['CONFIRMED', 'REFUNDED'],
-  CONFIRMED: ['IN_PREPARATION', 'REFUNDED'],
+  PAID: ['CONFIRMED', 'CANCELLED', 'REFUNDED'],
+  CONFIRMED: ['IN_PREPARATION', 'CANCELLED', 'REFUNDED'],
   IN_PREPARATION: ['OUT_FOR_DELIVERY', 'REFUNDED'],
   OUT_FOR_DELIVERY: ['DELIVERED', 'REFUNDED'],
   DELIVERED: ['REFUNDED'],
@@ -24,6 +24,7 @@ export const adminNextStates = (status: OrderStatus): readonly OrderStatus[] =>
 export type TransitionCause =
   | { kind: 'admin'; actorId: string; expectedStatus: OrderStatus }
   | { kind: 'payment'; event: unknown }
+  | { kind: 'cancellation'; actorId: string; refundPaymentId?: string }
   | { kind: 'deliveries'; eventId?: string };
 const invalid = (message: string) =>
   new AppError(message, { statusCode: 409, code: 'INVALID_STATE_TRANSITION' });
@@ -41,6 +42,11 @@ const expiredPayload = z.object({
   expiredAt: z.string().datetime(),
 });
 const refundedPayload = succeededPayload.omit({ paidAt: true });
+export const cancellable = ['PENDING_PAYMENT', 'PAID', 'CONFIRMED'] satisfies OrderStatus[];
+
+export async function lockOrder(tx: Prisma.TransactionClient, id: string) {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))::text`;
+}
 
 /** The saga can call this inside its own effect + ProcessedEvent transaction (I-058). */
 export async function transitionInTransaction(
@@ -66,6 +72,20 @@ export async function transitionInTransaction(
       throw new ValidationError('Nieprawidłowy administrator');
     if (cause.expectedStatus !== order.status || !adminNextStates(order.status).includes(to))
       throw invalid('Status zmienił się lub wymaga potwierdzenia systemowego');
+    const cancellation = await tx.orderCancellation.findUnique({ where: { orderId: id } });
+    if (cancellation && !cancellation.completedAt)
+      throw invalid('Nie można rozpocząć realizacji w trakcie anulowania');
+    actorId = cause.actorId;
+  } else if (cause.kind === 'cancellation') {
+    const cancellation = await tx.orderCancellation.findUnique({ where: { orderId: id } });
+    if (
+      !cancellation ||
+      cancellation.completedAt ||
+      cancellation.actorId !== cause.actorId ||
+      !cancellable.some((status) => status === order.status) ||
+      !(to === 'CANCELLED' || to === 'REFUNDED')
+    )
+      throw invalid('Brak aktualnej dyspozycji anulowania');
     actorId = cause.actorId;
   } else if (cause.kind === 'payment') {
     const event = eventEnvelopeSchema.safeParse(cause.event);
@@ -74,7 +94,12 @@ export async function transitionInTransaction(
     sourceEventId = event.data.eventId;
     if (to === 'CANCELLED') {
       const proof = expiredPayload.safeParse(event.data.payload);
-      if (event.data.type !== 'payment.expired' || !proof.success || proof.data.orderId !== id)
+      if (
+        order.status !== 'PENDING_PAYMENT' ||
+        event.data.type !== 'payment.expired' ||
+        !proof.success ||
+        proof.data.orderId !== id
+      )
         throw invalid('Anulowanie wymaga potwierdzenia payment.expired');
     } else if (to === 'REFUNDED') {
       const proof = refundedPayload.safeParse(event.data.payload);
@@ -166,6 +191,9 @@ export async function transitionInTransaction(
     reason: normalizedReason,
     ...(actorId ? { actorId } : {}),
     ...(sourceEventId ? { sourceEventId } : {}),
+    ...(cause.kind === 'cancellation' && cause.refundPaymentId
+      ? { refundPaymentId: cause.refundPaymentId }
+      : {}),
     ...(to === 'CONFIRMED'
       ? { deliveryDates: dates.map(({ deliveryDate }) => deliveryDate.toISOString().slice(0, 10)) }
       : {}),
@@ -199,5 +227,8 @@ export function transition(
   cause: TransitionCause,
   correlationId: string,
 ) {
-  return db.$transaction((tx) => transitionInTransaction(tx, id, to, reason, cause, correlationId));
+  return db.$transaction(async (tx) => {
+    await lockOrder(tx, id);
+    return transitionInTransaction(tx, id, to, reason, cause, correlationId);
+  });
 }

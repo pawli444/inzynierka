@@ -58,17 +58,17 @@
     {
       "source": "erd-orders.mmd",
       "svg": "erd-orders.svg",
-      "sourceSha256": "78ed0cb2d78cf4718624f93131060124bf95a8a97bca3706f1396f32930fe1d8",
-      "svgSha256": "43a2e9f9e96884e2f6dcb331f7f041fb0d9e4e8e27fb54e4e110341314f4578c",
-      "width": 2026,
+      "sourceSha256": "4177f56b925d00c6b0ecf760859dc298ad6a524160e14f20298c4d1067531b59",
+      "svgSha256": "7de9c45c52eb54277d032979410f0d76c9adcc29b638d33b10a9cac6947e3b84",
+      "width": 2239,
       "height": 1883
     },
     {
       "source": "erd-payments.mmd",
       "svg": "erd-payments.svg",
-      "sourceSha256": "606e9f0fcb2f09f74dee77f0604fc9cafb28187898f126e458ec6dcc59076a7a",
-      "svgSha256": "d1214745010014317048b8d29d2ee65fb7d422d15d5f30fec4c99e87b5f9d03c",
-      "width": 1544,
+      "sourceSha256": "a31edd227e427ab5ad5ad511acb6cae35001e9cea52c4c64dc68f8d85ba4c804",
+      "svgSha256": "239044f318b845d5e66636d138a346fe11e2f92629b52c77f2fd426abc98c03c",
+      "width": 3171,
       "height": 1554
     },
     {
@@ -90,18 +90,18 @@
     {
       "source": "event-flow.mmd",
       "svg": "event-flow.svg",
-      "sourceSha256": "718676a5d72d0906a0b7678164d70e26976aa119dddc553512076f2b631ee582",
-      "svgSha256": "faa3c63760b823e81a91fe13f7aba04b0beadc64375fa9715c3c41ec148aad49",
+      "sourceSha256": "2c76006f4ca3ed623a9b0542971766c178fc216b8dc26892827fba573fb22fe9",
+      "svgSha256": "f6ff863f987d044cd224b58d45b51ab26b7b7a2b7bbcdc9f5a0d3215ec908de5",
       "width": 1891,
-      "height": 717
+      "height": 907
     },
     {
       "source": "order-saga.mmd",
       "svg": "order-saga.svg",
-      "sourceSha256": "6c87c748ee4fe50ee1d64025deb16702e3a20d2f22dd5b1395ad1d375019cae7",
-      "svgSha256": "616c6729db1d1ee3cad7c83a4537e30981036a8c298dab0050a8b026b8d6f513",
-      "width": 3105,
-      "height": 2752
+      "sourceSha256": "fbd2021c54cbda67a8578303f129f63ac5feeae68e2857e1738738e89b55cfdd",
+      "svgSha256": "43963e1903e6f5c9804a25bf394385a85de622784d0c107f68b9ee40f9ea69c3",
+      "width": 3202,
+      "height": 3138
     },
     {
       "source": "plan-generation.mmd",
