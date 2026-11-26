@@ -51,6 +51,11 @@ afterAll(async () => {
 
 it('persists the same rows in CSV and PostgreSQL and reimports without duplicates', async () => {
   const filename = path.join(directory!, 'results.csv');
+  const sessionId = randomUUID();
+  const readSession = () =>
+    database.query('SELECT "record" FROM "BenchmarkRun" WHERE "sessionId" = $1 ORDER BY "id"', [
+      sessionId,
+    ]);
   const csv = await CsvBenchmarkSink.create(filename);
   const postgres = new PostgresBenchmarkSink(database);
   await postgres.assertReady();
@@ -58,6 +63,7 @@ it('persists the same rows in CSV and PostgreSQL and reimports without duplicate
     const summary = await runBenchmark(
       { ...defaultBenchmarkConfig(), scenarios: ['S2', 'S8'], instancesPerScenario: 1, runs: 1 },
       {
+        sessionId,
         environment: {
           codeCommit: 'integration',
           codeDirty: true,
@@ -89,7 +95,7 @@ it('persists the same rows in CSV and PostgreSQL and reimports without duplicate
   } finally {
     await csv.close();
   }
-  const before = await database.query('SELECT "record" FROM "BenchmarkRun" ORDER BY "id"');
+  const before = await readSession();
   expect(before.rows).toHaveLength(6);
   expect(
     before.rows
@@ -98,7 +104,7 @@ it('persists the same rows in CSV and PostgreSQL and reimports without duplicate
   ).toBe(true);
   expect(await importBenchmarkCsv(filename, postgres)).toBe(6);
   expect(await importBenchmarkCsv(filename, postgres)).toBe(6);
-  const after = await database.query('SELECT "record" FROM "BenchmarkRun" ORDER BY "id"');
+  const after = await readSession();
   expect(after.rows).toEqual(before.rows);
   const conflicting = { ...before.rows[0].record, message: 'changed after persistence' };
   await expect(postgres.write(conflicting)).rejects.toThrow('different content');

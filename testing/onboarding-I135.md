@@ -57,6 +57,18 @@ Nie potwierdzono jeszcze przejścia instrukcji przez osobę nieznającą projekt
    do tymczasowego katalogu i sprawdzenie 13 par diagramów po przeglądzie źródeł.
    Smoke k6 ukończył 10 zakupów z lokalnym mockiem płatności.
    [Raport I-069](reports/i069-offline-purchase.json).
+8. Po migracjach subskrypcji 2026-11-26 powtórzono udokumentowany test
+   `node --import tsx scripts/verify-dev-setup.ts`. W 36,0 s potwierdził migracje
+   siedmiu baz, seed menu i trzech kont demo oraz bezpieczeństwo ponownego seedu.
+   Przeszły też 92 testy Reacta, kompilacja frontendu, `make wait`, `make bench`,
+   pilot CSV na instancji S1, kontrola typów, lint i walidacja OpenAPI dla 95
+   operacji. Wszystkie 23 lokalne linki w README prowadzą do istniejących plików
+   lub katalogów.
+   Standardowy runner integracyjny z losowaniem przeprowadził 287 testów oraz
+   potwierdził pokrycie 95/95 operacji HTTP. Test zapisu benchmarku porównuje
+   wiersze własnej sesji, dzięki czemu kolejność testów nie wpływa na pomiar.
+   [Raport integracji](reports/i062-final-integration.json).
+   [Raport migracji i seedu](reports/i135-setup-21eb0433-eace-4e95-9e08-32bf6c5d747f.json).
 
 Pierwszy filtr testów przypadkowo łączył `.unit.test.ts$|benchmark`, przez co
 uruchomił także integrację PostgreSQL bez bazy na porcie 5433: ten przypadek
