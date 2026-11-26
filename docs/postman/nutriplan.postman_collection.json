@@ -32217,7 +32217,7 @@
               ],
               "query": []
             },
-            "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+            "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32263,7 +32263,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32318,7 +32318,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32373,7 +32373,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32428,7 +32428,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32483,7 +32483,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32538,7 +32538,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32593,7 +32593,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32648,7 +32648,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32703,7 +32703,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32758,7 +32758,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32813,7 +32813,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",
@@ -32868,7 +32868,7 @@
                   ],
                   "query": []
                 },
-                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
+                "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.\n\nPrzykład dokumentacyjny. ID muszą należeć do Twoich danych i konta; odpowiedzi nie są zapisem rzeczywistego środowiska.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}",

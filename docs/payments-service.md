@@ -178,3 +178,13 @@ unit, 15 frontend i 124 integracyjne; lint i typecheck również przeszły.
 Źródła kontraktu: [tworzenie sesji](https://docs.stripe.com/api/checkout/sessions/create),
 [idempotencja Stripe](https://docs.stripe.com/api/idempotent_requests) i
 [oficjalny SDK Node](https://github.com/stripe/stripe-node).
+
+## Zgoda na metodę płatności do odnowień
+
+W testowym Checkout wersja zgody i tygodniowy limit w groszach zapisują się
+wraz z żądaniem przed wywołaniem operatora. Identyfikatory `PaymentMethod` i `Customer`
+pozostają w bazie płatności. Potwierdzenie metody wymaga opłaconej sesji i
+danych pobranych z operatora, zgodnych z zamówieniem, użytkownikiem, kwotą i
+przeznaczeniem `off_session`. Powtórzenie Checkout wymaga identycznej zgody.
+To etap I-062 poprzedzający aktywację subskrypcji i rozliczanie odnowień.
+[Stripe Checkout i zapisywanie metody](https://docs.stripe.com/api/checkout/sessions/create)

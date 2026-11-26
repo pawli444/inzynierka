@@ -289,7 +289,7 @@
       "post": {
         "operationId": "createStripeCheckout",
         "summary": "Utwórz lub odtwórz sesję Checkout",
-        "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Nie przyjmuje Idempotency-Key klienta. Odtworzenie istniejącej sesji daje 200. requiresReview lub rozbieżność danych może powodować 409. Cache-Control: no-store.",
+        "description": "10 prób/godzinę/użytkownika. Wymaga własnego zamówienia; kwota i klucz idempotencji wynikają z zapisu serwera. Kwota powyżej 5000 zł przy nowym zamiarze płatności zwraca 400. Odtworzenie istniejącej sesji daje 200. Opcjonalna zgoda na metodę płatności jest dostępna w specjalnie włączonym trybie testowym dla CLIENT i tygodnia od poniedziałku. Odtworzenie wymaga identycznego zakresu zgody. Cache-Control: no-store.",
         "responses": {
           "200": {
             "description": "Utwórz lub odtwórz sesję Checkout",
@@ -432,6 +432,26 @@
                   "orderId": {
                     "type": "string",
                     "format": "uuid"
+                  },
+                  "recurringConsent": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "termsVersion": {
+                        "type": "string",
+                        "enum": ["weekly-v1"]
+                      },
+                      "accepted": {
+                        "type": "boolean",
+                        "enum": [true]
+                      },
+                      "maxTotalPln": {
+                        "type": "integer",
+                        "minimum": 200,
+                        "maximum": 500000
+                      }
+                    },
+                    "required": ["termsVersion", "accepted", "maxTotalPln"]
                   }
                 },
                 "required": [

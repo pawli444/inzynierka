@@ -59,6 +59,7 @@ const config = {
   cancelUrl: 'http://localhost:5173/orders/cancel',
   allowedOrigins: [],
   ordersUrl: '',
+  subscriptionCheckoutEnabled: false,
 };
 type FakeSession = Record<string, unknown> & { id: string };
 const sessions = new Map<string, FakeSession>();
@@ -114,6 +115,7 @@ beforeAll(async () => {
               '202611110003_payment_card_summary',
               '202611250001_refund_requests',
               '202611250002_checkout_closures',
+              '202611260001_payment_mandate',
             ]
           : [
               '202611110001_orders',
@@ -317,9 +319,10 @@ afterAll(async () => {
   await admin.end();
 });
 
-async function fixture({ amountPln = 35000, userId = randomUUID() } = {}) {
+async function fixture({ amountPln = 35000, userId = randomUUID(), monday = false } = {}) {
   const id = randomUUID();
   const start = new Date(new Date(time.getTime() + 5 * 86400000).toISOString().slice(0, 10));
+  if (monday) start.setUTCDate(start.getUTCDate() + ((8 - start.getUTCDay()) % 7));
   return orders.order.create({
     data: {
       id,
@@ -782,6 +785,70 @@ const sendWebhook = (event: ReturnType<typeof webhook>) =>
     .set('Content-Type', 'application/json')
     .set('stripe-signature', event.signature)
     .send(event.raw);
+
+it('binds recurring consent to one immutable test Checkout and verifies the saved payment method independently', async () => {
+  const order = await fixture({ monday: true });
+  const input = { accepted: true, termsVersion: 'weekly-v1', maxTotalPln: 40000 };
+  const send = (app: ReturnType<typeof makeApp>, recurringConsent: object, role = 'CLIENT') =>
+    request(app)
+      .post('/api/v1/payments/checkout')
+      .auth(token(order.userId, role), { type: 'bearer' })
+      .send({ orderId: order.id, recurringConsent });
+  const enabled = makeApp({ subscriptionCheckoutEnabled: true });
+  await send(makeApp(), input).expect(409);
+  await send(enabled, input, 'ADMIN').expect(403);
+  await send(enabled, { ...input, accepted: false }).expect(400);
+  const first = await send(enabled, input).expect(201);
+  await send(enabled, { ...input, maxTotalPln: 40001 }).expect(409);
+  await pay(enabled, order).expect(409);
+  await send(enabled, input).expect(200);
+  const requestParams = new URLSearchParams(calls.find((call) => call.method === 'POST')!.body);
+  expect(requestParams.get('payment_intent_data[setup_future_usage]')).toBe('off_session');
+  expect(requestParams.get('customer_creation')).toBe('always');
+  const paymentId = first.body.data.paymentId;
+  expect(await db.paymentMandate.findUnique({ where: { paymentId } })).toMatchObject({
+    maxTotalPln: 40000,
+    termsVersion: input.termsVersion,
+    verifiedAt: null,
+  });
+  const session = sessions.get(first.body.data.sessionId)!;
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  session.customer = 'cus_test_renewal';
+  const intent = {
+    id: 'pi_test_renewal',
+    livemode: false,
+    status: 'succeeded',
+    customer: 'cus_other',
+    setup_future_usage: 'off_session',
+    amount: 35000,
+    amount_received: 35000,
+    currency: 'pln',
+    payment_method: 'pm_test_renewal',
+    metadata: { paymentId, orderId: order.id, userId: order.userId },
+  };
+  session.payment_intent = intent;
+  await sendWebhook(webhook('checkout.session.completed', session)).expect(200);
+  expect(await db.paymentMandate.findUnique({ where: { paymentId } })).toMatchObject({
+    verifiedAt: null,
+  });
+  session.payment_intent = { ...intent, customer: session.customer };
+  const proof = webhook('checkout.session.completed', session);
+  await Promise.all([sendWebhook(proof).expect(200), sendWebhook(proof).expect(200)]);
+  expect(await db.paymentMandate.findUnique({ where: { paymentId } })).toMatchObject({
+    stripeCustomerId: 'cus_test_renewal',
+    stripePaymentMethodId: 'pm_test_renewal',
+    verifiedAt: expect.any(Date),
+  });
+  expect(
+    await db.outboxEvent.count({ where: { aggregateId: paymentId, type: 'payment.succeeded' } }),
+  ).toBe(1);
+  const publicPayment = await request(enabled)
+    .get('/api/v1/payments/' + order.id)
+    .auth(token(order.userId), { type: 'bearer' })
+    .expect(200);
+  expect(JSON.stringify(publicPayment.body)).not.toContain('pm_test_renewal');
+});
 
 it('rejects missing, forged and modified signatures without recording a payment effect', async () => {
   const order = await fixture();

@@ -1,6 +1,7 @@
 export interface PaymentsConfig {
   nodeEnv?: string;
   stripeMock?: boolean;
+  subscriptionCheckoutEnabled?: boolean;
   port: number;
   databaseUrl: string;
   redisUrl: string;
@@ -44,6 +45,10 @@ export function loadPaymentsConfig(env: NodeJS.ProcessEnv = process.env): Paymen
   return {
     nodeEnv,
     stripeMock,
+    subscriptionCheckoutEnabled:
+      env.STRIPE_SUBSCRIPTION_CONSENT_TEST === 'true' &&
+      !stripeMock &&
+      ['development', 'test'].includes(nodeEnv),
     port,
     databaseUrl: required('DATABASE_URL'),
     redisUrl: required('REDIS_URL'),

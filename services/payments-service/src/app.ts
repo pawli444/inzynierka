@@ -260,13 +260,16 @@ export function createPaymentsApp({
     rateLimiterFactory({ redis, windowMs: 3600000, max: 10, keyPrefix: 'payments:checkout' }),
     route(async (req, res) => {
       const body = checkoutBody.safeParse(req.body);
-      if (!body.success) throw new ValidationError('Podaj wyłącznie orderId');
+      if (!body.success)
+        throw new ValidationError('Podaj orderId i opcjonalną zgodę na odnowienia');
+      if (body.data.recurringConsent && req.user!.role !== 'CLIENT') throw new ForbiddenError();
       const result = await checkout({
         db,
         config,
         stripe,
         userId: req.user!.id,
         orderId: body.data.orderId,
+        recurringConsent: body.data.recurringConsent,
         correlationId: req.correlationId!,
         fetchImpl,
         now,

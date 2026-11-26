@@ -206,8 +206,8 @@
       "path": "/api/v1/payments/checkout",
       "file": "services/payments-service/src/app.ts",
       "line": 143,
-      "validation": "strict Zod checkout/status DTO",
-      "evidence": "libs/common/__tests__/security/input-validation.unit.test.ts"
+      "validation": "Ścisłe DTO: UUID zamówienia oraz opcjonalna akceptacja wersji zgody i limit w całkowitych groszach.",
+      "evidence": "services/payments-service/__tests__/checkout.integration.test.ts"
     },
     {
       "method": "POST",

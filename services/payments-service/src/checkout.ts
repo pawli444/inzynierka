@@ -20,6 +20,7 @@ import type { Payment, Prisma, PrismaClient } from './generated/prisma/client.ts
 import type { PaymentsConfig } from './config.ts';
 import { STRIPE_API_VERSION, type PaymentProvider } from './stripe.ts';
 import { MOCK_CHECKOUT_ORIGIN } from './mock-provider.ts';
+import { recurringConsentSchema, type RecurringConsent } from './mandate.ts';
 
 export const checkoutBody = z
   .object({
@@ -27,6 +28,7 @@ export const checkoutBody = z
       .string()
       .uuid()
       .transform((id) => id.toLowerCase()),
+    recurringConsent: recurringConsentSchema.optional(),
   })
   .strict();
 const money = z.number().int().nonnegative().max(99999999);
@@ -151,6 +153,7 @@ function createRequest(
   paymentId: string,
   config: PaymentsConfig,
   expiresAt: number,
+  recurringConsent?: RecurringConsent,
 ): Stripe.Checkout.SessionCreateParams {
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] =
     order.discountPln > 0
@@ -188,7 +191,11 @@ function createRequest(
     allowed_payment_method_types: ['card'],
     client_reference_id: order.id,
     metadata: { userId: order.userId, orderId: order.id, paymentId },
-    payment_intent_data: { metadata: { userId: order.userId, orderId: order.id, paymentId } },
+    payment_intent_data: {
+      metadata: { userId: order.userId, orderId: order.id, paymentId },
+      ...(recurringConsent ? { setup_future_usage: 'off_session' } : {}),
+    },
+    ...(recurringConsent ? { customer_creation: 'always' } : {}),
     success_url: returnUrl(config.successUrl, order.id, true),
     cancel_url: returnUrl(config.cancelUrl, order.id),
     expires_at: expiresAt,
@@ -247,6 +254,7 @@ export async function checkout({
   orderId,
   userId,
   correlationId,
+  recurringConsent,
   now = () => new Date(),
   fetchImpl = fetch,
   logger = defaultLogger,
@@ -257,6 +265,7 @@ export async function checkout({
   orderId: string;
   userId: string;
   correlationId: string;
+  recurringConsent?: RecurringConsent;
   now?: () => Date;
   fetchImpl?: typeof fetch;
   logger?: CheckoutLogger;
@@ -268,18 +277,32 @@ export async function checkout({
   if (order.status !== 'PENDING_PAYMENT')
     throw new ConflictError('Zamówienie nie oczekuje na płatność');
   assertAmountAndDays(order);
+  if (recurringConsent && (!config.subscriptionCheckoutEnabled || config.stripeMock))
+    throw new ConflictError('Zapisywanie zgody na odnowienia jest niedostępne');
+  if (recurringConsent && new Date(order.startDate).getUTCDay() !== 1)
+    throw new ValidationError('Tydzień subskrypcji musi zaczynać się w poniedziałek');
   const { payment, replayed } = await db.$transaction(async (tx) => {
     await lockCheckout(tx, orderId);
     if (await tx.checkoutClosure.findUnique({ where: { orderId } })) throw cancellationConflict();
-    const previous = await tx.payment.findUnique({ where: { orderId } });
-    if (previous) return { payment: previous, replayed: true };
+    const previous = await tx.payment.findUnique({
+      where: { orderId },
+      include: { mandate: true },
+    });
+    if (previous) {
+      if (
+        previous.mandate?.termsVersion !== recurringConsent?.termsVersion ||
+        previous.mandate?.maxTotalPln !== recurringConsent?.maxTotalPln
+      )
+        throw new ConflictError('Checkout został już rozpoczęty z innym zakresem zgody');
+      return { payment: previous, replayed: true };
+    }
     if (order.totalPln > MAX_ORDER_TOTAL_PLN)
       throw new ValidationError(`Maksymalna kwota zamówienia to ${MAX_ORDER_TOTAL_PLN / 100} zł`);
     const startedAt = now();
     assertLeadTime(order, startedAt);
     const id = randomUUID();
     const expiresAt = Math.floor(startedAt.getTime() / 1000) + 3600;
-    const params = createRequest(order, id, config, expiresAt);
+    const params = createRequest(order, id, config, expiresAt, recurringConsent);
     const payment = await tx.payment.create({
       data: {
         id,
@@ -293,6 +316,15 @@ export async function checkout({
         sessionExpiresAt: new Date(expiresAt * 1000),
         creationStartedAt: startedAt,
         creationRetryUntil: new Date(startedAt.getTime() + 25 * 60000),
+        mandate: recurringConsent
+          ? {
+              create: {
+                termsVersion: recurringConsent.termsVersion,
+                maxTotalPln: recurringConsent.maxTotalPln,
+                consentedAt: startedAt,
+              },
+            }
+          : undefined,
       },
     });
     return { payment, replayed: false };

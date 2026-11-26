@@ -51,9 +51,21 @@ model Payment {
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
   refunds               Refund[]
+  mandate               PaymentMandate?
 
   @@index([userId, createdAt])
   @@index([status, sessionExpiresAt])
+}
+
+model PaymentMandate {
+  paymentId            String   @id
+  payment              Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  termsVersion         String
+  maxTotalPln          Int
+  consentedAt          DateTime
+  verifiedAt           DateTime?
+  stripeCustomerId     String?
+  stripePaymentMethodId String?
 }
 
 model Refund {

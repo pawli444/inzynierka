@@ -60,6 +60,15 @@ erDiagram
     text cardBrand "nullable"
     int4 observedRefundedPln "not-null"
   }
+  PaymentMandate {
+    text paymentId PK,FK "not-null"
+    text termsVersion "not-null"
+    int4 maxTotalPln "not-null"
+    timestamp consentedAt "not-null"
+    timestamp verifiedAt "nullable"
+    text stripeCustomerId "nullable"
+    text stripePaymentMethodId "nullable"
+  }
   ProcessedEvent {
     text eventId PK "not-null"
     timestamp processedAt "not-null"
@@ -84,4 +93,5 @@ erDiagram
     timestamp providerObservedAt "nullable"
     timestamp lastAttemptAt "nullable"
   }
+  Payment ||--o| PaymentMandate : "paymentId"
   Payment ||--o{ Refund : "paymentId"

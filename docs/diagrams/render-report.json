@@ -66,8 +66,8 @@
     {
       "source": "erd-payments.mmd",
       "svg": "erd-payments.svg",
-      "sourceSha256": "a31edd227e427ab5ad5ad511acb6cae35001e9cea52c4c64dc68f8d85ba4c804",
-      "svgSha256": "c3ee72a2d8ba9e8444bbcb41531ba6e11321de51eaf8a9db27d0e45ce6e810c5",
+      "sourceSha256": "e9d8d122d213580e5de500c8e1f14929bfb1c0bd5fe65aa586f235445c2e0062",
+      "svgSha256": "9be671355aadf939ab96d833e639b6e2211caa28a1ae309b3267115172b7148a",
       "width": 3171,
       "height": 1554
     },

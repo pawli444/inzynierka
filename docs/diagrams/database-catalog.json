@@ -33,7 +33,8 @@
     "services/payments-service/prisma/migrations/202611110003_payment_card_summary/migration.sql": "a702e3a868279a7ea78410780dd76146b72196813e6785afc87bfc11b6054c46",
     "services/payments-service/prisma/migrations/202611250001_refund_requests/migration.sql": "f15209065c80434826eacc933713728f917d2d85b8d4f492fd564c93ede741c0",
     "services/payments-service/prisma/migrations/202611250002_checkout_closures/migration.sql": "0a7b6e84c66da1f1f7a778b556e378076f7e62198a4344a50157848632d90b3e",
-    "services/payments-service/prisma/schema.prisma": "6409e467318ae22a589bfef61e7bdfcd9fc19e653ec17a883d13c1d50cf444f5",
+    "services/payments-service/prisma/migrations/202611260001_payment_mandate/migration.sql": "f7030b3c9a8cc706bf7bb626b90d36ed741249ed3751beeccca29fffa948c696",
+    "services/payments-service/prisma/schema.prisma": "2b25451b65d033a2c92b694df5fc934ae19b7d52fa71692a1a07eccc55372ab1",
     "services/recommendations-service/prisma/migrations/202611100001_benchmark_runs/migration.sql": "899f4a16a6328dc43ad559c98a099da7458fa087e43ad5c65140eafbf56a3a29",
     "services/recommendations-service/prisma/migrations/202611110001_meal_plans/migration.sql": "33473af691255310d3c4f6fc6b1c649e99894207540e55f1f9aa0759c01e5f7e",
     "services/recommendations-service/prisma/migrations/202611110002_ai_conversations/migration.sql": "dfa0107f4cb4a32857e12b81c6f769dc3a378013609bed7f2034dd344e25ff48",
@@ -6719,6 +6720,90 @@
           "ordinal_position": 23
         },
         {
+          "table_name": "PaymentMandate",
+          "column_name": "paymentId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 1
+        },
+        {
+          "table_name": "PaymentMandate",
+          "column_name": "termsVersion",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 2
+        },
+        {
+          "table_name": "PaymentMandate",
+          "column_name": "maxTotalPln",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0,
+          "ordinal_position": 3
+        },
+        {
+          "table_name": "PaymentMandate",
+          "column_name": "consentedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 4
+        },
+        {
+          "table_name": "PaymentMandate",
+          "column_name": "verifiedAt",
+          "data_type": "timestamp without time zone",
+          "udt_name": "timestamp",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 5
+        },
+        {
+          "table_name": "PaymentMandate",
+          "column_name": "stripeCustomerId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 6
+        },
+        {
+          "table_name": "PaymentMandate",
+          "column_name": "stripePaymentMethodId",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 7
+        },
+        {
           "table_name": "ProcessedEvent",
           "column_name": "eventId",
           "data_type": "text",
@@ -7076,6 +7161,55 @@
           "definition": "CHECK (((\"creationRetryUntil\" > \"creationStartedAt\") AND (\"creationRetryUntil\" < \"sessionExpiresAt\")))"
         },
         {
+          "table_name": "PaymentMandate",
+          "name": "PaymentMandate_maxTotalPln_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "maxTotalPln"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((\"maxTotalPln\" > 0))"
+        },
+        {
+          "table_name": "PaymentMandate",
+          "name": "PaymentMandate_paymentId_fkey",
+          "kind": "f",
+          "referenced_table": "Payment",
+          "columns": [
+            "paymentId"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "definition": "FOREIGN KEY (\"paymentId\") REFERENCES \"Payment\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "PaymentMandate",
+          "name": "PaymentMandate_pkey",
+          "kind": "p",
+          "referenced_table": null,
+          "columns": [
+            "paymentId"
+          ],
+          "referenced_columns": [],
+          "definition": "PRIMARY KEY (\"paymentId\")"
+        },
+        {
+          "table_name": "PaymentMandate",
+          "name": "PaymentMandate_verification_check",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "verifiedAt",
+            "stripeCustomerId",
+            "stripePaymentMethodId",
+            "consentedAt"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK ((((\"verifiedAt\" IS NULL) AND (\"stripeCustomerId\" IS NULL) AND (\"stripePaymentMethodId\" IS NULL)) OR ((\"verifiedAt\" >= \"consentedAt\") AND (\"stripeCustomerId\" IS NOT NULL) AND (\"stripePaymentMethodId\" IS NOT NULL) AND (\"verifiedAt\" IS NOT NULL))))"
+        },
+        {
           "table_name": "ProcessedEvent",
           "name": "ProcessedEvent_pkey",
           "kind": "p",
@@ -7328,6 +7462,17 @@
             "createdAt"
           ],
           "definition": "CREATE INDEX \"Payment_userId_createdAt_idx\" ON public.\"Payment\" USING btree (\"userId\", \"createdAt\")"
+        },
+        {
+          "table_name": "PaymentMandate",
+          "name": "PaymentMandate_pkey",
+          "is_unique": true,
+          "is_primary": true,
+          "is_partial": false,
+          "columns": [
+            "paymentId"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"PaymentMandate_pkey\" ON public.\"PaymentMandate\" USING btree (\"paymentId\")"
         },
         {
           "table_name": "ProcessedEvent",

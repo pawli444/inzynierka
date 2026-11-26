@@ -10,6 +10,7 @@ import type { CheckoutLogger } from './checkout.ts';
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentProvider } from './stripe.ts';
 import { observeRefund } from './refunds.ts';
+import { verifySavedMethod } from './mandate.ts';
 
 const verifier = new Stripe('sk_test_signature_verification_only');
 const REFUND_ALERT_PLN = 100_000;
@@ -156,6 +157,12 @@ export async function applyStripeEvent(
         type = 'payment.expired';
         status = 'EXPIRED';
       }
+      if (
+        session.payment_status === 'paid' &&
+        session.status === 'complete' &&
+        status === 'SUCCEEDED'
+      )
+        await verifySavedMethod(tx, payment, session, new Date());
     } else if (event.type === 'payment_intent.payment_failed') {
       const intent = object as Stripe.PaymentIntent;
       if (intent.amount !== payment.amountPln) throw mismatch('STRIPE_AMOUNT_MISMATCH');

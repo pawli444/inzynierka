@@ -229,8 +229,10 @@ granice UTC, sumy, uprawnienia i wpis audytowy widoczny w historii.
 planu odnowienia z limitem kwoty i trwałym kluczem powtórzenia. Serwis
 zamówień przechowuje harmonogram i obsługuje decyzje właściciela o wstrzymaniu
 lub anulowaniu. Przypomnienie poprzedza utworzenie zamówienia z 35 pozycjami i
-limitem kwoty. Do aktywacji przez użytkownika potrzeba jeszcze zweryfikowanej
-zgody i obsługi płatności za odnowienie.
+limitem kwoty. W osobno włączanym trybie testowym Checkout zapisuje zakres
+zgody i sprawdza powiązanie zapisanej metody z opłaconym zamówieniem. Do
+aktywacji przez użytkownika pozostaje rozliczenie płatności za odnowienie
+i przejście całej ścieżki od zgody do opłacenia kolejnego zamówienia.
 
 **Zadania:**
 - [x] Model `Subscription` (użytkownik, częstotliwość, aktywna, następne odnowienie)
