@@ -1,0 +1,17 @@
+{
+  "seed": "i088-grid-v1",
+  "stopsBySize": [
+    5,
+    10,
+    20,
+    30,
+    50
+  ],
+  "instancesPerSize": 20,
+  "repeats": 9,
+  "budgetMs": 40,
+  "node": "v24.21.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12450H"
+}

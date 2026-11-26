@@ -39,6 +39,7 @@
     "benchmark": "node --import tsx scripts/benchmark.ts",
     "benchmark:import": "node --import tsx scripts/import-benchmark.ts",
     "benchmark:report": "node --import tsx scripts/benchmark-report.ts",
+    "benchmark:routing": "node --import tsx scripts/benchmark-routing.ts",
     "benchmark:analyze": "node --import tsx scripts/benchmark-analyze.ts",
     "benchmark:analyze:test": ".venv-benchmark/bin/python scripts/test-benchmark-analysis.py",
     "benchmark:final": "node --import tsx scripts/final-study.ts",

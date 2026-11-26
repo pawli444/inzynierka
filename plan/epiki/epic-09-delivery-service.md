@@ -90,19 +90,20 @@ i czas poniżej 100 ms dla 30 przystanków. [Planowanie tras](../../docs/route-p
 **Zadania:**
 - [x] Implementacja 2-opt: iteracyjne odwracanie fragmentów trasy, jeśli skraca długość
 - [x] Warunek stopu: brak poprawy w pełnym przebiegu lub limit czasu
-- [ ] Opcjonalnie Or-opt (przenoszenie 1–3 kolejnych przystanków)
-- [ ] Benchmark: NN vs. NN+2-opt na 5, 10, 20, 30, 50 przystankach × 20 losowych instancji
-- [ ] Metryki: dystans całkowity, czas przejazdu, czas obliczeń, procent poprawy
-- [ ] Wykres i tabela do pracy
+- [x] Benchmark: NN vs. NN+2-opt na 5, 10, 20, 30, 50 przystankach × 20 losowych instancji
+- [x] Metryki: dystans całkowity, czas przejazdu, czas obliczeń, procent poprawy
+- [x] Wykres i tabela do pracy
 
 **Kryteria akceptacji:**
 - [x] 2-opt **nigdy nie pogarsza** trasy względem NN (test właściwościowy, 200 instancji)
-- [ ] Zmierzona i udokumentowana poprawa lub jej brak, bez założonego z góry procentu
-- [ ] Raport `benchmarks/routing-report.md` z wykresem
+- [x] Zmierzona i udokumentowana poprawa lub jej brak, bez założonego z góry procentu
+- [x] Raport `benchmarks/routing-report.md` z wykresem
 
-**Status częściowy.** NN z 2-opt można wybrać w panelu administratora. Testy
-sprawdzają koszty wszystkich odwróconych odcinków, limit czasu oraz brak
-pogorszenia dystansu przed i po zaokrągleniu. Badanie porównawcze i raport pozostają otwarte.
+NN z 2-opt można wybrać w panelu administratora. W badaniu dystans spadł
+w 95 ze 100 instancji, a mediana skrócenia wyniosła 8,27%. W czterech
+instancjach wzrósł czas przejazdu, bo solver optymalizuje dystans. Wyniki
+dotyczą syntetycznej sieci. Opcjonalny Or-opt to propozycja na osobne badanie.
+[Raport i wykres](../../benchmarks/routing-report.md).
 
 ---
 
