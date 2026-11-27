@@ -4,13 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { MenuPage } from './MenuPage';
-import { getMeals, getMeal, type Meal } from '../api/meals';
+import { getMeals, getMeal, getFavoriteMealIds, saveFavoriteMeal, type Meal } from '../api/meals';
 import { getProfile } from '../api/profile';
 vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'menu-test-user' } }) }));
 vi.mock('../api/meals', async (original) => ({
   ...(await original<typeof import('../api/meals')>()),
   getMeals: vi.fn(),
   getMeal: vi.fn(),
+  getFavoriteMealIds: vi.fn(),
+  saveFavoriteMeal: vi.fn(),
 }));
 vi.mock('../api/profile', () => ({ getProfile: vi.fn() }));
 const meal: Meal = {
@@ -36,6 +38,8 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ data: [meal], meta: { page: 1, total: 300, totalPages: 25 } });
   vi.mocked(getMeal).mockReset().mockResolvedValue(meal);
+  vi.mocked(getFavoriteMealIds).mockReset().mockResolvedValue([]);
+  vi.mocked(saveFavoriteMeal).mockReset();
   vi.mocked(getProfile).mockReset().mockResolvedValue(null);
   Object.defineProperty(globalThis.HTMLDialogElement.prototype, 'showModal', {
     configurable: true,
@@ -71,6 +75,25 @@ function mount(path = '/menu') {
   );
   return userEvent.setup();
 }
+it('saves and removes an account favorite and links to the chosen meal in the draft planner', async () => {
+  vi.mocked(saveFavoriteMeal).mockResolvedValueOnce([meal.id]).mockResolvedValueOnce([]);
+  const user = mount();
+  const heart = await screen.findByRole('button', { name: 'Owsianka, ulubione' });
+  await waitFor(() => expect(heart).toBeEnabled());
+  await user.click(heart);
+  await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
+  expect(saveFavoriteMeal).toHaveBeenCalledWith(
+    { mealId: meal.id, favorite: true },
+    expect.anything(),
+  );
+  await user.click(screen.getByRole('button', { name: 'Ulubione (1)' }));
+  expect(await screen.findByRole('link', { name: 'Dodaj do jadłospisu' })).toHaveAttribute(
+    'href',
+    `/meal-plan?pick=${meal.id}`,
+  );
+  await user.click(screen.getByRole('button', { name: 'Owsianka, ulubione' }));
+  expect(await screen.findByText(/Zapisz pierwsze danie/)).toBeInTheDocument();
+});
 it('restores combined filters from the URL and resets pagination when a filter changes', async () => {
   const user = mount(
     '/menu?category=BREAKFAST&maxCalories=500&minProtein=10&maxPrice=1500&dietTags=VEGETARIAN&page=2',
@@ -160,6 +183,24 @@ it('warns about profile allergens and shows a complete accessible detail dialog'
   await user.click(screen.getByRole('button', { name: 'Zamknij szczegóły posiłku' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
+it('closes meal details from the backdrop and restores focus to the opener', async () => {
+  const user = mount();
+  const opener = await screen.findByRole('button', { name: 'Szczegóły: Owsianka' });
+  await user.click(opener);
+  const dialog = await screen.findByRole('dialog');
+  vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 500, 400));
+  await user.pointer({
+    keys: '[MouseLeft]',
+    target: dialog,
+    coords: { clientX: 150, clientY: 150 },
+  });
+  expect(dialog).toBeVisible();
+  await user.pointer({ keys: '[MouseLeft]', target: dialog, coords: { clientX: 15, clientY: 15 } });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(opener).toHaveFocus();
+  expect(screen.getByLabelText('Adres strony')).not.toHaveTextContent('meal=');
+});
+
 it('paginates, supports empty results and rejects invalid URL filters before requesting meals', async () => {
   const user = mount();
   await screen.findByRole('heading', { name: 'Owsianka' });

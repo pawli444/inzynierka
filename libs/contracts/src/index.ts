@@ -6,3 +6,5 @@ export * from './orders.ts';
 export * from './delivery.ts';
 
 export * from './nutrition-calculator.ts';
+export * from './advisor.ts';
+export * from './meal-preferences.ts';

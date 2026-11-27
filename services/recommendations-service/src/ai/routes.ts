@@ -18,12 +18,34 @@ import {
   AI_DISCLOSURE,
   AI_DISCLOSURE_VERSION,
   AI_DISCLAIMER,
+  ADVISOR_HISTORY_TURNS,
   advisorMessages,
   redactPersonalData,
   safeNutritionContext,
 } from './context.ts';
 import { createGroqProvider, type AiProvider } from './groq.ts';
-import { advisorRefusal, checkedAdvisorOutput } from './policy.ts';
+import { advisorRefusal, checkedAdvisorOutput, safetyRefusal } from './policy.ts';
+
+const LOCAL_POLICY_MODEL = 'local-policy';
+
+async function advisorHistory(db: PrismaClient, conversationId: string, revision: number) {
+  const turns = await db.$queryRaw<{ question: string; answer: string }[]>`
+    SELECT question.content AS question, answer.content AS answer
+    FROM "AiMessage" AS answer
+    JOIN "AiMessage" AS question ON question."conversationId" = answer."conversationId"
+      AND question.ordinal = answer.ordinal - 1 AND question.role = 'USER'
+    WHERE answer."conversationId" = ${conversationId} AND answer.role = 'ASSISTANT'
+      AND answer.ordinal < ${revision * 2} AND answer.model IS DISTINCT FROM ${LOCAL_POLICY_MODEL}
+    ORDER BY answer.ordinal DESC LIMIT ${ADVISOR_HISTORY_TURNS}
+  `;
+  return turns
+    .reverse()
+    .filter(({ question, answer }) => !safetyRefusal(question) && !safetyRefusal(answer))
+    .flatMap(({ question, answer }) => [
+      { role: 'user' as const, content: question },
+      { role: 'assistant' as const, content: answer },
+    ]);
+}
 
 const route =
   (handler: RequestHandler): RequestHandler =>
@@ -133,7 +155,12 @@ export function createAiRouter({
         .strict()
         .safeParse(req.body);
       if (!text.success) throw new ValidationError('Message must contain 1–2000 characters');
-      const refusal = advisorRefusal(text.data.content);
+      const conversation = await owned(req.params.id, req.user!.id);
+      const blocked = safetyRefusal(text.data.content);
+      const history = blocked
+        ? []
+        : await advisorHistory(db, conversation.id, conversation.revision);
+      const refusal = blocked ?? advisorRefusal(text.data.content, history.length > 0);
       if (refusal?.reason === 'PROMPT_INJECTION')
         console.warn(
           JSON.stringify({
@@ -142,12 +169,6 @@ export function createAiRouter({
             correlationId: req.correlationId,
           }),
         );
-      const conversation = await owned(req.params.id, req.user!.id);
-      const history = await db.aiMessage.findMany({
-        where: { conversationId: conversation.id },
-        orderBy: { ordinal: 'desc' },
-        take: 10,
-      });
       let profile: Record<string, unknown> = {};
       if (!refusal)
         try {
@@ -179,13 +200,7 @@ export function createAiRouter({
       if (plan && plan.userId !== req.user!.id) throw new ForbiddenError();
       const messages = advisorMessages(
         safeNutritionContext(profile, plan ?? undefined),
-        history
-          .reverse()
-          .filter((message) => advisorRefusal(message.content)?.reason !== 'PROMPT_INJECTION')
-          .map((message) => ({
-            role: message.role === 'USER' ? ('user' as const) : ('assistant' as const),
-            content: message.content,
-          })),
+        history,
         text.data.content,
       );
       if (wantsStream) {
@@ -198,11 +213,12 @@ export function createAiRouter({
       }
       try {
         const reply = refusal
-          ? { text: refusal.text, tokensUsed: 0, latencyMs: 0, model: 'local-policy' }
+          ? { text: refusal.text, tokensUsed: 0, latencyMs: 0, model: LOCAL_POLICY_MODEL }
           : await provider.complete(messages, Math.max(1, 15000 - (Date.now() - started) - 250));
         if (Date.now() - started >= 15000)
           throw new ServiceUnavailableError('Doradca AI przekroczył limit czasu');
-        const content = `${redactPersonalData(checkedAdvisorOutput(reply.text))}\n\n${AI_DISCLAIMER}`;
+        const answer = refusal?.text ?? checkedAdvisorOutput(reply.text, text.data.content);
+        const content = `${redactPersonalData(answer)}\n\n${AI_DISCLAIMER}`;
         const saved = await db.$transaction(
           async (tx) => {
             const updated = await tx.aiConversation.updateMany({

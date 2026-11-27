@@ -55,7 +55,7 @@ export async function allocateCourierRoutes(
     throw new ValidationError('Uzupełnij ustawienia wszystkich wybranych kurierów.');
   const { rows } = await db.query<{ id: string; longitude: string; latitude: string }>(
     `SELECT id,longitude,latitude FROM "Delivery"
-       WHERE "deliveryDate"=$1 AND status='SCHEDULED' AND "geocodingStatus"='VERIFIED' ORDER BY id`,
+       WHERE "scheduledDate"=$1 AND status='SCHEDULED' AND "geocodingStatus"='VERIFIED' ORDER BY id`,
     [date],
   );
   if (!rows.length)

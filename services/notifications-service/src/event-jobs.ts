@@ -116,7 +116,7 @@ export async function enqueueDomainEvent(
       data.currency = payload.currency;
     }
     if (event.type.startsWith('delivery.')) {
-      const date = z.iso.date().parse(payload.deliveryDate);
+      const date = z.iso.date().parse(payload.scheduledDate ?? payload.deliveryDate);
       data.deliveryDate = date;
       if (event.type === 'delivery.reminder') expiresAt = new Date(`${date}T00:00:00Z`);
     }

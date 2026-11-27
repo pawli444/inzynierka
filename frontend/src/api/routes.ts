@@ -100,9 +100,15 @@ const deliveryListSchema = z.object({
   }),
 });
 
-export async function getMyDeliveries(page: number, signal?: AbortSignal) {
+export async function getMyDeliveries(page: number, signal?: AbortSignal, orderId?: string) {
   return deliveryListSchema.parse(
-    (await api.get('/deliveries', { params: { page }, signal })).data,
+    (await api.get('/deliveries', { params: { page, orderId }, signal })).data,
+  );
+}
+
+export async function rescheduleDelivery({ id, date }: { id: string; date: string }) {
+  return deliveryTrackingItemSchema.parse(
+    (await api.patch(`/deliveries/${id}/date`, { date })).data.data,
   );
 }
 

@@ -122,6 +122,7 @@ export async function validateLivePlan(
     excludedAllergens: restrictions('ALLERGEN'),
     requiredDietTags: restrictions('DIET_TYPE'),
     dislikedIngredientCodes: restrictions('DISLIKED_INGREDIENT'),
+    preferredMealIds: source.data.preferredMealIds,
   };
   if (
     selected.days.some((day) =>

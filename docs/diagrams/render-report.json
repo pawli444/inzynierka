@@ -34,8 +34,8 @@
     {
       "source": "erd-delivery.mmd",
       "svg": "erd-delivery.svg",
-      "sourceSha256": "58f2a23ca18d3933c95b1f5c222bb476bcc515dc9371e635fc45243d9076493d",
-      "svgSha256": "10c325bacd6a94fda8d4528431eb720355e48a91e53c4cf2c470344ffcf4b7b8",
+      "sourceSha256": "1c7447a3b33cf6e6cdc60e6c4197670380118e8551ef783519529a5ff50966f9",
+      "svgSha256": "80b9d73d63526a5e501de805ebeeafbb6270ea53790d9f4be07b0d1327eab2fa",
       "width": 3389,
       "height": 1959
     },
@@ -82,10 +82,10 @@
     {
       "source": "erd-users.mmd",
       "svg": "erd-users.svg",
-      "sourceSha256": "12fde10878aa04ec8612b1f321a796103521d254be6990389bfb95af031e1244",
-      "svgSha256": "00a393cbc13ca6e0145c2a6793f955c8d5e036934e133eb99a2a5bd29b7c03b1",
+      "sourceSha256": "fe2a6fdae08b54ba2d1919886ac9f72a4d15b73d5f806abffaf84d180f50298a",
+      "svgSha256": "00efacd20495c850d6fecbf015de8d9cbb8ff0f8373ac3032941b19c34d4fa02",
       "width": 2484,
-      "height": 1365
+      "height": 1403
     },
     {
       "source": "event-flow.mmd",

@@ -210,10 +210,14 @@ export function selectMealPool(
   );
 
   const selected: CandidateMeal[] = [];
+  const favoriteIds = new Set(profile.preferredMealIds);
   for (const category of rules.slots) {
     const categoryMeals = fullPool.filter((meal) => meal.category === category);
     const ranked = [...categoryMeals].sort(
-      (left, right) => scores[right.id] - scores[left.id] || left.id.localeCompare(right.id),
+      (left, right) =>
+        Number(favoriteIds.has(right.id)) - Number(favoriteIds.has(left.id)) ||
+        scores[right.id] - scores[left.id] ||
+        left.id.localeCompare(right.id),
     );
     if (options.trim === false || categoryMeals.length <= maxPerCategory) {
       selected.push(...ranked);

@@ -96,7 +96,7 @@ export function createDeliveryApp({
     }),
   );
   app.use(createRoutesApi(db, jwtSecret, apiDependencies));
-  app.use(createDeliveryTrackingApi(db, jwtSecret));
+  app.use(createDeliveryTrackingApi(db, jwtSecret, apiDependencies?.now));
   app.use(notFoundHandler);
   app.use(createErrorHandler());
   return app;

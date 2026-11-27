@@ -1,11 +1,14 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { ShieldAlert, Utensils, X } from 'lucide-react';
+import { memo, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Heart, ShieldAlert, Utensils, X } from 'lucide-react';
+import { MAX_FAVORITE_MEALS } from '@nutriplan/contracts';
 import { z } from 'zod';
 import {
   getMeals,
   getMeal,
+  getFavoriteMealIds,
+  saveFavoriteMeal,
   mealFiltersSchema,
   mealConflicts,
   categoryLabels,
@@ -17,6 +20,7 @@ import { getProfile } from '../api/profile';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 import { apiError } from '../api/http';
+import { ModalDialog } from '../components/ModalDialog';
 
 function MealImage({ meal }: { meal: Meal }) {
   const [failed, setFailed] = useState(false);
@@ -79,12 +83,13 @@ function MealDetails({
   id,
   close,
   restrictions,
+  mealActions,
 }: {
   id: string;
   close: () => void;
   restrictions: Restrictions;
+  mealActions: (meal: Meal) => ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const validId = z.uuid().safeParse(id).success;
   const query = useQuery({
     queryKey: ['meal', id],
@@ -92,27 +97,13 @@ function MealDetails({
     enabled: validId,
     retry: false,
   });
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
   return (
-    <dialog
-      ref={ref}
-      className="meal-dialog"
-      aria-labelledby="meal-detail-heading"
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
-    >
+    <ModalDialog titleId="meal-detail-heading" close={close}>
       <button
         className="meal-dialog-close button secondary"
         type="button"
         onClick={close}
         aria-label="Zamknij szczegóły posiłku"
-        autoFocus
       >
         <X size={18} aria-hidden="true" />
       </button>
@@ -128,6 +119,7 @@ function MealDetails({
           <MealImage key={query.data.imageUrl} meal={query.data} />
           <p>{query.data.description}</p>
           <ConflictWarning meal={query.data} restrictions={restrictions} />
+          {mealActions(query.data)}
           <MacroList meal={query.data} />
           <p>
             {pln(query.data.pricePln)} · porcja {query.data.weightG} g
@@ -154,7 +146,7 @@ function MealDetails({
           </p>
         </>
       )}
-    </dialog>
+    </ModalDialog>
   );
 }
 
@@ -162,10 +154,12 @@ const MealCard = memo(function MealCard({
   meal,
   restrictions,
   openMeal,
+  actions,
 }: {
   meal: Meal;
   restrictions: Restrictions;
   openMeal: (id: string) => void;
+  actions: ReactNode;
 }) {
   return (
     <article className="meal-card">
@@ -187,6 +181,7 @@ const MealCard = memo(function MealCard({
             Szczegóły
           </button>
         </div>
+        {actions}
       </div>
     </article>
   );
@@ -196,6 +191,58 @@ export function MenuPage() {
   usePageTitle('Menu');
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const showingFavorites = !!user && params.get('view') === 'favorites';
+  const client = useQueryClient();
+  const favoritesKey = ['favorite-meals', user?.id];
+  const favorites = useQuery({
+    queryKey: favoritesKey,
+    queryFn: ({ signal }) => getFavoriteMealIds(signal),
+    enabled: !!user,
+    retry: false,
+  });
+  const saveFavorite = useMutation({
+    mutationFn: saveFavoriteMeal,
+    onMutate: () => client.cancelQueries({ queryKey: favoritesKey }),
+    onSuccess: (ids) => {
+      client.setQueryData(favoritesKey, ids);
+    },
+  });
+  const favoriteDetails = useQueries({
+    queries: (showingFavorites ? (favorites.data ?? []) : []).map((id) => ({
+      queryKey: ['meal', id],
+      queryFn: ({ signal }: { signal: AbortSignal }) => getMeal(id, signal),
+      retry: false,
+    })),
+  });
+  const favoriteButton = (mealId: string, name: string) => {
+    const selected = !!favorites.data?.includes(mealId);
+    return (
+      <button
+        type="button"
+        className="meal-favorite button secondary"
+        aria-label={`${name}, ulubione`}
+        aria-pressed={selected}
+        disabled={
+          !favorites.data ||
+          saveFavorite.isPending ||
+          (!selected && favorites.data.length >= MAX_FAVORITE_MEALS)
+        }
+        onClick={() => saveFavorite.mutate({ mealId, favorite: !selected })}
+      >
+        <Heart size={17} aria-hidden="true" />
+        {selected ? 'W ulubionych' : 'Do ulubionych'}
+      </button>
+    );
+  };
+  const mealActions = (meal: Meal) =>
+    user && (
+      <div className="meal-personal-actions">
+        {favoriteButton(meal.id, meal.name)}
+        <Link className="text-link" to={`/meal-plan?pick=${meal.id}`}>
+          Dodaj do jadłospisu
+        </Link>
+      </div>
+    );
   const searchInUrl = params.get('q') ?? '';
   const [search, setSearch] = useState(searchInUrl);
   useEffect(() => setSearch(searchInUrl), [searchInUrl]);
@@ -220,13 +267,15 @@ export function MenuPage() {
     );
     return () => clearTimeout(timer);
   }, [searchTerm, searchTooShort, searchInUrl, setParams]);
-  const filterEntries = Object.fromEntries([...params.entries()].filter(([key]) => key !== 'meal'));
+  const filterEntries = Object.fromEntries(
+    [...params.entries()].filter(([key]) => key !== 'meal' && key !== 'view'),
+  );
   const parsed = mealFiltersSchema.strict().safeParse(filterEntries);
   const filterKey = JSON.stringify(filterEntries);
   const meals = useQuery({
     queryKey: ['menu', filterKey],
     queryFn: ({ signal }) => getMeals(parsed.success ? parsed.data : { page: 1 }, signal),
-    enabled: parsed.success,
+    enabled: parsed.success && !showingFavorites,
     retry: false,
   });
   const profile = useQuery({
@@ -263,105 +312,43 @@ export function MenuPage() {
       <span className="eyebrow">Wybierz coś dla siebie</span>
       <h1>Nasze menu</h1>
       <p className="lead">Sprawdź skład, wartości odżywcze i cenę każdego posiłku.</p>
-      <div className="menu-filters order-panel" aria-label="Filtry menu">
-        <div className="form-field">
-          <label htmlFor="meal-search">Szukaj posiłku lub składnika</label>
-          <input
-            id="meal-search"
-            type="search"
-            maxLength={100}
-            aria-describedby={searchTooShort ? 'meal-search-hint' : undefined}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          {searchTooShort && (
-            <p id="meal-search-hint" className="input-hint">
-              Wpisz co najmniej 2 znaki.
-            </p>
+      {user && (
+        <nav className="meal-menu-views" aria-label="Widok menu">
+          <button
+            className="button secondary"
+            type="button"
+            aria-pressed={!showingFavorites}
+            onClick={() => change('view', '')}
+          >
+            Wszystkie dania
+          </button>
+          <button
+            className="button secondary"
+            type="button"
+            aria-pressed={showingFavorites}
+            onClick={() => change('view', 'favorites')}
+          >
+            <Heart size={16} aria-hidden="true" /> Ulubione
+            {favorites.data && ` (${favorites.data.length})`}
+          </button>
+        </nav>
+      )}
+      {user && (favorites.isError || saveFavorite.isError) && (
+        <p role="alert" className="error-message">
+          {apiError(
+            favorites.error ?? saveFavorite.error,
+            'Nie udało się zapisać lub wczytać ulubionych.',
           )}
-        </div>
-        <div className="form-field">
-          <label htmlFor="meal-category">Kategoria</label>
-          <select
-            id="meal-category"
-            value={params.get('category') ?? ''}
-            onChange={(event) => change('category', event.target.value)}
-          >
-            <option value="">Wszystkie</option>
-            {Object.entries(categoryLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="meal-diet">Dieta</label>
-          <select
-            id="meal-diet"
-            value={params.get('dietTags') ?? ''}
-            onChange={(event) => change('dietTags', event.target.value)}
-          >
-            <option value="">Wszystkie</option>
-            {Object.entries(dietLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="meal-calories">
-            Maksymalnie kalorii: {params.get('maxCalories') ?? 1500} kcal
-          </label>
-          <input
-            id="meal-calories"
-            type="range"
-            min={50}
-            max={1500}
-            step={10}
-            value={params.get('maxCalories') ?? 1500}
-            onChange={(event) =>
-              change('maxCalories', event.target.value === '1500' ? '' : event.target.value)
-            }
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="meal-protein">Minimum białka (g)</label>
-          <input
-            id="meal-protein"
-            type="number"
-            min={0}
-            max={999.99}
-            step={0.1}
-            value={params.get('minProtein') ?? ''}
-            onChange={(event) => change('minProtein', event.target.value)}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="meal-price">Maksymalna cena (zł)</label>
-          <input
-            id="meal-price"
-            type="number"
-            min={0.01}
-            max={10000}
-            step={0.01}
-            value={params.has('maxPrice') ? Number(params.get('maxPrice')) / 100 : ''}
-            onChange={(event) =>
-              change(
-                'maxPrice',
-                event.target.value ? String(Math.round(Number(event.target.value) * 100)) : '',
-              )
-            }
-          />
-        </div>
-        <button className="button secondary" type="button" onClick={reset}>
-          Wyczyść filtry
-        </button>
-      </div>
-      {!parsed.success && (
-        <p className="error-message" role="alert">
-          Adres strony zawiera nieprawidłowe filtry. Popraw je lub wyczyść.
+          {favorites.isError && (
+            <button type="button" className="text-link" onClick={() => void favorites.refetch()}>
+              Ponów wczytywanie
+            </button>
+          )}
+        </p>
+      )}
+      {favorites.data?.length === MAX_FAVORITE_MEALS && (
+        <p className="input-hint mb-4">
+          Masz {MAX_FAVORITE_MEALS} ulubionych dań. Usuń jedno, aby dodać kolejne.
         </p>
       )}
       {user && profile.isError && (
@@ -374,7 +361,10 @@ export function MenuPage() {
       )}
       {!user && (
         <p className="input-hint">
-          Zaloguj się i uzupełnij profil, aby zobaczyć ostrzeżenia o własnych alergenach.
+          <Link className="text-link" to="/login" state={{ from: '/menu' }}>
+            Zaloguj się
+          </Link>
+          , aby zapisać ulubione dania i wybrać posiłek do jadłospisu.
         </p>
       )}
       {user && profile.isPending && <p role="status">Sprawdzam alergeny z profilu…</p>}
@@ -384,68 +374,215 @@ export function MenuPage() {
           listę alergenów.
         </p>
       )}
-      {parsed.success && meals.isPending && (
-        <div className="meal-grid" role="status" aria-label="Wczytuję menu">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="meal-skeleton" aria-hidden="true" />
-          ))}
-        </div>
-      )}
-      {meals.isError && (
-        <p className="error-message" role="alert">
-          {apiError(meals.error)}{' '}
-          <button className="text-link" type="button" onClick={() => void meals.refetch()}>
-            Ponów wczytywanie menu
-          </button>
-        </p>
-      )}
-      {parsed.success && meals.data && (
-        <>
-          <p className="input-hint" role="status">
-            Znaleziono posiłków: {meals.data.meta.total}.
+      {showingFavorites && (
+        <section aria-label="Ulubione posiłki">
+          <p className="input-hint mb-4">
+            Ulubione dania pomagają dopasować propozycje. Możesz zapisać do {MAX_FAVORITE_MEALS}{' '}
+            pozycji.
           </p>
-          {meals.data.data.length ? (
-            <div className="meal-grid">
-              {meals.data.data.map((meal) => (
-                <MealCard
-                  key={meal.id}
-                  meal={meal}
-                  restrictions={restrictions}
-                  openMeal={openMeal}
-                />
-              ))}
+          {favorites.isPending && <p role="status">Wczytuję ulubione dania…</p>}
+          {favorites.data?.length === 0 && (
+            <p className="order-panel">Zapisz pierwsze danie serduszkiem w menu.</p>
+          )}
+          <div className="meal-grid">
+            {favoriteDetails.map((query, index) => {
+              const meal = query.data;
+              const id = favorites.data![index]!;
+              if (meal)
+                return (
+                  <MealCard
+                    key={id}
+                    meal={meal}
+                    restrictions={restrictions}
+                    openMeal={openMeal}
+                    actions={mealActions(meal)}
+                  />
+                );
+              return (
+                <div key={id} className="order-panel">
+                  {query.isPending ? (
+                    <p role="status">Wczytuję posiłek…</p>
+                  ) : (
+                    <>
+                      <p>Nie udało się wczytać tego posiłku.</p>
+                      {favoriteButton(id, `Niedostępny posiłek ${index + 1}`)}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      {!showingFavorites && (
+        <>
+          <div className="menu-filters order-panel" aria-label="Filtry menu">
+            <div className="form-field">
+              <label htmlFor="meal-search">Szukaj posiłku lub składnika</label>
+              <input
+                id="meal-search"
+                type="search"
+                maxLength={100}
+                aria-describedby={searchTooShort ? 'meal-search-hint' : undefined}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              {searchTooShort && (
+                <p id="meal-search-hint" className="input-hint">
+                  Wpisz co najmniej 2 znaki.
+                </p>
+              )}
             </div>
-          ) : (
-            <p className="order-panel">
-              Nie znaleźliśmy posiłków dla tych filtrów. Zwiększ limit kalorii lub ceny albo wyczyść
-              filtry.
+            <div className="form-field">
+              <label htmlFor="meal-category">Kategoria</label>
+              <select
+                id="meal-category"
+                value={params.get('category') ?? ''}
+                onChange={(event) => change('category', event.target.value)}
+              >
+                <option value="">Wszystkie</option>
+                {Object.entries(categoryLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="meal-diet">Dieta</label>
+              <select
+                id="meal-diet"
+                value={params.get('dietTags') ?? ''}
+                onChange={(event) => change('dietTags', event.target.value)}
+              >
+                <option value="">Wszystkie</option>
+                {Object.entries(dietLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="meal-calories">
+                Maksymalnie kalorii: {params.get('maxCalories') ?? 1500} kcal
+              </label>
+              <input
+                id="meal-calories"
+                type="range"
+                min={50}
+                max={1500}
+                step={10}
+                value={params.get('maxCalories') ?? 1500}
+                onChange={(event) =>
+                  change('maxCalories', event.target.value === '1500' ? '' : event.target.value)
+                }
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="meal-protein">Minimum białka (g)</label>
+              <input
+                id="meal-protein"
+                type="number"
+                min={0}
+                max={999.99}
+                step={0.1}
+                value={params.get('minProtein') ?? ''}
+                onChange={(event) => change('minProtein', event.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="meal-price">Maksymalna cena (zł)</label>
+              <input
+                id="meal-price"
+                type="number"
+                min={0.01}
+                max={10000}
+                step={0.01}
+                value={params.has('maxPrice') ? Number(params.get('maxPrice')) / 100 : ''}
+                onChange={(event) =>
+                  change(
+                    'maxPrice',
+                    event.target.value ? String(Math.round(Number(event.target.value) * 100)) : '',
+                  )
+                }
+              />
+            </div>
+            <button className="button secondary" type="button" onClick={reset}>
+              Wyczyść filtry
+            </button>
+          </div>
+          {!parsed.success && (
+            <p className="error-message" role="alert">
+              Adres strony zawiera nieprawidłowe filtry. Popraw je lub wyczyść.
             </p>
           )}
-          <nav className="menu-pagination" aria-label="Strony menu">
-            <button
-              className="button secondary"
-              disabled={meals.data.meta.page <= 1}
-              onClick={() => change('page', String(meals.data!.meta.page - 1))}
-            >
-              Poprzednia
-            </button>
-            <span>
-              Strona {meals.data.meta.page} z {Math.max(1, meals.data.meta.totalPages)}
-            </span>
-            <button
-              className="button secondary"
-              disabled={meals.data.meta.page >= meals.data.meta.totalPages}
-              onClick={() => change('page', String(meals.data!.meta.page + 1))}
-            >
-              Następna
-            </button>
-          </nav>
+          {parsed.success && meals.isPending && (
+            <div className="meal-grid" role="status" aria-label="Wczytuję menu">
+              {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} className="meal-skeleton" aria-hidden="true" />
+              ))}
+            </div>
+          )}
+          {meals.isError && (
+            <p className="error-message" role="alert">
+              {apiError(meals.error)}{' '}
+              <button className="text-link" type="button" onClick={() => void meals.refetch()}>
+                Ponów wczytywanie menu
+              </button>
+            </p>
+          )}
+          {parsed.success && meals.data && (
+            <>
+              <p className="input-hint" role="status">
+                Znaleziono posiłków: {meals.data.meta.total}.
+              </p>
+              {meals.data.data.length ? (
+                <div className="meal-grid">
+                  {meals.data.data.map((meal) => (
+                    <MealCard
+                      key={meal.id}
+                      meal={meal}
+                      restrictions={restrictions}
+                      openMeal={openMeal}
+                      actions={mealActions(meal)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="order-panel">
+                  Nie znaleźliśmy posiłków dla tych filtrów. Zwiększ limit kalorii lub ceny albo
+                  wyczyść filtry.
+                </p>
+              )}
+              <nav className="menu-pagination" aria-label="Strony menu">
+                <button
+                  className="button secondary"
+                  disabled={meals.data.meta.page <= 1}
+                  onClick={() => change('page', String(meals.data!.meta.page - 1))}
+                >
+                  Poprzednia
+                </button>
+                <span>
+                  Strona {meals.data.meta.page} z {Math.max(1, meals.data.meta.totalPages)}
+                </span>
+                <button
+                  className="button secondary"
+                  disabled={meals.data.meta.page >= meals.data.meta.totalPages}
+                  onClick={() => change('page', String(meals.data!.meta.page + 1))}
+                >
+                  Następna
+                </button>
+              </nav>
+            </>
+          )}
         </>
       )}
       {params.get('meal') && (
         <MealDetails
           id={params.get('meal')!}
           restrictions={restrictions}
+          mealActions={mealActions}
           close={() =>
             setParams(
               (previous) => {

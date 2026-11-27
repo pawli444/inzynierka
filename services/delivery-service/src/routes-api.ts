@@ -76,7 +76,7 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
   async function scheduledDeliveries(date: string) {
     const { rows } = await db.query<{ id: string; address: string }>(
       `SELECT id,concat_ws(', ',address->>'street',address->>'city') AS address FROM "Delivery"
-        WHERE "deliveryDate"=$1 AND status='SCHEDULED' AND "geocodingStatus"='VERIFIED' ORDER BY id`,
+        WHERE "scheduledDate"=$1 AND status='SCHEDULED' AND "geocodingStatus"='VERIFIED' ORDER BY id`,
       [date],
     );
     if (!rows.length)
@@ -91,7 +91,7 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
       if (!date.success) throw new ValidationError('Podaj dzień YYYY-MM-DD');
       const data = (
         await db.query(
-          'SELECT id,"orderId","deliveryDate"::text,status,"geocodingStatus","geocodingFailureCode",address->>\'street\' AS street,address->>\'city\' AS city FROM "Delivery" WHERE "deliveryDate"=$1 ORDER BY "createdAt",id',
+          'SELECT id,"orderId","scheduledDate"::text AS "deliveryDate",status,"geocodingStatus","geocodingFailureCode",address->>\'street\' AS street,address->>\'city\' AS city FROM "Delivery" WHERE "scheduledDate"=$1 ORDER BY "createdAt",id',
           [date.data.date],
         )
       ).rows;

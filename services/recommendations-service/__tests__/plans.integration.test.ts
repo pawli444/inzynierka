@@ -519,15 +519,31 @@ it('returns a useful budget diagnosis over HTTP without running a solver or crea
   expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
 });
 
-it('reuses a cached CBF pool on the second HTTP generation with the same profile and current menu', async () => {
+it('generates four consecutive weeks over HTTP and reuses the CBF pool until inputs change', async () => {
   const { app, data, token, cacheEvents } = httpFixture();
-  for (let i = 0; i < 2; i++)
-    await request(app)
+  const dates = new Set<string>();
+  for (let week = 0; week < 4; week++) {
+    const start = new Date(Date.parse(data.weekStart) + week * 7 * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    const response = await request(app)
       .post('/api/v1/meal-plans/generate')
       .auth(token, { type: 'bearer' })
-      .send({ weekStart: data.weekStart })
+      .send({ weekStart: start })
       .expect(201);
-  expect(cacheEvents).toEqual(['miss', 'hit']);
+    expect(response.body.data.weekStart).toBe(`${start}T00:00:00.000Z`);
+    expect(response.body.data.days).toHaveLength(7);
+    for (const day of response.body.data.days) dates.add(day.date);
+  }
+  expect(dates.size).toBe(28);
+  expect(cacheEvents).toEqual(['miss', 'hit', 'hit', 'hit']);
+  data.profile.preferredMealIds = [data.candidate.days[0].items[0].meal.id];
+  await request(app)
+    .post('/api/v1/meal-plans/generate')
+    .auth(token, { type: 'bearer' })
+    .send({ weekStart: data.weekStart })
+    .expect(201);
+  expect(cacheEvents.at(-1)).toBe('miss');
   data.profileVersion++;
   await request(app)
     .post('/api/v1/meal-plans/generate')
@@ -546,7 +562,7 @@ it('reuses a cached CBF pool on the second HTTP generation with the same profile
     .auth(token, { type: 'bearer' })
     .send({ weekStart: data.weekStart })
     .expect(201);
-  expect(cacheEvents).toEqual(['miss', 'hit', 'miss', 'miss', 'miss']);
+  expect(cacheEvents).toEqual(['miss', 'hit', 'hit', 'hit', 'miss', 'miss', 'miss', 'miss']);
 });
 
 it('measures cold/hit full HTTP generations for a 300-meal catalog after warmup', async () => {

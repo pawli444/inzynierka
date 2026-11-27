@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { getMyDeliveries } from '../api/routes';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router-dom';
+import { z } from 'zod';
+import { getMyDeliveries, rescheduleDelivery } from '../api/routes';
+import { firstDeliveryDate } from '../api/meal-plans';
+import { apiError } from '../api/http';
 import { ListSkeleton } from '../components/ListSkeleton';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
@@ -19,19 +22,49 @@ const time = new Intl.DateTimeFormat('pl-PL', {
   minute: '2-digit',
   timeZone: 'UTC',
 });
+const deliveryDateTime = new Intl.DateTimeFormat('pl-PL', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Europe/Warsaw',
+});
 
 export function DeliveriesPage() {
   usePageTitle('Moje dostawy');
   const { user } = useAuth();
+  const [params] = useSearchParams();
+  const orderId = z.uuid().safeParse(params.get('orderId')).data;
+  const client = useQueryClient();
   const [page, setPage] = useState(1);
+  const [change, setChange] = useState<{ id: string; date: string }>();
+  const [notice, setNotice] = useState('');
   const deliveries = useQuery({
-    queryKey: ['my-deliveries', user?.id, page],
-    queryFn: ({ signal }) => getMyDeliveries(page, signal),
+    queryKey: ['my-deliveries', user?.id, orderId, page],
+    queryFn: ({ signal }) => getMyDeliveries(page, signal, orderId),
     refetchInterval: 15_000,
+  });
+  const reschedule = useMutation({
+    mutationFn: rescheduleDelivery,
+    onSuccess: async (delivery) => {
+      setNotice(`Nowy termin dostawy: ${delivery.deliveryDate}.`);
+      setChange(undefined);
+      await client.invalidateQueries({ queryKey: ['my-deliveries', user?.id] });
+    },
   });
   return (
     <section className="reading-page">
       <h1>Moje dostawy</h1>
+      {orderId && (
+        <p className="mb-4">
+          <Link className="text-link" to="/deliveries" onClick={() => setPage(1)}>
+            Pokaż wszystkie dostawy
+          </Link>
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="order-panel">
+          {notice}
+        </p>
+      )}
       {deliveries.isPending && <ListSkeleton label="Wczytuję dostawy…" />}
       {deliveries.isError && (
         <p role="alert">
@@ -49,6 +82,9 @@ export function DeliveriesPage() {
                 <li className="order-panel" key={delivery.id}>
                   <div>
                     <h2>{delivery.deliveryDate}</h2>
+                    {delivery.originalDate && delivery.originalDate !== delivery.deliveryDate && (
+                      <p>Pierwotny termin {delivery.originalDate}</p>
+                    )}
                     <p>
                       Okno dostawy {delivery.timeWindowFrom}–{delivery.timeWindowTo} UTC
                     </p>
@@ -61,6 +97,89 @@ export function DeliveriesPage() {
                     <Link className="text-link" to={`/orders/${delivery.orderId}`}>
                       Zobacz zamówienie
                     </Link>
+                    {delivery.canReschedule && delivery.rescheduleUntil && (
+                      <div className="delivery-change">
+                        <p className="input-hint">
+                          Zmiana możliwa do{' '}
+                          {deliveryDateTime.format(new Date(delivery.rescheduleUntil))} czasu
+                          polskiego.
+                        </p>
+                        {change?.id === delivery.id ? (
+                          <form
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              reschedule.mutate(change);
+                            }}
+                          >
+                            <div className="form-field">
+                              <label htmlFor={`date-${delivery.id}`}>Nowy termin dostawy</label>
+                              <input
+                                id={`date-${delivery.id}`}
+                                type="date"
+                                required
+                                value={change.date}
+                                disabled={reschedule.isPending}
+                                min={[firstDeliveryDate(), delivery.originalDate ?? '']
+                                  .sort()
+                                  .at(-1)}
+                                max={delivery.lastRescheduleDate}
+                                onChange={(event) =>
+                                  setChange({ id: delivery.id, date: event.target.value })
+                                }
+                              />
+                            </div>
+                            <p className="input-hint">
+                              Zachowasz posiłki i cenę. Dostawa w dotychczasowym terminie zostanie
+                              pominięta.
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                className="button primary"
+                                disabled={
+                                  reschedule.isPending ||
+                                  !change.date ||
+                                  change.date === delivery.deliveryDate
+                                }
+                              >
+                                Zapisz termin
+                              </button>
+                              <button
+                                className="button secondary"
+                                type="button"
+                                disabled={reschedule.isPending}
+                                onClick={() => setChange(undefined)}
+                              >
+                                Wróć
+                              </button>
+                            </div>
+                            {reschedule.isError && (
+                              <p className="error-message" role="alert">
+                                {apiError(
+                                  reschedule.error,
+                                  'Nie udało się zmienić terminu dostawy.',
+                                )}
+                              </p>
+                            )}
+                          </form>
+                        ) : (
+                          <button
+                            className="button secondary"
+                            type="button"
+                            disabled={reschedule.isPending}
+                            onClick={() => {
+                              reschedule.reset();
+                              setNotice('');
+                              setChange({ id: delivery.id, date: '' });
+                            }}
+                          >
+                            Przełóż dostawę
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    {delivery.status === 'SCHEDULED' && delivery.canReschedule === false && (
+                      <p className="input-hint">Minął termin zmiany tej dostawy.</p>
+                    )}
                   </div>
                   <span className="status-badge">{deliveryStatus[delivery.status]}</span>
                 </li>

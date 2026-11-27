@@ -30,6 +30,8 @@ export function apiError(
       NUTRITION_PROFILE_REQUIRED: 'Uzupełnij profil żywieniowy, aby skorzystać z tej funkcji.',
       VALIDATION_ERROR: 'Sprawdź dane formularza i oznaczone pola.',
       FORBIDDEN: 'Twoje konto nie ma dostępu do tej operacji.',
+      DELIVERY_DATE_UNAVAILABLE: 'Minął termin zmiany lub wybrana data jest niedostępna.',
+      DELIVERY_DATE_OCCUPIED: 'Masz już dostawę z tego zamówienia w wybranym dniu.',
     };
     if (typeof code === 'string' && messages[code]) return messages[code];
     if (error.response?.status === 401) return 'Zaloguj się ponownie, aby kontynuować.';

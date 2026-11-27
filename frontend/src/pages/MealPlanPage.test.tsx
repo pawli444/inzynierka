@@ -15,6 +15,7 @@ import {
   reoptimizeDraft,
 } from '../api/meal-plans';
 import { mealPlanFixture } from '../test/meal-plan-fixture';
+import { getMeal, type Meal } from '../api/meals';
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'meal-plan-test-owner' } }),
 }));
@@ -28,6 +29,10 @@ vi.mock('../api/meal-plans', async (original) => ({
   undoDraftEdit: vi.fn(),
   reoptimizeDraft: vi.fn(),
 }));
+vi.mock('../api/meals', async (original) => ({
+  ...(await original<typeof import('../api/meals')>()),
+  getMeal: vi.fn(),
+}));
 const clients: QueryClient[] = [];
 beforeEach(() => {
   vi.mocked(getPlanBundle).mockReset().mockResolvedValue(mealPlanFixture());
@@ -37,6 +42,7 @@ beforeEach(() => {
   vi.mocked(swapDraftMeal).mockReset();
   vi.mocked(undoDraftEdit).mockReset();
   vi.mocked(reoptimizeDraft).mockReset();
+  vi.mocked(getMeal).mockReset();
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
     configurable: true,
     value: function (this: HTMLDialogElement) {
@@ -68,16 +74,53 @@ function mount(path = '/meal-plan') {
   );
   return userEvent.setup();
 }
-it('generates a week, shows all 35 slots and requires acceptance before checkout', async () => {
+it('preselects the chosen lunch for the active draft day even outside the suggested alternatives', async () => {
+  const lunch: Meal = {
+    id: '00000000-0000-4000-8000-000000000075',
+    name: 'Ryż z warzywami',
+    category: 'LUNCH',
+    description: 'Ryż i warzywa',
+    imageUrl: null,
+    calories: 400,
+    pricePln: 1000,
+    weightG: 350,
+    proteinG: 25,
+    carbsG: 50,
+    fatG: 11,
+    fiberG: null,
+    dietTags: [],
+    allergens: [],
+    ingredients: [],
+  };
+  vi.mocked(getMeal).mockResolvedValue(lunch);
+  vi.mocked(getMealAlternatives).mockResolvedValue([]);
+  vi.mocked(swapDraftMeal).mockRejectedValue(new Error('No feasible replacement'));
+  const { plan } = mealPlanFixture();
+  const user = mount(`/meal-plan?id=${plan.id}&pick=${lunch.id}`);
+  await user.click(await screen.findByRole('button', { name: 'Podmień na Ryż z warzywami' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(dialog.getByLabelText('Alternatywa według dopasowania')).toHaveValue(lunch.id);
+  await user.click(dialog.getByRole('button', { name: 'Pokaż wpływ zmiany' }));
+  expect(swapDraftMeal).toHaveBeenCalledWith(
+    plan.id,
+    plan.days[0].items.find((item) => item.slot === 'LUNCH')!.id,
+    expect.objectContaining({ mealId: lunch.id, preview: true }),
+  );
+  expect(await dialog.findByRole('alert')).toBeVisible();
+});
+it('generates a week, switches the visible day and requires acceptance before checkout', async () => {
   const user = mount();
   fireEvent.change(screen.getByLabelText('Pierwszy dzień planu'), {
     target: { value: '2030-01-15' },
   });
   await user.click(screen.getByRole('button', { name: 'Generuj nowy plan' }));
   await screen.findByRole('button', { name: 'Akceptuję jadłospis' });
-  expect(generateMealPlan).toHaveBeenCalledWith('2030-01-15', expect.anything());
-  expect(screen.getAllByRole('article')).toHaveLength(7);
-  expect(screen.getAllByRole('meter')).toHaveLength(28);
+  expect(generateMealPlan).toHaveBeenCalledWith('2030-01-15');
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  expect(screen.getAllByRole('meter')).toHaveLength(4);
+  const days = within(screen.getByRole('navigation', { name: 'Dni tygodnia' }));
+  expect(days.getAllByRole('button')).toHaveLength(7);
+  await user.click(days.getAllByRole('button')[6]!);
   expect(screen.getByRole('heading', { name: 'Posiłek 7-5' })).toBeVisible();
   expect(screen.queryByRole('link', { name: 'Przejdź do zamówienia' })).not.toBeInTheDocument();
   const accepted = mealPlanFixture();
@@ -93,6 +136,40 @@ it('generates a week, shows all 35 slots and requires acceptance before checkout
   );
   expect(acceptMealPlan).toHaveBeenCalledWith(accepted.plan.id, expect.anything());
   expect(screen.queryByRole('button', { name: 'Podmień Posiłek 1-1' })).not.toBeInTheDocument();
+});
+
+it('retains the first week when the second fails and retries only the missing week', async () => {
+  const first = mealPlanFixture();
+  const second = mealPlanFixture();
+  second.plan.id = '00000000-0000-4000-8000-000000000020';
+  second.plan.weekStart = '2030-01-22T00:00:00.000Z';
+  second.plan.days = second.plan.days.map((day) => ({
+    ...day,
+    date: new Date(Date.parse(day.date) + 7 * 86400000).toISOString(),
+  }));
+  vi.mocked(getPlanBundle).mockImplementation(async (id) =>
+    id === first.plan.id ? first : second,
+  );
+  vi.mocked(generateMealPlan)
+    .mockResolvedValueOnce(first.plan)
+    .mockRejectedValueOnce(new Error('Temporary failure'))
+    .mockResolvedValueOnce(second.plan);
+  const user = mount();
+  await user.click(screen.getByRole('radio', { name: /2 tygodnie/ }));
+  fireEvent.change(screen.getByLabelText('Pierwszy dzień planu'), {
+    target: { value: '2030-01-15' },
+  });
+  await user.click(screen.getByRole('button', { name: 'Generuj nowy plan' }));
+  await user.click(await screen.findByRole('button', { name: 'Wygeneruj brakujące tygodnie' }));
+  const weekTwo = await screen.findByRole('link', { name: /Tydzień 2/ });
+  await user.click(weekTwo);
+  expect(screen.getByRole('link', { name: /Tydzień 2/ })).toHaveAttribute('aria-current', 'page');
+  expect(await screen.findByRole('button', { name: 'Akceptuję ten tydzień' })).toBeVisible();
+  expect(vi.mocked(generateMealPlan).mock.calls).toEqual([
+    ['2030-01-15'],
+    ['2030-01-22'],
+    ['2030-01-22'],
+  ]);
 });
 it('previews and saves a meal swap, keeps a locked meal, and restores the visible day on undo', async () => {
   const source = mealPlanFixture();
@@ -132,6 +209,10 @@ it('previews and saves a meal swap, keeps a locked meal, and restores the visibl
     ),
   };
   const changes = [{ day: 1, slot: original.slot, from: original.mealName, to: candidate.name }];
+  let finishSave!: (edit: Awaited<ReturnType<typeof swapDraftMeal>>) => void;
+  const pendingSave = new Promise<Awaited<ReturnType<typeof swapDraftMeal>>>((resolve) => {
+    finishSave = resolve;
+  });
   vi.mocked(getMealAlternatives).mockResolvedValue([candidate]);
   vi.mocked(swapDraftMeal)
     .mockResolvedValueOnce({
@@ -141,7 +222,7 @@ it('previews and saves a meal swap, keeps a locked meal, and restores the visibl
       changes,
       previewFingerprint: 'f'.repeat(64),
     })
-    .mockResolvedValueOnce({ plan: saved, canUndo: true, comparison: { before, after }, changes });
+    .mockReturnValueOnce(pendingSave);
   vi.mocked(undoDraftEdit).mockResolvedValue({
     plan: { ...source.plan, editRevision: 2 },
     canUndo: false,
@@ -154,7 +235,9 @@ it('previews and saves a meal swap, keeps a locked meal, and restores the visibl
   );
   expect(screen.getByRole('button', { name: `Podmień ${locked.mealName}` })).toBeDisabled();
   await user.click(screen.getByRole('button', { name: `Podmień ${original.mealName}` }));
-  const dialog = within(await screen.findByRole('dialog'));
+  const modal = await screen.findByRole('dialog');
+  vi.spyOn(modal, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 500, 400));
+  const dialog = within(modal);
   await user.selectOptions(
     await dialog.findByLabelText('Alternatywa według dopasowania'),
     candidate.id,
@@ -169,6 +252,11 @@ it('previews and saves a meal swap, keeps a locked meal, and restores the visibl
     preview: true,
   });
   await user.click(dialog.getByRole('button', { name: 'Zastosuj podmianę' }));
+  expect(dialog.getByRole('button', { name: 'Zamknij' })).toBeDisabled();
+  await user.pointer({ keys: '[MouseLeft]', target: modal, coords: { clientX: 15, clientY: 15 } });
+  fireEvent(modal, new Event('cancel', { cancelable: true }));
+  expect(modal).toBeVisible();
+  finishSave({ plan: saved, canUndo: true, comparison: { before, after }, changes });
   expect(await screen.findByRole('heading', { name: candidate.name })).toBeVisible();
   expect(swapDraftMeal).toHaveBeenLastCalledWith(id, original.id, {
     expectedRevision: 0,

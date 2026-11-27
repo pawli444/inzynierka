@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "favoriteMealIds" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

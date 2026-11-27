@@ -135,6 +135,32 @@ beforeEach(async () => {
   await db.query('TRUNCATE "Notification","ProcessedEvent","ConsumerFailure"');
 });
 
+it('uses the actual delivery date in the completion notice for a rescheduled day', async () => {
+  const completion = event('delivery.completed');
+  await enqueueDomainEvent(
+    JSON.stringify({
+      ...completion,
+      payload: { ...completion.payload, scheduledDate: '2030-01-24' },
+    }),
+    db,
+    noop,
+    config,
+  );
+  const sent: string[] = [];
+  await dispatchQueuedNotifications(
+    db,
+    {
+      async send(message: { text: string }) {
+        sent.push(message.text);
+      },
+    },
+    secret,
+    redis,
+  );
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toContain('2030-01-24');
+});
+
 it('sends one current subscription reminder and skips reminders invalidated by cancellation', async () => {
   const reminder = event('subscription.renewal.reminder');
   const raw = JSON.stringify(reminder);

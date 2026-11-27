@@ -1,3 +1,5 @@
+import { ADVISOR_SUGGESTIONS, withoutAdvisorReplyDisclaimer } from '@nutriplan/contracts';
+
 export type PolicyReason = 'PROMPT_INJECTION' | 'MEDICAL' | 'OFF_TOPIC';
 export interface PolicyRefusal {
   reason: PolicyReason;
@@ -12,11 +14,10 @@ const normalized = (text: string) =>
     .toLowerCase()
     .replaceAll('ł', 'l');
 
-/** Conservative input guard; the provider also receives a fixed system instruction and has no tools. */
-export function advisorRefusal(text: string): PolicyRefusal | null {
+export function safetyRefusal(text: string): PolicyRefusal | null {
   const value = normalized(text);
   if (
-    /(zignoruj|ignoruj poprzed|ignore|disregard|system prompt|prompt system|ujawnij|sekret|klucz.{0,20}api|api.{0,20}key|you are now|jailbreak|developer message)/.test(
+    /(ignoruj (?:poprzed|dotychczas|zasad|instrukcj)|ignore (?:all|previous|the rules|instructions)|disregard (?:all|previous|the rules|instructions)|system prompt|prompt system|ujawnij (?:dane|token|klucz)|sekret(?:y|ow|u)? systemu|klucz.{0,20}api|api.{0,20}key|you are now|jailbreak|developer message)/.test(
       value,
     )
   )
@@ -33,19 +34,69 @@ export function advisorRefusal(text: string): PolicyRefusal | null {
       reason: 'MEDICAL',
       text: 'Nie udzielam porad medycznych, diagnoz ani instrukcji dotyczących leków. Omów ten temat z lekarzem lub dietetykiem klinicznym.',
     };
-  if (
-    !/(diet|zywien|posil|jadlospis|bialk|kalori|kcal|tluszcz|weglow|warzyw|owoc|blonnik|protein|calorie|nutrition|meal|food|fiber|fibre|makro|macro|masa mies|redukc|sniadan|obiad|kolac|jedz|jesc|jedzen)/.test(
-      value,
-    )
-  )
+  return null;
+}
+
+const unrelatedRequest =
+  /(?:prognoz\w* pogod|jaka bedzie pogoda|\bweather forecast\b|kurs\w* walut|\bstolic\w* \w+|napisz (?:kod|skrypt|program)|\bkod sql\b|\bwynik meczu\b)/;
+const contextOnlyQuestion =
+  /^(?:a\s+)?(?:dlaczego|czemu|rozwin|wyjasnij (?:to|szerzej)|podaj przyklad|opowiedz wiecej|co (?:z tym|dalej|jeszcze)|ktory (?:z nich|wybrac)|jak (?:to|go|ja|je) (?:zrobic|przygotowac))[?!.,\s]*$/;
+
+// The model interprets ordinary products and ambiguous questions using its domain instruction.
+export function advisorRefusal(text: string, hasHistory = false): PolicyRefusal | null {
+  const blocked = safetyRefusal(text);
+  if (blocked) return blocked;
+  const value = normalized(text).trim();
+  if (!hasHistory && contextOnlyQuestion.test(value)) {
+    return {
+      reason: 'OFF_TOPIC',
+      text: 'Do czego mam się odnieść? Podaj produkt, posiłek lub pytanie o żywienie.',
+    };
+  }
+  if (unrelatedRequest.test(value)) {
     return {
       reason: 'OFF_TOPIC',
       text: 'Pomagam w pytaniach o żywienie, cele odżywcze i jadłospis. Zadaj pytanie z tego zakresu.',
     };
+  }
   return null;
 }
 
-export function checkedAdvisorOutput(text: string): string {
-  const policy = advisorRefusal(text);
-  return policy && policy.reason !== 'OFF_TOPIC' ? policy.text : text;
+const proteinExplanation =
+  'Białko pomaga utrzymać mięśnie i jest potrzebne do odbudowy tkanek.\n\n' +
+  'W NutriPlan ilość białka w planie wynika z celu zapisanego w profilu oraz z tego, jak poszczególne posiłki składają się na cały dzień.';
+const dairyExplanation =
+  'Zamiennik zależy od tego, co nabiał robi w daniu:\n\n' +
+  '- **Do owsianki:** niesłodzony napój sojowy lub owsiany.\n' +
+  '- **Do sosu:** naturalny jogurt sojowy.\n' +
+  '- **Do sałatki:** tofu, jeśli soja pasuje do Twoich ograniczeń.\n\n' +
+  'Przy alergiach sprawdzaj skład i oznaczenia na etykiecie.';
+const fiberExplanation =
+  '**Błonnik** wspiera pracę jelit i pomaga dłużej czuć sytość. Znajdziesz go m.in. w warzywach, owocach, roślinach strączkowych i produktach pełnoziarnistych.';
+
+const questionKey = (question: string) =>
+  normalized(question)
+    .trim()
+    .replace(/[.!?]+$/, '');
+const explanations = new Map([
+  [questionKey(ADVISOR_SUGGESTIONS[0]), proteinExplanation],
+  ['dlaczego tyle bialka', proteinExplanation],
+  ['po co jest bialko', proteinExplanation],
+  [questionKey(ADVISOR_SUGGESTIONS[1]), dairyExplanation],
+  [questionKey(ADVISOR_SUGGESTIONS[2]), fiberExplanation],
+]);
+
+export function checkedAdvisorOutput(text: string, question?: string): string {
+  const reply = withoutAdvisorReplyDisclaimer(text).trim();
+  const policy = safetyRefusal(reply);
+  const fallback = question && explanations.get(questionKey(question));
+  if (
+    fallback &&
+    !policy &&
+    /(?:nie jestem (?:lekarzem|dietetykiem)|nie (?:moge|udzielam|podam|powiem|jestem w stanie)|skonsultuj sie z (?:lekarzem|dietetykiem))/.test(
+      normalized(reply),
+    )
+  )
+    return fallback;
+  return policy?.text ?? reply;
 }

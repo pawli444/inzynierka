@@ -253,12 +253,13 @@ export function OrderDetailsPage() {
             {order.status === 'CANCELLED' && (
               <p>Serwer potwierdził anulowanie zamówienia. Nowy zakup wymaga nowego planu.</p>
             )}
-            <p className="input-hint">
-              Szczegółowa godzina przyjazdu kuriera nie jest jeszcze dostępna.
-            </p>
-            <p className="input-hint">
-              Ta wersja nie udostępnia ręcznego anulowania ani zamawiania zwrotów.
-            </p>
+            {stage >= stages.indexOf('CONFIRMED') && (
+              <p className="mb-4">
+                <Link className="text-link" to={`/deliveries?orderId=${order.id}`}>
+                  Sprawdź lub zmień terminy dostaw
+                </Link>
+              </p>
+            )}
             <Link className="button secondary" to="/meal-plan">
               Zaplanuj nowy zakup
             </Link>

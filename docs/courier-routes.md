@@ -97,6 +97,14 @@ HAVERSINE/MOCK jest wyraźnie oznaczony.
 
 ## Mapa trasy
 
+W lokalnej aplikacji administrator otwiera **Administracja → Trasy dostaw**
+(`/admin/routes`). Po wybraniu dnia i kuriera może zapisać trasę, wybierając
+najbliższego sąsiada, najbliższego sąsiada z wieloma startami albo wariant z
+poprawą 2-opt. Do zapisu potrzebny jest aktywny kurier z punktem startowym
+oraz zaplanowane dostawy ze współrzędnymi. Porównanie wymaga daty z dostawami
+oraz punktu odniesienia skonfigurowanego w serwisie dostaw. Kurier widzi swoją
+przypisaną trasę dzienną po wybraniu **Moja trasa** (`/courier/route`).
+
 Kurier otwiera **Pokaż mapę trasy** pod szczegółami trasy. Znacznik B oznacza
 bazę, a numery odpowiadają kolejności z listy. Kliknięcie przystanku pokazuje
 adres, szacowany przyjazd w UTC i stan dostawy. Po potwierdzeniu przystanku
@@ -107,6 +115,7 @@ Administrator wybiera dzień i klika **Porównaj NN i 2-opt**. Oba algorytmy
 dostają wspólną macierz i te same zweryfikowane dostawy. Mapa pokazuje dwie
 linie, dystans i czas jazdy. Numery znaczników opisują wariant NN. ETA jest
 dostępne po zapisaniu trasy dla kuriera. Porównanie nie zmienia dostaw.
+[Benchmark na 100 syntetycznych zestawach dostaw](../benchmarks/routing-report.md)
 
 Przeglądarka pobiera kafelki dopiero po otwarciu mapy. Backend może zwrócić
 geometrię ORS, linię prostą łączącą punkty lub linię z trybu testowego.
@@ -126,6 +135,18 @@ okno godzinowe i przewidywany przyjazd, gdy dostawa ma przypisany przystanek.
 Lista odświeża się co 15 sekund. API udostępnia `GET /api/v1/deliveries`
 z opcjonalnym filtrem `orderId` i `GET /api/v1/deliveries/:id`.
 Odczyt szczegółów obcej dostawy zwraca 404.
+
+Klient może zmienić termin pojedynczej dostawy przez
+`PATCH /api/v1/deliveries/:id/date` z polem `date` w formacie `YYYY-MM-DD`.
+Zmiana wymaga statusu SCHEDULED i co najmniej 48 godzin przed początkiem dnia w UTC.
+Nowa data mieści się między pierwotną datą a 30 dni po niej. W ramach zamówienia
+każda dostawa musi mieć osobny termin. Serwer zwraca deadline i wyświetlaną datę,
+a panel pokazuje również pierwotny termin po zmianie.
+
+`Delivery.deliveryDate` identyfikuje kupiony dzień. `scheduledDate` jest
+rzeczywistym terminem używanym przez planowanie tras, kuriera i przypomnienia.
+Potwierdzenie przez kuriera rozlicza pierwotny dzień w Sadze, a w powiadomieniu
+pokazuje rzeczywisty termin. Cena zamówienia pozostaje bez zmian.
 
 Worker od 08:00 UTC sprawdza dostawy na następny dzień. Zapisuje jedno
 zdarzenie przypomnienia na dostawę. Wpis do outboxa i znacznik przypomnienia

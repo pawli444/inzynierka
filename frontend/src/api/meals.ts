@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { orderMealSlots, DIET_TYPES } from '@nutriplan/contracts';
+import { orderMealSlots, DIET_TYPES, MAX_FAVORITE_MEALS } from '@nutriplan/contracts';
 import { api } from './http';
 export const categoryLabels: Record<(typeof orderMealSlots)[number], string> = {
   BREAKFAST: 'Śniadanie',
@@ -55,6 +55,15 @@ export async function getMeal(id: string, signal?: AbortSignal) {
   return mealSchema.parse(
     (await api.get(`/meals/${encodeURIComponent(id)}`, { signal })).data.data,
   );
+}
+
+const favoritesSchema = z.array(z.uuid()).max(MAX_FAVORITE_MEALS);
+export async function getFavoriteMealIds(signal?: AbortSignal) {
+  return favoritesSchema.parse((await api.get('/users/me/favorite-meals', { signal })).data.data);
+}
+
+export async function saveFavoriteMeal(input: { mealId: string; favorite: boolean }) {
+  return favoritesSchema.parse((await api.put('/users/me/favorite-meals', input)).data.data);
 }
 export const pln = (value: number) =>
   new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value / 100);

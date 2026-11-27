@@ -10,7 +10,7 @@ export async function enqueueDeliveryReminders(db: Pool, now = new Date()) {
     await tx.query('BEGIN');
     const { rows } = await tx.query<{ id: string }>(
       `SELECT d.id FROM "Delivery" d JOIN "DeliveryOrder" o ON o."orderId"=d."orderId"
-       WHERE d."deliveryDate"=$1 AND d.status IN ('SCHEDULED','ASSIGNED')
+       WHERE d."scheduledDate"=$1 AND d.status IN ('SCHEDULED','ASSIGNED')
          AND d."reminderQueuedAt" IS NULL AND o.status='CONFIRMED'
        ORDER BY d.id LIMIT 100 FOR UPDATE OF d SKIP LOCKED`,
       [tomorrow],

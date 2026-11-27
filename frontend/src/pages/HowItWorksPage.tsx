@@ -4,7 +4,7 @@ import { usePageTitle } from '../hooks/use-page-title';
 export function HowItWorksPage() {
   usePageTitle(
     'Jak to działa i ile kosztuje',
-    'Sprawdź, jak ułożyć i zamówić tygodniowy jadłospis NutriPlan. Zobacz zasady wyceny i odpowiedzi na częste pytania.',
+    'Sprawdź, jak ułożyć jadłospis NutriPlan, zamówić tydzień i zmienić termin dostawy.',
   );
   return (
     <section className="reading-page">
@@ -23,8 +23,8 @@ export function HowItWorksPage() {
         <li>
           <h2>Wygeneruj i sprawdź plan</h2>
           <p>
-            Plan obejmuje 7 dni, po 5 posiłków dziennie. Przed akceptacją możesz sprawdzić dania,
-            wartości odżywcze i koszt całego tygodnia.
+            Wybierz plan na 7, 14 lub 28 dni. Każdy tydzień możesz przejrzeć dzień po dniu i
+            sprawdzić jego koszt przed akceptacją.
           </p>
         </li>
         <li>
@@ -64,6 +64,17 @@ export function HowItWorksPage() {
           <p className="mt-2">
             Tak. Przed akceptacją planu możesz wybrać inne danie i sprawdzić, jak zmieni się cały
             jadłospis.
+          </p>
+        </details>
+        <details className="rounded-xl border border-forest/15 p-4">
+          <summary className="cursor-pointer font-medium">Czy mogę przełożyć dostawę?</summary>
+          <p className="mt-2">
+            W{' '}
+            <Link className="text-link" to="/deliveries">
+              Moich dostawach
+            </Link>{' '}
+            wybierz nową datę dla wybranego dnia. Możesz to zrobić co najmniej 48 godzin przed dniem
+            dostawy UTC, dopóki dostawa jest zaplanowana i czeka na przypisanie do trasy.
           </p>
         </details>
         <details className="rounded-xl border border-forest/15 p-4">

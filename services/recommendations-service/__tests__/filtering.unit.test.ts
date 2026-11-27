@@ -138,6 +138,22 @@ describe('content-based feature vectors', () => {
 });
 
 describe('stratified pool selection', () => {
+  it('keeps available favorites in the similarity group and still excludes forbidden favorites', () => {
+    const pool = largePool(60);
+    const favorite = pool.find((dish) => dish.id === 'lunch-059')!;
+    const excluded = pool.find((dish) => dish.id === 'lunch-056')!;
+    const result = selectMealPool(
+      pool,
+      {
+        ...profile,
+        excludedAllergens: ['MILK'],
+        preferredMealIds: [favorite.id, excluded.id],
+      },
+      { seed: 'test-favorite', poolVersion: 1, maxPerCategory: 1 },
+    );
+    expect(result.meals).toContainEqual(favorite);
+    expect(result.fullPool).not.toContainEqual(excluded);
+  });
   it('selects 40 unique meals per category from an equal 300-meal catalog', () => {
     const pool = largePool(60).map((candidate) => ({ ...candidate, isAvailable: true }));
     const result = selectMealPool(pool, profile, { seed: 'study-seed', poolVersion: 17 });

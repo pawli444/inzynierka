@@ -351,6 +351,35 @@ it('shows only the customer’s deliveries and reads ETA from the generated rout
   expect((await read()).body.data.estimatedAt).toBe(stop.estimatedAt);
   expect(JSON.stringify(listing.body)).not.toMatch(/hidden@example.com|latitude|courierId/);
 });
+it('lets the owner move one day before the cutoff and schedules only the new date', async () => {
+  const orderId = randomUUID();
+  const id = await seedDelivery(1, '2030-01-19', orderId);
+  await seedDelivery(2, '2030-01-20', orderId);
+  const path = `/api/v1/deliveries/${id}/date`;
+  const move = (date: string, owner = customerId) =>
+    send('patch', path, 'CLIENT', owner).send({ date });
+  await request(app).patch(path).send({ date: '2030-01-24' }).expect(401);
+  await move('2030-01-24', randomUUID()).expect(404);
+  await move('2030-02-19').expect(409);
+  await move('2030-01-20').expect(409);
+  const changed = (await move('2030-01-24').expect(200)).body.data;
+  expect(changed).toMatchObject({
+    deliveryDate: '2030-01-24',
+    originalDate: '2030-01-19',
+    rescheduleUntil: '2030-01-22T00:00:00.000Z',
+    canReschedule: true,
+  });
+  await move('2030-01-24').expect(200);
+  const stops = (date: string) =>
+    send('get', `/api/v1/admin/deliveries?date=${date}`, 'ADMIN').expect(200);
+  expect((await stops('2030-01-19')).body.data).toEqual([]);
+  expect((await stops('2030-01-24')).body.data).toMatchObject([{ id }]);
+  expect(await enqueueDeliveryReminders(db, new Date('2030-01-18T08:00:00Z'))).toBe(0);
+  expect(await enqueueDeliveryReminders(db, new Date('2030-01-23T08:00:00Z'))).toBe(1);
+  clock = new Date('2030-01-22T00:00:00.001Z');
+  await move('2030-01-25').expect(409);
+});
+
 it('only exposes route maps to their owner or admin and compares routes without assigning stops', async () => {
   await seedDelivery(1);
   await seedDelivery(2);
@@ -519,10 +548,10 @@ it('rolls back delivery and stop completion if transactional outbox insertion fa
   await publishOutbox(publicationDb, broker, { paused: false });
   expect(await broker.xlen('events:delivery.completed')).toBe(1);
 });
-it('delivers seven daily routes through the real outbox/Redis/Saga pipeline and completes the order once', async () => {
+it('delivers seven daily routes including a rescheduled day through the real outbox/Redis/Saga pipeline', async () => {
   realOrders = true;
   const today = new Date(new Date().toISOString().slice(0, 10)),
-    first = new Date(today.getTime() - 7 * 86400000),
+    first = new Date(today.getTime() - 8 * 86400000),
     orderId = randomUUID();
   const dates = Array.from(
     { length: 7 },
@@ -569,10 +598,18 @@ it('delivers seven daily routes through the real outbox/Redis/Saga pipeline and 
   });
   const warn = jest.fn(),
     saga = createSagaConsumer(ordersDb, broker, config, 'delivery-integration', warn);
-  for (const date of dates) {
-    const day = date.toISOString().slice(0, 10);
+  for (const [index, date] of dates.entries()) {
+    const original = date.toISOString().slice(0, 10);
+    let day = original;
+    const deliveryId = await seedDelivery(1, original, orderId);
+    if (index === 6) {
+      day = new Date(today.getTime() - 86400000).toISOString().slice(0, 10);
+      clock = new Date(date.getTime() - 3 * 86400000);
+      await send('patch', `/api/v1/deliveries/${deliveryId}/date`, 'CLIENT', customerId)
+        .send({ date: day })
+        .expect(200);
+    }
     clock = new Date(`${day}T04:00:00Z`);
-    await seedDelivery(1, day, orderId);
     const view = await generate();
     clock = new Date(`${day}T06:00:00Z`);
     await send('post', `/api/v1/routes/${view.route.id}/start`).expect(200);

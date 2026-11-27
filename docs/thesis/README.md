@@ -7,6 +7,8 @@ opisują różne pytania badawcze.
 
 ## Rozdziały i materiały
 
+- [Pełny przegląd aplikacji, API i dostępności funkcji w interfejsie](przeglad-aplikacji-nutriplan.md).
+
 - [Badanie porównawcze algorytmów](badanie-porownawcze.md) oraz [decyzja o solverze](../adr/ADR-008-default-optimizer.md).
 - [Bezpieczeństwo](bezpieczenstwo.md), [wydajność](wydajnosc.md) i [porównanie wdrożeń](chmura-vs-lokalnie.md).
 - [Wnioski i kierunki rozwoju](wnioski.md), [bibliografia](bibliografia.md) i [rejestr ADR](../adr/README.md).

@@ -11,7 +11,7 @@ export async function appendDeliveryEvent(
 ) {
   const delivery = (
     await tx.query(
-      'UPDATE "Delivery" SET "eventSequence"="eventSequence"+1 WHERE id=$1 RETURNING "eventSequence","orderId","userId","deliveryDate"::text AS date',
+      'UPDATE "Delivery" SET "eventSequence"="eventSequence"+1 WHERE id=$1 RETURNING "eventSequence","orderId","userId","deliveryDate"::text AS date,"scheduledDate"::text AS "scheduledDate"',
       [id],
     )
   ).rows[0];
@@ -28,7 +28,10 @@ export async function appendDeliveryEvent(
         deliveryId: id,
         orderId: delivery.orderId,
         userId: delivery.userId,
-        deliveryDate: delivery.date,
+        deliveryDate: type === 'delivery.completed' ? delivery.date : delivery.scheduledDate,
+        ...(type === 'delivery.completed' && delivery.scheduledDate !== delivery.date
+          ? { scheduledDate: delivery.scheduledDate }
+          : {}),
         ...extra,
       },
     });

@@ -37,6 +37,7 @@ export const nutrition = z.object({
   weeklyBudgetPln: z.number().int().positive(),
   profileVersion: z.number().int().positive(),
   mealsPerDay: z.literal(5),
+  preferredMealIds: z.array(z.uuid()).optional(),
   restrictions: z.array(
     z.object({
       type: z.enum(['ALLERGEN', 'DIET_TYPE', 'DISLIKED_INGREDIENT']),
@@ -152,6 +153,7 @@ export async function generatePlan(
     excludedAllergens: restrictions('ALLERGEN'),
     requiredDietTags: restrictions('DIET_TYPE'),
     dislikedIngredientCodes: restrictions('DISLIKED_INGREDIENT'),
+    ...(source.preferredMealIds?.length && { preferredMealIds: source.preferredMealIds }),
   };
   const rules = loadOptimizerRules();
   const poolSeed = createHash('sha256')
@@ -202,7 +204,7 @@ export async function generatePlan(
           rules,
           requestedStrategy: input.strategy,
           role: input.role,
-          seed: poolSeed,
+          seed: `${poolSeed}:${input.weekStart}`,
           totalTimeLimitMs: remaining,
           tryDayMenuMilp: true,
           milpAttemptLimitMs: GENERATION_POLICY.milpAttemptMs,

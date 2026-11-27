@@ -127,7 +127,7 @@ export async function applyOrderEvent(
     const state = projection.status;
     if (state === 'CANCELLED')
       await client.query(
-        'UPDATE "Delivery" SET "status"=\'CANCELLED\' WHERE "orderId"=$1 AND "status"<>\'DELIVERED\' AND "deliveryDate">=$2::date',
+        'UPDATE "Delivery" SET "status"=\'CANCELLED\' WHERE "orderId"=$1 AND "status"<>\'DELIVERED\' AND "scheduledDate">=$2::date',
         [payload.orderId, now.toISOString().slice(0, 10)],
       );
     else {

@@ -1803,6 +1803,121 @@
           }
         }
       }
+    },
+    "/api/v1/deliveries/{id}/date": {
+      "patch": {
+        "operationId": "rescheduleMyDelivery",
+        "summary": "Przenieś własną dostawę",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aktualny termin własnej dostawy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeliveryTrackingItem"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "orderId": "00000000-0000-4000-8000-000000000002",
+                    "deliveryDate": "2030-01-24",
+                    "status": "SCHEDULED",
+                    "timeWindowFrom": "06:00",
+                    "timeWindowTo": "10:00",
+                    "estimatedAt": null,
+                    "deliveredAt": null,
+                    "originalDate": "2030-01-15",
+                    "lastRescheduleDate": "2030-02-14",
+                    "rescheduleUntil": "2030-01-22T00:00:00.000Z",
+                    "canReschedule": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "description": "Zmiana zachowuje kupione posiłki i płatność. Jest dostępna co najmniej 48 godzin przed dniem dostawy UTC, przed przypisaniem do trasy i maksymalnie 30 dni po pierwotnym terminie. Brak dostępności terminu zwraca 409.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              },
+              "example": {
+                "date": "2030-01-24"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2202,6 +2317,21 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "originalDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastRescheduleDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "rescheduleUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canReschedule": {
+            "type": "boolean"
           }
         },
         "required": [

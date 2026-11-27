@@ -49,6 +49,24 @@ export const planSchema = z
   });
 export type MealPlan = z.infer<typeof planSchema>;
 
+export async function getDraftPlans(signal?: AbortSignal) {
+  const result = z
+    .object({
+      items: z.array(
+        z.object({
+          id: z.uuid(),
+          weekStart: z.iso.datetime(),
+          status: planSchema.shape.status,
+        }),
+      ),
+    })
+    .parse((await api.get('/meal-plans', { signal })).data.data);
+  const today = new Date().toISOString().slice(0, 10);
+  return result.items.filter(
+    (item) => item.status === 'DRAFT' && item.weekStart.slice(0, 10) >= today,
+  );
+}
+
 const editMetrics = z.object({
   totalCostPln: z.number().int().nonnegative(),
   objectiveValue: numeric,

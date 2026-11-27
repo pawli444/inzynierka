@@ -1,8 +1,11 @@
 import { ListSkeleton } from '../components/ListSkeleton';
-import { useState } from 'react';
+import { AdvisorReply } from '../components/AdvisorReply';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
+import axios from 'axios';
+import { ArrowLeft, ArrowUp, Clock3, MessageCircle, Plus, RotateCw, X } from 'lucide-react';
 import {
   advisorError,
   createConversation,
@@ -14,104 +17,65 @@ import {
 } from '../api/advisor';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
-const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(
-    new Date(value),
-  );
-const suggestions = [
-  'Dlaczego mam jeść tyle białka?',
-  'Czym zastąpić nabiał w posiłkach?',
-  'Jaką rolę pełni błonnik w diecie?',
-];
-function NewConversation({
+const dateLabel = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
+function ConversationPanel({
+  id,
   mealPlanId,
-  invalid,
   opened,
 }: {
+  id?: string;
   mealPlanId?: string;
-  invalid: boolean;
   opened: (id: string) => void;
 }) {
   const { user } = useAuth(),
     client = useQueryClient();
-  const [accepted, setAccepted] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [partialReply, setPartialReply] = useState('');
+  const viewport = useRef<HTMLDivElement>(null);
+  const [createdId, setCreatedId] = useState<string>();
+  const activeId = id ?? createdId;
+  const key = ['ai-conversation', user?.id, activeId];
   const disclosure = useQuery({
     queryKey: ['ai-disclosure', user?.id],
     queryFn: ({ signal }) => getAiDisclosure(signal),
+    enabled: !activeId,
     retry: false,
   });
-  const create = useMutation({
-    mutationFn: createConversation,
-    onSuccess: async (data) => {
-      opened(data.id);
-      await client.invalidateQueries({ queryKey: ['ai-conversations', user?.id] });
-    },
-  });
-  return (
-    <div className="order-panel">
-      <h2>Zacznij nową rozmowę</h2>
-      {mealPlanId && <p>Rozmowa uwzględni podsumowanie wybranego jadłospisu.</p>}
-      {invalid && (
-        <p className="error-message" role="alert">
-          Link do jadłospisu jest niepoprawny. Przejdź do jadłospisu i otwórz doradcę ponownie.
-        </p>
-      )}
-      {disclosure.isPending && <p role="status">Wczytuję informację o przetwarzaniu wiadomości…</p>}
-      {disclosure.data && (
-        <>
-          <p className="ai-disclosure">{disclosure.data.text}</p>
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={accepted}
-              disabled={create.isPending}
-              onChange={(event) => setAccepted(event.target.checked)}
-            />
-            Akceptuję przekazanie wiadomości i kontekstu żywieniowego do Groq.
-          </label>
-        </>
-      )}
-      <button
-        className="button primary"
-        disabled={
-          !accepted || !disclosure.data || disclosure.isError || create.isPending || invalid
-        }
-        onClick={() =>
-          create.mutate({ externalProcessingAccepted: true, ...(mealPlanId ? { mealPlanId } : {}) })
-        }
-      >
-        {create.isPending ? 'Otwieram…' : 'Rozpocznij rozmowę'}
-      </button>
-      {(disclosure.isError || create.isError) && (
-        <p role="alert" className="error-message">
-          {advisorError(disclosure.error ?? create.error)}{' '}
-          <button className="text-link" onClick={() => void disclosure.refetch()}>
-            Odśwież informację
-          </button>
-        </p>
-      )}
-    </div>
-  );
-}
-function ConversationPanel({ id }: { id: string }) {
-  const { user } = useAuth(),
-    client = useQueryClient();
-  const [draft, setDraft] = useState('');
-  const [partialReply, setPartialReply] = useState('');
-  const key = ['ai-conversation', user?.id, id];
   const query = useQuery({
     queryKey: key,
-    queryFn: ({ signal }) => getConversation(id, signal),
+    queryFn: ({ signal }) => getConversation(activeId!, signal),
+    enabled: !!activeId,
     retry: false,
     staleTime: 0,
   });
   const send = useMutation({
-    mutationFn: sendAdvisorMessage,
+    mutationFn: async (content: string) => {
+      let conversationId = activeId;
+      if (!conversationId) {
+        const created = await createConversation({
+          externalProcessingAccepted: true,
+          ...(mealPlanId ? { mealPlanId } : {}),
+        });
+        conversationId = created.id;
+        setCreatedId(conversationId);
+        client.setQueryData(['ai-conversation', user?.id, conversationId], {
+          ...created,
+          messages: [],
+        });
+        void client.invalidateQueries({ queryKey: ['ai-conversations', user?.id] });
+      }
+      const message = await sendAdvisorMessage({
+        id: conversationId,
+        content,
+        onDelta: (text) => setPartialReply((current) => current + text),
+      });
+      return { message, conversationId };
+    },
     onSettled: () => setPartialReply(''),
-    onSuccess: async (message) => {
+    onSuccess: async ({ message, conversationId }) => {
       setPartialReply('');
-      // The server response is authoritative; no invented assistant reply or optimistic user text.
-      client.setQueryData<ConversationDetail>(key, (current) =>
+      const conversationKey = ['ai-conversation', user?.id, conversationId];
+      client.setQueryData<ConversationDetail>(conversationKey, (current) =>
         current
           ? {
               ...current,
@@ -122,209 +86,276 @@ function ConversationPanel({ id }: { id: string }) {
           : current,
       );
       setDraft('');
-      await client.invalidateQueries({ queryKey: key });
+      await client.invalidateQueries({ queryKey: conversationKey });
     },
   });
-  const ready = !!query.data && !query.isError && !query.isFetching && !send.isPending;
+  const typingEnabled = !send.isPending && (!activeId || (!!query.data && !query.isError));
+  const ready =
+    typingEnabled && (activeId ? !query.isFetching : !!disclosure.data && !disclosure.isError);
+  useEffect(() => {
+    if (viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight;
+  }, [query.data?.messages.length, partialReply, send.isPending, send.isError]);
   const submit = () => {
     if (ready && draft.trim() && draft.trim().length <= 2000)
-      send.mutate({
-        id,
-        content: draft.trim(),
-        onDelta: (text) => setPartialReply((current) => current + text),
+      send.mutate(draft.trim(), {
+        onSuccess: ({ conversationId }) => {
+          if (!id) opened(conversationId);
+        },
       });
   };
   return (
-    <div className="order-panel advisor-conversation">
-      <div className="advisor-heading">
-        <h2>Rozmowa</h2>
-        <button
-          className="button secondary"
-          disabled={query.isFetching || send.isPending}
-          onClick={() => void query.refetch()}
+    <div className="advisor-conversation">
+      <div className="advisor-transcript" ref={viewport}>
+        {activeId && query.isPending && <p role="status">Wczytuję rozmowę…</p>}
+        {query.isError && (
+          <div className="advisor-feedback" role="alert">
+            {advisorError(query.error)}{' '}
+            <button type="button" className="text-link" onClick={() => void query.refetch()}>
+              Ponów
+            </button>
+          </div>
+        )}
+        {(!activeId || query.isSuccess) && !query.data?.messages.length && (
+          <p className="advisor-greeting">Cześć! W czym mogę pomóc?</p>
+        )}
+        <ol
+          className="advisor-messages"
+          aria-label="Wiadomości rozmowy"
+          aria-live="polite"
+          aria-relevant="additions"
         >
-          Odśwież historię
-        </button>
-      </div>
-      {query.isPending && <ListSkeleton label="Wczytuję wiadomości…" />}
-      {query.isError && (
-        <p className="error-message" role="alert">
-          {advisorError(query.error)}
-        </p>
-      )}
-      {query.data && !query.isError && (
-        <>
-          <p className="input-hint">
-            {query.data.mealPlanId
-              ? 'Z kontekstem wybranego jadłospisu.'
-              : 'Z kontekstem Twojego profilu żywieniowego.'}{' '}
-            Widoczne jest do 100 ostatnich wiadomości.
+          {query.data?.messages.map((message) => (
+            <li
+              key={message.id}
+              className={message.role === 'USER' ? 'advisor-user' : 'advisor-assistant'}
+            >
+              <span className="sr-only">{message.role === 'USER' ? 'Ty' : 'Doradca AI'}</span>
+              {message.role === 'USER' ? (
+                <p className="advisor-message-text">{message.content}</p>
+              ) : (
+                <AdvisorReply content={message.content} />
+              )}
+            </li>
+          ))}
+          {send.isPending && draft.trim() && (
+            <li className="advisor-user" aria-hidden="true">
+              <p className="advisor-message-text">{draft.trim()}</p>
+            </li>
+          )}
+          {send.isPending && partialReply && (
+            <li className="advisor-assistant" aria-hidden="true">
+              <AdvisorReply content={partialReply} />
+            </li>
+          )}
+        </ol>
+        {send.isPending && (
+          <p className="advisor-feedback" role="status">
+            Piszę…
           </p>
-          {!query.data.messages.length && (
-            <p>Zadaj pierwsze pytanie o żywienie lub swój jadłospis.</p>
-          )}
-          <ol
-            className="advisor-messages"
-            aria-label="Wiadomości rozmowy"
-            aria-live="polite"
-            aria-relevant="additions"
-          >
-            {query.data.messages.map((message) => (
-              <li
-                key={message.id}
-                className={message.role === 'USER' ? 'advisor-user' : 'advisor-assistant'}
-              >
-                <div>
-                  <strong>{message.role === 'USER' ? 'Ty' : 'Doradca AI'}</strong>
-                  <time dateTime={message.createdAt}>{dateLabel(message.createdAt)}</time>
-                </div>
-                <p>{message.content}</p>
-              </li>
-            ))}
-            {send.isPending && partialReply && (
-              <li className="advisor-assistant" aria-hidden="true">
-                <div>
-                  <strong>Doradca AI</strong>
-                </div>
-                <p>{partialReply}</p>
-              </li>
-            )}
-          </ol>
-          {!query.data.messages.length && (
-            <div className="advisor-suggestions" aria-label="Propozycje pytań">
-              {suggestions.map((text) => (
-                <button
-                  key={text}
-                  className="button secondary"
-                  disabled={!ready}
-                  onClick={() => setDraft(text)}
-                >
-                  {text}
+        )}
+        {send.isError && (
+          <div className="advisor-feedback" role="alert">
+            <p>{advisorError(send.error)}</p>
+            {axios.isAxiosError(send.error) &&
+              send.error.response?.data?.error?.code === 'NUTRITION_PROFILE_REQUIRED' && (
+                <Link className="text-link" to="/profile">
+                  Profil żywieniowy
+                </Link>
+              )}
+            {activeId &&
+              (!axios.isAxiosError(send.error) ||
+                !send.error.response ||
+                send.error.response.status === 409) && (
+                <button type="button" className="text-link" onClick={() => void query.refetch()}>
+                  Odśwież rozmowę
                 </button>
-              ))}
-            </div>
-          )}
-        </>
-      )}
+              )}
+          </div>
+        )}
+      </div>
       <form
+        className="advisor-composer"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <div className="form-field">
-          <label htmlFor="advisor-message">Twoja wiadomość</label>
+        <div className="advisor-input-row">
+          <label className="sr-only" htmlFor="advisor-message">
+            Twoja wiadomość
+          </label>
           <textarea
             id="advisor-message"
-            rows={4}
+            rows={1}
             maxLength={2000}
-            disabled={!ready}
+            disabled={!typingEnabled}
+            placeholder="Napisz wiadomość…"
             value={draft}
+            aria-describedby={!activeId && disclosure.data ? 'advisor-disclosure' : undefined}
             onChange={(event) => setDraft(event.target.value)}
-            aria-describedby="advisor-length"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                submit();
+              }
+            }}
           />
+          <button
+            className="advisor-send"
+            type="submit"
+            aria-label="Wyślij wiadomość"
+            title="Wyślij wiadomość"
+            disabled={!ready || !draft.trim()}
+          >
+            <ArrowUp size={20} aria-hidden="true" />
+          </button>
         </div>
-        <p id="advisor-length" className="input-hint">
-          {draft.length}/2000 znaków. Nie podawaj danych osobowych ani dokumentacji medycznej.
-        </p>
-        <button className="button primary" disabled={!ready || !draft.trim()}>
-          {send.isPending ? 'Czekam na odpowiedź…' : 'Wyślij wiadomość'}
-        </button>
+        {!activeId && disclosure.data && (
+          <details className="advisor-disclosure">
+            <summary id="advisor-disclosure">Wiadomości i kontekst trafiają do Groq.</summary>
+            <p>{disclosure.data.text}</p>
+          </details>
+        )}
+        {!activeId && disclosure.isError && (
+          <p className="advisor-disclosure" role="alert">
+            Nie udało się wczytać informacji o Groq.{' '}
+            <button className="text-link" type="button" onClick={() => void disclosure.refetch()}>
+              Ponów
+            </button>
+          </p>
+        )}
       </form>
-      {send.isPending && (
-        <p className="advisor-wait" role="status">
-          Doradca przygotowuje odpowiedź. Może to potrwać kilkanaście sekund…
-        </p>
-      )}
-      {send.isError && (
-        <div className="error-message" role="alert">
-          <p>{advisorError(send.error)}</p>
-          <Link className="text-link" to="/profile">
-            Profil żywieniowy
-          </Link>
-        </div>
-      )}
     </div>
   );
 }
-export function AdvisorPage() {
-  usePageTitle('Doradca AI');
+
+export function AdvisorContent({
+  selection,
+  onSelect,
+  close,
+}: {
+  selection: { conversation?: string; mealPlanId?: string };
+  onSelect: (next: { conversation?: string; mealPlanId?: string }) => void;
+  close?: () => void;
+}) {
   const { user } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const selected = params.get('conversation'),
-    plan = params.get('mealPlanId');
-  const conversationId = z.uuid().safeParse(selected),
-    planId = z.uuid().safeParse(plan);
+  const { conversation: selected, mealPlanId: plan } = selection;
+  const [showHistory, setShowHistory] = useState(false);
+  const [draftNumber, setDraftNumber] = useState(0);
+  const historyToggle = useRef<HTMLButtonElement>(null);
+  const conversationId = z.uuid().safeParse(selected).data;
+  const planId = z.uuid().safeParse(plan).data;
   const history = useQuery({
     queryKey: ['ai-conversations', user?.id],
     queryFn: ({ signal }) => getConversations(signal),
+    enabled: showHistory,
     retry: false,
   });
   return (
-    <section className="advisor-page">
-      <span className="eyebrow">Wyjaśnienia i pytania</span>
-      <h1>Doradca AI</h1>
-      <p className="ai-disclaimer">
-        Odpowiedzi AI mają charakter informacyjny i mogą zawierać błędy. Nie zastępują porady
-        lekarskiej ani konsultacji z dietetykiem.
-      </p>
-      <p>
-        Doradca wyjaśnia żywienie i cele. Zmianę jadłospisu wykonaj na stronie{' '}
-        <Link className="text-link" to="/meal-plan">
-          Jadłospis
-        </Link>
-        .
-      </p>
-      <div className="advisor-shell">
-        <aside className="order-panel">
-          <h2>Historia rozmów</h2>
-          <button className="button secondary" onClick={() => setParams({})}>
-            Nowa rozmowa
-          </button>
-          {history.isPending && <ListSkeleton label="Wczytuję historię…" rows={2} />}
-          {history.isError && (
-            <p role="alert" className="error-message">
-              {advisorError(history.error)}{' '}
-              <button className="text-link" onClick={() => void history.refetch()}>
-                Odśwież listę
-              </button>
-            </p>
-          )}
-          {history.data && !history.data.length && <p>Nie masz jeszcze zapisanych rozmów.</p>}
-          <ul>
-            {history.data?.map((conversation) => (
-              <li key={conversation.id}>
-                <button
-                  className="text-link"
-                  aria-current={selected === conversation.id ? 'page' : undefined}
-                  onClick={() => setParams({ conversation: conversation.id })}
-                >
-                  Rozmowa {dateLabel(conversation.createdAt)} · {conversation.id.slice(-4)}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="input-hint">Lista obejmuje do 50 ostatnich rozmów.</p>
-        </aside>
-        <div className="advisor-main">
-          {selected ? (
-            conversationId.success ? (
-              <ConversationPanel key={conversationId.data} id={conversationId.data} />
-            ) : (
-              <p className="error-message" role="alert">
-                Niepoprawny link rozmowy. Wybierz pozycję z historii lub rozpocznij nową.
-              </p>
-            )
+    <div className="advisor-chat">
+      <header className="advisor-bar">
+        <MessageCircle size={19} aria-hidden="true" />
+        {close ? <h2>Doradca AI</h2> : <h1>Doradca AI</h1>}
+        <button
+          ref={historyToggle}
+          type="button"
+          aria-label={showHistory ? 'Wróć do czatu' : 'Historia rozmów'}
+          title={showHistory ? 'Wróć do czatu' : 'Historia rozmów'}
+          aria-expanded={showHistory}
+          aria-controls="advisor-history"
+          onClick={() => setShowHistory((value) => !value)}
+        >
+          {showHistory ? (
+            <ArrowLeft size={18} aria-hidden="true" />
           ) : (
-            <NewConversation
-              key={plan ?? 'new'}
-              mealPlanId={planId.success ? planId.data : undefined}
-              invalid={!!plan && !planId.success}
-              opened={(id) => setParams({ conversation: id })}
-            />
+            <Clock3 size={18} aria-hidden="true" />
           )}
-        </div>
+        </button>
+        <button
+          type="button"
+          aria-label="Nowa rozmowa"
+          title="Nowa rozmowa"
+          onClick={() => {
+            setDraftNumber((value) => value + 1);
+            setShowHistory(false);
+            onSelect({});
+          }}
+        >
+          <Plus size={21} aria-hidden="true" />
+        </button>
+        {close && (
+          <button
+            type="button"
+            aria-label="Zamknij doradcę"
+            title="Zamknij doradcę"
+            onClick={close}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        )}
+      </header>
+      <div className="advisor-history" id="advisor-history" hidden={!showHistory}>
+        <h2>Historia rozmów</h2>
+        {history.isPending && <ListSkeleton label="Wczytuję historię…" rows={2} />}
+        {history.isError && (
+          <p className="advisor-feedback" role="alert">
+            {advisorError(history.error)}{' '}
+            <button className="text-link" type="button" onClick={() => void history.refetch()}>
+              <RotateCw size={15} aria-hidden="true" /> Ponów
+            </button>
+          </p>
+        )}
+        {history.data?.length === 0 && <p>Brak rozmów.</p>}
+        <ul>
+          {history.data?.map((conversation) => (
+            <li key={conversation.id}>
+              <button
+                type="button"
+                aria-current={selected === conversation.id ? 'page' : undefined}
+                onClick={() => {
+                  onSelect({ conversation: conversation.id });
+                  setShowHistory(false);
+                  historyToggle.current?.focus();
+                }}
+              >
+                Rozmowa {dateLabel.format(new Date(conversation.createdAt))}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
+      <div className="advisor-main" hidden={showHistory}>
+        {(selected && !conversationId) || (plan && !planId) ? (
+          <p className="advisor-feedback" role="alert">
+            Niepoprawny link do rozmowy lub jadłospisu.
+          </p>
+        ) : (
+          <ConversationPanel
+            key={conversationId ?? planId ?? `new-${draftNumber}`}
+            id={conversationId}
+            mealPlanId={planId}
+            opened={(id) => onSelect({ conversation: id })}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function AdvisorPage() {
+  usePageTitle('Doradca AI');
+  const [params, setParams] = useSearchParams();
+  return (
+    <section className="advisor-page">
+      <AdvisorContent
+        selection={{
+          conversation: params.get('conversation') ?? undefined,
+          mealPlanId: params.get('mealPlanId') ?? undefined,
+        }}
+        onSelect={({ conversation, mealPlanId }) =>
+          setParams(conversation ? { conversation } : mealPlanId ? { mealPlanId } : {})
+        }
+      />
     </section>
   );
 }

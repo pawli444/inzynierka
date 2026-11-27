@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import axios from 'axios';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getMealAlternatives, swapDraftMeal, type PlanEdit } from '../api/meal-plans';
 import { categoryLabels, pln } from '../api/meals';
 import { apiError } from '../api/http';
+import { ModalDialog } from './ModalDialog';
 
 export function MealSwapDialog({
   planId,
@@ -17,6 +19,7 @@ export function MealSwapDialog({
   busy,
   saveError,
   resetSaveError,
+  suggestedMeal,
 }: {
   planId: string;
   itemId: string;
@@ -30,9 +33,9 @@ export function MealSwapDialog({
   save: (mealId: string, expectedPreview: string) => void;
   saveError: string;
   resetSaveError: () => void;
+  suggestedMeal?: { id: string; name: string; pricePln: number };
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [mealId, setMealId] = useState('');
+  const [mealId, setMealId] = useState(suggestedMeal?.id ?? '');
   const alternatives = useQuery({
     queryKey: ['meal-alternatives', userId, planId, itemId, expectedRevision],
     queryFn: ({ signal }) => getMealAlternatives(planId, itemId, signal),
@@ -47,34 +50,14 @@ export function MealSwapDialog({
         preview: true,
       }),
   });
-  useEffect(() => {
-    const element = dialog.current;
-    const focused = document.activeElement;
-    element?.showModal();
-    return () => {
-      element?.close();
-      if (focused instanceof HTMLElement && focused.isConnected) focused.focus();
-    };
-  }, []);
   const working = busy || preview.isPending;
+  const choices = suggestedMeal
+    ? [suggestedMeal, ...(alternatives.data ?? []).filter((meal) => meal.id !== suggestedMeal.id)]
+    : (alternatives.data ?? []);
   const fingerprint = preview.data?.previewFingerprint;
   return (
-    <dialog
-      ref={dialog}
-      className="meal-dialog"
-      aria-labelledby="swap-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!working) close();
-      }}
-    >
-      <button
-        className="button secondary"
-        type="button"
-        onClick={close}
-        disabled={working}
-        autoFocus
-      >
+    <ModalDialog titleId="swap-title" close={close} busy={working}>
+      <button className="button secondary" type="button" onClick={close} disabled={working}>
         Zamknij
       </button>
       <h2 id="swap-title">Podmień {mealName}</h2>
@@ -84,8 +67,10 @@ export function MealSwapDialog({
           {apiError(alternatives.error)}
         </p>
       )}
-      {alternatives.data?.length === 0 && <p>Brak dostępnych alternatyw dla tego posiłku.</p>}
-      {alternatives.data && alternatives.data.length > 0 && (
+      {alternatives.isSuccess && choices.length === 0 && (
+        <p>Brak dostępnych alternatyw dla tego posiłku.</p>
+      )}
+      {choices.length > 0 && (
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -105,7 +90,7 @@ export function MealSwapDialog({
               }}
             >
               <option value="">Wybierz posiłek</option>
-              {alternatives.data.map((meal) => (
+              {choices.map((meal) => (
                 <option key={meal.id} value={meal.id}>
                   {meal.name} · {pln(meal.pricePln)}
                 </option>
@@ -119,7 +104,9 @@ export function MealSwapDialog({
       )}
       {preview.isError && (
         <p className="error-message" role="alert">
-          {apiError(preview.error)}
+          {axios.isAxiosError(preview.error) && preview.error.response?.status === 422
+            ? 'Wybrane danie w tym dniu nie mieści się w regułach jadłospisu. Wybierz inny dzień lub posiłek.'
+            : apiError(preview.error)}
         </p>
       )}
       {saveError && (
@@ -140,7 +127,7 @@ export function MealSwapDialog({
           </button>
         </>
       )}
-    </dialog>
+    </ModalDialog>
   );
 }
 

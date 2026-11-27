@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { getMyDeliveries } from '../api/routes';
 import { DeliveriesPage } from './DeliveriesPage';
 
-vi.mock('../api/routes', () => ({ getMyDeliveries: vi.fn() }));
+vi.mock('../api/routes', () => ({ getMyDeliveries: vi.fn(), rescheduleDelivery: vi.fn() }));
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'fixture-customer' } }),
 }));

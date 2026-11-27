@@ -50,6 +50,28 @@ beforeEach(async () => {
       },
     });
 });
+it('stores favorites without a profile and exposes only the owner’s preferences to recommendations', async () => {
+  const path = '/users/me/favorite-meals';
+  const first = randomUUID();
+  const second = randomUUID();
+  await request(app).get(`/api/v1${path}`).expect(401);
+  await send('put', path).send({ mealId: first, favorite: 'false' }).expect(400);
+  await Promise.all(
+    [first, second].map((mealId) => send('put', path).send({ mealId, favorite: true }).expect(200)),
+  );
+  const own = await send('get', path).expect(200);
+  expect(new Set(own.body.data)).toEqual(new Set([first, second]));
+  expect((await send('get', path, otherId).expect(200)).body.data).toEqual([]);
+  await send('post', '/users/me/profile').send(profile).expect(201);
+  await send('put', path).send({ mealId: first, favorite: false }).expect(200);
+  await send('put', path).send({ mealId: first, favorite: false }).expect(200);
+  const internal = await request(app)
+    .get(`/internal/users/${userId}/nutrition-profile`)
+    .set('X-Service-Token', config.serviceToken)
+    .expect(200);
+  expect(internal.body.data.preferredMealIds).toEqual([second]);
+  expect(internal.body.data.profileVersion).toBe(1);
+});
 it('exposes authenticated calculation settings matching the server formula', async () => {
   await request(app).get('/api/v1/users/me/profile/config').expect(401);
   const response = await send('get', '/users/me/profile/config').expect(200);

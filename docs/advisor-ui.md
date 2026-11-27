@@ -1,46 +1,24 @@
-# Ekran doradcy AI — I-102 i domknięcie UI I-049
+# Interfejs doradcy AI
 
-Zalogowany użytkownik otwiera `/advisor` z nawigacji lub linku przy jadłospisie.
-Link przy planie przekazuje mealPlanId do nowej rozmowy; backend sprawdza jego
-własność. Pozostałe rozmowy korzystają z kontekstu profilu. Sekrety Groq pozostają
-wyłącznie w recommendations-service.
+Po zalogowaniu ikonka w prawym dolnym rogu otwiera czat. Nagłówek zawiera
+powrót do zapisanych rozmów, utworzenie nowego wątku i zamknięcie panelu.
+Środek pokazuje dymki, a pole pisania i przycisk wysyłania są stale na dole.
+Enter wysyła wiadomość, a Shift+Enter dodaje nową linię. Pierwsza wiadomość
+zakłada wątek po udostępnieniu informacji o Groq przy polu pisania.
 
-Przed utworzeniem rozmowy ekran pobiera aktualną informację z `/ai/disclosure`
-i wymaga zaznaczenia domyślnie pustego checkboxa. Bez niego nie wykonuje POST
-rozmowy. Informacja wyjaśnia przekazanie wiadomości i ograniczonego kontekstu
-zewnętrznemu dostawcy oraz ograniczenia redakcji danych osobowych. Wersję informacji
-i czas akceptacji zapisuje istniejący backend. Klauzula o informacyjnym charakterze
-AI i niezastępowaniu porady lekarskiej/dietetyka jest stale widoczna przy nagłówku.
-Backend dopisuje klauzulę również do każdej odpowiedzi.
+Link z jadłospisu otwiera rozmowę uwzględniającą kontekst tygodnia. Serwer
+sprawdza własność planu i rozmowy. Starszy link `/advisor` otwiera ten sam
+układ samodzielnie. Przy zwinięciu panel zachowuje wątek i szkic. Odpowiedź
+SSE może pokazać fragmenty, a historia końcowa pochodzi z serwera. Po błędzie
+pole zachowuje treść. Komunikat z linkiem do profilu pojawia się, gdy serwer
+zgłasza jego brak. [API doradcy](ai-advisor.md)
 
-## Rozmowy i błędy
+W aktualnym układzie Chromium na 375 i 1440 px sprawdził pierwszą wiadomość,
+przewijanie 40 wiadomości z nieruchomym polem pisania, otwarcie historii,
+zachowanie szkicu po zamknięciu oraz rozpoczęcie nowego wątku. Próba użyła
+kontrolowanych odpowiedzi API.
 
-Historia obejmuje do 50 ostatnich własnych rozmów. Wybór zapisuje UUID w URL;
-odświeżenie strony wraca do rozmowy i pobiera do 100 ostatnich wiadomości.
-Klucze React Query zawierają identyfikator konta. Wiadomości są renderowane jako
-zwykły tekst React, bez HTML pochodzącego od modelu. Role i czas są rozróżnione.
-
-Na pustej rozmowie dostępne są trzy propozycje pytań. Wybranie propozycji wypełnia
-pole, ale go nie wysyła. Wiadomość ma maksymalnie 2000 znaków. Po świadomym wysłaniu
-od razu pojawia się wskaźnik oczekiwania i blokada ponownej wysyłki w tym widoku.
-Po sukcesie odczytywana jest historia z serwera, także z redakcją tekstu użytkownika.
-Nie zapisujemy tokenów ani historii do localStorage.
-
-Nie ma automatycznego ponawiania wiadomości. Po błędzie zachowujemy tekst w polu:
-429 wyjaśnia limit 20 prób/h, 503/504 niedostępność AI, 409 równoległą zmianę rozmowy,
-a 422 NUTRITION_PROFILE_REQUIRED prowadzi do profilu. Przy utracie odpowiedzi
-użytkownik powinien odświeżyć historię przed ponowieniem, bo zapis mógł się udać.
-Awaria AI nie blokuje pozostałych tras aplikacji. Odczyty listy i rozmowy mają
-osobne komunikaty oraz przyciski odświeżenia. Błędny UUID w URL nie jest wysyłany
-jako zapytanie rozmowy. Cudza rozmowa jest chroniona również po stronie API.
-
-Ekran pobiera odpowiedź jako SSE przez istniejący klient HTTP z JWT. Wskaźnik
-oczekiwania pojawia się od razu. Zatwierdzone fragmenty mogą pojawić się w
-podglądzie, a czytnik ekranu otrzymuje całą wiadomość po odebraniu końcowego
-zdarzenia. Przy błędzie lub przerwaniu połączenia podgląd znika, a szkic
-pozostaje w polu. Szczegóły protokołu opisuje [API doradcy](ai-advisor.md#odpowiedź-przez-sse).
-
-## Weryfikacja
+## Weryfikacja pierwszej wersji
 
 9 testów TSX obejmuje zgodę i wybrany plan, wskaźnik oczekiwania, zapis i odczyt
 wiadomości, 429/503/409 bez ponowień, brak profilu, historię i bezpieczne

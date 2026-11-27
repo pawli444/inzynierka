@@ -1,5 +1,17 @@
 # Doradca AI — I-048
 
+Po zalogowaniu przycisk w prawym dolnym rogu otwiera panel rozmowy. „Historia
+rozmów” pokazuje zapisane wątki. Zamknięcie panelu zachowuje bieżący wątek
+i szkic wiadomości podczas nawigacji po aplikacji. Link z jadłospisu otwiera
+formularz nowej rozmowy z kontekstem wybranego tygodnia. Starsze linki
+`/advisor` nadal otwierają odpowiadający im widok.
+
+Pole wiadomości jest dostępne od razu. Informacja o Groq jest widoczna
+przy pierwszej wiadomości i zawiera rozwijane szczegóły. Wysłanie przyciskiem
+lub klawiszem Enter zakłada
+rozmowę, zapisuje wersję informacji i wysyła pytanie. Po awarii dostawcy
+wpisana wiadomość może zostać ponowiona w tej samej rozmowie.
+
 Serwis recommendations-service udostępnia API rozmów przez gateway:
 
 - `GET /api/v1/ai/disclosure`: informacja o przekazaniu danych do Groq.
@@ -10,8 +22,11 @@ Serwis recommendations-service udostępnia API rozmów przez gateway:
 - `POST /api/v1/ai/conversations/:id/messages`: `{ "content": "Dlaczego tyle białka?" }`.
 
 Wymagane JWT. Cudza rozmowa/plan daje 403. Brak akceptacji zewnętrznego
-przetwarzania daje 400. Wiadomości mają limit 2000 znaków, a do kontekstu
-trafia dziesięć ostatnich wiadomości. Model jest konfigurowany przez GROQ_MODEL,
+przetwarzania daje 400. Wiadomości mają limit 2000 znaków. Model otrzymuje do
+pięciu ostatnich par pytanie–odpowiedź z otwartej rozmowy, od najstarszej do
+najnowszej. Lokalne odmowy i ich pytania pozostają widoczne w historii czatu.
+Pomijamy je w kontekście modelu. Ten sam mechanizm działa po ponownym otwarciu
+rozmowy. Nowy czat ma osobną historię. Model jest konfigurowany przez GROQ_MODEL,
 sekret przez GROQ_API_KEY, łączny limit dostawcy przez GROQ_TIMEOUT_MS (maks. 15 s).
 Brak sekretu lub awaria Groq daje wynik 503, bez blokowania API jadłospisów.
 Gateway ma dla AI timeout 20 s. Po błędzie nie zapisujemy fikcyjnej odpowiedzi.
@@ -55,6 +70,16 @@ tokensUsed=0 oraz model=local-policy. Próby injection logują powód i correlat
 bez treści wiadomości. Limit 20 prób/h jest współdzielony między rozmowami.
 Filtry mogą dać fałszywą odmowę lub pominąć obfuskację; nie są pełnym systemem
 moderacji medycznej. Klauzula UI i jawna akceptacja informacji są wdrożone w I-102.
+
+I-138: nazwa produktu wystarczy jako pytanie. Doradca przyjmuje także krótkie
+dopytania typu „jogurty? rozwiń”. Przy samym „rozwiń” w nowej rozmowie prosi
+o temat. Proste pytania rozpoznane jako niezwiązane nadal otrzymują lokalną
+odmowę. Model interpretuje zakres pozostałych pytań według instrukcji doradcy.
+
+Dla gotowych pytań o białko, nabiał i błonnik serwis ma krótkie odpowiedzi
+informacyjne na wypadek nieuzasadnionej odmowy modelu. Czat pokazuje akapity,
+nagłówki, listy i wyróżnienia w odpowiedziach. Surowy HTML jest wyświetlany
+jako tekst. Klauzula w interfejsie jest nad rozmową, a API zachowuje ją w zapisie.
 
 Kontrola rzeczywistego API 2026-11-11: stary domyślny model zwracał 404
 model_not_found. Lista `/models` dla dostępnego klucza zawierała

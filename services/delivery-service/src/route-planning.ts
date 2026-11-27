@@ -229,7 +229,7 @@ export async function planNearestNeighborRoutes(
       }
     }
     const locked = await connection.query<LockedDelivery>(
-      'SELECT id,status,"geocodingStatus","deliveryDate"::text AS date,longitude,latitude FROM "Delivery" WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+      'SELECT id,status,"geocodingStatus","scheduledDate"::text AS date,longitude,latitude FROM "Delivery" WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
       [ordered.flatMap(({ input }) => input.deliveryIds)],
     );
     const deliveries = new Map(locked.rows.map((delivery) => [delivery.id, delivery]));

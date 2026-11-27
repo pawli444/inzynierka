@@ -9,7 +9,8 @@
     "services/delivery-service/migrations/004_courier_api.sql": "810f8b8fc6b21abcf6dd36d3084feb325cab3113d732f24f7a62a30270c77cf2",
     "services/delivery-service/migrations/005_delivery_reminders.sql": "e91964f5f83b6762a2d24730372d0131a7fe3825111e93eeba2a09ba7aae4230",
     "services/delivery-service/migrations/006_couriers.sql": "609f607e4b01445c406898eb93f09aa06ef85dfd950b78e58dd4131ef931d4d9",
-    "services/delivery-service/src/database.ts": "ed1285574ad856bb91d620c51e4d3ddda61956d0c74c780b4ae090cb3187501d",
+    "services/delivery-service/migrations/007_delivery_rescheduling.sql": "02c7819af082cebed930199c3a3e536699ce23a33129928d1942485c2153eed7",
+    "services/delivery-service/src/database.ts": "130573d965d0029b4ce7002474c247fd33f7e2123409e01a9cdf3a9d60e42471",
     "services/menu-service/prisma/migrations/202611090001_menu_catalog/migration.sql": "e37fbb3627af6b738c62e08591fcc3169e236c84651ac79b108f0a59f032674b",
     "services/menu-service/prisma/migrations/202611090002_menu_search/migration.sql": "19bfc70013c3157e4db8ac6501a8affbf57c5d1c52b0dec84e005ea72f6becc8",
     "services/menu-service/prisma/migrations/202611110001_event_envelopes/migration.sql": "62233af5739d35e6aade4577160f485fd912ba21c15b6e95cf81abb42917a3fb",
@@ -47,10 +48,11 @@
     "services/recommendations-service/prisma/schema.prisma": "d0698c25b6c9d1c3825e6495a75f47632468381c81a6ce3b988d6fd074596978",
     "services/users-service/prisma/migrations/202611020001_accounts/migration.sql": "d263b6e6fce5f17ebd2d5709e805c38edea8f79b0cb06dec14551f804c39dce7",
     "services/users-service/prisma/migrations/202611020002_profile_security/migration.sql": "e37394c58e6cfe56eb5289b789c077872c9dd57a41a74d505574d9b842b8aa7c",
-    "services/users-service/prisma/schema.prisma": "0105ddea3c77c2d14909649e22e6f9de6c6705037e85c7afbf3810058f9e2036"
+    "services/users-service/prisma/migrations/202611270001_favorite_meals/migration.sql": "423712f992a951b779676dda3a4a858a4f61fa465a2020f853f067889920838c",
+    "services/users-service/prisma/schema.prisma": "d60b9eba31a4c51d912c87fa6236210f59474d52f89671baab5ba239414b449c"
   },
   "postgresVersion": "16.16",
-  "imageId": "sha256:a1a939c9b12db554185819ab932323c5cfa334f2df12347cb3b987c5c5e416d8",
+  "imageId": "sha256:ca66d70336fa67586ea6ef3a5bd7567c2252bb1f759f2cd8ae1996d73f81b700",
   "databases": {
     "users": {
       "columns": [
@@ -857,6 +859,18 @@
           "numeric_precision": 32,
           "numeric_scale": 0,
           "ordinal_position": 13
+        },
+        {
+          "table_name": "User",
+          "column_name": "favoriteMealIds",
+          "data_type": "ARRAY",
+          "udt_name": "_text",
+          "is_nullable": "NO",
+          "column_default": "ARRAY[]::text[]",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 14
         },
         {
           "table_name": "UserRestriction",
@@ -8649,6 +8663,30 @@
           "ordinal_position": 17
         },
         {
+          "table_name": "Delivery",
+          "column_name": "rescheduledDate",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 18
+        },
+        {
+          "table_name": "Delivery",
+          "column_name": "scheduledDate",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null,
+          "ordinal_position": 19
+        },
+        {
           "table_name": "DeliveryOrder",
           "column_name": "orderId",
           "data_type": "uuid",
@@ -9453,6 +9491,18 @@
         },
         {
           "table_name": "Delivery",
+          "name": "Delivery_order_scheduled_date_key",
+          "kind": "u",
+          "referenced_table": null,
+          "columns": [
+            "orderId",
+            "scheduledDate"
+          ],
+          "referenced_columns": [],
+          "definition": "UNIQUE (\"orderId\", \"scheduledDate\")"
+        },
+        {
+          "table_name": "Delivery",
           "name": "Delivery_pkey",
           "kind": "p",
           "referenced_table": null,
@@ -9461,6 +9511,18 @@
           ],
           "referenced_columns": [],
           "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "Delivery",
+          "name": "Delivery_rescheduled_date_range",
+          "kind": "c",
+          "referenced_table": null,
+          "columns": [
+            "rescheduledDate",
+            "deliveryDate"
+          ],
+          "referenced_columns": [],
+          "definition": "CHECK (((\"rescheduledDate\" >= \"deliveryDate\") AND (\"rescheduledDate\" <= (\"deliveryDate\" + 30))))"
         },
         {
           "table_name": "Delivery",
@@ -9917,6 +9979,18 @@
         },
         {
           "table_name": "Delivery",
+          "name": "Delivery_order_scheduled_date_key",
+          "is_unique": true,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "orderId",
+            "scheduledDate"
+          ],
+          "definition": "CREATE UNIQUE INDEX \"Delivery_order_scheduled_date_key\" ON public.\"Delivery\" USING btree (\"orderId\", \"scheduledDate\")"
+        },
+        {
+          "table_name": "Delivery",
           "name": "Delivery_pkey",
           "is_unique": true,
           "is_primary": true,
@@ -9925,6 +9999,17 @@
             "id"
           ],
           "definition": "CREATE UNIQUE INDEX \"Delivery_pkey\" ON public.\"Delivery\" USING btree (id)"
+        },
+        {
+          "table_name": "Delivery",
+          "name": "Delivery_scheduled_date_idx",
+          "is_unique": false,
+          "is_primary": false,
+          "is_partial": false,
+          "columns": [
+            "scheduledDate"
+          ],
+          "definition": "CREATE INDEX \"Delivery_scheduled_date_idx\" ON public.\"Delivery\" USING btree (\"scheduledDate\")"
         },
         {
           "table_name": "Delivery",

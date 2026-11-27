@@ -22,10 +22,13 @@ Każdy issue zawiera cel, listę zadań, kryteria akceptacji, etykiety, estymat�
 | **E11** Bezpieczeństwo | [epic-11-bezpieczenstwo.md](epic-11-bezpieczenstwo.md) | 0–6 | I-110…I-118 (9) | 50 h |
 | **E12** Testy i wydajność | [epic-12-testy-wydajnosc.md](epic-12-testy-wydajnosc.md) | 0–6 | I-120…I-127 (8) | 60 h |
 | **E13** Wdrożenie i dokumentacja | [epic-13-wdrozenie-dokumentacja.md](epic-13-wdrozenie-dokumentacja.md) | 0–7 | I-130…I-137 (8) | 50 h |
+| **E14** Poprawki po próbach aplikacji | [epic-14-poprawki-uzytkowe.md](epic-14-poprawki-uzytkowe.md) | Po MVP | I-138…I-140 (3) | 8 h |
+| **E15** Jadłospis, dostawy i strona startowa | [epic-15-jadlospis-dostawy-i-strona-startowa.md](epic-15-jadlospis-dostawy-i-strona-startowa.md) | Po MVP | I-141…I-149 (9) | — |
 
 **Pierwotny zakres: 113 issues, 774 h.** I-007 (5 h) jest poza aktualnym zakresem.
-Pozostaje 112 zadań, a pozycje obejmujące także CI rozliczamy według ich
-lokalnych kryteriów. Poniższe estymaty zachowują pierwotny punkt odniesienia.
+Pierwotny plan bez I-007 obejmuje 112 zadań. E14 dodaje 3 zadania i 8 h prac, a E15 dodaje 9 zadań.
+Pozycje obejmujące CI rozliczamy według ich lokalnych kryteriów. Poniższe
+estymaty zachowują pierwotny punkt odniesienia.
 
 ### Budżet czasu a priorytety
 

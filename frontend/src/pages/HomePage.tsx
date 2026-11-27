@@ -1,48 +1,89 @@
 import {
   ArrowRight,
   CalendarDays,
-  Leaf,
+  ChefHat,
+  Heart,
   Salad,
   SlidersHorizontal,
-  Sprout,
+  Truck,
   Wallet,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 
-const mealAccents = [
-  'meal-circle-0',
-  'meal-circle-1',
-  'meal-circle-2',
-  'meal-circle-3',
-  'meal-circle-4',
+const sections = [
+  {
+    title: 'Zobacz, co jest w menu',
+    text: 'Przejrzyj dania, składniki i alergeny.',
+    icon: ChefHat,
+    link: '/menu',
+    action: 'Przeglądaj dania',
+  },
+  {
+    title: 'Ułóż swój jadłospis',
+    text: 'Wybierz okres, przejrzyj każdy dzień i podmień danie, na które masz ochotę.',
+    icon: CalendarDays,
+    link: '/meal-plan',
+    action: 'Zaplanuj posiłki',
+  },
+  {
+    title: 'Dopasuj dzień dostawy',
+    text: 'Jeśli zmienią Ci się plany, przełóż dostawę przed terminem widocznym w koncie.',
+    icon: Truck,
+    link: '/deliveries',
+    action: 'Moje dostawy',
+  },
 ];
 
 export function HomePage() {
+  const { user } = useAuth();
   usePageTitle(
-    'Zaplanuj dobry tydzień',
-    'Ułóż jadłospis na siedem dni z posiłków NutriPlan. Przejrzyj menu i sprawdź koszt przed zamówieniem.',
+    'Catering dopasowany do Twojego kalendarza',
+    'Poznaj menu NutriPlan i ułóż jadłospis na 7, 14 lub 28 dni. Przejrzyj posiłki i sprawdź cenę przed zamówieniem.',
   );
   return (
     <>
-      <section className="hero">
-        <div className="hero-copy">
-          <span className="eyebrow">
-            <span className="status-dot" /> Codzienność w dobrym rytmie
-          </span>
+      <section className="catering-hero">
+        <div className="catering-hero-copy">
           <h1>
-            Twój tydzień.
-            <br />
-            <span>Dobrze odżywiony.</span>
+            Co dziś <em>na obiad?</em>
           </h1>
           <p>
-            Posiłki dopasowane do Twoich celów, upodobań i budżetu. Ułóż plan na siedem dni i zostaw
-            więcej miejsca na życie.
+            Wybierz okres, przejrzyj posiłki i ułóż jadłospis w swoim rytmie. Cena każdego tygodnia
+            jest widoczna przed zamówieniem.
           </p>
-          <Link className="button primary" to="/register">
-            Załóż konto <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+          <div className="catering-hero-actions">
+            <Link className="button catering-primary" to="/menu">
+              Zobacz menu <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link className="button catering-secondary" to={user ? '/meal-plan' : '/register'}>
+              Ułóż jadłospis
+            </Link>
+          </div>
+          <div className="catering-periods" aria-label="Dostępne okresy planowania">
+            <span>7 dni</span>
+            <span>14 dni</span>
+            <span>28 dni</span>
+          </div>
+        </div>
+        <img
+          className="catering-hero-photo"
+          src="/images/catering-hero.webp"
+          alt="Dwa pudełka z gotowymi posiłkami, pieczonymi warzywami i świeżymi ziołami"
+          width="1100"
+          height="1100"
+          fetchPriority="high"
+        />
+      </section>
+      <section className="catering-week-preview" aria-labelledby="week-preview-heading">
+        <div>
+          <h2 id="week-preview-heading">Twój tydzień. Dobrze odżywiony.</h2>
+          <p>
+            Ułóż jadłospis z dań, które lubisz, przejrzyj każdy dzień i sprawdź cenę przed
+            zamówieniem.
+          </p>
+          <div className="catering-preview-links">
             <Link className="text-link" to="/how-it-works">
               Jak to działa i ile kosztuje
             </Link>
@@ -50,67 +91,64 @@ export function HomePage() {
               Kalkulator kalorii 18+
             </Link>
           </div>
-          <div className="hero-note">
-            <Sprout size={18} aria-hidden="true" /> Twoje potrzeby są punktem wyjścia.
-          </div>
         </div>
-        <div
-          className="week-illustration"
-          aria-label="Plan tygodnia: siedem dni i pięć posiłków dziennie"
-        >
+        <div className="week-illustration">
           <div className="illustration-top">
-            <span className="eyebrow">Mniej zastanawiania</span>
-            <Salad className="shrink-0" size={34} strokeWidth={1.5} aria-hidden="true" />
+            <h3>Przykładowy tydzień</h3>
+            <Salad size={30} aria-hidden="true" />
           </div>
-          <h2>Więcej równowagi.</h2>
           <div className="week-strip" aria-hidden="true">
-            {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'].map((day, index) => (
-              <div className={index === 2 ? 'selected' : ''} key={day}>
-                <span>{day}</span>
-                <span className="day-seed" />
-              </div>
+            {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'].map((day) => (
+              <span key={day} className={day === 'Śr' ? 'selected' : undefined}>
+                {day}
+              </span>
             ))}
           </div>
-          <div className="meal-pattern" aria-hidden="true">
-            {['Śniadanie', 'II śniadanie', 'Obiad', 'Przekąska', 'Kolacja'].map((meal, i) => (
-              <div key={meal}>
-                <span className={`meal-circle ${mealAccents[i]}`} />
-                <span>{meal}</span>
-                <span className="pattern-line" />
-              </div>
+          <ul className="meal-pattern">
+            {['Śniadanie', 'II śniadanie', 'Obiad', 'Podwieczorek', 'Kolacja'].map((meal) => (
+              <li key={meal}>
+                <span aria-hidden="true" />
+                {meal}
+              </li>
             ))}
-          </div>
-          <div className="illustration-bottom">
-            <span>7 dni, 5 posiłków dziennie</span>
-            <Leaf size={19} aria-hidden="true" />
-          </div>
+          </ul>
         </div>
       </section>
-      <section className="intro-section" aria-labelledby="start-heading">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">Prosto od początku</span>
-            <h2 id="start-heading">Dobry plan bierze Cię pod uwagę.</h2>
-          </div>
-          <p>Trzy rzeczy, które pomagają poukładać tydzień.</p>
+      <section className="catering-guide" aria-labelledby="guide-heading">
+        <h2 id="guide-heading">Od menu do dostawy</h2>
+        <div className="catering-guide-grid">
+          {sections.map(({ title, text, icon: Icon, link, action }) => (
+            <article key={link}>
+              <Icon size={24} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <Link to={link} className="text-link">
+                {action} <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </article>
+          ))}
         </div>
-        <div className="feature-grid">
-          <article className="feature-card">
-            <SlidersHorizontal aria-hidden="true" />
-            <span className="feature-number">01 / PROFIL</span>
-            <h3>Twoje cele, Twoje zasady</h3>
-            <p>Potrzeby energetyczne, alergeny i preferencje wyznaczają ramy jadłospisu.</p>
+      </section>
+      <section className="catering-guide catering-benefits" aria-labelledby="benefits-heading">
+        <h2 id="benefits-heading">Dobry plan bierze Cię pod uwagę.</h2>
+        <div className="catering-guide-grid">
+          <article>
+            <SlidersHorizontal size={24} aria-hidden="true" />
+            <h3>Profil i preferencje</h3>
+            <p>Jadłospis uwzględnia alergeny i preferencje zapisane w profilu.</p>
           </article>
-          <article className="feature-card">
-            <CalendarDays aria-hidden="true" />
-            <span className="feature-number">02 / PLAN</span>
-            <h3>Tydzień w jednym miejscu</h3>
-            <p>Siedem dni posiłków. Sprawdź propozycję i zaakceptuj plan, który Ci odpowiada.</p>
+          <article>
+            <Heart size={24} aria-hidden="true" />
+            <h3>Ulubione dania</h3>
+            <p>Zapisz dania, do których chcesz wracać, albo wybierz obiad do konkretnego dnia.</p>
+            <Link className="text-link" to={user ? '/menu?view=favorites' : '/menu?category=LUNCH'}>
+              {user ? 'Zobacz ulubione' : 'Przejrzyj obiady'}{' '}
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
           </article>
-          <article className="feature-card">
-            <Wallet aria-hidden="true" />
-            <span className="feature-number">03 / BUDŻET</span>
-            <h3>Wiesz, na czym stoisz</h3>
+          <article>
+            <Wallet size={24} aria-hidden="true" />
+            <h3>Budżet tygodnia</h3>
             <p>Tygodniowy limit jest częścią planowania. Cenę poznajesz przed zamówieniem.</p>
           </article>
         </div>

@@ -31,6 +31,7 @@ model User {
   failedLoginAttempts Int @default(0)
   lockedUntil DateTime?
   eventSequence Int @default(1)
+  favoriteMealIds String[] @default([])
 }
 model RefreshToken {
   id String @id @default(uuid())

@@ -2,6 +2,7 @@ import { ArrowUpRight, Leaf, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { AdvisorWidget } from './AdvisorWidget';
 
 export function Layout() {
   const { status, user, session } = useAuth();
@@ -78,7 +79,6 @@ export function Layout() {
               <NavLink to="/account">Moje konto</NavLink>
               <NavLink to="/profile">Profil żywieniowy</NavLink>
               <NavLink to="/meal-plan">Jadłospis</NavLink>
-              <NavLink to="/advisor">Doradca AI</NavLink>
               <NavLink to="/orders">Moje zamówienia</NavLink>
               {user.role === 'ADMIN' && <NavLink to="/admin">Administracja</NavLink>}
               {user.role === 'COURIER' && <NavLink to="/courier/route">Moja trasa</NavLink>}
@@ -107,6 +107,7 @@ export function Layout() {
         <span>NutriPlan © {new Date().getFullYear()}</span>
         <span>Małe decyzje. Dobry tydzień.</span>
       </footer>
+      {user && location.pathname !== '/advisor' && <AdvisorWidget key={user.id} />}
     </div>
   );
 }

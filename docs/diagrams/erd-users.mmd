@@ -78,6 +78,7 @@ erDiagram
     int4 failedLoginAttempts "not-null"
     timestamp lockedUntil "nullable"
     int4 eventSequence "not-null"
+    text[] favoriteMealIds "not-null"
   }
   UserRestriction {
     text id PK "not-null"

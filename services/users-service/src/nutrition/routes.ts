@@ -9,7 +9,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '@nutriplan/common';
-import { ALLERGENS, DIET_TYPES, ACTIVITY_FACTORS } from '@nutriplan/contracts';
+import { ALLERGENS, DIET_TYPES, ACTIVITY_FACTORS, MAX_FAVORITE_MEALS } from '@nutriplan/contracts';
 import type { Logger } from 'pino';
 import type { PrismaClient, Prisma, Sex, Goal, ActivityLevel } from '../generated/prisma/client.ts';
 import type { UsersConfig } from '../config/env.ts';
@@ -31,7 +31,7 @@ export function createProfileRouter(
       return next(new ValidationError('Expected a JSON object'));
     next();
   });
-  const profile = async (userId: string) =>
+  const profile = async (userId: string, includeFavoriteMeals = false) =>
     db.$transaction(
       async (tx) => {
         const data = await tx.nutritionProfile.findUnique({ where: { userId } });
@@ -39,6 +39,14 @@ export function createProfileRouter(
         return {
           ...data,
           weightKg: Number(data.weightKg),
+          ...(includeFavoriteMeals && {
+            preferredMealIds: (
+              await tx.user.findUniqueOrThrow({
+                where: { id: userId },
+                select: { favoriteMealIds: true },
+              })
+            ).favoriteMealIds,
+          }),
           restrictions: await tx.userRestriction.findMany({
             where: { userId },
             select: { type: true, value: true },
@@ -54,7 +62,7 @@ export function createProfileRouter(
     param('id').isUUID(),
     validate,
     asyncRoute(async (req, res) => {
-      const data = await profile(req.params.id);
+      const data = await profile(req.params.id, true);
       res.json({ data: { ...data, profileVersion: data.version } });
     }),
   );
@@ -113,6 +121,43 @@ export function createProfileRouter(
       body('weeklyBudgetPln').optional().isInt({ min: 1, max: 10000000 }).toInt(),
     ];
   };
+  router.get(
+    '/api/v1/users/me/favorite-meals',
+    asyncRoute(async (req, res) => {
+      const { favoriteMealIds } = await db.user.findUniqueOrThrow({
+        where: { id: req.user!.id },
+        select: { favoriteMealIds: true },
+      });
+      res.set('Cache-Control', 'no-store').json({ data: favoriteMealIds });
+    }),
+  );
+  router.put(
+    '/api/v1/users/me/favorite-meals',
+    allowBodyFields('mealId', 'favorite'),
+    body('mealId').isString().bail().isUUID(),
+    body('favorite').custom((value) => typeof value === 'boolean'),
+    validate,
+    asyncRoute(async (req, res) => {
+      const userId = req.user!.id;
+      const mealId = req.body.mealId.toLowerCase();
+      const favorite = req.body.favorite;
+      const ids = await db.$transaction(async (tx) => {
+        await lockUser(tx, userId);
+        const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+        if (!user.isActive) throw new UnauthorizedError();
+        const previous = user.favoriteMealIds;
+        if (previous.includes(mealId) === favorite) return previous;
+        if (favorite && previous.length >= MAX_FAVORITE_MEALS)
+          throw new ConflictError(
+            `Możesz zapisać maksymalnie ${MAX_FAVORITE_MEALS} ulubionych dań.`,
+          );
+        const next = favorite ? [...previous, mealId] : previous.filter((id) => id !== mealId);
+        await tx.user.update({ where: { id: userId }, data: { favoriteMealIds: next } });
+        return next;
+      });
+      res.set('Cache-Control', 'no-store').json({ data: ids });
+    }),
+  );
   router.get('/api/v1/users/me/profile/config', (_req, res) => {
     res.json({
       data: {
