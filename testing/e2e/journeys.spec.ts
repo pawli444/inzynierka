@@ -13,7 +13,7 @@ test.beforeEach(async ({ context }) => {
     if (url.href === 'https://checkout.stripe.com/c/pay/system-fixture')
       return route.fulfill({
         contentType: 'text/html; charset=utf-8',
-        body: '<html lang="pl"><title>Testowa płatność</title><body><h1>Lokalny Stripe — płatność testowa</h1><p>Ten formularz nie obciąża karty.</p><button>Zapłać testowo</button></body></html>',
+        body: '<html lang="pl"><title>Testowa płatność</title><body><h1>Lokalny Stripe - płatność testowa</h1><p>Ten formularz nie obciąża karty.</p><button>Zapłać testowo</button></body></html>',
       });
     throw new Error(`Unexpected external browser request: ${url.origin}`);
   });
@@ -74,7 +74,7 @@ async function generatePlan(page: Page) {
     await expect(week.getByRole('article')).toHaveCount(7);
     await expect(week.getByRole('listitem')).toHaveCount(35);
     await expect(
-      page.getByRole('button', { name: 'Akceptuję jadłospis', exact: true }),
+      page.getByRole('button', { name: 'Zamów ten tydzień', exact: true }),
     ).toBeEnabled();
     // A reload also proves that the displayed plan was persisted, including auth restoration.
     await page.reload();
@@ -129,8 +129,7 @@ test('Klient: plan → zamówienie → lokalny Stripe → potwierdzenie', async 
       await page.waitForTimeout(1750);
       await page.goto(planUrl);
     });
-  await page.getByRole('button', { name: 'Akceptuję jadłospis', exact: true }).click();
-  await page.getByRole('link', { name: 'Przejdź do zamówienia', exact: true }).click();
+  await page.getByRole('button', { name: 'Zamów ten tydzień', exact: true }).click();
   await page.getByText('Dodaj nowy adres', { exact: true }).click();
   await page.getByLabel('Ulica i numer', { exact: true }).fill('Testowa 1');
   await page.getByLabel('Kod pocztowy', { exact: true }).fill('00-001');
@@ -143,21 +142,19 @@ test('Klient: plan → zamówienie → lokalny Stripe → potwierdzenie', async 
       (r) =>
         r.url().endsWith('/api/v1/orders') && r.request().method() === 'POST' && r.status() === 201,
     ),
-    page.getByRole('button', { name: 'Utwórz zamówienie', exact: true }).click(),
+    page.getByRole('button', { name: 'Dalej do płatności', exact: true }).click(),
   ]);
   const order = (await orderResponse.json()).data;
   expect(order.status).toBe('PENDING_PAYMENT');
   expect(order.totalPln).toBe(35000);
-  // Opening the saved order remounts checkout; confirm terms for the payment step too.
-  await page.getByLabel('Akceptuję regulamin wersji demonstracyjnej', { exact: true }).check();
   await Promise.all([
     page.waitForResponse(
       (r) => r.url().endsWith('/api/v1/payments/checkout') && r.status() === 201,
     ),
-    page.getByRole('button', { name: 'Zapłać w Stripe', exact: true }).click(),
+    page.getByRole('button', { name: 'Przejdź do Stripe', exact: true }).click(),
   ]);
   await expect(
-    page.getByRole('heading', { name: 'Lokalny Stripe — płatność testowa' }),
+    page.getByRole('heading', { name: 'Lokalny Stripe - płatność testowa' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Zapłać testowo', exact: true }).click();
   const paid = await fetch(fixture.controlUrl + '/pay', {
@@ -182,10 +179,10 @@ test('Klient: plan → zamówienie → lokalny Stripe → potwierdzenie', async 
       await page.goto(rehearsal.inboxUrl);
       await page
         .locator('b')
-        .filter({ hasText: /^NutriPlan — płatność otrzymana$/ })
+        .filter({ hasText: /^NutriPlan - płatność otrzymana$/ })
         .click({ timeout: 30000 });
       await expect(
-        page.getByRole('strong').filter({ hasText: /^NutriPlan — płatność otrzymana$/ }),
+        page.getByRole('strong').filter({ hasText: /^NutriPlan - płatność otrzymana$/ }),
       ).toBeVisible();
       await page.waitForTimeout(1750);
       await expect

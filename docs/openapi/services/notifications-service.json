@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — notifications-service",
+    "title": "NutriPlan - notifications-service",
     "version": "1.0.0",
     "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
   },

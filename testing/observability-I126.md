@@ -1,4 +1,4 @@
-# I-126 — metryki usług i lokalny monitoring
+# I-126 - metryki usług i lokalny monitoring
 
 Ukończono 2026-11-18. Pełny zestaw: 858 testów w 88 zestawach, 64/64
 endpointy API; TypeScript i lint przeszły. Końcowy smoke z monitoringiem:
@@ -35,7 +35,7 @@ Grafana: `http://localhost:3000`, użytkownik `admin`. Hasło jest w lokalnym
 pliku `.observability/grafana-password`; skrypt nie wypisuje go do logów.
 Prometheus: `http://localhost:9090`. Porty są przypisane wyłącznie do loopback;
 opcjonalne `GRAFANA_PORT` i `PROMETHEUS_PORT` zmieniają ich wartości.
-Dashboard **NutriPlan — usługi i generowanie planów** jest provisionowany
+Dashboard **NutriPlan - usługi i generowanie planów** jest provisionowany
 automatycznie w folderze NutriPlan. Jego UID to `nutriplan-overview`.
 
 Skrypt tworzy katalog sekretów z prawami 0700 i osobne pliki montowane do

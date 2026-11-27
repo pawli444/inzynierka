@@ -1,4 +1,4 @@
-# I-125 — wyniki pomiarów
+# I-125 - wyniki pomiarów
 
 Status: pełne pomiary przed/po; interpretacja w osobnym raporcie.
 
@@ -7,22 +7,22 @@ Statystyki endpointów obejmują cały profil, kolumna plateau tylko stałe 100 
 
 | Faza | Przypadek | Żądania | HTTP req/s | Błędy HTTP % | CRUD plateau p95 ms | Generacja p95 ms | SLO |
 |---|---|---:|---:|---:|---:|---:|---|
-| before | load-100-cold | 205618 | 244.73 | 0.00 | 401.52 | — | PASS |
-| before | generate-1-cold | 35 | 0.19 | 0.00 | — | 4271.11 | FAIL |
-| before | generate-1-warm | 35 | 0.19 | 0.00 | — | 4217.88 | FAIL |
-| before | generate-2-warm | 70 | 0.38 | 0.00 | — | 4358.67 | PASS |
-| before | generate-4-warm | 122 | 0.66 | 18.85 | — | 7325.02 | FAIL |
-| before | stress-500-cold | 103122 | 245.26 | 0.90 | — | — | FAIL |
-| before | spike-1000-cold | 81492 | 661.34 | 77.38 | — | — | FAIL |
-| before | smoke-1-cold | 55 | 0.88 | 0.00 | — | 4349.24 | PASS |
-| after | load-100-cold | 190211 | 226.31 | 0.00 | 491.14 | — | PASS |
-| after | generate-1-cold | 159 | 0.88 | 0.00 | — | 186.29 | PASS |
-| after | generate-1-warm | 159 | 0.88 | 0.00 | — | 175.30 | PASS |
-| after | generate-2-warm | 304 | 1.68 | 0.00 | — | 292.70 | PASS |
-| after | generate-4-warm | 584 | 3.23 | 0.00 | — | 468.22 | PASS |
-| after | stress-500-cold | 89390 | 212.38 | 0.00 | — | — | PASS |
-| after | spike-1000-cold | 23997 | 193.78 | 3.70 | — | — | FAIL |
-| after | smoke-1-cold | 200 | 3.28 | 0.00 | — | 211.22 | PASS |
+| before | load-100-cold | 205618 | 244.73 | 0.00 | 401.52 | - | PASS |
+| before | generate-1-cold | 35 | 0.19 | 0.00 | - | 4271.11 | FAIL |
+| before | generate-1-warm | 35 | 0.19 | 0.00 | - | 4217.88 | FAIL |
+| before | generate-2-warm | 70 | 0.38 | 0.00 | - | 4358.67 | PASS |
+| before | generate-4-warm | 122 | 0.66 | 18.85 | - | 7325.02 | FAIL |
+| before | stress-500-cold | 103122 | 245.26 | 0.90 | - | - | FAIL |
+| before | spike-1000-cold | 81492 | 661.34 | 77.38 | - | - | FAIL |
+| before | smoke-1-cold | 55 | 0.88 | 0.00 | - | 4349.24 | PASS |
+| after | load-100-cold | 190211 | 226.31 | 0.00 | 491.14 | - | PASS |
+| after | generate-1-cold | 159 | 0.88 | 0.00 | - | 186.29 | PASS |
+| after | generate-1-warm | 159 | 0.88 | 0.00 | - | 175.30 | PASS |
+| after | generate-2-warm | 304 | 1.68 | 0.00 | - | 292.70 | PASS |
+| after | generate-4-warm | 584 | 3.23 | 0.00 | - | 468.22 | PASS |
+| after | stress-500-cold | 89390 | 212.38 | 0.00 | - | - | PASS |
+| after | spike-1000-cold | 23997 | 193.78 | 3.70 | - | - | FAIL |
+| after | smoke-1-cold | 200 | 3.28 | 0.00 | - | 211.22 | PASS |
 
 ## Endpointy przed/po
 

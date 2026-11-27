@@ -2199,7 +2199,7 @@ L 1069.199999 49.202812
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_33">
-    <!-- HTTP p95 [s] — estymacja z histogramu -->
+    <!-- HTTP p95 [s] - estymacja z histogramu -->
     <g transform="translate(701.660937 43.202812) scale(0.12 -0.12)">
      <defs>
       <path id="DejaVuSans-1c" d="M 703 97
@@ -3586,7 +3586,7 @@ L 1069.199999 356.641406
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_70">
-    <!-- Solver p95 [s] — czas ścienny próby -->
+    <!-- Solver p95 [s] - czas ścienny próby -->
     <g transform="translate(713.045 350.641406) scale(0.12 -0.12)">
      <defs>
       <path id="DejaVuSans-36" d="M 3425 4513
@@ -3886,7 +3886,7 @@ z
    </g>
   </g>
   <g id="text_72">
-   <!-- I-126 — rzeczywisty smoke k6 i metryki Prometheus; osiem usług dostępnych -->
+   <!-- I-126 - rzeczywisty smoke k6 i metryki Prometheus; osiem usług dostępnych -->
    <g transform="translate(306.024375 22.078125) scale(0.12 -0.12)">
     <defs>
      <path id="DejaVuSans-104" d="M 622 4863

@@ -195,8 +195,8 @@ for (const [path, item] of Object.entries(spec.paths ?? {}))
   }
 const collection = {
   info: {
-    name: 'NutriPlan — publiczne API',
-    description: `${[...folders.values()].reduce((sum, items) => sum + items.length, 0)} operacji z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane — nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.`,
+    name: 'NutriPlan - publiczne API',
+    description: `${[...folders.values()].reduce((sum, items) => sum + items.length, 0)} operacji z OpenAPI. Dane demonstracyjne, bez sekretów. Ustaw lokalny baseUrl, zaloguj się, wpisz ID własnych rekordów. Kolekcja zawiera operacje zmieniające dane - nie uruchamiaj całego zestawu automatycznie. Webhook Stripe wywołuj przez Stripe CLI.`,
     schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
   },
   variable: [...variables]

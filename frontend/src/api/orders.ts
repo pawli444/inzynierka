@@ -31,6 +31,7 @@ const historySchema = z.object({
     orderNumber: z.string(),
     status: orderStatusSchema,
     allowedNextStatuses: z.array(orderStatusSchema),
+    cancellationStatus: z.enum(['PENDING', 'COMPLETED']).nullish(),
   }),
 });
 export async function getOrderHistory(id: string, signal?: AbortSignal) {
@@ -44,6 +45,11 @@ export async function changeOrderStatus(input: {
 }) {
   const { id, ...body } = input;
   return (await api.patch(`/admin/orders/${id}/status`, body)).data;
+}
+export async function cancelOrder({ id, reason }: { id: string; reason: string }) {
+  return z
+    .object({ cancellationStatus: z.enum(['PENDING', 'COMPLETED']) })
+    .parse((await api.post(`/admin/orders/${id}/cancel`, { reason })).data.data);
 }
 export type AdminOrderFilters = {
   status?: OrderStatus;

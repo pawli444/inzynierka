@@ -1,4 +1,4 @@
-# ADR-003 — Oddzielna baza logiczna na serwis
+# ADR-003 - Oddzielna baza logiczna na serwis
 
 Każda domena biznesowa ma własną bazę i migracje. Inne usługi korzystają
 z kontraktów HTTP i zdarzeń. Zewnętrzne identyfikatory w danych nie wymagają

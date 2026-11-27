@@ -1,4 +1,4 @@
-# Błędy i stany widoków — I-106
+# Błędy i stany widoków - I-106
 
 ErrorBoundary otacza aplikację razem z sesją. Błąd renderowania lub ładowania
 komponentu pokazuje ekran awaryjny z odświeżeniem i powrotem do strony głównej.
@@ -10,7 +10,7 @@ Błędy API dostają krótkie powiadomienia po polsku. Mapowanie kodów jest all
 a nie wyświetleniem dowolnej treści błędu serwera. Do trzech różnych powiadomień
 pozostaje na ekranie przez 10 sekund; można je zamknąć. Równoległe identyczne błędy
 nie tworzą duplikatów. Zwykłe 401/404 z odtwarzania sesji lub braku zasobu oraz
-anulowane odczyty nie tworzą toastów — te stany obsługują formularze i strony.
+anulowane odczyty nie tworzą toastów - te stany obsługują formularze i strony.
 
 Brak odpowiedzi sieciowej oraz zdarzenia online/offline przeglądarki pokazują baner
 połączenia. Odpowiedź HTTP, także błąd biznesowy, potwierdza osiągalność API.

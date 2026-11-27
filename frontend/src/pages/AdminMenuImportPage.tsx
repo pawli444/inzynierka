@@ -58,7 +58,7 @@ export function AdminMenuImportPage() {
           }
         </pre>
         <p>
-          To przykład struktury — kod składnika i wartości odżywcze zastąp zgodnymi z własnym
+          To przykład struktury - kod składnika i wartości odżywcze zastąp zgodnymi z własnym
           słownikiem.
         </p>
       </details>

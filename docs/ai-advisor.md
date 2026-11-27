@@ -1,4 +1,4 @@
-# Doradca AI — I-048
+# Doradca AI - I-048
 
 Po zalogowaniu przycisk w prawym dolnym rogu otwiera panel rozmowy. „Historia
 rozmów” pokazuje zapisane wątki. Zamknięcie panelu zachowuje bieżący wątek

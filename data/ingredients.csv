@@ -1,227 +1,227 @@
 code,name,caloriesPer100g,proteinPer100g,carbsPer100g,fatPer100g,fiberPer100g,source,sourceRef
-oats,Płatki owsiane,395,16.9,66.3,6.9,10.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Płatki owsiane
-wheat-bread,Chleb pszenny pełnoziarnisty,254,12.5,43.1,3.5,6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Chleb pszenny pełnoziarnisty
-rye-bread,Chleb żytni,257,8.5,48.3,3.3,5.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Chleb żytni
-spelt-bread,Chleb orkiszowy,260,11,45,4,6.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Chleb orkiszowy
-wholegrain-pasta,Makaron pełnoziarnisty ugotowany,157,5.8,30.9,1.1,3.9,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Makaron pełnoziarnisty ugotowany
-wheat-pasta,Makaron pszenny ugotowany,154,5.8,30.7,0.9,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Makaron pszenny ugotowany
-couscous,Kuskus ugotowany,110,3.8,23.2,0.2,1.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kuskus ugotowany
-bulgur,Bulgur ugotowany,89,3.1,18.6,0.2,4.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Bulgur ugotowany
-barley,Kasza jęczmienna ugotowana,126,2.3,28.2,0.4,3.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kasza jęczmienna ugotowana
-seitan,Seitan,166,25,12.3,1.9,0.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Seitan
-wheat-tortilla,Tortilla pszenna,306,8.3,52.1,7.1,3.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Tortilla pszenna
-breadcrumbs,Bułka tarta,385,13.4,71,5.3,4.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Bułka tarta
-white-rice,Ryż biały ugotowany,126,2.7,28.2,0.3,0.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ryż biały ugotowany
-brown-rice,Ryż brązowy ugotowany,111,2.6,23,0.9,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ryż brązowy ugotowany
-basmati-rice,Ryż basmati ugotowany,118,3.5,25.2,0.4,0.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ryż basmati ugotowany
-wild-rice,Ryż dziki ugotowany,104,4,21.3,0.3,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ryż dziki ugotowany
-quinoa,Komosa ryżowa ugotowana,120,4.4,21.3,1.9,2.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Komosa ryżowa ugotowana
-buckwheat,Kasza gryczana ugotowana,99,3.4,19.9,0.6,2.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kasza gryczana ugotowana
-millet,Kasza jaglana ugotowana,118,3.5,23.7,1,1.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kasza jaglana ugotowana
-amaranth,Amarantus ugotowany,104,3.8,18.7,1.6,2.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Amarantus ugotowany
-cornmeal,Polenta ugotowana,68,1.8,14.7,0.2,0.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Polenta ugotowana
-rice-noodles,Makaron ryżowy ugotowany,109,1.8,24.9,0.2,1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Makaron ryżowy ugotowany
-rice-cakes,Wafle ryżowe,380,7.3,81.5,2.8,4.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Wafle ryżowe
-corn-tortilla,Tortilla kukurydziana,227,5.7,44.6,2.9,6.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Tortilla kukurydziana
-potato,Ziemniaki gotowane,89,1.9,20.1,0.1,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ziemniaki gotowane
-sweet-potato,Batat pieczony,93,2,20.7,0.2,3.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Batat pieczony
-pumpkin,Dynia pieczona,31,1,6.5,0.1,0.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Dynia pieczona
-chicken-breast,Pierś z kurczaka pieczona,156,31,0,3.6,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pierś z kurczaka pieczona
-chicken-thigh,Udko kurczaka pieczone,190,25,0,10,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Udko kurczaka pieczone
-turkey-breast,Pierś z indyka pieczona,134,29,0,2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pierś z indyka pieczona
-turkey-mince,Mielony indyk smażony,180,27,0,8,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mielony indyk smażony
-beef-lean,Wołowina chuda duszona,197,29,0,9,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Wołowina chuda duszona
-beef-mince,Wołowina mielona smażona,239,26,0,15,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Wołowina mielona smażona
-pork-loin,Schab pieczony,180,27,0,8,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Schab pieczony
-pork-tenderloin,Polędwiczka wieprzowa,140,26,0,4,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Polędwiczka wieprzowa
-bacon,Boczek pieczony,532,37,1.4,42,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Boczek pieczony
-ham,Szynka gotowana,135,21,1.5,5,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Szynka gotowana
-rabbit,Królik duszony,188,29,0,8,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Królik duszony
-duck-breast,Pierś z kaczki pieczona,195,24,0,11,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pierś z kaczki pieczona
-venison,Dziczyzna duszona,156,30,0,4,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Dziczyzna duszona
-lamb,Jagnięcina pieczona,244,25,0,16,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jagnięcina pieczona
-chicken-liver,Wątróbka drobiowa,161,24.5,1.1,6.5,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Wątróbka drobiowa
-salmon,Łosoś pieczony,222,25.4,0,13.4,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Łosoś pieczony
-cod,Dorsz pieczony,100,23,0,0.9,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Dorsz pieczony
-tuna,Tuńczyk w sosie własnym,111,25.5,0,1,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Tuńczyk w sosie własnym
-mackerel,Makrela pieczona,249,24,0,17,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Makrela pieczona
-trout,Pstrąg pieczony,176,26,0,8,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pstrąg pieczony
-herring,Śledź,153,18,0,9,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Śledź
-sardines,Sardynki,199,25,0,11,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Sardynki
-pollock,Mintaj pieczony,105,24,0,1,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mintaj pieczony
-shrimp,Krewetki gotowane,100,24,0.2,0.3,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Krewetki gotowane
-crab,Mięso kraba,90,19,0,1.5,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mięso kraba
-mussels,Małże gotowane,166,24,7.4,4.5,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Małże gotowane
-squid,Kalmar gotowany,97,18,3.1,1.4,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kalmar gotowany
-egg,Jajo kurze gotowane,150,12.6,1.1,10.6,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jajo kurze gotowane
-egg-white,Białko jaja,48,10.9,0.7,0.2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Białko jaja
-milk-2,Mleko 2%,51,3.4,4.9,2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mleko 2%
-milk-lactose-free,Mleko bez laktozy 2%,51,3.4,4.9,2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mleko bez laktozy 2%
-greek-yogurt,Jogurt grecki 2%,74,10,3.9,2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jogurt grecki 2%
-yogurt-natural,Jogurt naturalny,56,4.3,5.2,2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jogurt naturalny
-yogurt-lactose-free,Jogurt bez laktozy,56,4.5,5,2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jogurt bez laktozy
-skyr,Skyr naturalny,61,11,3.8,0.2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Skyr naturalny
-cottage-cheese,Serek wiejski,100,12.4,3,4.3,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Serek wiejski
-quark,Twaróg półtłusty,131,18.7,3.5,4.7,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Twaróg półtłusty
-feta,Ser feta,265,14.2,4.1,21.3,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ser feta
-mozzarella,Mozzarella,252,22.2,2.2,17.1,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mozzarella
-halloumi,Ser halloumi,330,22,2,26,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ser halloumi
-cheddar,Ser cheddar,402,25,1.3,33,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ser cheddar
-parmesan,Parmezan,388,35.8,3.2,25.8,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Parmezan
-ricotta,Ricotta,174,11.3,3,13,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ricotta
-kefir,Kefir,51,3.5,4.7,2,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kefir
-buttermilk,Maślanka,46,3.3,4.8,1.5,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Maślanka
-cream,Śmietanka 18%,186,2.5,3.6,18,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Śmietanka 18%
-butter,Masło,734,0.9,0.1,81.1,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Masło
-soy-drink,Napój sojowy niesłodzony,32,3.3,0.7,1.8,0.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Napój sojowy niesłodzony
-almond-drink,Napój migdałowy niesłodzony,14,0.6,0.3,1.2,0.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Napój migdałowy niesłodzony
-oat-drink,Napój owsiany,44,1,6.7,1.5,0.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Napój owsiany
-coconut-milk,Mleczko kokosowe,213,2,3.3,21.3,2.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mleczko kokosowe
-tofu,Tofu naturalne,159,17.3,2.8,8.7,2.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Tofu naturalne
-tempeh,Tempeh,213,19.9,7.6,11.4,3.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Tempeh
-edamame,Edamame gotowane,130,11.9,8.9,5.2,5.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Edamame gotowane
-soy-yogurt,Jogurt sojowy niesłodzony,45,4,2,2.3,0.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jogurt sojowy niesłodzony
-lentils,Soczewica gotowana,120,9,20.1,0.4,7.9,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Soczewica gotowana
-red-lentils,Soczewica czerwona gotowana,120,9,20,0.4,7.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Soczewica czerwona gotowana
-chickpeas,Ciecierzyca gotowana,169,8.9,27.4,2.6,7.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ciecierzyca gotowana
-kidney-beans,Fasola czerwona gotowana,131,8.7,22.8,0.5,6.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Fasola czerwona gotowana
-white-beans,Fasola biała gotowana,139,8.3,25.1,0.6,6.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Fasola biała gotowana
-black-beans,Fasola czarna gotowana,135,8.9,23.7,0.5,8.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Fasola czarna gotowana
-green-peas,Groszek zielony,88,5.4,15.6,0.4,5.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Groszek zielony
-split-peas,Groch łuskany gotowany,121,8.3,21.1,0.4,8.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Groch łuskany gotowany
-broad-beans,Bób gotowany,113,7.6,19.7,0.4,5.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Bób gotowany
-hummus,Hummus,175,7.9,14.3,9.6,6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Hummus
-peanut-butter,Masło orzechowe,634,25.1,20,50.4,6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Masło orzechowe
-almonds,Migdały,620,21.2,21.6,49.9,12.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Migdały
-walnuts,Orzechy włoskie,702,15.2,13.7,65.2,6.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Orzechy włoskie
-cashews,Nerkowce,588,18.2,30.2,43.8,3.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Nerkowce
-hazelnuts,Orzechy laskowe,674,15,16.7,60.8,9.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Orzechy laskowe
-pistachios,Pistacje,597,20.2,27.2,45.3,10.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pistacje
-pecans,Orzechy pekan,740,9.2,13.9,72,9.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Orzechy pekan
-brazil-nuts,Orzechy brazylijskie,708,14.3,11.7,67.1,7.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Orzechy brazylijskie
-macadamia,Orzechy makadamia,769,7.9,13.8,75.8,8.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Orzechy makadamia
-pine-nuts,Orzeszki piniowe,723,13.7,13.1,68.4,3.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Orzeszki piniowe
-chia,Nasiona chia,511,16.5,42.1,30.7,34.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Nasiona chia
-flaxseed,Siemię lniane,569,18.3,28.9,42.2,27.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Siemię lniane
-sunflower-seeds,Pestki słonecznika,627,20.8,20,51.5,8.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pestki słonecznika
-pumpkin-seeds,Pestki dyni,606,30.2,10.7,49.1,6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pestki dyni
-sesame,Sezam,612,17.7,23.4,49.7,11.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Sezam
-poppy-seeds,Mak,559,18,28.1,41.6,19.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mak
-hemp-seeds,Nasiona konopi,600,31.6,8.7,48.8,4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Nasiona konopi
-avocado,Awokado,174,2,8.5,14.7,6.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Awokado
-olive-oil,Oliwa z oliwek,900,0,0,100,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Oliwa z oliwek
-rapeseed-oil,Olej rzepakowy,900,0,0,100,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Olej rzepakowy
-sunflower-oil,Olej słonecznikowy,900,0,0,100,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Olej słonecznikowy
-coconut-oil,Olej kokosowy,900,0,0,100,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Olej kokosowy
-sesame-oil,Olej sezamowy,900,0,0,100,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Olej sezamowy
-spinach,Szpinak,30,2.9,3.6,0.4,2.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Szpinak
-broccoli,Brokuł,41,2.8,6.6,0.4,2.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Brokuł
-cauliflower,Kalafior,30,1.9,5,0.3,2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kalafior
-zucchini,Cukinia,20,1.2,3.1,0.3,1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Cukinia
-eggplant,Bakłażan,29,1,5.9,0.2,3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Bakłażan
-tomato,Pomidor,21,0.9,3.9,0.2,1.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pomidor
-cherry-tomato,Pomidor koktajlowy,21,0.9,3.9,0.2,1.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pomidor koktajlowy
-cucumber,Ogórek,18,0.7,3.6,0.1,0.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ogórek
-bell-pepper,Papryka czerwona,31,1,6,0.3,2.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Papryka czerwona
-green-pepper,Papryka zielona,24,0.9,4.6,0.2,1.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Papryka zielona
-carrot,Marchew,44,0.9,9.6,0.2,2.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Marchew
-beetroot,Burak,47,1.6,9.6,0.2,2.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Burak
-celery,Seler korzeniowy,46,1.5,9.2,0.3,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Seler korzeniowy
-celery-stalk,Seler naciowy,17,0.7,3,0.2,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Seler naciowy
-onion,Cebula,43,1.1,9.3,0.1,1.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Cebula
-red-onion,Cebula czerwona,43,1.1,9.3,0.1,1.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Cebula czerwona
-garlic,Czosnek,163,6.4,33.1,0.5,2.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Czosnek
-leek,Por,66,1.5,14.2,0.3,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Por
-cabbage,Kapusta biała,29,1.3,5.8,0.1,2.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kapusta biała
-red-cabbage,Kapusta czerwona,37,1.4,7.4,0.2,2.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kapusta czerwona
-sauerkraut,Kapusta kiszona,22,0.9,4.3,0.1,2.9,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kapusta kiszona
-kale,Jarmuż,61,4.3,8.8,0.9,3.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jarmuż
-lettuce,Sałata,19,1.4,2.9,0.2,1.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Sałata
-arugula,Rukola,32,2.6,3.7,0.7,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Rukola
-asparagus,Szparagi,25,2.2,3.9,0.1,2.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Szparagi
-green-beans,Fasolka szparagowa,37,1.8,7,0.2,2.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Fasolka szparagowa
-brussels-sprouts,Brukselka,52,3.4,9,0.3,3.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Brukselka
-mushrooms,Pieczarki,28,3.1,3.3,0.3,1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pieczarki
-oyster-mushrooms,Boczniaki,41,3.3,6.1,0.4,2.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Boczniaki
-porcini,Borowiki,51,3.7,5.1,1.7,2.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Borowiki
-radish,Rzodkiewka,17,0.7,3.4,0.1,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Rzodkiewka
-turnip,Rzepa,30,0.9,6.4,0.1,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Rzepa
-fennel,Fenkuł,36,1.2,7.3,0.2,3.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Fenkuł
-artichoke,Karczoch,57,3.3,10.5,0.2,5.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Karczoch
-okra,Okra,39,1.9,7.5,0.2,3.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Okra
-corn,Kukurydza gotowana,111,3.4,21,1.5,2.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kukurydza gotowana
-peas-sprouts,Kiełki grochu,37,3,5,0.5,2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kiełki grochu
-bean-sprouts,Kiełki fasoli mung,37,3,5.9,0.2,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kiełki fasoli mung
-seaweed,Wodorosty wakame,54,3,9.1,0.6,0.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Wodorosty wakame
-banana,Banan,98,1.1,22.8,0.3,2.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Banan
-apple,Jabłko,58,0.3,13.8,0.2,2.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jabłko
-pear,Gruszka,63,0.4,15.2,0.1,3.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Gruszka
-orange,Pomarańcza,52,0.9,11.8,0.1,2.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pomarańcza
-mandarin,Mandarynka,59,0.8,13.3,0.3,1.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mandarynka
-grapefruit,Grejpfrut,47,0.8,10.7,0.1,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Grejpfrut
-lemon,Cytryna,44,1.1,9.3,0.3,2.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Cytryna
-lime,Limonka,47,0.7,10.5,0.2,2.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Limonka
-strawberries,Truskawki,36,0.7,7.7,0.3,2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Truskawki
-blueberries,Borówki,64,0.7,14.5,0.3,2.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Borówki
-raspberries,Maliny,59,1.2,11.9,0.7,6.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Maliny
-blackberries,Jeżyny,49,1.4,9.6,0.5,5.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jeżyny
-cherries,Wiśnie,56,1,12.2,0.3,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Wiśnie
-plum,Śliwka,51,0.7,11.4,0.3,1.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Śliwka
-peach,Brzoskwinia,44,0.9,9.5,0.3,1.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Brzoskwinia
-apricot,Morela,54,1.4,11.1,0.4,2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Morela
-nectarine,Nektarynka,50,1.1,10.6,0.3,1.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Nektarynka
-mango,Mango,67,0.8,15,0.4,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mango
-pineapple,Ananas,55,0.5,13.1,0.1,1.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ananas
-kiwi,Kiwi,68,1.1,14.7,0.5,3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kiwi
-grapes,Winogrona,77,0.7,18.1,0.2,0.9,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Winogrona
-watermelon,Arbuz,35,0.6,7.6,0.2,0.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Arbuz
-melon,Melon,38,0.8,8.2,0.2,0.9,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Melon
-pomegranate,Granat,92,1.7,18.7,1.2,4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Granat
-fig,Figa,83,0.8,19.2,0.3,2.9,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Figa
-dates,Daktyle suszone,314,2.5,75,0.4,8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Daktyle suszone
-raisins,Rodzynki,334,3.1,79.2,0.5,3.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Rodzynki
-cranberries-dried,Żurawina suszona,343,0.1,82.4,1.4,5.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Żurawina suszona
-prunes,Śliwki suszone,268,2.2,63.9,0.4,7.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Śliwki suszone
-apricots-dried,Morele suszone,269,3.4,62.6,0.5,7.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Morele suszone
-cocoa,Kakao niesłodzone,433,19.6,57.9,13.7,37,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kakao niesłodzone
-dark-chocolate,Czekolada gorzka 85%,534,11,19,46,11,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Czekolada gorzka 85%
-honey,Miód,331,0.3,82.4,0,0.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Miód
-maple-syrup,Syrop klonowy,269,0,67,0.1,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Syrop klonowy
-tomato-passata,Passata pomidorowa,28,1.4,5.1,0.2,1.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Passata pomidorowa
-tomato-paste,Koncentrat pomidorowy,97,4.3,18.9,0.5,4.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Koncentrat pomidorowy
-mustard,Musztarda,77,4.4,5.8,4,3.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Musztarda
-soy-sauce,Sos sojowy,57,8.1,4.9,0.6,0.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Sos sojowy
-tahini,Pasta tahini,638,17,21,54,9.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pasta tahini
-pesto,Pesto bazyliowe,458,5,6,46,2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pesto bazyliowe
-vegetable-broth,Bulion warzywny,9,0.5,1.5,0.1,0.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Bulion warzywny
-chicken-broth,Bulion drobiowy,13,1.5,0.5,0.5,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Bulion drobiowy
-coconut-yogurt,Jogurt kokosowy,107,1.5,5,9,1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Jogurt kokosowy
-nutritional-yeast,Płatki drożdżowe,365,45,35,5,20,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Płatki drożdżowe
-protein-pea,Białko grochu w proszku,393,80,7,5,3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Białko grochu w proszku
-protein-whey,Białko serwatkowe,406,80,8,6,0,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Białko serwatkowe
-lupin-flour,Mąka łubinowa,306,40,14,10,28,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mąka łubinowa
-chickpea-flour,Mąka z ciecierzycy,374,22,58,6,11,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mąka z ciecierzycy
-rice-flour,Mąka ryżowa,357,6,80,1.4,2.4,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mąka ryżowa
-buckwheat-flour,Mąka gryczana,369,13.2,71.5,3.4,10,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mąka gryczana
-corn-flour,Mąka kukurydziana,370,6.9,76.9,3.9,7.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mąka kukurydziana
-coconut-flour,Mąka kokosowa,420,18,60,12,38,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mąka kokosowa
-almond-flour,Mąka migdałowa,614,21,20,50,11,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mąka migdałowa
-basil,Bazylia świeża,29,3.2,2.7,0.6,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Bazylia świeża
-parsley,Pietruszka natka,44,3,6.3,0.8,3.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pietruszka natka
-dill,Koperek,52,3.5,7,1.1,2.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Koperek
-cilantro,Kolendra świeża,28,2.1,3.7,0.5,2.8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kolendra świeża
-mint,Mięta świeża,83,3.8,14.9,0.9,8,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Mięta świeża
-ginger,Imbir,86,1.8,17.8,0.8,2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Imbir
-turmeric,Kurkuma,337,9.7,67.1,3.3,22.7,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kurkuma
-cinnamon,Cynamon,349,4,80.6,1.2,53.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Cynamon
-paprika-spice,Papryka mielona,389,14.1,54,12.9,34.9,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Papryka mielona
-cumin,Kmin rzymski,449,17.8,44.2,22.3,10.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kmin rzymski
-oregano,Oregano suszone,350,9,68.9,4.3,42.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Oregano suszone
-thyme,Tymianek suszony,359,9.1,63.9,7.4,37,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Tymianek suszony
-rosemary,Rozmaryn świeży,149,3.3,20.7,5.9,14.1,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Rozmaryn świeży
-black-pepper,Pieprz czarny,327,10.4,64,3.3,25.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Pieprz czarny
-chili,Papryczka chili,46,1.9,8.8,0.4,1.5,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Papryczka chili
-capers,Kapary,37,2.4,4.9,0.9,3.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kapary
-olives,Oliwki,166,1,6,15.3,3.3,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Oliwki
-pickled-cucumber,Ogórek kiszony,13,0.5,2.4,0.2,1.2,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Ogórek kiszony
-kimchi,Kimchi,19,1.1,2.4,0.5,1.6,"USDA FoodData Central — generic reference, normalized 4/4/9",food search: Kimchi
+oats,Płatki owsiane,395,16.9,66.3,6.9,10.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Płatki owsiane
+wheat-bread,Chleb pszenny pełnoziarnisty,254,12.5,43.1,3.5,6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Chleb pszenny pełnoziarnisty
+rye-bread,Chleb żytni,257,8.5,48.3,3.3,5.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Chleb żytni
+spelt-bread,Chleb orkiszowy,260,11,45,4,6.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Chleb orkiszowy
+wholegrain-pasta,Makaron pełnoziarnisty ugotowany,157,5.8,30.9,1.1,3.9,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Makaron pełnoziarnisty ugotowany
+wheat-pasta,Makaron pszenny ugotowany,154,5.8,30.7,0.9,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Makaron pszenny ugotowany
+couscous,Kuskus ugotowany,110,3.8,23.2,0.2,1.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kuskus ugotowany
+bulgur,Bulgur ugotowany,89,3.1,18.6,0.2,4.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Bulgur ugotowany
+barley,Kasza jęczmienna ugotowana,126,2.3,28.2,0.4,3.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kasza jęczmienna ugotowana
+seitan,Seitan,166,25,12.3,1.9,0.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Seitan
+wheat-tortilla,Tortilla pszenna,306,8.3,52.1,7.1,3.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Tortilla pszenna
+breadcrumbs,Bułka tarta,385,13.4,71,5.3,4.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Bułka tarta
+white-rice,Ryż biały ugotowany,126,2.7,28.2,0.3,0.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ryż biały ugotowany
+brown-rice,Ryż brązowy ugotowany,111,2.6,23,0.9,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ryż brązowy ugotowany
+basmati-rice,Ryż basmati ugotowany,118,3.5,25.2,0.4,0.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ryż basmati ugotowany
+wild-rice,Ryż dziki ugotowany,104,4,21.3,0.3,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ryż dziki ugotowany
+quinoa,Komosa ryżowa ugotowana,120,4.4,21.3,1.9,2.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Komosa ryżowa ugotowana
+buckwheat,Kasza gryczana ugotowana,99,3.4,19.9,0.6,2.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kasza gryczana ugotowana
+millet,Kasza jaglana ugotowana,118,3.5,23.7,1,1.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kasza jaglana ugotowana
+amaranth,Amarantus ugotowany,104,3.8,18.7,1.6,2.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Amarantus ugotowany
+cornmeal,Polenta ugotowana,68,1.8,14.7,0.2,0.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Polenta ugotowana
+rice-noodles,Makaron ryżowy ugotowany,109,1.8,24.9,0.2,1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Makaron ryżowy ugotowany
+rice-cakes,Wafle ryżowe,380,7.3,81.5,2.8,4.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Wafle ryżowe
+corn-tortilla,Tortilla kukurydziana,227,5.7,44.6,2.9,6.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Tortilla kukurydziana
+potato,Ziemniaki gotowane,89,1.9,20.1,0.1,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ziemniaki gotowane
+sweet-potato,Batat pieczony,93,2,20.7,0.2,3.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Batat pieczony
+pumpkin,Dynia pieczona,31,1,6.5,0.1,0.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Dynia pieczona
+chicken-breast,Pierś z kurczaka pieczona,156,31,0,3.6,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pierś z kurczaka pieczona
+chicken-thigh,Udko kurczaka pieczone,190,25,0,10,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Udko kurczaka pieczone
+turkey-breast,Pierś z indyka pieczona,134,29,0,2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pierś z indyka pieczona
+turkey-mince,Mielony indyk smażony,180,27,0,8,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mielony indyk smażony
+beef-lean,Wołowina chuda duszona,197,29,0,9,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Wołowina chuda duszona
+beef-mince,Wołowina mielona smażona,239,26,0,15,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Wołowina mielona smażona
+pork-loin,Schab pieczony,180,27,0,8,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Schab pieczony
+pork-tenderloin,Polędwiczka wieprzowa,140,26,0,4,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Polędwiczka wieprzowa
+bacon,Boczek pieczony,532,37,1.4,42,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Boczek pieczony
+ham,Szynka gotowana,135,21,1.5,5,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Szynka gotowana
+rabbit,Królik duszony,188,29,0,8,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Królik duszony
+duck-breast,Pierś z kaczki pieczona,195,24,0,11,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pierś z kaczki pieczona
+venison,Dziczyzna duszona,156,30,0,4,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Dziczyzna duszona
+lamb,Jagnięcina pieczona,244,25,0,16,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jagnięcina pieczona
+chicken-liver,Wątróbka drobiowa,161,24.5,1.1,6.5,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Wątróbka drobiowa
+salmon,Łosoś pieczony,222,25.4,0,13.4,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Łosoś pieczony
+cod,Dorsz pieczony,100,23,0,0.9,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Dorsz pieczony
+tuna,Tuńczyk w sosie własnym,111,25.5,0,1,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Tuńczyk w sosie własnym
+mackerel,Makrela pieczona,249,24,0,17,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Makrela pieczona
+trout,Pstrąg pieczony,176,26,0,8,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pstrąg pieczony
+herring,Śledź,153,18,0,9,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Śledź
+sardines,Sardynki,199,25,0,11,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Sardynki
+pollock,Mintaj pieczony,105,24,0,1,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mintaj pieczony
+shrimp,Krewetki gotowane,100,24,0.2,0.3,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Krewetki gotowane
+crab,Mięso kraba,90,19,0,1.5,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mięso kraba
+mussels,Małże gotowane,166,24,7.4,4.5,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Małże gotowane
+squid,Kalmar gotowany,97,18,3.1,1.4,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kalmar gotowany
+egg,Jajo kurze gotowane,150,12.6,1.1,10.6,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jajo kurze gotowane
+egg-white,Białko jaja,48,10.9,0.7,0.2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Białko jaja
+milk-2,Mleko 2%,51,3.4,4.9,2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mleko 2%
+milk-lactose-free,Mleko bez laktozy 2%,51,3.4,4.9,2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mleko bez laktozy 2%
+greek-yogurt,Jogurt grecki 2%,74,10,3.9,2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jogurt grecki 2%
+yogurt-natural,Jogurt naturalny,56,4.3,5.2,2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jogurt naturalny
+yogurt-lactose-free,Jogurt bez laktozy,56,4.5,5,2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jogurt bez laktozy
+skyr,Skyr naturalny,61,11,3.8,0.2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Skyr naturalny
+cottage-cheese,Serek wiejski,100,12.4,3,4.3,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Serek wiejski
+quark,Twaróg półtłusty,131,18.7,3.5,4.7,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Twaróg półtłusty
+feta,Ser feta,265,14.2,4.1,21.3,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ser feta
+mozzarella,Mozzarella,252,22.2,2.2,17.1,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mozzarella
+halloumi,Ser halloumi,330,22,2,26,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ser halloumi
+cheddar,Ser cheddar,402,25,1.3,33,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ser cheddar
+parmesan,Parmezan,388,35.8,3.2,25.8,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Parmezan
+ricotta,Ricotta,174,11.3,3,13,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ricotta
+kefir,Kefir,51,3.5,4.7,2,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kefir
+buttermilk,Maślanka,46,3.3,4.8,1.5,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Maślanka
+cream,Śmietanka 18%,186,2.5,3.6,18,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Śmietanka 18%
+butter,Masło,734,0.9,0.1,81.1,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Masło
+soy-drink,Napój sojowy niesłodzony,32,3.3,0.7,1.8,0.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Napój sojowy niesłodzony
+almond-drink,Napój migdałowy niesłodzony,14,0.6,0.3,1.2,0.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Napój migdałowy niesłodzony
+oat-drink,Napój owsiany,44,1,6.7,1.5,0.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Napój owsiany
+coconut-milk,Mleczko kokosowe,213,2,3.3,21.3,2.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mleczko kokosowe
+tofu,Tofu naturalne,159,17.3,2.8,8.7,2.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Tofu naturalne
+tempeh,Tempeh,213,19.9,7.6,11.4,3.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Tempeh
+edamame,Edamame gotowane,130,11.9,8.9,5.2,5.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Edamame gotowane
+soy-yogurt,Jogurt sojowy niesłodzony,45,4,2,2.3,0.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jogurt sojowy niesłodzony
+lentils,Soczewica gotowana,120,9,20.1,0.4,7.9,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Soczewica gotowana
+red-lentils,Soczewica czerwona gotowana,120,9,20,0.4,7.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Soczewica czerwona gotowana
+chickpeas,Ciecierzyca gotowana,169,8.9,27.4,2.6,7.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ciecierzyca gotowana
+kidney-beans,Fasola czerwona gotowana,131,8.7,22.8,0.5,6.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Fasola czerwona gotowana
+white-beans,Fasola biała gotowana,139,8.3,25.1,0.6,6.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Fasola biała gotowana
+black-beans,Fasola czarna gotowana,135,8.9,23.7,0.5,8.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Fasola czarna gotowana
+green-peas,Groszek zielony,88,5.4,15.6,0.4,5.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Groszek zielony
+split-peas,Groch łuskany gotowany,121,8.3,21.1,0.4,8.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Groch łuskany gotowany
+broad-beans,Bób gotowany,113,7.6,19.7,0.4,5.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Bób gotowany
+hummus,Hummus,175,7.9,14.3,9.6,6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Hummus
+peanut-butter,Masło orzechowe,634,25.1,20,50.4,6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Masło orzechowe
+almonds,Migdały,620,21.2,21.6,49.9,12.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Migdały
+walnuts,Orzechy włoskie,702,15.2,13.7,65.2,6.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Orzechy włoskie
+cashews,Nerkowce,588,18.2,30.2,43.8,3.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Nerkowce
+hazelnuts,Orzechy laskowe,674,15,16.7,60.8,9.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Orzechy laskowe
+pistachios,Pistacje,597,20.2,27.2,45.3,10.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pistacje
+pecans,Orzechy pekan,740,9.2,13.9,72,9.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Orzechy pekan
+brazil-nuts,Orzechy brazylijskie,708,14.3,11.7,67.1,7.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Orzechy brazylijskie
+macadamia,Orzechy makadamia,769,7.9,13.8,75.8,8.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Orzechy makadamia
+pine-nuts,Orzeszki piniowe,723,13.7,13.1,68.4,3.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Orzeszki piniowe
+chia,Nasiona chia,511,16.5,42.1,30.7,34.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Nasiona chia
+flaxseed,Siemię lniane,569,18.3,28.9,42.2,27.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Siemię lniane
+sunflower-seeds,Pestki słonecznika,627,20.8,20,51.5,8.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pestki słonecznika
+pumpkin-seeds,Pestki dyni,606,30.2,10.7,49.1,6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pestki dyni
+sesame,Sezam,612,17.7,23.4,49.7,11.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Sezam
+poppy-seeds,Mak,559,18,28.1,41.6,19.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mak
+hemp-seeds,Nasiona konopi,600,31.6,8.7,48.8,4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Nasiona konopi
+avocado,Awokado,174,2,8.5,14.7,6.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Awokado
+olive-oil,Oliwa z oliwek,900,0,0,100,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Oliwa z oliwek
+rapeseed-oil,Olej rzepakowy,900,0,0,100,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Olej rzepakowy
+sunflower-oil,Olej słonecznikowy,900,0,0,100,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Olej słonecznikowy
+coconut-oil,Olej kokosowy,900,0,0,100,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Olej kokosowy
+sesame-oil,Olej sezamowy,900,0,0,100,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Olej sezamowy
+spinach,Szpinak,30,2.9,3.6,0.4,2.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Szpinak
+broccoli,Brokuł,41,2.8,6.6,0.4,2.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Brokuł
+cauliflower,Kalafior,30,1.9,5,0.3,2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kalafior
+zucchini,Cukinia,20,1.2,3.1,0.3,1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Cukinia
+eggplant,Bakłażan,29,1,5.9,0.2,3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Bakłażan
+tomato,Pomidor,21,0.9,3.9,0.2,1.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pomidor
+cherry-tomato,Pomidor koktajlowy,21,0.9,3.9,0.2,1.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pomidor koktajlowy
+cucumber,Ogórek,18,0.7,3.6,0.1,0.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ogórek
+bell-pepper,Papryka czerwona,31,1,6,0.3,2.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Papryka czerwona
+green-pepper,Papryka zielona,24,0.9,4.6,0.2,1.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Papryka zielona
+carrot,Marchew,44,0.9,9.6,0.2,2.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Marchew
+beetroot,Burak,47,1.6,9.6,0.2,2.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Burak
+celery,Seler korzeniowy,46,1.5,9.2,0.3,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Seler korzeniowy
+celery-stalk,Seler naciowy,17,0.7,3,0.2,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Seler naciowy
+onion,Cebula,43,1.1,9.3,0.1,1.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Cebula
+red-onion,Cebula czerwona,43,1.1,9.3,0.1,1.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Cebula czerwona
+garlic,Czosnek,163,6.4,33.1,0.5,2.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Czosnek
+leek,Por,66,1.5,14.2,0.3,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Por
+cabbage,Kapusta biała,29,1.3,5.8,0.1,2.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kapusta biała
+red-cabbage,Kapusta czerwona,37,1.4,7.4,0.2,2.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kapusta czerwona
+sauerkraut,Kapusta kiszona,22,0.9,4.3,0.1,2.9,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kapusta kiszona
+kale,Jarmuż,61,4.3,8.8,0.9,3.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jarmuż
+lettuce,Sałata,19,1.4,2.9,0.2,1.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Sałata
+arugula,Rukola,32,2.6,3.7,0.7,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Rukola
+asparagus,Szparagi,25,2.2,3.9,0.1,2.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Szparagi
+green-beans,Fasolka szparagowa,37,1.8,7,0.2,2.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Fasolka szparagowa
+brussels-sprouts,Brukselka,52,3.4,9,0.3,3.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Brukselka
+mushrooms,Pieczarki,28,3.1,3.3,0.3,1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pieczarki
+oyster-mushrooms,Boczniaki,41,3.3,6.1,0.4,2.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Boczniaki
+porcini,Borowiki,51,3.7,5.1,1.7,2.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Borowiki
+radish,Rzodkiewka,17,0.7,3.4,0.1,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Rzodkiewka
+turnip,Rzepa,30,0.9,6.4,0.1,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Rzepa
+fennel,Fenkuł,36,1.2,7.3,0.2,3.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Fenkuł
+artichoke,Karczoch,57,3.3,10.5,0.2,5.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Karczoch
+okra,Okra,39,1.9,7.5,0.2,3.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Okra
+corn,Kukurydza gotowana,111,3.4,21,1.5,2.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kukurydza gotowana
+peas-sprouts,Kiełki grochu,37,3,5,0.5,2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kiełki grochu
+bean-sprouts,Kiełki fasoli mung,37,3,5.9,0.2,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kiełki fasoli mung
+seaweed,Wodorosty wakame,54,3,9.1,0.6,0.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Wodorosty wakame
+banana,Banan,98,1.1,22.8,0.3,2.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Banan
+apple,Jabłko,58,0.3,13.8,0.2,2.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jabłko
+pear,Gruszka,63,0.4,15.2,0.1,3.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Gruszka
+orange,Pomarańcza,52,0.9,11.8,0.1,2.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pomarańcza
+mandarin,Mandarynka,59,0.8,13.3,0.3,1.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mandarynka
+grapefruit,Grejpfrut,47,0.8,10.7,0.1,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Grejpfrut
+lemon,Cytryna,44,1.1,9.3,0.3,2.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Cytryna
+lime,Limonka,47,0.7,10.5,0.2,2.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Limonka
+strawberries,Truskawki,36,0.7,7.7,0.3,2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Truskawki
+blueberries,Borówki,64,0.7,14.5,0.3,2.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Borówki
+raspberries,Maliny,59,1.2,11.9,0.7,6.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Maliny
+blackberries,Jeżyny,49,1.4,9.6,0.5,5.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jeżyny
+cherries,Wiśnie,56,1,12.2,0.3,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Wiśnie
+plum,Śliwka,51,0.7,11.4,0.3,1.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Śliwka
+peach,Brzoskwinia,44,0.9,9.5,0.3,1.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Brzoskwinia
+apricot,Morela,54,1.4,11.1,0.4,2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Morela
+nectarine,Nektarynka,50,1.1,10.6,0.3,1.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Nektarynka
+mango,Mango,67,0.8,15,0.4,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mango
+pineapple,Ananas,55,0.5,13.1,0.1,1.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ananas
+kiwi,Kiwi,68,1.1,14.7,0.5,3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kiwi
+grapes,Winogrona,77,0.7,18.1,0.2,0.9,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Winogrona
+watermelon,Arbuz,35,0.6,7.6,0.2,0.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Arbuz
+melon,Melon,38,0.8,8.2,0.2,0.9,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Melon
+pomegranate,Granat,92,1.7,18.7,1.2,4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Granat
+fig,Figa,83,0.8,19.2,0.3,2.9,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Figa
+dates,Daktyle suszone,314,2.5,75,0.4,8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Daktyle suszone
+raisins,Rodzynki,334,3.1,79.2,0.5,3.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Rodzynki
+cranberries-dried,Żurawina suszona,343,0.1,82.4,1.4,5.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Żurawina suszona
+prunes,Śliwki suszone,268,2.2,63.9,0.4,7.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Śliwki suszone
+apricots-dried,Morele suszone,269,3.4,62.6,0.5,7.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Morele suszone
+cocoa,Kakao niesłodzone,433,19.6,57.9,13.7,37,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kakao niesłodzone
+dark-chocolate,Czekolada gorzka 85%,534,11,19,46,11,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Czekolada gorzka 85%
+honey,Miód,331,0.3,82.4,0,0.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Miód
+maple-syrup,Syrop klonowy,269,0,67,0.1,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Syrop klonowy
+tomato-passata,Passata pomidorowa,28,1.4,5.1,0.2,1.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Passata pomidorowa
+tomato-paste,Koncentrat pomidorowy,97,4.3,18.9,0.5,4.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Koncentrat pomidorowy
+mustard,Musztarda,77,4.4,5.8,4,3.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Musztarda
+soy-sauce,Sos sojowy,57,8.1,4.9,0.6,0.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Sos sojowy
+tahini,Pasta tahini,638,17,21,54,9.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pasta tahini
+pesto,Pesto bazyliowe,458,5,6,46,2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pesto bazyliowe
+vegetable-broth,Bulion warzywny,9,0.5,1.5,0.1,0.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Bulion warzywny
+chicken-broth,Bulion drobiowy,13,1.5,0.5,0.5,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Bulion drobiowy
+coconut-yogurt,Jogurt kokosowy,107,1.5,5,9,1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Jogurt kokosowy
+nutritional-yeast,Płatki drożdżowe,365,45,35,5,20,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Płatki drożdżowe
+protein-pea,Białko grochu w proszku,393,80,7,5,3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Białko grochu w proszku
+protein-whey,Białko serwatkowe,406,80,8,6,0,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Białko serwatkowe
+lupin-flour,Mąka łubinowa,306,40,14,10,28,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mąka łubinowa
+chickpea-flour,Mąka z ciecierzycy,374,22,58,6,11,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mąka z ciecierzycy
+rice-flour,Mąka ryżowa,357,6,80,1.4,2.4,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mąka ryżowa
+buckwheat-flour,Mąka gryczana,369,13.2,71.5,3.4,10,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mąka gryczana
+corn-flour,Mąka kukurydziana,370,6.9,76.9,3.9,7.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mąka kukurydziana
+coconut-flour,Mąka kokosowa,420,18,60,12,38,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mąka kokosowa
+almond-flour,Mąka migdałowa,614,21,20,50,11,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mąka migdałowa
+basil,Bazylia świeża,29,3.2,2.7,0.6,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Bazylia świeża
+parsley,Pietruszka natka,44,3,6.3,0.8,3.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pietruszka natka
+dill,Koperek,52,3.5,7,1.1,2.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Koperek
+cilantro,Kolendra świeża,28,2.1,3.7,0.5,2.8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kolendra świeża
+mint,Mięta świeża,83,3.8,14.9,0.9,8,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Mięta świeża
+ginger,Imbir,86,1.8,17.8,0.8,2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Imbir
+turmeric,Kurkuma,337,9.7,67.1,3.3,22.7,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kurkuma
+cinnamon,Cynamon,349,4,80.6,1.2,53.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Cynamon
+paprika-spice,Papryka mielona,389,14.1,54,12.9,34.9,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Papryka mielona
+cumin,Kmin rzymski,449,17.8,44.2,22.3,10.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kmin rzymski
+oregano,Oregano suszone,350,9,68.9,4.3,42.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Oregano suszone
+thyme,Tymianek suszony,359,9.1,63.9,7.4,37,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Tymianek suszony
+rosemary,Rozmaryn świeży,149,3.3,20.7,5.9,14.1,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Rozmaryn świeży
+black-pepper,Pieprz czarny,327,10.4,64,3.3,25.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Pieprz czarny
+chili,Papryczka chili,46,1.9,8.8,0.4,1.5,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Papryczka chili
+capers,Kapary,37,2.4,4.9,0.9,3.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kapary
+olives,Oliwki,166,1,6,15.3,3.3,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Oliwki
+pickled-cucumber,Ogórek kiszony,13,0.5,2.4,0.2,1.2,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Ogórek kiszony
+kimchi,Kimchi,19,1.1,2.4,0.5,1.6,"USDA FoodData Central - generic reference, normalized 4/4/9",food search: Kimchi

@@ -1,4 +1,4 @@
-# ADR-007 — OpenRouteService jako źródło macierzy drogowej
+# ADR-007 - OpenRouteService jako źródło macierzy drogowej
 
 OpenRouteService dostarcza macierze czasu i dystansu oraz dane geokodowania.
 Heurystyka działa w serwisie dostaw i oblicza kolejność punktów nad wyliczoną macierzą.

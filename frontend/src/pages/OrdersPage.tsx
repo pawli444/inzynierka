@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
+import { Package, ReceiptText } from 'lucide-react';
 import {
   getCustomerOrders,
   getCustomerOrderDetails,
@@ -13,6 +14,7 @@ import {
 import { getPayment } from '../api/checkout';
 import { pln, categoryLabels } from '../api/meals';
 import { apiError } from '../api/http';
+import { CustomerEmpty, CustomerPage, CustomerStatus } from '../components/CustomerPage';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 const date = (value: string) =>
@@ -21,6 +23,21 @@ const timestamp = (value: string) =>
   new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(
     new Date(value),
   );
+
+function OrderStatus({ status }: { status: keyof typeof orderStatusLabels }) {
+  const tone = {
+    PENDING_PAYMENT: 'pending',
+    PAID: 'positive',
+    CONFIRMED: 'positive',
+    IN_PREPARATION: 'pending',
+    OUT_FOR_DELIVERY: 'pending',
+    DELIVERED: 'positive',
+    CANCELLED: 'problem',
+    REFUNDED: 'neutral',
+  } as const;
+  return <CustomerStatus tone={tone[status]}>{orderStatusLabels[status]}</CustomerStatus>;
+}
+
 export function OrdersPage() {
   usePageTitle('Twoje zamówienia');
   const { user } = useAuth();
@@ -39,23 +56,30 @@ export function OrdersPage() {
       return next;
     });
   return (
-    <section className="admin-page">
-      <span className="eyebrow">Twoje tygodnie z NutriPlan</span>
-      <h1>Twoje zamówienia</h1>
-      <div className="order-panel form-field">
-        <label htmlFor="order-filter">Status zamówienia</label>
-        <select
-          id="order-filter"
-          value={params.get('status') ?? ''}
-          onChange={(event) => setParams(event.target.value ? { status: event.target.value } : {})}
-        >
-          <option value="">Wszystkie statusy</option>
-          {Object.entries(orderStatusLabels).map(([status, label]) => (
-            <option key={status} value={status}>
-              {label}
-            </option>
-          ))}
-        </select>
+    <CustomerPage
+      title="Twoje zamówienia"
+      description="Sprawdź płatność, status realizacji i terminy dostaw."
+      icon={Package}
+    >
+      <div className="customer-list-heading">
+        <h2>Historia zamówień</h2>
+        <div className="form-field customer-filter">
+          <label htmlFor="order-filter">Status zamówienia</label>
+          <select
+            id="order-filter"
+            value={params.get('status') ?? ''}
+            onChange={(event) =>
+              setParams(event.target.value ? { status: event.target.value } : {})
+            }
+          >
+            <option value="">Wszystkie statusy</option>
+            {Object.entries(orderStatusLabels).map(([status, label]) => (
+              <option key={status} value={status}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       {!parsed.success && (
         <p className="error-message" role="alert">
@@ -77,55 +101,70 @@ export function OrdersPage() {
       {parsed.success && query.data && (
         <>
           {query.data.data.length ? (
-            <ul className="customer-order-list">
+            <ul className="customer-cards customer-cards-grid">
               {query.data.data.map((order) => (
-                <li className="order-panel" key={order.id}>
-                  <div>
-                    <h2>
+                <li className="customer-card" key={order.id}>
+                  <div className="customer-card-top">
+                    <h3>
                       <Link to={`/orders/${order.id}`} className="text-link">
                         {order.orderNumber}
                       </Link>
-                    </h2>
-                    <p>
-                      {date(order.startDate)} — {date(order.endDate)}
-                    </p>
+                    </h3>
+                    <OrderStatus status={order.status} />
                   </div>
-                  <span className="status-badge">{orderStatusLabels[order.status]}</span>
+                  <p className="account-muted">
+                    {date(order.startDate)} - {date(order.endDate)}
+                  </p>
                   <strong>{pln(order.totalPln)}</strong>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="order-panel">
-              Brak zamówień dla tego filtra.{' '}
-              <Link to="/meal-plan" className="text-link">
-                Zaplanuj nowy tydzień
-              </Link>
-              .
-            </p>
+            <CustomerEmpty
+              title={
+                parsed.data.status
+                  ? 'Brak zamówień dla tego filtra'
+                  : 'Brak zamówień na tej stronie'
+              }
+              icon={Package}
+            >
+              {parsed.data.status ? (
+                <button className="button secondary" type="button" onClick={() => setParams({})}>
+                  Pokaż wszystkie zamówienia
+                </button>
+              ) : (
+                query.data.meta.page === 1 && (
+                  <Link to="/meal-plan" className="button primary">
+                    Zaplanuj tydzień
+                  </Link>
+                )
+              )}
+            </CustomerEmpty>
           )}
-          <nav className="menu-pagination" aria-label="Strony zamówień">
-            <button
-              className="button secondary"
-              disabled={query.data.meta.page <= 1}
-              onClick={() => page(query.data!.meta.page - 1)}
-            >
-              Poprzednia
-            </button>
-            <span>
-              Strona {query.data.meta.page} z {Math.max(1, query.data.meta.totalPages)}
-            </span>
-            <button
-              className="button secondary"
-              disabled={query.data.meta.page >= query.data.meta.totalPages}
-              onClick={() => page(query.data!.meta.page + 1)}
-            >
-              Następna
-            </button>
-          </nav>
+          {(query.data.meta.page > 1 || query.data.meta.totalPages > 1) && (
+            <nav className="menu-pagination" aria-label="Strony zamówień">
+              <button
+                className="button secondary"
+                disabled={query.data.meta.page <= 1}
+                onClick={() => page(query.data!.meta.page - 1)}
+              >
+                Poprzednia
+              </button>
+              <span>
+                Strona {query.data.meta.page} z {Math.max(1, query.data.meta.totalPages)}
+              </span>
+              <button
+                className="button secondary"
+                disabled={query.data.meta.page >= query.data.meta.totalPages}
+                onClick={() => page(query.data!.meta.page + 1)}
+              >
+                Następna
+              </button>
+            </nav>
+          )}
         </>
       )}
-    </section>
+    </CustomerPage>
   );
 }
 const stages = [
@@ -178,11 +217,11 @@ export function OrderDetailsPage() {
     elapsed =
       !!payment.data?.sessionExpiresAt && Date.parse(payment.data.sessionExpiresAt) <= Date.now();
   return (
-    <section className="admin-page">
-      <Link className="text-link" to="/orders">
-        ← Wszystkie zamówienia
-      </Link>
-      <h1>{order ? `Zamówienie ${order.orderNumber}` : 'Szczegóły zamówienia'}</h1>
+    <CustomerPage
+      title={order ? `Zamówienie ${order.orderNumber}` : 'Szczegóły zamówienia'}
+      icon={ReceiptText}
+      back={{ to: '/orders', label: 'Wszystkie zamówienia' }}
+    >
       {!valid && (
         <p className="error-message" role="alert">
           Nieprawidłowy identyfikator zamówienia.
@@ -200,16 +239,30 @@ export function OrderDetailsPage() {
       )}
       {order && history && !query.isError && (
         <>
-          <div className="order-panel">
-            <span className="status-badge">{orderStatusLabels[order.status]}</span>
-            <p>
-              {date(order.startDate)} — {date(order.endDate)}
-            </p>
-            <p>
-              {order.addressSnapshot.street}, {order.addressSnapshot.postalCode}{' '}
-              {order.addressSnapshot.city}
-            </p>
-            <p className="order-total">Łącznie {pln(order.totalPln)}</p>
+          <div className="order-panel mb-5">
+            <div className="customer-card-top mb-4">
+              <h2>Podsumowanie</h2>
+              <OrderStatus status={order.status} />
+            </div>
+            <dl className="customer-facts">
+              <div>
+                <dt>Termin</dt>
+                <dd>
+                  {date(order.startDate)} - {date(order.endDate)}
+                </dd>
+              </div>
+              <div>
+                <dt>Adres dostawy</dt>
+                <dd>
+                  {order.addressSnapshot.street}, {order.addressSnapshot.postalCode}{' '}
+                  {order.addressSnapshot.city}
+                </dd>
+              </div>
+              <div>
+                <dt>Łącznie</dt>
+                <dd>{pln(order.totalPln)}</dd>
+              </div>
+            </dl>
             {stage >= 0 && (
               <ol className="fulfilment-progress" aria-label="Postęp realizacji">
                 {stages.map((value, index) => (
@@ -260,13 +313,9 @@ export function OrderDetailsPage() {
                 </Link>
               </p>
             )}
-            <Link className="button secondary" to="/meal-plan">
+            <Link className="customer-action text-link" to="/meal-plan">
               Zaplanuj nowy zakup
             </Link>
-            <p className="input-hint">
-              Wygeneruj i zaakceptuj nowy jadłospis na nowe daty. Nie używamy ponownie starego
-              planu.
-            </p>
           </div>
           <div className="order-workspace">
             <section className="order-panel">
@@ -310,6 +359,6 @@ export function OrderDetailsPage() {
           </div>
         </>
       )}
-    </section>
+    </CustomerPage>
   );
 }

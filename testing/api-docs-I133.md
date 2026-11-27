@@ -1,4 +1,4 @@
-# I-133 — kompletna dokumentacja publicznego API
+# I-133 - kompletna dokumentacja publicznego API
 
 Data: 2026-11-23. Zakres: 64 publiczne operacje biznesowe, Swagger UI w 8 aplikacjach,
 przykłady, walidacja oraz kolekcja Postmana. [Instrukcja](../docs/api-documentation.md).
@@ -30,14 +30,14 @@ przykłady, walidacja oraz kolekcja Postmana. [Instrukcja](../docs/api-documenta
 - Testy HTTP wszystkich 8 aplikacji sprawdzają dokument serwisu, lokalne zasoby,
   przekierowanie `/docs`, cache, oddzielne CSP i brak sekretów w specyfikacji.
   Istniejące kontrole API zachowują restrykcyjne CSP JSON i reguły CORS.
-- `npm run test:unit`: **641 testów / 63 zestawy — PASS**.
-- `npm run test:frontend`: **82 testy / 16 zestawów — PASS**.
+- `npm run test:unit`: **641 testów / 63 zestawy - PASS**.
+- `npm run test:frontend`: **82 testy / 16 zestawów - PASS**.
 - `npm run typecheck`, `npm run lint` i `npm run build:frontend`: **PASS**.
 - Sprawdzono generowanie klienta Prisma 7.10.1 po korekcie zależności.
 
 ## Czysta instalacja i obrazy produkcyjne
 
-[Końcowa próba](reports/i130-cold-c9747d09-bc89-4d6e-9eeb-4d945ee67404.json) — **PASS**:
+[Końcowa próba](reports/i130-cold-c9747d09-bc89-4d6e-9eeb-4d945ee67404.json) - **PASS**:
 
 - pusty, oddzielny silnik Docker, bez hostowych zależności, sekretów i cache;
 - pełna instalacja, budowanie i zdrowy start 8 aplikacji; obrazy 158–172 MB

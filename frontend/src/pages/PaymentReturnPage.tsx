@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { getOrder, getPayment, openCheckout } from '../api/checkout';
+import { getOrder, getPayment } from '../api/checkout';
 import { orderStatusLabels } from '../api/orders';
-import { apiError } from '../api/http';
 import { pln } from '../api/meals';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
@@ -43,15 +42,6 @@ export function PaymentReturnPage({ cancelledReturn = false }: { cancelledReturn
       )
         return false;
       return 2000;
-    },
-  });
-  const pay = useMutation({
-    mutationFn: async () => {
-      if (!status.data) throw new Error('Missing status');
-      const result = await openCheckout(orderId);
-      if (result.amountPln !== status.data.order.totalPln)
-        throw new Error('Payment amount mismatch');
-      window.location.assign(result.url);
     },
   });
   const data = status.data,
@@ -127,13 +117,9 @@ export function PaymentReturnPage({ cancelledReturn = false }: { cancelledReturn
             </p>
           )}
           {canResume && (
-            <button
-              className="button primary"
-              disabled={pay.isPending || status.isFetching}
-              onClick={() => pay.mutate()}
-            >
-              {pay.isPending ? 'Otwieram Stripe…' : 'Wróć do płatności w Stripe'}
-            </button>
+            <Link className="button primary" to={`/checkout?orderId=${orderId}`}>
+              Wróć do płatności
+            </Link>
           )}
           <button
             className="button secondary"
@@ -142,14 +128,6 @@ export function PaymentReturnPage({ cancelledReturn = false }: { cancelledReturn
           >
             {status.isFetching ? 'Sprawdzam…' : 'Odśwież status'}
           </button>
-          {pay.isError && (
-            <p className="error-message" role="alert">
-              {apiError(
-                pay.error,
-                'Nie udało się otworzyć sesji. Odśwież status i spróbuj ponownie.',
-              )}
-            </p>
-          )}
         </div>
       )}
       <p>

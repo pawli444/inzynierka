@@ -1,4 +1,4 @@
-# I-038 — strojenie i zamrożenie konfiguracji
+# I-038 - strojenie i zamrożenie konfiguracji
 
 Badanie wykonano wyłącznie na split=tuning, bez użycia wyników evaluation. Limit natywny: 4000 ms. Pula pełna po filtrach twardych, bez fallbacku. Pomiarów: 1920.
 
@@ -107,6 +107,6 @@ Wybrano **p300-c70-m3**: populacja 300, pc=0.7, pm=0.03. Poprawne wyniki: 100.00
 
 Konfiguracja: i038-4e1e081836dd. Źródłowy protokół, sprzęt, wersja kodu i agregaty: [summary.json](summary.json). Parametry: [frozen.json](frozen.json). Pełne pomiary z ID posiłków: [evidence.jsonl.gz](evidence.jsonl.gz); SHA-256 rozpakowanego JSONL: 4e1e081836dd073bbc42d6c17c961d4f992a6b78d0ad58fd80ee5dcf4eadab9c.
 
-Wspólne parametry obowiązują wszystkie metody i ewaluator; S10 zachowuje zaplanowany wyjątek ±3% kcal. Strojenie nie zmienia domyślnej strategii milp — wybór metody należy do I-040 po I-039.
+Wspólne parametry obowiązują wszystkie metody i ewaluator; S10 zachowuje zaplanowany wyjątek ±3% kcal. Strojenie nie zmienia domyślnej strategii milp - wybór metody należy do I-040 po I-039.
 
 To dobór konfiguracji, nie końcowy dowód przewagi metody. Próby tej samej instancji nie są niezależnymi problemami. Nie kontrolowano wszystkich zewnętrznych procesów na komputerze; zegarowy stop i obciążenie mogą zmieniać liczbę pokoleń. Ocena końcowa musi użyć nieprzeglądanych instancji i ziaren evaluation oraz osobnych przebiegów 4 s / 10 s.

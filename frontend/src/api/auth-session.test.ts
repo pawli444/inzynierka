@@ -95,6 +95,20 @@ describe('tab-local authentication', () => {
     expect(refreshes).toBe(1);
   });
 
+  it('keeps the signed-in session after an incorrect current password', async () => {
+    const calls: (string | undefined)[] = [];
+    const { session, http } = setup(async (config) => {
+      calls.push(config.url);
+      if (config.url === '/auth/login')
+        return respond(config, { data: { accessToken: 'valid', user } });
+      return respond(config, { error: { code: 'INVALID_CURRENT_PASSWORD' } }, 401);
+    });
+    await session.login(credentials);
+    await expect(http.patch('/users/me/password', {})).rejects.toBeInstanceOf(AxiosError);
+    expect(calls).toEqual(['/auth/login', '/users/me/password']);
+    expect(session.getSnapshot()).toMatchObject({ status: 'authenticated', user });
+  });
+
   it('reuses the new token for a delayed old-token 401 instead of refreshing twice', async () => {
     const late = deferred();
     let refreshes = 0;

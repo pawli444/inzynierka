@@ -1,4 +1,4 @@
-# Sprawdzenie stanu projektu — 2026-11-11
+# Sprawdzenie stanu projektu - 2026-11-11
 
 Punkt startowy: czysty worktree, commit `31d8982` (I-038). Historia obejmuje
 implementację I-036, I-037 i strojenie I-038. Audyt nie zamyka nowych zadań.

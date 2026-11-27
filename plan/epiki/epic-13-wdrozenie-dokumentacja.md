@@ -1,4 +1,4 @@
-# EPIC-13 — Wdrożenie i dokumentacja
+# EPIC-13 - Wdrożenie i dokumentacja
 
 **Faza:** 0–7 (dokumentacja ciągła, domknięcie w tyg. 41–44) · **Kamień milowy:** M6 · **Estymata:** ~50 h
 
@@ -7,7 +7,7 @@ i materiały do obrony. Publiczne wdrożenie I-131 jest rozszerzeniem P2.
 
 ---
 
-### I-130 — Konfiguracja produkcyjna Docker
+### I-130 - Konfiguracja produkcyjna Docker
 
 **Etykiety:** `infra` `P1` · **Estymata:** 6 h · **Zależności:** I-118
 
@@ -38,7 +38,7 @@ zweryfikowano, lecz nie instalowano go na komputerze autora.
 
 ---
 
-### I-131 — Wdrożenie na Railway.app
+### I-131 - Wdrożenie na Railway.app
 
 **Etykiety:** `infra` `P2` · **Estymata:** 8 h · **Zależności:** I-130
 
@@ -61,13 +61,13 @@ zweryfikowano, lecz nie instalowano go na komputerze autora.
 
 ---
 
-### I-132 — Analiza porównawcza: lokalnie vs. chmura
+### I-132 - Analiza porównawcza: lokalnie vs. chmura
 
 **Etykiety:** `docs` `research` `P0` · **Estymata:** 8 h · **Zależności:** I-125
 
 **Cel:** rozdział pracy z konkretnymi liczbami, nie ogólnikami.
 
-**Status (2026-11-23): ukończone — analiza modelowa, bez wdrożenia chmury.**
+**Status (2026-11-23): ukończone - analiza modelowa, bez wdrożenia chmury.**
 Zapisano trzy rzeczywiste wyceny AWS Pricing Calculator z pełnymi wejściami,
 model Railway i lokalny, skrypt przeliczenia offline oraz diagram Mermaid/SVG.
 [Rozdział](../../docs/thesis/chmura-vs-lokalnie.md) i
@@ -92,7 +92,7 @@ Opcjonalne I-131 pozostaje niewykonane.
 
 ---
 
-### I-133 — Dokumentacja API (OpenAPI)
+### I-133 - Dokumentacja API (OpenAPI)
 
 **Etykiety:** `docs` `P0` · **Estymata:** 6 h · **Zależności:** I-004
 
@@ -119,14 +119,14 @@ z JWT, a czysty test Docker potwierdził `/docs` przez HTTPS i zdrowy start usł
 
 ---
 
-### I-134 — Diagramy architektury (model C4)
+### I-134 - Diagramy architektury (model C4)
 
 **Etykiety:** `docs` `P0` · **Estymata:** 6 h · **Zależności:** I-006, I-035, I-058, I-087
 
 **Zadania:**
-- [x] Poziom 1 — kontekst systemu (użytkownicy, systemy zewnętrzne)
-- [x] Poziom 2 — kontenery (mikroserwisy, bazy, frontend, komunikacja)
-- [x] Poziom 3 — komponenty dla recommendations-service (najbardziej złożony)
+- [x] Poziom 1 - kontekst systemu (użytkownicy, systemy zewnętrzne)
+- [x] Poziom 2 - kontenery (mikroserwisy, bazy, frontend, komunikacja)
+- [x] Poziom 3 - komponenty dla recommendations-service (najbardziej złożony)
 - [x] Diagram ERD dla każdej bazy (katalogi PostgreSQL: pięć baz Prisma i dwie SQL)
 - [x] Diagram sekwencji: saga zamówienie→płatność→dostawa
 - [x] Diagram przepływu zdarzeń (producenci i konsumenci)
@@ -144,11 +144,11 @@ z JWT, a czysty test Docker potwierdził `/docs` przez HTTPS i zdrowy start usł
 
 ---
 
-### I-135 — README i instrukcja uruchomienia
+### I-135 - README i instrukcja uruchomienia
 
 **Etykiety:** `docs` `P0` · **Estymata:** 4 h · **Zależności:** I-002, I-006, I-008
 
-**Cel:** osoba trzecia uruchamia projekt bez pytań do autora — recenzent to sprawdzi.
+**Cel:** osoba trzecia uruchamia projekt bez pytań do autora - recenzent to sprawdzi.
 
 **Zadania:**
 - [x] Opis projektu, funkcje, zrzuty ekranu
@@ -176,7 +176,7 @@ wszystkich poleceń. [Weryfikacja wykonanego zakresu](../../testing/onboarding-I
 
 ---
 
-### I-136 — Materiały do pracy dyplomowej
+### I-136 - Materiały do pracy dyplomowej
 
 **Etykiety:** `docs` `research` `P0` · **Estymata:** 8 h · **Zależności:** I-039, I-125, I-115, I-132, I-133, I-134
 
@@ -207,7 +207,7 @@ dostępnych pomiarów.
 
 ---
 
-### I-137 — Przygotowanie demonstracji na obronę
+### I-137 - Przygotowanie demonstracji na obronę
 
 **Etykiety:** `docs` `P1` · **Estymata:** 4 h · **Zależności:** I-135, I-136, I-089, I-102, I-103
 

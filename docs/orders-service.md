@@ -1,4 +1,4 @@
-# Składanie zamówienia — I-055
+# Składanie zamówienia - I-055
 
 Serwis działa w Docker Compose na wewnętrznym porcie 3003. Publiczne API jest
 dostępne przez gateway na 8080. Migracje: `npm run db:migrate:orders`.
@@ -59,7 +59,7 @@ są kontrolowanymi danymi testowymi. Sprawdzają wyścigi kluczy, idempotencję 
 ORDERED i awarii, integralność migawki, brak zaufania do cen klienta, rollback
 całej transakcji i wznowienie publikacji po awarii Redis.
 
-## Kody rabatowe — I-060
+## Kody rabatowe - I-060
 
 W podsumowaniu zamówienia klient wpisuje kod i sprawdza cenę przed
 potwierdzeniem. `POST /api/v1/orders/validate-discount` przyjmuje `mealPlanId`
@@ -86,7 +86,7 @@ przechowuje ceny poszczególnych posiłków sprzed rabatu, kwotę rabatu i cenę
 Próby integracyjne pokryły kod wygasły, 100%, oba limity użyć, równoległe zamówienia,
 powtórzenie checkoutu i kwotę wysłaną do zastępczego serwera Stripe.
 
-## Historia i statusy — I-056
+## Historia i statusy - I-056
 
 `GET /api/v1/orders/:id/history` wymaga JWT właściciela lub ADMIN. Zwraca
 `data` z historią uporządkowaną po sequence oraz `meta` z numerem, bieżącym
@@ -140,7 +140,7 @@ Syntetyczne konto/zamówienie zostały usunięte. Checkout testuje strumienie
 w osobnej testowej bazie Redis nr 2, aby jego projekcja nie odbierała
 zdarzeń zestawu recommendations z inną izolowaną bazą PostgreSQL.
 
-## Panel i statystyki zamówień — I-061
+## Panel i statystyki zamówień - I-061
 
 W `/admin/orders/status` administrator filtruje listę i otwiera zamówienie
 bez ręcznego przepisywania UUID. Ręczne wyszukiwanie po UUID pozostaje dostępne.
@@ -162,7 +162,7 @@ zapisuje poprzedni i nowy status, powód, czas i administratora. Testy
 integracyjne sprawdzają role, granice dat UTC, paginację i sumy oraz jedyny
 wpis po równoległej próbie zmiany stanu. [Dokumentacja API](api-documentation.md).
 
-## Odczyt zamówień — I-059
+## Odczyt zamówień - I-059
 
 `GET /api/v1/orders?page=1&limit=20&status=PENDING_PAYMENT` wymaga JWT.
 status jest opcjonalny; page 1–10000, limit 1–100. Nieznane parametry i błędne
@@ -227,3 +227,14 @@ serwis płatności. Odmowa lub dodatkowa autoryzacja w banku wstrzymuje
 subskrypcję i pozostawia zamówienie oraz historię do obsługi. Wstrzymanie
 anuluje kolejne zlecenia, a rozpoczęte uzgodnienie może zakończyć się po
 zmianie stanu. Opłacone zamówienie można rozliczyć standardowym zwrotem.
+
+### Wybór subskrypcji w kasie
+
+Po utworzeniu zamówienia kasa odczytuje `GET /api/v1/payments/{orderId}/options`.
+Klient może wybrać cotygodniowe odnowienie przy tygodniu od poniedziałku,
+jeśli tryb testowy jest aktywny w Orders i Payments. Domyślnie kasa otwiera
+płatność jednorazową. Zgoda i limit odnowienia są przekazywane przy tworzeniu
+sesji Stripe. Kasa odczytuje zapisany wybór przy ponownym otwarciu sesji.
+Pierwszy tydzień może pochodzić z własnego albo automatycznego jadłospisu.
+Odnowienie korzysta z bieżącego menu i aktualnego profilu. Wstrzymanie lub
+zakończenie zatrzymuje przyszłe odnowienia zgodnie z zasadami opisanymi wyżej.

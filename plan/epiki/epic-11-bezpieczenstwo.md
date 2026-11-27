@@ -1,8 +1,8 @@
-# EPIC-11 — Bezpieczeństwo
+# EPIC-11 - Bezpieczeństwo
 
 **Faza:** 0–6 (praca ciągła, przegląd w tyg. 38–40) · **Kamień milowy:** M5 · **Estymata:** ~50 h
 
-**Cel epiku:** systematyczne zabezpieczenie systemu i **udokumentowany audyt** — rozdział pracy
+**Cel epiku:** systematyczne zabezpieczenie systemu i **udokumentowany audyt** - rozdział pracy
 o bezpieczeństwie z raportem przed/po. Część zadań realizowana na bieżąco w epikach E02–E10;
 tutaj domykamy je audytem i testami penetracyjnymi.
 
@@ -10,7 +10,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-110 — Hardening nagłówków i konfiguracji (wszystkie serwisy)
+### I-110 - Hardening nagłówków i konfiguracji (wszystkie serwisy)
 
 **Etykiety:** `security` `P0` · **Estymata:** 5 h · **Zależności:** I-006
 
@@ -18,8 +18,8 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 - [x] Helmet z pełną CSP we wszystkich serwisach i na gatewayu
 - [x] HSTS (`max-age=31536000`, `includeSubDomains`)
 - [x] `x-powered-by` wyłączone wszędzie
-- [x] CORS z whitelistą originów — **nigdy `*` przy `credentials: true`**
-- [x] `express.json({ limit: '100kb' })` — ochrona przed payload DoS; delivery/akcje notifications mają ostrzejsze limity, import menu jawny wyjątek 1 MiB
+- [x] CORS z whitelistą originów - **nigdy `*` przy `credentials: true`**
+- [x] `express.json({ limit: '100kb' })` - ochrona przed payload DoS; delivery/akcje notifications mają ostrzejsze limity, import menu jawny wyjątek 1 MiB
 - [x] Wyłączenie stack trace przy `NODE_ENV=production`
 - [x] `trust proxy` skonfigurowane poprawnie (inaczej rate limit po IP nie działa za gatewayem)
 
@@ -31,12 +31,12 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-111 — Audyt kontroli dostępu (IDOR)
+### I-111 - Audyt kontroli dostępu (IDOR)
 
 **Etykiety:** `security` `P0` · **Estymata:** 8 h · **Zależności:** I-059, I-045
 
 > Najczęstsza i najpoważniejsza podatność w aplikacjach tego typu. Skanery automatyczne
-> **jej nie wykrywają** — wymaga ręcznej weryfikacji każdego endpointu.
+> **jej nie wykrywają** - wymaga ręcznej weryfikacji każdego endpointu.
 
 **Zadania:**
 - [x] Inwentaryzacja wszystkich endpointów z parametrem identyfikatora zasobu
@@ -54,18 +54,18 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-112 — Audyt uwierzytelniania i sesji
+### I-112 - Audyt uwierzytelniania i sesji
 
 **Etykiety:** `security` `P0` · **Estymata:** 6 h · **Zależności:** I-011, I-017
 
 **Zadania:**
-- [x] Weryfikacja algorytmu JWT — odrzucenie tokenu z `alg: none` i `alg: HS256` podpisanego innym kluczem
+- [x] Weryfikacja algorytmu JWT - odrzucenie tokenu z `alg: none` i `alg: HS256` podpisanego innym kluczem
 - [x] Weryfikacja `exp`, `iat`, `iss`, `aud`
 - [x] Test manipulacji `role` w payloadzie tokenu
 - [x] Test reuse refresh tokenu → unieważnienie rodziny
 - [x] Weryfikacja atrybutów cookie (`httpOnly`, `Secure`, `SameSite`)
 - [x] Sprawdzenie unieważnienia sesji po zmianie hasła
-- [ ] Weryfikacja liczby rund bcrypt w bazie produkcyjnej — narzędzie read-only gotowe, brak wykonanego odczytu produkcji
+- [ ] Weryfikacja liczby rund bcrypt w bazie produkcyjnej - narzędzie read-only gotowe, brak wykonanego odczytu produkcji
 
 **Kryteria akceptacji:**
 - [x] Token z `alg: none` → 401
@@ -78,7 +78,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 > I-112 jest częściowe: kod JWT/sesji i testy gotowe; odczyt kosztów bcrypt
 > z właściwej bazy produkcyjnej pozostaje do wykonania. Zob. [audyt](../../security/authentication-audit.md).
 
-### I-113 — Audyt walidacji danych wejściowych
+### I-113 - Audyt walidacji danych wejściowych
 
 **Etykiety:** `security` `P0` · **Estymata:** 6 h · **Zależności:** I-010, I-024, I-045, I-055, I-066, I-075, I-089
 
@@ -101,13 +101,13 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-114 — Weryfikacja rate limitingu
+### I-114 - Weryfikacja rate limitingu
 
 **Etykiety:** `security` `P0` · **Estymata:** 4 h · **Zależności:** I-017, I-049
 
 **Zadania:**
 - [x] Weryfikacja limitów na wszystkich wrażliwych trasach (wg tabeli w [06-bezpieczenstwo.md](../06-bezpieczenstwo.md))
-- [x] Licznik w **Redis** (nie w pamięci procesu) — działa przy wielu instancjach
+- [x] Licznik w **Redis** (nie w pamięci procesu) - działa przy wielu instancjach
 - [x] Nagłówki `RateLimit-*` i `Retry-After`
 - [x] Test: czy limit nie jest omijalny przez zmianę nagłówka `X-Forwarded-For`
 - [x] Osobne limity dla operacji kosztownych (generowanie planu, czat AI)
@@ -124,20 +124,20 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-115 — Skanowanie OWASP ZAP
+### I-115 - Skanowanie OWASP ZAP
 
 **Etykiety:** `security` `testing` `P0` · **Estymata:** 8 h · **Zależności:** I-110…I-114
 
-**Cel:** udokumentowany audyt automatyczny — materiał do rozdziału pracy.
+**Cel:** udokumentowany audyt automatyczny - materiał do rozdziału pracy.
 
 **Zadania:**
-- [x] **Skan aktywny z uwierzytelnieniem** — konfiguracja kontekstu ZAP z tokenem JWT
+- [x] **Skan aktywny z uwierzytelnieniem** - konfiguracja kontekstu ZAP z tokenem JWT
   (bez tego skan sprawdzi tylko strony publiczne i nic nie znajdzie)
-- [x] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu — lokalny baseline i aktywny skan z JWT
-- [x] Import definicji OpenAPI do ZAP — 63/63 operacje działającej aplikacji, logout jawnie wykluczony; zakres aktywnej fazy opisany w raporcie
+- [x] Skrypt uwierzytelniania i wykluczenie `/auth/logout` ze skanu - lokalny baseline i aktywny skan z JWT
+- [x] Import definicji OpenAPI do ZAP - 63/63 operacje działającej aplikacji, logout jawnie wykluczony; zakres aktywnej fazy opisany w raporcie
 - [x] **Raport przed poprawkami** → naprawa → **raport po poprawkach**
 - [x] Uzasadnienie każdego pozostałego alertu Medium (fałszywy alarm / akceptowane ryzyko)
-- [x] Zapis raportów HTML w `security/` — pilot i końcowe raporty trzech ról
+- [x] Zapis raportów HTML w `security/` - pilot i końcowe raporty trzech ról
 
 **Kryteria akceptacji:**
 - [x] Skan aktywny obejmuje endpointy chronione (widoczne w drzewie ZAP)
@@ -154,7 +154,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-116 — Ręczne testy penetracyjne
+### I-116 - Ręczne testy penetracyjne
 
 **Etykiety:** `security` `P1` · **Estymata:** 6 h · **Zależności:** I-115
 
@@ -162,8 +162,8 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 **Zadania:**
 - [x] Wykonanie scenariuszy z tabeli w [07-testy-i-wydajnosc.md §7.6](../07-testy-i-wydajnosc.md)
-- [x] **Manipulacja ceną** — zamówienie ze zmienioną kwotą w body
-- [x] **Sfałszowany webhook Stripe** — próba potwierdzenia zamówienia bez płatności
+- [x] **Manipulacja ceną** - zamówienie ze zmienioną kwotą w body
+- [x] **Sfałszowany webhook Stripe** - próba potwierdzenia zamówienia bez płatności
 - [x] Eskalacja uprawnień (CLIENT → ADMIN)
 - [x] IDOR na wszystkich typach zasobów
 - [x] Race condition: dwa równoległe zamówienia z tego samego planu
@@ -182,14 +182,14 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-117 — Bezpieczeństwo zależności i sekretów
+### I-117 - Bezpieczeństwo zależności i sekretów
 
 **Etykiety:** `security` `P0` · **Estymata:** 3 h · **Zależności:** I-001, I-002
 
 **Zadania:**
 - [x] Lokalna bramka `npm audit --audit-level=high` przez `npm run security:dependencies`
 - [x] Dependabot lub Renovate dla aktualizacji zależności
-- [x] `gitleaks` — skan **całej historii gita**, nie tylko HEAD
+- [x] `gitleaks` - skan **całej historii gita**, nie tylko HEAD
 - [ ] GitHub secret scanning włączony
 - [x] Weryfikacja: żaden klucz API nie występuje w repo
 - [x] Skan obrazów Docker (Trivy lub `docker scout cves`)
@@ -212,7 +212,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 
 ---
 
-### I-118 — Bezpieczeństwo kontenerów i konfiguracja produkcyjna
+### I-118 - Bezpieczeństwo kontenerów i konfiguracja produkcyjna
 
 **Etykiety:** `security` `infra` `P1` · **Estymata:** 4 h · **Zależności:** I-002
 
@@ -233,7 +233,7 @@ Podstawa: [../06-bezpieczenstwo.md](../06-bezpieczenstwo.md)
 - [x] `USER node` we wszystkich aplikacyjnych Dockerfile'ach, migratorze i szablonie (infrastruktura używa własnych kont systemowych)
 - [x] `read_only: true` + `cap_drop: [ALL]` dla serwisów aplikacyjnych
 - [x] Brak wystawiania portów baz danych w konfiguracji produkcyjnej
-- [x] Limity zasobów (`mem_limit`, `cpus`) — ochrona przed wyczerpaniem zasobów przez jeden serwis
+- [x] Limity zasobów (`mem_limit`, `cpus`) - ochrona przed wyczerpaniem zasobów przez jeden serwis
 - [x] Obrazy przypięte do konkretnych wersji (nie `latest`)
 - [x] `docker-compose.prod.yml` z hardeningiem
 - [x] Konfiguracja TLS (nginx + certyfikat) dla wdrożenia

@@ -23,8 +23,8 @@ shutil.copyfile(args.result, output / "observability.json")
 figure, axes = plt.subplots(2, 2, figsize=(15, 9))
 start = datetime.datetime.fromtimestamp(report["measurementStartedAt"] / 1000, datetime.timezone.utc)
 end = datetime.datetime.fromtimestamp(report["measurementEndedAt"] / 1000, datetime.timezone.utc)
-selected = [(1, "HTTP [żądania/s]"), (3, "HTTP p95 [s] — estymacja z histogramu"),
-            (5, "Odpowiedzi HTTP 4xx/5xx [%]"), (6, "Solver p95 [s] — czas ścienny próby")]
+selected = [(1, "HTTP [żądania/s]"), (3, "HTTP p95 [s] - estymacja z histogramu"),
+            (5, "Odpowiedzi HTTP 4xx/5xx [%]"), (6, "Solver p95 [s] - czas ścienny próby")]
 for axis, (index, title) in zip(axes.flat, selected):
     panel = report["series"][index]
     for series in panel["result"]:
@@ -49,7 +49,7 @@ for axis, (index, title) in zip(axes.flat, selected):
     axis.grid(alpha=.2)
     if axis.lines:
         axis.legend(fontsize=7)
-figure.suptitle("I-126 — rzeczywisty smoke k6 i metryki Prometheus; osiem usług dostępnych")
+figure.suptitle("I-126 - rzeczywisty smoke k6 i metryki Prometheus; osiem usług dostępnych")
 figure.tight_layout()
 figure.savefig(output / "k6-observability.png", dpi=170)
 figure.savefig(output / "k6-observability.svg")

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — jadłospisy i doradca AI",
+    "title": "NutriPlan - jadłospisy i doradca AI",
     "version": "1.0.0",
     "description": "Kontrakt zaimplementowanego modułu API. Kwoty PLN to całkowite grosze. Trasy zewnętrzne podlegają limitowi gatewaya 100/15 min/IP."
   },
@@ -20,7 +20,7 @@
       "post": {
         "operationId": "generateMealPlan",
         "summary": "Wygeneruj i zapisz dopuszczalny jadłospis",
-        "description": "10 prób/godzinę/użytkownika. Override algorithm tylko dla ADMIN; inni pomijają pole. Wymaga profilu żywieniowego i bieżącego menu. 422 dla brakującego profilu lub nierozwiązywalnego scenariusza; 503 dla niedostępnych zależności; 504 po limicie 8 sekund. Niezależna walidacja C1–C9 poprzedza zapis.",
+        "description": "10 prób/godzinę/użytkownika. Override algorithm tylko dla ADMIN; inni pomijają pole. Wymaga profilu żywieniowego i bieżącego menu. 422 dla brakującego profilu lub nierozwiązywalnego scenariusza; 503 dla niedostępnych zależności; 504 po limicie 8 sekund. Niezależna walidacja C1–C9 poprzedza zapis. Podanie selections zachowuje dokładnie wskazane posiłki. Brakujące pozycje uzupełnia optymalizator przed sprawdzeniem C1–C9, dostępności i profilu. Pierwsza dostawa wymaga 48 godzin wyprzedzenia.",
         "responses": {
           "201": {
             "description": "Wygeneruj i zapisz dopuszczalny jadłospis",
@@ -1056,11 +1056,49 @@
                       "genetic",
                       "greedy"
                     ]
+                  },
+                  "selections": {
+                    "type": "array",
+                    "minItems": 7,
+                    "maxItems": 7,
+                    "description": "Siedem kolejnych dni. Każdy dzień jest obiektem z maksymalnie pięcioma UUID dań według kategorii. Wskaż co najmniej jedno danie w tygodniu. Puste miejsce uzupełnia solver. Nie łącz z algorithm.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "BREAKFAST": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "SECOND_BREAKFAST": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "LUNCH": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "SNACK": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "DINNER": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      }
+                    }
                   }
                 },
                 "required": [
                   "weekStart"
-                ]
+                ],
+                "not": {
+                  "required": [
+                    "algorithm",
+                    "selections"
+                  ]
+                }
               },
               "example": {
                 "weekStart": "2026-11-30",
@@ -8493,7 +8531,8 @@
             "enum": [
               "MILP",
               "GENETIC",
-              "GREEDY"
+              "GREEDY",
+              "MANUAL"
             ]
           },
           "targetCalories": {
@@ -8746,7 +8785,8 @@
             "enum": [
               "MILP",
               "GENETIC",
-              "GREEDY"
+              "GREEDY",
+              "MANUAL"
             ]
           },
           "targetCalories": {

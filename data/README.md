@@ -12,9 +12,9 @@ Makro każdego posiłku jest następnie liczone z gramatur jego składników.
 
 Źródła i założenia:
 
-- [USDA FoodData Central — dokumentacja danych](https://fdc.nal.usda.gov/data-documentation/)
-- [USDA FoodData Central — zbiory do pobrania](https://fdc.nal.usda.gov/download-datasets/)
-- [Komisja Europejska — 14 kategorii alergenów](https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en)
+- [USDA FoodData Central - dokumentacja danych](https://fdc.nal.usda.gov/data-documentation/)
+- [USDA FoodData Central - zbiory do pobrania](https://fdc.nal.usda.gov/download-datasets/)
+- [Komisja Europejska - 14 kategorii alergenów](https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en)
 - ceny są syntetycznymi cenami cateringowymi do badań, mieszczącymi się w zakresie
   8–35 zł; nie reprezentują bieżącego cennika rynkowego;
 - tag `GLUTEN_FREE` opisuje recepturę według składników w zbiorze. W realnej kuchni

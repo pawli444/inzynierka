@@ -1,4 +1,4 @@
-# I-118 — ograniczenia kontenerów
+# I-118 - ograniczenia kontenerów
 
 I-118 ukończono lokalnie 2026-11-16. [Kryteria i pełny test systemu](production/system-verification.md)
 uzupełniają wcześniejszy test samych obrazów.

@@ -1,4 +1,4 @@
-# I-114 — weryfikacja limitów żądań
+# I-114 - weryfikacja limitów żądań
 
 Audyt z 14 listopada 2026. Uzupełniono brak limitu rejestracji: maksymalnie trzy
 poprawne składniowo próby na godzinę na IP, przed bcrypt i zapisem konta.
@@ -69,7 +69,7 @@ blokady kont, reset po sukcesie logowania i 503 bez zapisu podczas awarii Redisa
 Dotychczasowy test jednostkowy limitera sprawdza lokalny fallback i odzyskanie
 połączenia. Testy nie wykonują FLUSHDB ani nie kasują obcych kluczy.
 
-Weryfikacja: pełne `make test` — 348 testów jednostkowych, 82 frontendu,
+Weryfikacja: pełne `make test` - 348 testów jednostkowych, 82 frontendu,
 221 integracyjnych i build frontendu; TypeScript i ESLint również przeszły.
 Dodatkowe asercje współdzielonej kwoty AI i awarii rejestracji sprawdzono osobnym
 uruchomieniem dwóch zmienionych zestawów integracyjnych.

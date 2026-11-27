@@ -1,4 +1,4 @@
-# Stripe Checkout — I-065
+# Stripe Checkout - I-065
 
 Payments działa na wewnętrznym porcie 3005; publiczne wywołania przechodzą przez
 gateway na 8080. Każda płatność ma lokalny PostgreSQL, niezależny od orders.
@@ -191,8 +191,10 @@ lokalnego serwisu zamówień i płatności w środowisku deweloperskim lub testo
 z testowym Stripe. Klient API może do `POST /api/v1/payments/checkout` dołączyć
 `recurringConsent` z `accepted: true`, `termsVersion: "weekly-v1"` i uzgodnioną
 kwotą `maxTotalPln` w groszach. Zgoda dotyczy tygodniowych odnowień do podanego
-limitu i kończy się po wstrzymaniu lub anulowaniu. Interfejs React nadal
-obsługuje płatność jednorazową.
+limitu i kończy się po wstrzymaniu lub anulowaniu. Interfejs React wybiera
+domyślnie płatność jednorazową i pokazuje odnowienia przy dostępnym tygodniu
+od poniedziałku. Przy wznowieniu odczytuje zgodę przez
+`GET /api/v1/payments/{orderId}/options`.
 
 Po utworzeniu zamówienia odnowienia serwis płatności najpierw zapisuje
 identyfikator `PaymentIntent`, następnie ponownie sprawdza uprawnienie i

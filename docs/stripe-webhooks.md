@@ -1,4 +1,4 @@
-# Lokalne webhooki Stripe — I-066
+# Lokalne webhooki Stripe - I-066
 
 Stripe CLI 1.55.10 jest zainstalowane lokalnie w ~/.local/bin/stripe.
 `npm run stripe:setup` pobiera sekret lokalnego listenera i zapisuje go w

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — zamówienia",
+    "title": "NutriPlan - zamówienia",
     "version": "1.0.0",
     "description": "Kontrakt zaimplementowanego modułu API. Kwoty PLN to całkowite grosze. Trasy zewnętrzne podlegają limitowi gatewaya 100/15 min/IP."
   },
@@ -612,7 +612,7 @@
       "get": {
         "operationId": "getOrderHistory",
         "summary": "Historia i dozwolone zmiany statusu",
-        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN.",
+        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN. cancellationStatus jest widoczny wyłącznie dla administratora. Null oznacza brak żądania anulowania.",
         "responses": {
           "200": {
             "description": "Historia i dozwolone zmiany statusu",
@@ -667,6 +667,15 @@
                               "REFUNDED"
                             ]
                           }
+                        },
+                        "cancellationStatus": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "PENDING",
+                            "COMPLETED",
+                            null
+                          ]
                         }
                       },
                       "required": [

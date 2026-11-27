@@ -1,4 +1,4 @@
-# Publikacja zdarzeń — I-057
+# Publikacja zdarzeń - I-057
 
 Users, menu, recommendations, orders i payments korzystają z `publishOutbox` w libs/common.
 Każdy nadal zapisuje zdarzenia w swojej lokalnej bazie PostgreSQL razem z efektem

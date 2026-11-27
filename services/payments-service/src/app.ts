@@ -24,9 +24,9 @@ import {
 import type { PrismaClient } from './generated/prisma/client.ts';
 import type { PaymentsConfig } from './config.ts';
 import type { PaymentProvider } from './stripe.ts';
-import { checkout, checkoutBody, type CheckoutLogger } from './checkout.ts';
+import { checkout, checkoutBody, loadOrder, type CheckoutLogger } from './checkout.ts';
 import { applyStripeEvent, verifyWebhook } from './webhook.ts';
-import { paymentByOrder, listPayments } from './repository.ts';
+import { adminPaymentByOrder, paymentByOrder, listPayments } from './repository.ts';
 import { PaymentStatus } from './generated/prisma/enums.ts';
 import { MockProvider, mockOutcomes } from './mock-provider.ts';
 import { issueRefund, refundBody } from './refunds.ts';
@@ -249,6 +249,34 @@ export function createPaymentsApp({
       res.json({ data: payment.data });
     }),
   );
+  app.get(
+    '/api/v1/payments/:orderId/options',
+    authenticate({ secret: config.jwtSecret }),
+    route(async (req, res) => {
+      const id = orderId(req.params.orderId);
+      const order = await loadOrder(config, id, req.correlationId!, fetchImpl ?? fetch);
+      if (order.userId !== req.user!.id) throw new ForbiddenError();
+      const payment = await db.payment.findUnique({
+        where: { orderId: id },
+        select: { mandate: { select: { maxTotalPln: true, termsVersion: true } } },
+      });
+      const eligibility =
+        order.renewalSubscriptionId || order.status !== 'PENDING_PAYMENT' || order.cancellation
+          ? 'UNAVAILABLE'
+          : req.user!.role !== 'CLIENT' || !config.subscriptionCheckoutEnabled || config.stripeMock
+            ? 'DISABLED'
+            : new Date(order.startDate).getUTCDay() === 1
+              ? 'AVAILABLE'
+              : 'MONDAY_REQUIRED';
+      res.set('Cache-Control', 'no-store').json({
+        data: {
+          eligibility,
+          started: payment !== null,
+          recurringConsent: payment?.mandate ? { ...payment.mandate, accepted: true } : null,
+        },
+      });
+    }),
+  );
   app.post(
     '/api/v1/admin/payments/:id/refund',
     authenticate({ secret: config.jwtSecret }),
@@ -276,6 +304,15 @@ export function createPaymentsApp({
       res
         .status(result.data.status === 'PENDING' ? 202 : result.replayed ? 200 : 201)
         .json({ data: result.data });
+    }),
+  );
+  app.get(
+    '/api/v1/admin/payments/orders/:orderId',
+    authenticate({ secret: config.jwtSecret }),
+    requireRole('ADMIN'),
+    route(async (req, res) => {
+      const data = await adminPaymentByOrder(db, orderId(req.params.orderId));
+      res.set('Cache-Control', 'no-store').json({ data });
     }),
   );
   app.post(

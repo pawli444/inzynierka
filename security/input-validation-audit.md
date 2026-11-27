@@ -1,4 +1,4 @@
-# I-113 — walidacja danych wejściowych
+# I-113 - walidacja danych wejściowych
 
 Audyt z 14 listopada 2026 obejmuje wszystkie 37 zaimplementowanych tras
 POST/PATCH/PUT/DELETE w usługach. Polecenie `npm run audit:validation` wylicza
@@ -60,6 +60,6 @@ pg przekazuje wartości osobno przez parametry. Dynamiczne nazwy schematów w
 fixture'ach testów integracyjnych są kontrolowanym DDL, poza kodem aplikacji.
 Nie jest to deklaracja wykonania skanu ZAP ani testów penetracyjnych I-115/I-116.
 
-Weryfikacja: pełne `make test` — 348 testów jednostkowych, 82 frontendu
+Weryfikacja: pełne `make test` - 348 testów jednostkowych, 82 frontendu
 i 213 integracyjnych; wszystkie przeszły, podobnie build frontendu, kontrola
 TypeScript i ESLint. I-112 nadal ma osobny otwarty odczyt produkcji.

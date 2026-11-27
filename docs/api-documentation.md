@@ -1,4 +1,4 @@
-# Dokumentacja API — I-133
+# Dokumentacja API - I-133
 
 Każda z ośmiu aplikacji serwerowych udostępnia lokalny Swagger UI pod `/docs/`
 i specyfikację pod `/docs/openapi.json`. `/docs` przekierowuje na `/docs/`.
@@ -62,7 +62,7 @@ przykładowego podpisu z dokumentacji. SendGrid nie jest potrzebny do dokumentac
 i `users-profile.json`; pozostałe serwisy mają własny moduł. Polecenie budowania
 tworzy [agregację gatewaya](openapi/openapi.json) i
 [7 dokumentów serwisowych](openapi/services/). Nie poprawiaj ręcznie plików
-wygenerowanych — zmień moduł źródłowy i przebuduj.
+wygenerowanych - zmień moduł źródłowy i przebuduj.
 
 Żądania z body, parametry i odpowiedzi z treścią mają przykłady; 204 nie wymaga
 fikcyjnego body. Przykłady są syntetyczne, z walidacją schematów. Dodatkowo
@@ -133,7 +133,7 @@ Podsumowanie sprawdzeń, zimnego budowania i ograniczeń:
 [testing/api-docs-I133.md](../testing/api-docs-I133.md).
 
 Źródła narzędzi: [Swagger UI Express](https://github.com/scottie1984/swagger-ui-express),
-[Swagger UI — konfiguracja](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/),
+[Swagger UI - konfiguracja](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/),
 [Swagger Parser](https://apidevtools.com/swagger-parser/),
 [Ajv OpenAPI](https://ajv.js.org/json-schema.html#openapi-support),
 [oficjalne schematy Postmana](https://github.com/postmanlabs/schemas).

@@ -1,4 +1,4 @@
-# Panel menu — I-105
+# Panel menu - I-105
 
 `/admin` przekierowuje administratora do `/admin/menu`. Panel ma boczną nawigację
 (katalog, import, statusy zamówień, trasy); na telefonie układa się nad treścią.
@@ -23,10 +23,10 @@ i szczegółów w React Query oraz cache backendu przez istniejącą ścieżkę 
 
 ## API odczytu dodane dla panelu
 
-- `GET /api/v1/admin/meals?page=1&limit=20&q=...&available=false` — pełny katalog.
-- `GET /api/v1/admin/meals/dictionaries` — kody i nazwy składników z wartościami
+- `GET /api/v1/admin/meals?page=1&limit=20&q=...&available=false` - pełny katalog.
+- `GET /api/v1/admin/meals/dictionaries` - kody i nazwy składników z wartościami
   na 100 g oraz słownik alergenów.
-- `POST /api/v1/admin/meals/import/preview` z `{ csv }` — walidacja bez zapisu,
+- `POST /api/v1/admin/meals/import/preview` z `{ csv }` - walidacja bez zapisu,
   podgląd pierwszych 10 poprawnych pozycji i raport błędów z numerami wierszy.
 
 Zapis korzysta z dotychczasowych POST/PATCH/DELETE `/api/v1/admin/meals` oraz
@@ -49,7 +49,7 @@ wynik może się różnić od podglądu, np. po równoległej zmianie katalogu. 
 wiersze zapisują się mimo błędów innych. Po zakończeniu UI usuwa możliwość
 ponownego importu tego samego podglądu i pokazuje rzeczywisty raport.
 Zmiana tekstu unieważnia wcześniejszy podgląd. Po błędzie sieci należy sprawdzić
-katalog przed ponowieniem — import nie ma klucza idempotencji całego pliku.
+katalog przed ponowieniem - import nie ma klucza idempotencji całego pliku.
 
 ## Weryfikacja
 

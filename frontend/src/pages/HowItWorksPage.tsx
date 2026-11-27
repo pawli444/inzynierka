@@ -21,10 +21,10 @@ export function HowItWorksPage() {
           </p>
         </li>
         <li>
-          <h2>Wygeneruj i sprawdź plan</h2>
+          <h2>Wybierz sposób planowania</h2>
           <p>
-            Wybierz plan na 7, 14 lub 28 dni. Każdy tydzień możesz przejrzeć dzień po dniu i
-            sprawdzić jego koszt przed akceptacją.
+            Możesz wybrać samodzielnie każde danie na tydzień lub poprosić aplikację o propozycję na
+            7, 14 albo 28 dni. Każdy tydzień sprawdzasz i zamawiasz osobno.
           </p>
         </li>
         <li>
@@ -52,21 +52,31 @@ export function HowItWorksPage() {
         <h2 id="faq-heading" className="text-2xl font-semibold">
           Częste pytania
         </h2>
-        <details className="rounded-xl border border-forest/15 p-4">
+        <details className="rounded-xl border border-brand/15 p-4">
           <summary className="cursor-pointer font-medium">Co mogę sprawdzić bez konta?</summary>
           <p className="mt-2">
             Menu, ceny i kalkulator kalorii. Konto jest potrzebne do zapisania profilu i zamówienia
             planu.
           </p>
         </details>
-        <details className="rounded-xl border border-forest/15 p-4">
+        <details className="rounded-xl border border-brand/15 p-4">
           <summary className="cursor-pointer font-medium">Czy mogę wymienić danie?</summary>
           <p className="mt-2">
             Tak. Przed akceptacją planu możesz wybrać inne danie i sprawdzić, jak zmieni się cały
             jadłospis.
           </p>
         </details>
-        <details className="rounded-xl border border-forest/15 p-4">
+        <details className="rounded-xl border border-brand/15 p-4">
+          <summary className="cursor-pointer font-medium">
+            Kiedy mogę wybrać cotygodniowe zamówienie?
+          </summary>
+          <p className="mt-2">
+            W testowej kasie opcja pojawi się dla tygodnia od poniedziałku, jeśli odnowienia są
+            włączone. Pierwszy tydzień wybierasz samodzielnie lub generujesz. Następne układamy z
+            aktualnego menu i profilu z uwzględnieniem Twojego limitu płatności.
+          </p>
+        </details>
+        <details className="rounded-xl border border-brand/15 p-4">
           <summary className="cursor-pointer font-medium">Czy mogę przełożyć dostawę?</summary>
           <p className="mt-2">
             W{' '}
@@ -77,7 +87,7 @@ export function HowItWorksPage() {
             dostawy UTC, dopóki dostawa jest zaplanowana i czeka na przypisanie do trasy.
           </p>
         </details>
-        <details className="rounded-xl border border-forest/15 p-4">
+        <details className="rounded-xl border border-brand/15 p-4">
           <summary className="cursor-pointer font-medium">
             Co jeśli nie da się ułożyć planu?
           </summary>

@@ -1,4 +1,4 @@
-# I-130 — produkcyjny Docker i odtworzenie danych
+# I-130 - produkcyjny Docker i odtworzenie danych
 
 Stan: **ukończone w zakresie lokalnym, 2026-11-23**. Budowanie i start sprawdzono
 na świeżym systemie plików Linux i osobnym, początkowo pustym silniku Docker,

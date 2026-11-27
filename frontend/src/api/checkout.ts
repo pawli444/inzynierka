@@ -35,6 +35,16 @@ export async function getAddresses(signal?: AbortSignal) {
 export async function addAddress(input: AddressInput) {
   return addressSchema.parse((await api.post('/users/me/addresses', input)).data.data);
 }
+export async function updateAddress(
+  id: string,
+  input: Partial<AddressInput & Pick<Address, 'label' | 'isDefault'>>,
+) {
+  return addressSchema.parse((await api.patch(`/users/me/addresses/${id}`, input)).data.data);
+}
+
+export async function deleteAddress(id: string) {
+  await api.delete(`/users/me/addresses/${id}`);
+}
 const discountSelectionSchema = z.object({
   code: discountCodeSchema,
   totalPln: z.int().min(MIN_PAYABLE_TOTAL_PLN),
@@ -78,7 +88,24 @@ export async function createOrder(input: {
 export async function getOrder(id: string, signal?: AbortSignal) {
   return orderSummarySchema.parse((await api.get(`/orders/${id}`, { signal })).data.data);
 }
-export async function openCheckout(orderId: string) {
+const recurringConsentSchema = z.object({
+  termsVersion: z.literal('weekly-v1'),
+  accepted: z.literal(true),
+  maxTotalPln: z.int().positive(),
+});
+export type RecurringConsent = z.infer<typeof recurringConsentSchema>;
+
+export async function getCheckoutOptions(orderId: string, signal?: AbortSignal) {
+  return z
+    .object({
+      eligibility: z.enum(['UNAVAILABLE', 'DISABLED', 'MONDAY_REQUIRED', 'AVAILABLE']),
+      started: z.boolean(),
+      recurringConsent: recurringConsentSchema.nullable(),
+    })
+    .parse((await api.get(`/payments/${orderId}/options`, { signal })).data.data);
+}
+
+export async function openCheckout(orderId: string, recurringConsent?: RecurringConsent) {
   const result = z
     .object({
       orderId: z.uuid(),
@@ -86,7 +113,14 @@ export async function openCheckout(orderId: string) {
       amountPln: z.number().int(),
       currency: z.literal('PLN'),
     })
-    .parse((await api.post('/payments/checkout', { orderId })).data.data);
+    .parse(
+      (
+        await api.post('/payments/checkout', {
+          orderId,
+          ...(recurringConsent && { recurringConsent }),
+        })
+      ).data.data,
+    );
   const url = new URL(result.url);
   if (
     result.orderId !== orderId ||

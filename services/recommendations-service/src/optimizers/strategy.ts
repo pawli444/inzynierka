@@ -9,7 +9,14 @@ import { DayMenuMilpOptimizer } from './day-menu-milp.ts';
 import { GeneticOptimizer } from './genetic.ts';
 import { GreedyOptimizer } from './greedy.ts';
 import { MilpOptimizer } from './milp.ts';
-import type { Optimizer, OptimizerName, OptimizerOptions, OptimizerResult } from './types.ts';
+import type {
+  FixedAssignment,
+  Optimizer,
+  OptimizerName,
+  OptimizerOptions,
+  OptimizerResult,
+} from './types.ts';
+import { respectsFixedAssignments } from './fixed-assignments.ts';
 
 export type OptimizerStrategy = 'milp' | 'genetic' | 'greedy';
 export type RequestRole = 'CLIENT' | 'ADMIN' | 'COURIER';
@@ -88,6 +95,7 @@ export interface OptimizationCascadeOptions {
   tryDayMenuMilp?: boolean;
   seed?: string;
   rules?: OptimizerRules;
+  fixedAssignments?: readonly FixedAssignment[];
 }
 
 export interface OptimizationCascadeDependencies {
@@ -140,11 +148,14 @@ export async function optimizeWithCascade(
   const fallbackEnabled = options.fallbackEnabled ?? true;
   const configured =
     options.configuredStrategy ?? parseOptimizerStrategy(process.env.OPTIMIZER_STRATEGY);
-  const primary = resolveOptimizerStrategy({
+  const preferred = resolveOptimizerStrategy({
     configured,
     requested: options.requestedStrategy,
     role: options.role,
   });
+  const fixed = options.fixedAssignments ?? [];
+  // Greedy and sampled day menus cannot enforce assignments to a specific date and slot.
+  const primary = fixed.length && preferred === 'greedy' ? 'genetic' : preferred;
   const startedAt = now();
   const deadline = startedAt + totalTimeLimitMs;
   const attempts: OptimizationAttempt[] = [];
@@ -158,7 +169,9 @@ export async function optimizeWithCascade(
     pools.push({ name: 'FULL', meals: selection.fullPool });
   }
 
-  const strategies = fallbackEnabled ? fallbackOrder(primary) : [primary];
+  const strategies = (fallbackEnabled ? fallbackOrder(primary) : [primary]).filter(
+    (strategy) => !fixed.length || strategy !== 'greedy',
+  );
   let previousAlgorithm: OptimizerName | undefined;
   for (const [strategyIndex, strategy] of strategies.entries()) {
     const optimizer = factory(strategy);
@@ -171,7 +184,13 @@ export async function optimizeWithCascade(
     }
     const strategyPools = strategyIndex === 0 ? pools : [pools.at(-1)!];
     const runs = strategyPools.map((pool) => ({ pool, solver: optimizer, restricted: false }));
-    if (options.tryDayMenuMilp && strategyIndex === 0 && strategy === 'milp' && fallbackEnabled) {
+    if (
+      !fixed.length &&
+      options.tryDayMenuMilp &&
+      strategyIndex === 0 &&
+      strategy === 'milp' &&
+      fallbackEnabled
+    ) {
       runs.unshift({ pool: pools[0], solver: new DayMenuMilpOptimizer(), restricted: true });
     }
     for (const { pool, solver, restricted } of runs) {
@@ -180,12 +199,16 @@ export async function optimizeWithCascade(
       const solverBudgetMs =
         optimizer.name === 'GREEDY'
           ? remainingMs
-          : Math.min(optimizer.name === 'MILP' ? milpAttemptLimitMs : 4_000, remainingMs);
+          : Math.min(
+              optimizer.name === 'MILP' ? milpAttemptLimitMs : fixed.length ? 1_500 : 4_000,
+              remainingMs,
+            );
       const solverOptions: OptimizerOptions = {
         rules: options.rules,
         seed: options.seed,
         timeLimitMs: solverBudgetMs,
         hardTimeoutMs: remainingMs,
+        ...(fixed.length && { fixedAssignments: fixed }),
       };
       const attemptStartedAt = dependencies.observeAttempt ? now() : 0;
       let result: OptimizerResult;
@@ -205,8 +228,13 @@ export async function optimizeWithCascade(
             profile,
             options.rules ?? DEFAULT_OPTIMIZER_RULES,
           );
+          const keepSelectedMeals = respectsFixedAssignments(result.plan, fixed);
           result = { ...result, evaluation, feasible: evaluation.feasible };
-          if (!evaluation.feasible || !['FEASIBLE', 'OPTIMAL'].includes(result.status))
+          if (
+            !evaluation.feasible ||
+            !keepSelectedMeals ||
+            !['FEASIBLE', 'OPTIMAL'].includes(result.status)
+          )
             result = { ...result, plan: null, feasible: false, status: 'NO_FEASIBLE_PLAN' };
         }
       } catch (error) {

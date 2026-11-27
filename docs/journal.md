@@ -1,4 +1,4 @@
-## 2026-11-02 — konta użytkowników (I-010)
+## 2026-11-02 - konta użytkowników (I-010)
 
 Dodano Prisma 7 z adapterem PostgreSQL, modele User/RefreshToken/OutboxEvent,
 rejestrację, logowanie, wylogowanie, publiczne DTO i wewnętrzny kontakt.
@@ -13,7 +13,7 @@ Audyt zależności produkcyjnych: 0 podatności; pełny audyt nadal raportuje
 Obrazy users-service i api-gateway zbudowane poprawnie. Sprawdzono import klienta
 Prisma i wykonanie bcrypt w obrazie users-service bez zależności developerskich.
 
-## 2026-11-02 — rotacja sesji (I-011)
+## 2026-11-02 - rotacja sesji (I-011)
 
 Dodano endpoint refresh z rotacją cookies i podpisanym CSRF, wykrywaniem reuse
 oraz logiem warn z userId i familyId. Blokada wiersza użytkownika w PostgreSQL
@@ -23,7 +23,7 @@ samą blokadę. Limit pięciu sesji liczony jest po rodzinach i ich pierwotnej d
 Czyszczenie co godzinę zachowuje przodków aktywnych rodzin. Nie ma nowej migracji.
 Weryfikacja: 21 testów integracyjnych, w tym 9 nowych testów sesji; lint i typecheck.
 
-## 2026-11-02 — pozostałe funkcje epika 02
+## 2026-11-02 - pozostałe funkcje epika 02
 
 Dodano profil i kalkulator (Mifflin / Harris-Benedict za flagą), słownik ograniczeń,
 wersjonowanie i outbox, adresy z blokadą i indeksem jednego domyślnego, panel admina,

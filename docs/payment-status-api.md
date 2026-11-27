@@ -1,4 +1,4 @@
-# Status i historia płatności — I-067
+# Status i historia płatności - I-067
 
 `GET /api/v1/payments/:orderId` zwraca lokalny status płatności zamówienia.
 Wymaga JWT właściciela; cudza płatność daje 403, także dla ADMIN. Nieznane
@@ -18,6 +18,13 @@ wartość null, gdy danych jeszcze nie ma, lub `{brand: "visa", last4: "4242"}`.
 To jawna lista pól; nie zwracamy parametrów tworzenia sesji, hashy,
 kluczy idempotencji, URL Checkout ani wewnętrznych powodów weryfikacji.
 Odpowiedzi mają Cache-Control: no-store.
+
+`GET /api/v1/admin/payments/orders/:orderId` służy panelowi obsługi
+zamówień. Wymaga roli ADMIN i odczytuje saldo do zwrotu oraz do dziesięciu
+ostatnich zwrotów z ich statusami. Saldo uwzględnia potwierdzone zwroty
+i rezerwacje kwot w toku. Odpowiedź pomija dane karty, identyfikatory Stripe
+i klucze żądań. Panel odświeża stan zwrotu z serwera i zachowuje klucz
+żądania przy ponowieniu po błędzie połączenia.
 
 `GET /internal/payments/:orderId` wymaga X-Service-Token, a sam JWT nie daje
 dostępu. Odpowiedź dodaje userId i stripeSessionId do powyższych danych,

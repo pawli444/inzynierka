@@ -1,4 +1,4 @@
-# I-068 — protokół anulowania i zwrotów
+# I-068 - protokół anulowania i zwrotów
 
 Zamówienie i płatność mają osobne bazy. Decyzję
 o zamknięciu płatności podejmuje payments-service na podstawie potwierdzonego

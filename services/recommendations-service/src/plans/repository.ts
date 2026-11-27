@@ -13,8 +13,9 @@ import {
 } from '../domain/types.ts';
 import { evaluatePlan } from '../evaluation/evaluate-plan.ts';
 import type { OptimizationAttempt } from '../optimizers/strategy.ts';
-import type { OptimizerName } from '../optimizers/types.ts';
-import type { Prisma, PrismaClient } from '../generated/prisma/client.ts';
+import type { FixedAssignment } from '../optimizers/types.ts';
+import { respectsFixedAssignments } from '../optimizers/fixed-assignments.ts';
+import type { PlanAlgorithm, Prisma, PrismaClient } from '../generated/prisma/client.ts';
 import { randomUUID } from 'node:crypto';
 import type { GENERATION_POLICY } from '../config/generation-policy.ts';
 
@@ -24,6 +25,7 @@ export const planDetail = {
 };
 
 export interface SavePlanInput {
+  fixedAssignments?: readonly FixedAssignment[];
   renewal?: { key: string; maxTotalPln: number };
   optimizationAttempts?: OptimizationAttempt[];
   generationPolicy?: typeof GENERATION_POLICY;
@@ -38,7 +40,7 @@ export interface SavePlanInput {
   menuVersion: number;
   configurationId: string;
   poolSeed: string;
-  algorithm: OptimizerName;
+  algorithm: PlanAlgorithm;
   solveTimeMs: number;
   rules: OptimizerRules;
 }
@@ -64,6 +66,13 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
   };
   checkDeadline();
   const date = planStartDate(data.weekStart);
+  const fixed = data.fixedAssignments ?? [];
+  if (!respectsFixedAssignments(data.candidate, fixed))
+    throw new AppError('Plan nie zachował wybranych dań', {
+      statusCode: 422,
+      code: 'INVALID_MEAL_PLAN',
+    });
+  const locked = new Set(fixed.map(({ day, slot }) => `${day}:${slot}`));
   if (data.rules.days !== 7 || JSON.stringify(data.rules.slots) !== JSON.stringify(MEAL_SLOTS))
     throw new ValidationError('Orderable plans require seven days and five canonical slots');
   if (
@@ -167,6 +176,7 @@ export async function saveGeneratedPlan(db: PrismaClient, input: SavePlanInput) 
                 items: {
                   create: day.items.map(({ slot, meal }) => ({
                     slot,
+                    isLocked: locked.has(`${day.day}:${slot}`),
                     mealId: meal.id,
                     mealName: meal.name,
                     calories: meal.calories,

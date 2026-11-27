@@ -1,4 +1,4 @@
-# ADR-006 — Refresh token w cookie HttpOnly
+# ADR-006 - Refresh token w cookie HttpOnly
 
 Refresh token jest w cookie `HttpOnly`. Krótkotrwały access token jest
 stanem sesji klienta. Odświeżenie i wylogowanie korzystają z ochrony CSRF,

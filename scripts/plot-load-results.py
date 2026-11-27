@@ -38,7 +38,7 @@ for axis, (title, selected, color, goal) in zip(axes, groups):
         axis.legend(fontsize=8)
     axis.grid(axis="x", alpha=0.2)
 mode = "fixture verification" if metadata.get("verificationOnly") else metadata["scenario"]
-figure.suptitle(f"k6 — {mode}; separate axes for different workloads")
+figure.suptitle(f"k6 - {mode}; separate axes for different workloads")
 figure.tight_layout()
 figure.savefig(directory / "endpoint-p95.png", dpi=160)
 figure.savefig(directory / "endpoint-p95.svg")

@@ -183,7 +183,7 @@ function createRequest(
             currency: 'pln',
             unit_amount: item.unitPricePln,
             product_data: {
-              name: `${item.deliveryDate.slice(0, 10)} — ${item.mealName}`.slice(0, 500),
+              name: `${item.deliveryDate.slice(0, 10)} - ${item.mealName}`.slice(0, 500),
             },
           },
         }));

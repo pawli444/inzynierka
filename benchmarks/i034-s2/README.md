@@ -1,4 +1,4 @@
-# I-034 — Próba GA w scenariuszu S2
+# I-034 - Próba GA w scenariuszu S2
 
 Na instancji `S2-evaluation-0-87bd2cf2eef7` GA znalazł **5/5 poprawnych
 planów**. Każda próba używała innego ziarna solvera, pełnej puli 300 posiłków

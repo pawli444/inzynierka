@@ -1,4 +1,4 @@
-# I-115 — izolowane środowisko aplikacji
+# I-115 - izolowane środowisko aplikacji
 
 `createSecurityFixture()` uruchamia rzeczywiste fabryki siedmiu usług i gateway,
 na losowych portach 127.0.0.1. Korzysta z oddzielnego schematu PostgreSQL dla

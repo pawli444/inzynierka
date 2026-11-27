@@ -16,6 +16,7 @@ import { compareRoutesOnMap, savedRouteMap } from './route-map.ts';
 import {
   allocateCourierRoutes,
   courierProfileSchema,
+  getCourierProfile,
   saveCourierProfile,
 } from './courier-allocation.ts';
 import { boxesPerDelivery } from './courier-clusters.ts';
@@ -140,6 +141,17 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
         .json({ data: await routeView(db, result.route.id, input.data.courierId, true) });
     }),
   );
+  router.get(
+    '/api/v1/admin/routes/couriers/:id',
+    route(async (req, res) => {
+      const id = z.uuid().safeParse(req.params.id);
+      if (!id.success) throw new ValidationError('Nieprawidłowy identyfikator kuriera.');
+      const courierId = id.data.toLowerCase();
+      await requireActiveCourier(courierId);
+      const data = await getCourierProfile(db, courierId);
+      res.set('Cache-Control', 'no-store').json({ data });
+    }),
+  );
   router.put(
     '/api/v1/admin/routes/couriers/:id',
     route(async (req, res) => {
@@ -149,9 +161,10 @@ export function createRoutesApi(db: Pool, jwtSecret: string, deps?: DeliveryApiD
         throw new ValidationError(
           'Podaj kuriera, pojemność, godziny pracy UTC i obszar albo null.',
         );
-      await requireActiveCourier(id.data);
-      await saveCourierProfile(db, id.data, profile.data);
-      res.set('Cache-Control', 'no-store').json({ data: { id: id.data, ...profile.data } });
+      const courierId = id.data.toLowerCase();
+      await requireActiveCourier(courierId);
+      await saveCourierProfile(db, courierId, profile.data);
+      res.set('Cache-Control', 'no-store').json({ data: { id: courierId, ...profile.data } });
     }),
   );
   router.post(

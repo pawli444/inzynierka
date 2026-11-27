@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply m-0 bg-cream font-sans text-ink antialiased;
+    @apply m-0 bg-canvas font-sans text-ink antialiased;
   }
   a {
     @apply transition-colors;
@@ -15,7 +15,7 @@
     font: inherit;
   }
   :focus-visible {
-    outline: 3px solid #183d32;
+    outline: 3px solid theme('colors.brand');
     outline-offset: 4px;
   }
   h1,
@@ -37,34 +37,37 @@
     @apply mx-auto flex min-h-screen max-w-[1440px] flex-col px-5 md:px-12 lg:px-20;
   }
   .site-header {
-    @apply flex min-h-24 flex-wrap items-center justify-between gap-5 border-b border-forest/10 py-5;
+    @apply flex min-h-24 flex-wrap items-center justify-between gap-5 border-b border-brand/10 py-5;
   }
   .brand {
-    @apply flex items-center gap-2 text-2xl font-bold tracking-tight text-forest;
+    @apply flex items-center gap-2 text-2xl font-bold tracking-tight text-brand;
   }
   .brand-icon {
-    @apply mr-1 flex h-10 w-10 items-center justify-center rounded-full bg-forest text-cream;
+    @apply mr-1 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-canvas;
   }
   .brand-dot {
-    @apply -ml-2 text-[#819c57];
+    @apply -ml-2 text-accent;
   }
   .site-header nav {
     @apply hidden w-full flex-wrap items-center gap-5 text-sm font-medium sm:gap-8 lg:flex lg:w-auto;
   }
   .site-header nav a {
-    @apply inline-flex items-center gap-2 text-muted hover:text-forest;
+    @apply inline-flex items-center gap-2 text-muted hover:text-brand;
   }
   .site-header nav a.active {
-    @apply text-forest;
+    @apply text-brand;
+  }
+  .site-header nav a.nav-order {
+    @apply rounded-full bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-hover hover:text-white;
   }
   .main-container {
     @apply flex-1;
   }
   .site-footer {
-    @apply mt-16 flex flex-wrap justify-between gap-3 border-t border-forest/10 py-7 text-xs text-muted;
+    @apply mt-16 flex flex-wrap justify-between gap-3 border-t border-brand/10 py-7 text-xs text-muted;
   }
   .skip-link {
-    @apply absolute left-4 top-0 z-50 -translate-y-full rounded-b-lg bg-forest px-5 py-3 text-white focus:translate-y-0;
+    @apply absolute left-4 top-0 z-50 -translate-y-full rounded-b-lg bg-brand px-5 py-3 text-white focus:translate-y-0;
   }
   .eyebrow {
     @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-muted;
@@ -73,16 +76,16 @@
     @apply inline-flex min-h-12 items-center justify-center gap-4 rounded-full px-6 py-3 text-sm font-semibold;
   }
   .primary {
-    @apply bg-forest text-white hover:bg-[#285240];
+    @apply bg-brand text-white hover:bg-brand-hover;
   }
   .secondary {
-    @apply border border-forest/20 bg-transparent text-forest hover:bg-leaf/40;
+    @apply border border-brand/20 bg-transparent text-brand hover:bg-brand-soft/40;
   }
   .reading-page {
     @apply mx-auto max-w-3xl py-14 md:py-20;
   }
   .reading-page h1 {
-    @apply mb-6 mt-4 text-4xl font-semibold leading-tight tracking-tight text-forest md:text-5xl;
+    @apply mb-6 mt-4 text-4xl font-semibold leading-tight tracking-tight text-brand md:text-5xl;
   }
   .lead {
     @apply mb-8 text-lg leading-8 text-muted;
@@ -101,37 +104,37 @@
     @apply leading-7 text-muted;
   }
   .notice {
-    @apply my-6 rounded-xl border border-forest/10 bg-leaf/30 p-5 text-sm leading-6;
+    @apply my-6 rounded-xl border border-brand/10 bg-brand-soft/30 p-5 text-sm leading-6;
   }
   .text-link {
-    @apply font-medium text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest;
+    @apply font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand;
   }
 }
 
 @layer components {
   .nav-button {
-    @apply rounded-full border border-forest/20 px-4 py-2 text-sm font-medium text-forest hover:bg-leaf/50;
+    @apply rounded-full border border-brand/20 px-4 py-2 text-sm font-medium text-brand hover:bg-brand-soft/50;
   }
   .auth-page {
     @apply mx-auto grid max-w-5xl gap-10 py-12 md:grid-cols-2 md:gap-16 md:py-20;
   }
   .auth-intro {
-    @apply relative overflow-hidden rounded-3xl bg-[#e9eede] p-8 md:p-10;
+    @apply relative overflow-hidden rounded-3xl bg-brand-soft p-8 md:p-10;
   }
   .auth-intro h1 {
-    @apply mb-5 mt-7 text-4xl font-semibold leading-tight tracking-tight text-forest lg:text-5xl;
+    @apply mb-5 mt-7 text-4xl font-semibold leading-tight tracking-tight text-brand lg:text-5xl;
   }
   .auth-intro > p {
     @apply max-w-xs text-base leading-7 text-muted;
   }
   .auth-decoration {
-    @apply mt-10 flex justify-end text-[#809956];
+    @apply mt-10 flex justify-end text-accent;
   }
   .auth-panel {
     @apply py-3;
   }
   .auth-panel h2 {
-    @apply mb-3 text-3xl font-semibold tracking-tight text-forest;
+    @apply mb-3 text-3xl font-semibold tracking-tight text-brand;
   }
   .auth-description {
     @apply mb-8 text-sm leading-6 text-muted;
@@ -142,8 +145,11 @@
   .form-field label {
     @apply mb-2 block text-sm font-medium;
   }
+  label.form-field {
+    @apply block text-sm font-medium;
+  }
   .form-field input {
-    @apply w-full rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink transition-colors focus:border-forest focus:ring-2 focus:ring-forest/10;
+    @apply w-full rounded-xl border border-brand/20 bg-white px-4 py-3 text-base text-ink transition-colors focus:border-brand focus:ring-2 focus:ring-brand/10;
   }
   .form-field input[aria-invalid='true'] {
     @apply border-red-700;
@@ -152,7 +158,7 @@
     @apply block min-w-0 space-y-2 text-sm font-medium;
   }
   .calculator-field :is(input, select) {
-    @apply w-full rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink focus:border-forest focus:ring-2 focus:ring-forest/10;
+    @apply w-full rounded-xl border border-brand/20 bg-white px-4 py-3 text-base text-ink focus:border-brand focus:ring-2 focus:ring-brand/10;
   }
   .field-error {
     @apply mt-2 text-sm text-red-800;
@@ -164,7 +170,7 @@
     @apply my-4 rounded-xl border border-red-800/20 bg-red-50 p-4 text-sm leading-6 text-red-900;
   }
   .success-message {
-    @apply my-4 rounded-xl border border-forest/20 bg-leaf/40 p-4 text-sm leading-6 text-forest;
+    @apply my-4 rounded-xl border border-brand/20 bg-brand-soft/40 p-4 text-sm leading-6 text-brand;
   }
   .auth-footnote {
     @apply mt-6 text-xs leading-6 text-muted;
@@ -173,22 +179,10 @@
     @apply mx-auto max-w-xl py-12 md:py-16;
   }
   .registration-page h1 {
-    @apply mb-5 mt-4 text-4xl font-semibold leading-tight tracking-tight text-forest md:text-5xl;
+    @apply mb-5 mt-4 text-4xl font-semibold leading-tight tracking-tight text-brand md:text-5xl;
   }
   .form-row {
     @apply grid gap-x-4 sm:grid-cols-2;
-  }
-  .account-details {
-    @apply divide-y divide-forest/10 rounded-2xl border border-forest/10 bg-white px-6;
-  }
-  .account-details > div {
-    @apply grid gap-1 py-5 sm:grid-cols-2 sm:gap-5;
-  }
-  .account-details dt {
-    @apply text-sm text-muted;
-  }
-  .account-details dd {
-    @apply m-0 break-words text-base font-medium;
   }
 }
 
@@ -197,10 +191,10 @@
     @apply py-10 md:py-14;
   }
   .admin-page > h1 {
-    @apply mb-4 mt-4 text-3xl font-semibold leading-tight tracking-tight text-forest md:text-4xl;
+    @apply mb-4 mt-4 text-3xl font-semibold leading-tight tracking-tight text-brand md:text-4xl;
   }
   .order-lookup {
-    @apply mb-8 flex flex-col items-stretch gap-4 rounded-2xl border border-forest/10 bg-white/50 p-5 sm:flex-row sm:items-start md:p-7;
+    @apply mb-8 flex flex-col items-stretch gap-4 rounded-2xl border border-brand/10 bg-white/50 p-5 sm:flex-row sm:items-start md:p-7;
   }
   .order-lookup .form-field {
     @apply mb-0 min-w-0 flex-1;
@@ -212,10 +206,10 @@
     @apply grid items-start gap-6 lg:grid-cols-2;
   }
   .order-panel {
-    @apply min-w-0 rounded-2xl border border-forest/10 bg-white/70 p-5 md:p-7;
+    @apply min-w-0 rounded-2xl border border-brand/10 bg-white/70 p-5 md:p-7;
   }
   .order-panel h2 {
-    @apply text-xl font-semibold tracking-tight text-forest;
+    @apply text-xl font-semibold tracking-tight text-brand;
   }
   .order-summary {
     @apply mb-5 flex flex-wrap items-start justify-between gap-4;
@@ -227,13 +221,13 @@
     @apply mt-2 break-all text-xs text-muted;
   }
   .status-badge {
-    @apply mb-6 inline-flex rounded-full bg-leaf/70 px-4 py-2 text-sm font-medium text-forest;
+    @apply mb-6 inline-flex rounded-full bg-brand-soft/70 px-4 py-2 text-sm font-medium text-brand;
   }
   .next-status {
     @apply mb-5 text-sm;
   }
   .form-field textarea {
-    @apply w-full resize-y rounded-xl border border-forest/20 bg-white px-4 py-3 text-base text-ink transition-colors focus:border-forest focus:ring-2 focus:ring-forest/10;
+    @apply w-full resize-y rounded-xl border border-brand/20 bg-white px-4 py-3 text-base text-ink transition-colors focus:border-brand focus:ring-2 focus:ring-brand/10;
   }
   .order-timeline {
     @apply mt-6 space-y-6;
@@ -242,7 +236,7 @@
     @apply flex min-w-0 gap-3;
   }
   .timeline-dot {
-    @apply mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#819c57];
+    @apply mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-accent;
   }
   .order-timeline h3 {
     @apply text-sm font-medium leading-6;
@@ -264,7 +258,7 @@
     @apply grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)];
   }
   .profile-form progress {
-    @apply my-4 h-2 w-full accent-forest;
+    @apply my-4 h-2 w-full accent-brand;
   }
   .profile-form h2 {
     @apply mb-6;
@@ -273,7 +267,7 @@
     @apply min-w-0;
   }
   .form-field select {
-    @apply w-full rounded-xl border border-forest/20 bg-white px-3 py-3 text-base text-ink focus:border-forest focus:ring-2 focus:ring-forest/10;
+    @apply w-full rounded-xl border border-brand/20 bg-white px-3 py-3 text-base text-ink focus:border-brand focus:ring-2 focus:ring-brand/10;
   }
   .profile-actions {
     @apply mt-7 flex flex-wrap gap-3;
@@ -282,19 +276,19 @@
     @apply mb-6 grid gap-3 sm:grid-cols-2;
   }
   .restriction-options legend {
-    @apply mb-3 font-semibold text-forest;
+    @apply mb-3 font-semibold text-brand;
   }
   .restriction-options > p {
     @apply col-span-full;
   }
   .restriction-options label {
-    @apply flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-forest/10 bg-white p-3 text-sm;
+    @apply flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-brand/10 bg-white p-3 text-sm;
   }
   .restriction-options input {
-    @apply h-4 w-4 shrink-0 accent-forest;
+    @apply h-4 w-4 shrink-0 accent-brand;
   }
   .nutrition-targets {
-    @apply my-5 divide-y divide-forest/10;
+    @apply my-5 divide-y divide-brand/10;
   }
   .nutrition-targets > div {
     @apply flex flex-wrap items-center justify-between gap-2 py-3;
@@ -303,7 +297,7 @@
     @apply text-sm text-muted;
   }
   .nutrition-targets dd {
-    @apply font-semibold text-forest;
+    @apply font-semibold text-brand;
   }
   .nutrition-targets .target-changed {
     @apply rounded bg-amber-100 px-2 text-amber-950;
@@ -327,16 +321,16 @@
     @apply mb-6 grid items-end gap-x-4 sm:grid-cols-2 lg:grid-cols-3;
   }
   .menu-filters input[type='range'] {
-    @apply px-0 accent-forest;
+    @apply px-0 accent-brand;
   }
   .meal-grid {
     @apply my-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3;
   }
   .meal-card {
-    @apply min-w-0 overflow-hidden rounded-2xl border border-forest/10 bg-white;
+    @apply min-w-0 overflow-hidden rounded-2xl border border-brand/10 bg-white;
   }
   .meal-photo {
-    @apply flex aspect-[16/10] items-center justify-center overflow-hidden bg-leaf/60 text-forest;
+    @apply flex aspect-[16/10] items-center justify-center overflow-hidden bg-brand-soft/60 text-brand;
   }
   .meal-photo img {
     @apply h-full w-full object-cover;
@@ -348,7 +342,7 @@
     @apply p-5;
   }
   .meal-card-body h2 {
-    @apply my-2 text-xl font-semibold text-forest;
+    @apply my-2 text-xl font-semibold text-brand;
   }
   .meal-card-body > p:not(.eyebrow) {
     @apply text-sm leading-6;
@@ -357,7 +351,7 @@
     @apply line-clamp-3;
   }
   .meal-macros {
-    @apply my-4 grid grid-cols-2 gap-3 rounded-xl bg-cream/60 p-3;
+    @apply my-4 grid grid-cols-2 gap-3 rounded-xl bg-brand-wash p-3;
   }
   .meal-macros dt {
     @apply text-xs text-muted;
@@ -375,7 +369,7 @@
     @apply mt-4 flex flex-wrap items-center justify-between gap-3;
   }
   .meal-skeleton {
-    @apply h-96 rounded-2xl bg-forest/10;
+    @apply h-96 rounded-2xl bg-brand/10;
   }
   .menu-pagination {
     @apply my-7 flex flex-wrap items-center justify-center gap-3 text-sm;
@@ -384,10 +378,10 @@
     @apply fixed inset-0 m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-0 bg-white p-5 text-ink shadow-xl md:p-7;
   }
   .meal-dialog::backdrop {
-    background: rgb(10 30 22 / 55%);
+    background: rgb(27 31 27 / 55%);
   }
   .meal-dialog h2 {
-    @apply mb-5 mr-12 text-2xl font-semibold text-forest;
+    @apply mb-5 mr-12 text-2xl font-semibold text-brand;
   }
   .meal-dialog h3 {
     @apply mb-2 mt-5 text-lg font-semibold;
@@ -411,19 +405,19 @@
     @apply my-6;
   }
   .plan-summary h2 {
-    @apply mb-5 text-xl font-semibold text-forest;
+    @apply mb-5 text-xl font-semibold text-brand;
   }
   .plan-summary > p {
     @apply my-4;
   }
   .plan-week-totals {
-    @apply grid gap-4 rounded-xl bg-leaf/40 p-4 md:grid-cols-3;
+    @apply grid gap-4 rounded-xl bg-brand-soft/40 p-4 md:grid-cols-3;
   }
   .plan-week-totals dt {
     @apply text-sm text-muted;
   }
   .plan-week-totals dd {
-    @apply mt-1 font-semibold text-forest;
+    @apply mt-1 font-semibold text-brand;
   }
   .plan-week {
     @apply grid auto-cols-[minmax(280px,88%)] grid-flow-col items-start gap-4 overflow-x-auto pb-5 md:auto-cols-[minmax(300px,45%)] xl:auto-cols-[minmax(310px,32%)];
@@ -434,7 +428,7 @@
     scroll-snap-align: start;
   }
   .plan-day h2 {
-    @apply mb-5 text-xl font-semibold capitalize text-forest;
+    @apply mb-5 text-xl font-semibold capitalize text-brand;
   }
   .plan-target {
     @apply my-3 grid gap-1 text-xs;
@@ -446,7 +440,7 @@
     @apply text-muted;
   }
   .plan-target meter::-webkit-meter-bar {
-    @apply rounded-full border-0 bg-forest/10;
+    @apply rounded-full border-0 bg-brand/10;
   }
   .plan-target meter::-webkit-meter-optimum-value,
   .plan-target meter::-webkit-meter-suboptimum-value,
@@ -466,10 +460,10 @@
     --meter-color: #a23434;
   }
   .plan-day-price {
-    @apply my-5 font-semibold text-forest;
+    @apply my-5 font-semibold text-brand;
   }
   .plan-meal-list {
-    @apply divide-y divide-forest/10;
+    @apply divide-y divide-brand/10;
   }
   .plan-meal-list li {
     @apply py-4;
@@ -490,7 +484,7 @@
     @apply mt-3 flex flex-wrap items-center gap-2;
   }
   .plan-meal-actions button[aria-pressed='true'] {
-    @apply bg-forest text-white;
+    @apply bg-brand text-white;
   }
   .plan-swap-impact {
     @apply my-4 text-sm;
@@ -499,11 +493,11 @@
     @apply mb-3 w-full text-left;
   }
   .plan-swap-impact caption {
-    @apply mb-2 text-left font-semibold text-forest;
+    @apply mb-2 text-left font-semibold text-brand;
   }
   .plan-swap-impact th,
   .plan-swap-impact td {
-    @apply border-b border-forest/10 py-2 pr-2;
+    @apply border-b border-brand/10 py-2 pr-2;
   }
   .plan-swap-impact ul {
     @apply list-disc pl-5;
@@ -512,10 +506,10 @@
 
 @layer components {
   .checkout-panel {
-    @apply my-5;
+    @apply my-5 max-w-3xl rounded-3xl bg-white;
   }
   .checkout-panel h2 {
-    @apply mb-4 text-xl font-semibold text-forest;
+    @apply mb-4 text-xl font-semibold text-brand;
   }
   .checkout-panel > p {
     @apply my-4 leading-7;
@@ -524,16 +518,16 @@
     @apply mb-3 mr-3;
   }
   .checkout-panel details {
-    @apply my-4 rounded-xl border border-forest/10 p-4 text-sm leading-7;
+    @apply my-4 rounded-xl border border-brand/10 p-4 text-sm leading-7;
   }
   .checkout-panel summary {
-    @apply cursor-pointer font-semibold text-forest;
+    @apply cursor-pointer font-semibold text-brand;
   }
   .checkout-terms {
     @apply flex cursor-pointer items-start gap-3 text-sm leading-6;
   }
   .checkout-terms input {
-    @apply mt-1 h-4 w-4 shrink-0 accent-forest;
+    @apply mt-1 h-4 w-4 shrink-0 accent-brand;
   }
   .address-form {
     @apply mt-4;
@@ -541,41 +535,26 @@
 }
 
 @layer components {
-  .customer-order-list {
-    @apply my-6 grid gap-4;
-  }
-  .customer-order-list > li {
-    @apply flex flex-wrap items-center justify-between gap-4;
-  }
-  .customer-order-list h2 {
-    @apply mb-2 text-lg font-semibold;
-  }
-  .customer-order-list p {
-    @apply text-sm text-muted;
-  }
-  .customer-order-list .status-badge {
-    @apply mb-0;
-  }
   .order-total {
-    @apply my-4 text-lg font-semibold text-forest;
+    @apply my-4 text-lg font-semibold text-brand;
   }
   .fulfilment-progress {
     @apply my-6 flex flex-wrap gap-2;
   }
   .fulfilment-progress li {
-    @apply rounded-xl bg-forest/5 px-3 py-2 text-xs text-muted;
+    @apply rounded-xl bg-brand/5 px-3 py-2 text-xs text-muted;
   }
   .fulfilment-progress .stage-reached {
-    @apply bg-leaf text-forest;
+    @apply bg-brand-soft text-brand;
   }
   .fulfilment-progress [aria-current='step'] {
-    @apply font-bold ring-2 ring-forest/30;
+    @apply font-bold ring-2 ring-brand/30;
   }
   .ordered-day {
-    @apply my-4 rounded-xl border border-forest/10 p-3 text-sm;
+    @apply my-4 rounded-xl border border-brand/10 p-3 text-sm;
   }
   .ordered-day summary {
-    @apply cursor-pointer font-semibold text-forest;
+    @apply cursor-pointer font-semibold text-brand;
   }
   .ordered-day li {
     @apply mt-3 flex flex-wrap justify-between gap-2 leading-6;
@@ -587,13 +566,13 @@
     @apply my-6 grid gap-4;
   }
   .courier-stops h2 {
-    @apply my-3 text-xl font-semibold text-forest;
+    @apply my-3 text-xl font-semibold text-brand;
   }
   .courier-stops p {
     @apply my-3 text-sm leading-6;
   }
   .admin-delivery-list {
-    @apply mt-4 divide-y divide-forest/10;
+    @apply mt-4 divide-y divide-brand/10;
   }
   .admin-delivery-list li {
     @apply flex min-w-0 flex-col gap-2 py-4 text-sm;
@@ -618,19 +597,19 @@
     @apply my-10 grid min-w-0 gap-8 lg:grid-cols-[13rem_minmax(0,1fr)];
   }
   .admin-shell aside {
-    @apply rounded-2xl border border-forest/10 bg-white/60 p-5 lg:self-start;
+    @apply rounded-2xl border border-brand/10 bg-white/60 p-5 lg:self-start;
   }
   .admin-shell aside h2 {
-    @apply mb-4 font-semibold text-forest;
+    @apply mb-4 font-semibold text-brand;
   }
   .admin-shell aside nav {
-    @apply flex flex-wrap gap-3 lg:flex-col;
+    @apply grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1;
   }
   .admin-shell aside a {
-    @apply rounded-lg px-2 py-2 text-sm text-muted;
+    @apply flex min-h-11 items-center rounded-lg px-2 py-2 text-sm text-muted hover:bg-brand-wash hover:text-brand;
   }
   .admin-shell aside a.active {
-    @apply bg-leaf font-semibold text-forest;
+    @apply bg-brand-soft font-semibold text-brand;
   }
   .admin-content {
     @apply min-w-0;
@@ -645,7 +624,7 @@
     @apply self-end justify-self-start;
   }
   .admin-table-scroll {
-    @apply relative my-4 max-w-full overflow-x-auto rounded-xl border border-forest/10;
+    @apply relative my-4 max-w-full overflow-x-auto rounded-xl border border-brand/10;
   }
   .admin-table {
     @apply w-full text-left text-sm;
@@ -655,7 +634,7 @@
   }
   .admin-table th,
   .admin-table td {
-    @apply border-t border-forest/10 p-3;
+    @apply border-t border-brand/10 p-3;
   }
   .admin-table small {
     @apply mt-1 block font-normal text-muted;
@@ -676,19 +655,19 @@
     @apply w-full min-w-0;
   }
   .admin-meal-form .nutrition-preview {
-    @apply my-4 block rounded-xl bg-leaf/30 p-4 text-sm leading-6;
+    @apply my-4 block rounded-xl bg-brand-soft/30 p-4 text-sm leading-6;
   }
   .csv-example {
-    @apply my-3 max-w-full overflow-x-auto rounded-lg bg-forest/5 p-3 text-xs;
+    @apply my-3 max-w-full overflow-x-auto rounded-lg bg-brand/5 p-3 text-xs;
   }
   .admin-content textarea {
-    @apply w-full rounded-xl border border-forest/20 bg-white p-3;
+    @apply w-full rounded-xl border border-brand/20 bg-white p-3;
   }
 }
 
 @layer components {
   .advisor-page {
-    @apply mx-auto my-8 h-[min(38rem,75dvh)] max-w-xl overflow-hidden rounded-2xl border border-forest/15 bg-white;
+    @apply mx-auto my-8 h-[min(38rem,75dvh)] max-w-xl overflow-hidden rounded-2xl border border-brand/15 bg-white;
   }
   .advisor-chat,
   .advisor-main,
@@ -702,7 +681,7 @@
     @apply hidden;
   }
   .advisor-bar {
-    @apply flex shrink-0 items-center gap-2 bg-forest px-3 py-2 text-white;
+    @apply flex shrink-0 items-center gap-2 bg-brand px-3 py-2 text-white;
   }
   .advisor-bar h1,
   .advisor-bar h2 {
@@ -716,13 +695,13 @@
     @apply min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 text-sm;
   }
   .advisor-history h2 {
-    @apply mb-3 text-base font-semibold text-forest;
+    @apply mb-3 text-base font-semibold text-brand;
   }
   .advisor-history li button {
-    @apply w-full rounded-lg px-2 py-2 text-left hover:bg-leaf/40;
+    @apply w-full rounded-lg px-2 py-2 text-left hover:bg-brand-soft/40;
   }
   .advisor-history button[aria-current='page'] {
-    @apply bg-leaf/40 font-semibold text-forest;
+    @apply bg-brand-soft/40 font-semibold text-brand;
   }
   .advisor-messages {
     @apply flex flex-col gap-2;
@@ -733,13 +712,13 @@
     overflow-wrap: anywhere;
   }
   .advisor-greeting {
-    @apply mb-2 self-start rounded-bl-sm bg-[#f1f3ec];
+    @apply mb-2 self-start rounded-bl-sm bg-brand-wash;
   }
   .advisor-user {
-    @apply self-end rounded-br-sm bg-[#dceadf];
+    @apply self-end rounded-br-sm bg-brand-soft;
   }
   .advisor-assistant {
-    @apply self-start rounded-bl-sm bg-[#f1f3ec];
+    @apply self-start rounded-bl-sm bg-brand-wash;
   }
   .advisor-message-text {
     @apply whitespace-pre-wrap;
@@ -751,7 +730,7 @@
     @apply whitespace-pre-line;
   }
   .advisor-reply h3 {
-    @apply font-semibold text-forest;
+    @apply font-semibold text-brand;
   }
   .advisor-reply ul,
   .advisor-reply ol {
@@ -770,18 +749,18 @@
     @apply rounded-lg bg-[#fceeea] px-3 py-2 text-[#792b27];
   }
   .advisor-composer {
-    @apply shrink-0 border-t border-forest/10 bg-white px-3 py-2;
+    @apply shrink-0 border-t border-brand/10 bg-white px-3 py-2;
   }
   .advisor-input-row {
     @apply flex items-end gap-2;
   }
   .advisor-input-row textarea {
-    @apply min-h-10 min-w-0 flex-1 resize-none rounded-2xl border border-forest/20 bg-[#fbfcf8] px-3 py-2 text-base leading-6 sm:text-sm;
+    @apply min-h-10 min-w-0 flex-1 resize-none rounded-2xl border border-brand/20 bg-canvas px-3 py-2 text-base leading-6 sm:text-sm;
     max-height: 6rem;
     field-sizing: content;
   }
   .advisor-send {
-    @apply grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-white hover:bg-[#285240] disabled:cursor-default;
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-white hover:bg-brand-hover disabled:cursor-default;
   }
   .advisor-disclosure {
     @apply mt-1.5 px-1 text-xs leading-5 text-muted;
@@ -799,22 +778,22 @@
     @apply my-5;
   }
   .loading-card {
-    @apply my-3 rounded-xl border border-forest/10 bg-white/60 p-5;
+    @apply my-3 rounded-xl border border-brand/10 bg-white/60 p-5;
   }
   .loading-card span {
-    @apply mb-3 block h-4 w-2/3 animate-pulse rounded bg-forest/10 motion-reduce:animate-none;
+    @apply mb-3 block h-4 w-2/3 animate-pulse rounded bg-brand/10 motion-reduce:animate-none;
   }
   .loading-card span:last-child {
     @apply mb-0 w-1/3;
   }
   .connection-banner {
-    @apply mx-auto my-4 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-xl border border-forest/20 bg-leaf p-4 text-sm;
+    @apply mx-auto my-4 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-xl border border-brand/20 bg-brand-soft p-4 text-sm;
   }
   .toast-stack {
     @apply fixed bottom-4 right-4 z-50 w-96 max-w-[calc(100%-2rem)];
   }
   .toast-stack li {
-    @apply mt-3 rounded-xl border border-forest/20 bg-white p-4 text-sm shadow-lg;
+    @apply mt-3 rounded-xl border border-brand/20 bg-white p-4 text-sm shadow-lg;
   }
   .toast-stack p {
     @apply mb-2 break-words leading-6;
@@ -823,10 +802,16 @@
 
 @layer components {
   .site-header nav.site-navigation-open {
-    @apply flex;
+    @apply grid grid-cols-2 gap-2 lg:flex lg:gap-8;
+  }
+  .site-header nav.site-navigation-open > :is(a, button) {
+    @apply max-lg:min-h-11 max-lg:justify-start max-lg:rounded-xl max-lg:px-3 max-lg:py-2 max-lg:text-left;
+  }
+  .site-header nav.site-navigation-open > a.active:not(.nav-order) {
+    @apply max-lg:bg-brand-wash;
   }
   .mobile-menu-button {
-    @apply inline-flex min-h-11 items-center gap-2 rounded-xl border border-forest/20 px-4 py-2 text-sm text-forest lg:hidden;
+    @apply inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand/20 px-4 py-2 text-sm text-brand lg:hidden;
   }
 }
 
@@ -838,7 +823,7 @@
 
 @layer components {
   .catering-hero {
-    @apply mt-6 grid overflow-hidden rounded-[2rem] bg-[#262e23] text-[#fff9ec] md:mt-9 md:grid-cols-[0.95fr_1fr];
+    @apply mt-5 grid overflow-hidden rounded-[2rem] bg-hero-surface text-hero-text md:mt-9 md:grid-cols-[0.95fr_1fr];
   }
   .catering-hero-copy {
     @apply flex flex-col justify-center px-7 py-10 sm:px-12 md:py-16 lg:px-16;
@@ -850,63 +835,53 @@
     line-height: 0.96;
   }
   .catering-hero h1 em {
-    @apply block text-[#f3ba69];
+    @apply block text-hero-accent;
   }
   .catering-hero p {
-    @apply mb-7 mt-6 max-w-sm text-sm leading-7 text-[#ebe6d7] sm:text-base;
+    @apply mb-7 mt-6 max-w-sm text-sm leading-7 text-hero-muted sm:text-base;
   }
   .catering-hero-actions {
-    @apply flex flex-wrap gap-2.5;
+    @apply flex flex-wrap items-center gap-4;
   }
   .catering-primary {
-    @apply bg-[#f3ba69] text-[#252b20] hover:bg-[#ffd19a];
+    @apply bg-hero-accent text-white hover:bg-hero-accent-hover;
   }
-  .catering-secondary {
-    @apply border border-[#d5d6ca]/50 text-[#fff9ec] hover:bg-white/10;
-  }
-  .catering-primary:focus-visible,
-  .catering-secondary:focus-visible {
-    @apply outline-[#fff9ec];
-  }
-  .catering-periods {
-    @apply mt-8 flex flex-wrap gap-2 border-t border-white/20 pt-4 text-xs font-semibold text-[#f6e7c8];
-  }
-  .catering-periods span {
-    @apply rounded-full bg-white/10 px-3 py-1.5;
+  .catering-primary:focus-visible {
+    @apply outline-hero-accent;
   }
   .catering-hero-photo {
-    @apply h-full min-h-0 w-full object-cover;
+    @apply h-full max-h-[34rem] min-h-0 w-full object-cover md:max-h-none;
     aspect-ratio: 5 / 4;
   }
   .catering-guide {
     @apply pb-9 pt-12 md:pt-16;
   }
   .catering-guide h2 {
-    @apply mb-5 text-3xl font-semibold tracking-tight text-forest;
+    @apply mb-5 text-3xl font-semibold tracking-tight text-brand;
   }
   .catering-guide-grid {
     @apply grid gap-3 md:grid-cols-3;
   }
-  .catering-guide article {
-    @apply flex flex-col items-start rounded-2xl border border-forest/10 bg-white px-6 py-5;
+  .catering-guide-grid article {
+    @apply flex flex-col items-start rounded-2xl border border-brand/10 bg-white px-6 py-5;
   }
-  .catering-guide article > svg {
-    @apply mb-4 text-forest;
+  .catering-guide-grid article > svg {
+    @apply mb-4 text-brand;
   }
-  .catering-guide h3 {
-    @apply text-lg font-semibold text-forest;
+  .catering-guide-grid h3 {
+    @apply text-lg font-semibold text-brand;
   }
-  .catering-guide p {
+  .catering-guide-grid p {
     @apply mb-4 mt-1 flex-1 text-sm leading-6 text-muted;
   }
-  .catering-guide a {
+  .catering-guide-grid a {
     @apply inline-flex items-center gap-2;
   }
   .plan-page-header {
     @apply mb-5 flex flex-wrap items-end justify-between gap-4;
   }
   .plan-page-header h1 {
-    @apply mb-2 text-3xl font-semibold tracking-tight text-forest md:text-4xl;
+    @apply mb-2 text-3xl font-semibold tracking-tight text-brand md:text-4xl;
   }
   .plan-page-header p {
     @apply text-sm text-muted;
@@ -915,10 +890,10 @@
     @apply mb-5;
   }
   .plan-setup > summary {
-    @apply mb-3 w-fit cursor-pointer text-sm font-semibold text-forest;
+    @apply mb-3 w-fit cursor-pointer text-sm font-semibold text-brand;
   }
   .plan-setup:not([open]) > summary {
-    @apply rounded-xl border border-forest/15 bg-white px-3 py-2;
+    @apply rounded-xl border border-brand/15 bg-white px-3 py-2;
   }
   .plan-generation {
     @apply items-center gap-5;
@@ -930,7 +905,7 @@
     @apply min-w-0 flex-[2] basis-64;
   }
   .plan-period legend {
-    @apply mb-2 text-sm font-semibold text-forest;
+    @apply mb-2 text-sm font-semibold text-brand;
   }
   .plan-period > div {
     @apply grid grid-cols-3 gap-2;
@@ -943,7 +918,7 @@
   }
   .plan-period span,
   .plan-week-picker a {
-    @apply flex min-w-0 flex-col rounded-xl border border-forest/15 bg-white px-2.5 py-2.5 text-sm font-semibold text-forest;
+    @apply flex min-w-0 flex-col rounded-xl border border-brand/15 bg-white px-2.5 py-2.5 text-sm font-semibold text-brand;
   }
   .plan-period small,
   .plan-week-picker span {
@@ -952,14 +927,14 @@
   .plan-period input:checked + span,
   .plan-week-picker a[aria-current='page'],
   .plan-day-picker button[aria-pressed='true'] {
-    @apply border-forest bg-forest text-white;
+    @apply border-brand bg-brand text-white;
   }
   .plan-period input:checked + span small,
   .plan-week-picker a[aria-current='page'] span {
     @apply text-white/85;
   }
   .plan-period input:focus-visible + span {
-    @apply outline outline-2 outline-offset-2 outline-forest;
+    @apply outline outline-2 outline-offset-2 outline-brand;
   }
   .plan-week-picker {
     @apply my-5 grid grid-cols-2 gap-2 md:grid-cols-4;
@@ -969,19 +944,19 @@
     @apply flex flex-wrap items-center gap-3;
   }
   .plan-summary {
-    @apply border-forest/15 bg-[#eef0e4];
+    @apply border-brand/15 bg-brand-soft;
   }
   .plan-week-totals {
     @apply grid-cols-2 bg-white/75 sm:grid-cols-3;
   }
   .plan-day-picker {
-    @apply my-5 flex flex-wrap items-center gap-1.5 text-forest;
+    @apply my-5 flex flex-wrap items-center gap-1.5 text-brand;
   }
   .plan-day-picker > svg {
     @apply mr-2 hidden md:block;
   }
   .plan-day-picker button {
-    @apply flex min-h-12 flex-auto flex-col justify-center rounded-xl border border-forest/15 bg-white px-2 py-2 text-xs hover:border-forest sm:px-3;
+    @apply flex min-h-12 flex-auto flex-col justify-center rounded-xl border border-brand/15 bg-white px-2 py-2 text-xs hover:border-brand sm:px-3;
   }
   .plan-day-picker button span {
     @apply capitalize;
@@ -1002,22 +977,22 @@
     @apply grid gap-3 divide-y-0 sm:grid-cols-2;
   }
   .plan-meal-list li {
-    @apply rounded-2xl border border-forest/10 bg-[#f7f7ef] p-4;
+    @apply rounded-2xl border border-brand/10 bg-brand-wash p-4;
   }
   .plan-meal-list li:nth-child(5) {
     @apply sm:col-span-2;
   }
   .advisor-widget {
-    @apply fixed bottom-4 right-4 z-40 md:bottom-6 md:right-6;
+    @apply fixed bottom-4 right-3 z-40 md:bottom-6 md:right-6;
   }
   .advisor-launcher {
-    @apply ml-auto flex min-h-12 items-center gap-2 rounded-full bg-forest px-4 py-2.5 text-sm font-semibold text-white shadow-lg hover:bg-[#285240];
+    @apply ml-auto flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-brand px-2 py-2.5 text-sm font-semibold text-white shadow-lg hover:bg-brand-hover sm:min-h-12 sm:px-4;
   }
   .advisor-launcher > span {
     @apply sr-only sm:not-sr-only;
   }
   .advisor-widget-panel {
-    @apply w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-forest/15 bg-white shadow-2xl;
+    @apply w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-brand/15 bg-white shadow-2xl;
     height: min(30rem, calc(100dvh - 2rem));
   }
   .advisor-widget-panel[hidden],
@@ -1028,7 +1003,7 @@
 
 @layer components {
   .delivery-change {
-    @apply mt-4 max-w-lg border-t border-forest/10 pt-3;
+    @apply mt-4 max-w-lg border-t border-brand/10 pt-3;
   }
   .delivery-change .input-hint {
     @apply mb-3;
@@ -1036,45 +1011,6 @@
 }
 
 @layer components {
-  .catering-week-preview {
-    @apply mt-12 grid items-center gap-6 md:grid-cols-2 md:gap-12 md:pt-5;
-  }
-  .catering-week-preview h2 {
-    @apply mb-4 max-w-md text-3xl font-semibold tracking-tight text-forest md:text-4xl;
-  }
-  .catering-week-preview p {
-    @apply max-w-sm text-sm leading-7 text-muted md:text-base;
-  }
-  .catering-preview-links {
-    @apply mt-4 flex flex-wrap gap-x-5 gap-y-2;
-  }
-  .week-illustration {
-    @apply rounded-[2rem] bg-[#e9eede] p-5 text-forest sm:p-7;
-  }
-  .illustration-top {
-    @apply flex items-center justify-between gap-2 text-lg font-semibold;
-  }
-  .week-strip {
-    @apply my-4 grid grid-cols-7 gap-1 text-center text-xs font-medium;
-  }
-  .week-strip > span {
-    @apply rounded-full px-1 py-2;
-  }
-  .week-strip > .selected {
-    @apply bg-forest text-white;
-  }
-  .meal-pattern {
-    @apply divide-y divide-forest/10 rounded-2xl bg-white/70 px-4 py-1;
-  }
-  .meal-pattern li {
-    @apply flex items-center gap-3 py-2 text-sm;
-  }
-  .meal-pattern li > span {
-    @apply h-2.5 w-2.5 rounded-full bg-[#95aa70];
-  }
-  .catering-benefits {
-    @apply pt-3;
-  }
   .meal-menu-views,
   .meal-personal-actions {
     @apply mb-4 flex flex-wrap items-center gap-2;
@@ -1083,7 +1019,7 @@
     @apply mb-0 mt-3 gap-x-4 text-sm;
   }
   .meal-menu-views button[aria-pressed='true'] {
-    @apply bg-forest text-white;
+    @apply bg-brand text-white;
   }
   .meal-favorite {
     @apply min-h-9 gap-2 px-3 py-2;
@@ -1095,15 +1031,445 @@
     fill: currentColor;
   }
   .plan-meal-pick {
-    @apply mb-4 border-forest/20 bg-[#eef0e4];
+    @apply mb-4 border-brand/20 bg-brand-soft;
   }
   .plan-meal-pick h2 {
-    @apply mb-2 text-xl font-semibold text-forest;
+    @apply mb-2 text-xl font-semibold text-brand;
   }
   .plan-meal-pick > button {
     @apply mt-3;
   }
   .plan-pick-drafts {
     @apply mt-3 flex flex-wrap gap-3;
+  }
+}
+
+@layer components {
+  .catering-section-heading {
+    @apply mb-5 flex flex-wrap items-baseline justify-between gap-3;
+  }
+  .catering-section-heading h2 {
+    @apply mb-0;
+  }
+  .home-meal {
+    @apply h-full;
+  }
+}
+
+@layer components {
+  .manual-days {
+    @apply grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7;
+  }
+  .manual-days button {
+    @apply flex flex-col gap-1 rounded-xl border border-brand/20 px-3 py-2 text-left text-sm;
+  }
+  .manual-days button[aria-pressed='true'] {
+    @apply border-brand bg-brand text-white;
+  }
+  .manual-options {
+    @apply my-3 divide-y divide-brand/10;
+  }
+  .manual-options li {
+    @apply flex items-center justify-between gap-4 py-3;
+  }
+  .manual-options li p {
+    @apply text-sm text-muted;
+  }
+}
+@layer components {
+  .compact-favorite {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand/20 text-brand hover:bg-brand-soft;
+  }
+  .menu-order-bar {
+    @apply sticky top-0 z-20 mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand/15 bg-canvas px-4 py-3 shadow-sm;
+  }
+  .menu-order-bar p {
+    @apply text-sm text-muted;
+  }
+  .menu-order-bar .button {
+    @apply min-h-11 px-4 py-2;
+  }
+}
+
+@layer components {
+  .offer-section-heading {
+    @apply mb-6;
+  }
+  .offer-section-heading h2 {
+    @apply mb-2;
+  }
+  .offer-section-heading > p {
+    @apply text-base text-muted;
+  }
+  .meal-set-grid {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+  .meal-set-card,
+  .meal-set-feature {
+    @apply overflow-hidden rounded-3xl text-ink;
+  }
+  .meal-set-card[data-tone='tomato'],
+  .meal-set-feature[data-tone='tomato'] {
+    @apply bg-offer-tomato;
+  }
+  .meal-set-card[data-tone='sun'],
+  .meal-set-feature[data-tone='sun'] {
+    @apply bg-offer-sun;
+  }
+  .meal-set-card[data-tone='mint'],
+  .meal-set-feature[data-tone='mint'] {
+    @apply bg-offer-mint;
+  }
+  .meal-set-card > a {
+    @apply flex h-full flex-col;
+  }
+  .meal-set-card > a:focus-visible {
+    @apply outline-offset-[-4px];
+  }
+  .meal-set-card img {
+    @apply aspect-[5/4] w-full object-cover;
+  }
+  .meal-set-card a:hover h3 {
+    @apply underline underline-offset-4;
+  }
+  .meal-set-card-copy {
+    @apply flex flex-1 flex-col p-5 lg:p-6;
+  }
+  .meal-set-card .meal-set-card-copy h3 {
+    @apply mb-2 text-2xl font-bold text-ink;
+  }
+  .meal-set-card .meal-set-card-copy p {
+    @apply mb-4 text-sm leading-6 text-ink;
+  }
+  .meal-set-price {
+    @apply mt-auto flex items-center justify-between gap-3 border-t border-ink/20 pt-4 text-sm;
+  }
+  .meal-set-price strong {
+    @apply text-xl font-bold;
+  }
+  .dessert-banner {
+    @apply my-4 flex flex-wrap items-center gap-4 rounded-3xl bg-offer-blue p-5 sm:p-7;
+  }
+  .dessert-banner > svg {
+    @apply shrink-0 text-brand;
+  }
+  .dessert-banner > div {
+    @apply min-w-0 grow;
+  }
+  .dessert-banner h2 {
+    @apply text-2xl font-semibold text-ink;
+  }
+  .dessert-banner p {
+    @apply mt-1 text-sm text-muted;
+  }
+  .meal-set-detail {
+    @apply my-8;
+  }
+  .meal-set-feature {
+    @apply mt-4 grid lg:grid-cols-2;
+  }
+  .meal-set-feature > div {
+    @apply flex flex-col justify-center space-y-3 p-6 sm:p-10;
+  }
+  .meal-set-feature h1 {
+    @apply text-4xl font-bold tracking-tight sm:text-6xl;
+  }
+  .meal-set-feature img {
+    @apply aspect-[6/5] h-full max-h-96 w-full object-cover;
+  }
+  .meal-set-content {
+    @apply mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)];
+  }
+  .meal-set-content h2 {
+    @apply mb-3 text-2xl font-semibold;
+  }
+  .meal-set-menu {
+    @apply divide-y divide-brand/15 rounded-2xl border border-brand/15 bg-white px-5;
+  }
+  .meal-set-menu > div {
+    @apply grid gap-1 py-4 sm:grid-cols-[10rem_1fr];
+  }
+  .meal-set-menu dt {
+    @apply text-sm text-muted;
+  }
+  .meal-set-menu dd {
+    @apply font-medium;
+  }
+  .meal-set-info {
+    @apply self-start rounded-2xl bg-brand-soft p-5;
+  }
+  .meal-set-info > p {
+    @apply mb-4 leading-6;
+  }
+  .manual-options .meal-macros {
+    @apply my-2 gap-2 p-2 sm:grid-cols-4;
+  }
+}
+
+@layer components {
+  .account-page {
+    @apply mx-auto max-w-6xl pb-12 pt-7 md:pb-16 md:pt-10;
+  }
+  .account-banner {
+    @apply mb-6 flex items-center justify-between gap-4 rounded-[1.75rem] bg-brand-soft px-5 py-6 sm:px-8 sm:py-8;
+  }
+  .account-banner > div {
+    @apply min-w-0;
+  }
+  .account-banner h1 {
+    @apply text-3xl font-bold tracking-tight text-brand sm:text-5xl;
+  }
+  .account-banner p {
+    @apply mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5;
+  }
+  .account-banner p > span {
+    @apply break-all text-muted;
+  }
+  .account-avatar {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-lg font-semibold uppercase text-white sm:h-16 sm:w-16 sm:text-xl;
+  }
+  .account-workspace {
+    @apply grid gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] lg:gap-6;
+  }
+  .account-column,
+  .account-nav {
+    @apply grid min-w-0 content-start gap-5;
+  }
+  .account-nav {
+    @apply sm:grid-cols-2 sm:items-start;
+  }
+  .account-card {
+    @apply min-w-0 rounded-3xl border border-brand/15 bg-white p-5 sm:p-6;
+  }
+  .account-card h2 {
+    @apply text-lg font-semibold tracking-tight text-ink;
+  }
+  .account-card-header {
+    @apply mb-4 flex items-center gap-3;
+  }
+  .account-icon {
+    @apply inline-grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-wash text-brand;
+  }
+  .account-links {
+    @apply p-4 sm:p-5;
+  }
+  .account-links h2 {
+    @apply mb-2 pl-2;
+  }
+  .account-links li + li {
+    @apply border-t border-brand/10;
+  }
+  .account-links a {
+    @apply grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium text-ink hover:bg-brand-wash hover:text-brand;
+  }
+  .account-links .account-icon {
+    @apply h-8 w-8 bg-transparent;
+  }
+  .account-chevron {
+    @apply text-muted;
+  }
+  .account-notifications .account-icon {
+    @apply bg-offer-blue;
+  }
+  .account-preference {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4;
+  }
+  .account-setting-title {
+    @apply cursor-pointer text-sm font-semibold;
+  }
+  .account-muted {
+    @apply text-sm leading-6 text-muted;
+  }
+  .account-toggle {
+    @apply relative grid h-11 w-[3.25rem] cursor-pointer place-items-center;
+  }
+  .account-toggle > span {
+    @apply relative h-7 w-12 rounded-full border-2 border-muted bg-white;
+  }
+  .account-toggle > span::after {
+    content: '';
+    @apply absolute left-1 top-[2px] h-5 w-5 rounded-full bg-muted motion-safe:transition-transform;
+  }
+  .account-toggle[aria-checked='true'] > span {
+    @apply border-brand bg-brand;
+  }
+  .account-toggle[aria-checked='true'] > span::after {
+    @apply translate-x-4 bg-white;
+  }
+  .account-toggle[aria-disabled='true'] {
+    @apply cursor-wait opacity-60;
+  }
+  .account-preference-feedback {
+    @apply text-xs leading-5 text-accent;
+  }
+  .account-preference-feedback:not(:empty),
+  .account-preference-error {
+    @apply mt-2;
+  }
+  .account-preference-error {
+    @apply text-sm text-red-800;
+  }
+  .account-order-email {
+    @apply mt-4 rounded-2xl bg-canvas p-3 text-sm;
+  }
+  .account-order-email p {
+    @apply mt-1;
+  }
+  .account-password-trigger {
+    @apply w-full justify-between rounded-xl text-left;
+  }
+  .account-dialog-close {
+    @apply grid h-11 w-11 place-items-center rounded-full bg-brand-wash p-0 text-brand hover:bg-brand-soft;
+  }
+  .account-empty {
+    @apply rounded-2xl bg-canvas p-4 text-sm leading-6 text-muted;
+  }
+  .account-addresses {
+    @apply grid gap-3 sm:grid-cols-2;
+  }
+  .account-addresses li {
+    @apply min-w-0 rounded-2xl border border-brand/15 p-3;
+  }
+  .account-address-title {
+    @apply flex flex-wrap items-center gap-2 break-words text-sm;
+  }
+  .account-address-title > span {
+    @apply rounded-full bg-offer-mint px-2 py-1 text-xs font-medium text-accent;
+  }
+  .account-addresses .account-muted {
+    @apply mt-1 break-words;
+  }
+  .account-address-actions {
+    @apply mt-1 flex flex-wrap gap-x-3;
+  }
+  .account-address-actions button {
+    @apply min-h-11 text-left text-sm;
+  }
+}
+
+@layer components {
+  .customer-page {
+    @apply mx-auto max-w-6xl pb-12 pt-4 md:pb-16 md:pt-7;
+  }
+  .customer-back {
+    @apply mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted hover:text-brand;
+  }
+  .customer-banner {
+    @apply mb-6 flex items-center justify-between gap-4 rounded-[1.75rem] bg-brand-soft px-5 py-6 sm:px-8 sm:py-8;
+  }
+  .customer-banner h1 {
+    @apply break-words text-3xl font-bold leading-tight tracking-tight text-brand sm:text-5xl;
+  }
+  .customer-banner p {
+    @apply mt-2 max-w-xl text-sm leading-6 text-muted sm:text-base;
+  }
+  .customer-banner-icon {
+    @apply hidden h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/65 text-brand sm:grid;
+  }
+  .customer-split {
+    @apply grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)];
+  }
+  .customer-list-heading h2,
+  .customer-current-plan h2 {
+    @apply text-xl font-bold tracking-tight text-ink;
+  }
+  .customer-list-heading {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2;
+  }
+  .form-field.customer-filter {
+    @apply mb-0 w-full sm:w-64;
+  }
+  .customer-cards {
+    @apply grid gap-3;
+  }
+  .customer-cards-grid {
+    @apply md:grid-cols-2;
+  }
+  .customer-card,
+  .customer-current-plan {
+    @apply flex min-w-0 flex-col gap-3 rounded-3xl border border-brand/15 bg-white p-4 sm:p-6;
+  }
+  .customer-card h3 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  .customer-current-plan {
+    @apply mb-6 border-accent/20 bg-offer-mint/60;
+  }
+  .customer-card-top {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2;
+  }
+  .customer-plan-range {
+    @apply flex items-center gap-2 font-semibold;
+  }
+  .customer-plan-range svg {
+    @apply shrink-0 text-brand;
+  }
+  .customer-status {
+    @apply mb-0 shrink-0 items-center gap-1.5 bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700;
+  }
+  .customer-status::before {
+    content: '';
+    @apply h-1.5 w-1.5 rounded-full bg-current;
+  }
+  .customer-status.customer-status-positive {
+    @apply bg-offer-mint text-emerald-900;
+  }
+  .customer-status.customer-status-pending {
+    @apply bg-offer-sun text-amber-950;
+  }
+  .customer-status.customer-status-problem {
+    @apply bg-brand-soft text-brand-hover;
+  }
+  .customer-facts {
+    @apply grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2;
+  }
+  .customer-facts > div {
+    @apply min-w-0 rounded-xl bg-canvas px-3 py-2.5;
+  }
+  .customer-facts dt {
+    @apply text-xs font-medium text-muted;
+  }
+  .customer-facts dd {
+    @apply mt-1 text-sm font-semibold;
+  }
+  .customer-card-actions {
+    @apply mt-auto flex flex-wrap items-center gap-x-5 border-t border-brand/10 pt-1 sm:justify-between;
+  }
+  .customer-card-controls {
+    @apply flex flex-wrap items-center gap-x-4;
+  }
+  .customer-action {
+    @apply inline-flex min-h-11 items-center gap-2 text-left text-sm;
+  }
+  .customer-small-button {
+    @apply min-h-11 px-4 py-2;
+  }
+  .customer-empty {
+    @apply grid justify-items-start gap-3 rounded-3xl border border-brand/15 bg-white p-5 sm:p-7;
+  }
+  .customer-empty h3 {
+    @apply text-lg font-semibold;
+  }
+  .customer-empty p,
+  .customer-help li {
+    @apply text-sm leading-6 text-muted;
+  }
+  .customer-help {
+    @apply min-w-0 rounded-3xl border border-sky-900/10 bg-offer-blue/65 px-4 sm:px-5;
+  }
+  .customer-help summary {
+    @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-semibold;
+  }
+  .customer-help summary::-webkit-details-marker {
+    display: none;
+  }
+  .customer-help[open] summary svg {
+    @apply rotate-180;
+  }
+  .customer-help ol {
+    @apply list-decimal space-y-2 pb-5 pl-6 pr-2;
+  }
+  .customer-note {
+    @apply rounded-xl bg-offer-sun/55 px-3 py-2 text-sm text-amber-950;
   }
 }

@@ -2442,7 +2442,7 @@
       ]
     },
     {
-      "title": "Solver — p95 czasu ściennego [s]",
+      "title": "Solver - p95 czasu ściennego [s]",
       "expression": "histogram_quantile(0.95, sum by(algorithm,model_variant,le) (rate(nutriplan_solver_duration_seconds_bucket{job=\"nutriplan\",service=~\".*\"}[30s])))",
       "resultType": "matrix",
       "result": [
@@ -2501,7 +2501,7 @@
       ]
     },
     {
-      "title": "Outbox — oczekujące i martwe zdarzenia",
+      "title": "Outbox - oczekujące i martwe zdarzenia",
       "expression": "nutriplan_outbox_events{job=\"nutriplan\",service=~\".*\",state=~\"PENDING|DEAD\"}",
       "resultType": "matrix",
       "result": [
@@ -3264,7 +3264,7 @@
       ]
     },
     {
-      "title": "Outbox — poprawność odczytu",
+      "title": "Outbox - poprawność odczytu",
       "expression": "nutriplan_outbox_collection_success{job=\"nutriplan\",service=~\".*\"}",
       "resultType": "matrix",
       "result": [

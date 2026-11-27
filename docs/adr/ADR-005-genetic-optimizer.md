@@ -1,4 +1,4 @@
-# ADR-005 — Implementacja GA z operatorami dziedzinowymi
+# ADR-005 - Implementacja GA z operatorami dziedzinowymi
 
 Autorski rdzeń GA używa dziedzinowej reprezentacji jadłospisu, seeda,
 naprawy i walidacji zgodnej z innymi metodami. Pozwala rejestrować rozrzut

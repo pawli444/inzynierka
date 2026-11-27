@@ -1,4 +1,4 @@
-# I-120 — infrastruktura testów
+# I-120 - infrastruktura testów
 
 ## Uruchomienie
 
@@ -115,22 +115,22 @@ pozostaje jedynie w usuwanym katalogu tymczasowym.
 Ukończenie I-120 dotyczy infrastruktury. Pokrycie domeny, kompletność endpointów,
 Playwright i obciążenie pozostają osobnymi zadaniami I-121…I-125.
 
-Pomiar globalny i progi jakości: [I-121 — pokrycie domeny](coverage-I121.md).
+Pomiar globalny i progi jakości: [I-121 - pokrycie domeny](coverage-I121.md).
 
 Pełne polecenia testowe sprawdzają też świadków każdego publicznego endpointu:
-[I-122 — integracje i bramka API](api-I122.md). Aby uruchomić wybrany serwis
+[I-122 - integracje i bramka API](api-I122.md). Aby uruchomić wybrany serwis
 bez oceny całego API: `node --import tsx scripts/test.ts --integration --selectProjects users-service`.
 
-Testy przeglądarkowe uruchamiane osobno: [I-123 — Playwright](e2e-I123.md).
+Testy przeglądarkowe uruchamiane osobno: [I-123 - Playwright](e2e-I123.md).
 
-Obciążenie API: [I-124 — profile k6 i izolowane środowisko](../load-tests/README.md).
+Obciążenie API: [I-124 - profile k6 i izolowane środowisko](../load-tests/README.md).
 
-Pomiar przed/po: [I-125 — protokół](performance-I125-protocol.md),
+Pomiar przed/po: [I-125 - protokół](performance-I125-protocol.md),
 [wyniki i ograniczenia](performance-I125.md),
 [tabele endpointów i jakości planów](reports/i125/measurements.md).
 
-Monitoring: [I-126 — metryki, Prometheus i Grafana](observability-I126.md).
+Monitoring: [I-126 - metryki, Prometheus i Grafana](observability-I126.md).
 
-Odporność: [I-127 — kontrolowane awarie i odzyskiwanie](../docs/resilience.md).
+Odporność: [I-127 - kontrolowane awarie i odzyskiwanie](../docs/resilience.md).
 
-Wdrożenie i kopie: [I-130 — obrazy, HTTPS, start od zera i odtworzenie danych](production-I130.md).
+Wdrożenie i kopie: [I-130 - obrazy, HTTPS, start od zera i odtworzenie danych](production-I130.md).

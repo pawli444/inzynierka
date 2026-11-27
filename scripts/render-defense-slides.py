@@ -117,7 +117,7 @@ def main():
     if args.preview_dir:
         args.preview_dir.mkdir(parents=True, exist_ok=True)
     evidence = json.loads((ROOT / "docs/thesis/data/i039/comparison-evidence.json").read_text())
-    with PdfPages(args.output, metadata={"Title": "NutriPlan — obrona", "Author": "NutriPlan"}) as pdf:
+    with PdfPages(args.output, metadata={"Title": "NutriPlan - obrona", "Author": "NutriPlan"}) as pdf:
         for index, slide in enumerate(create_slides(evidence), start=1):
             pdf.savefig(slide)
             if args.preview_dir:

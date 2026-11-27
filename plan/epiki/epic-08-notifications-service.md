@@ -1,4 +1,4 @@
-# EPIC-08 — notifications-service
+# EPIC-08 - notifications-service
 
 **Faza:** 3 (tydzień 24–32) · **Kamień milowy:** M3 · **Estymata:** ~28 h · **Port:** 3006
 
@@ -11,7 +11,7 @@ ponawianiem i podglądem w środowisku developerskim (lokalny SMTP zamiast SendG
 
 ---
 
-### I-075 — Podstawa serwisu i integracja z SendGrid
+### I-075 - Podstawa serwisu i integracja z SendGrid
 
 **Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-005
 
@@ -21,7 +21,7 @@ ponawianiem i podglądem w środowisku developerskim (lokalny SMTP zamiast SendG
 - [x] Model `Notification` + `ProcessedEvent` + migracja
 - [x] Interfejs `MailTransport` + implementacje: `SendGridTransport`, `SmtpTransport` (MailHog), `NoopTransport`
 - [x] Wybór transportu przez `EMAIL_TRANSPORT` (`mailhog` | `sendgrid` | `noop`)
-- [x] `POST /internal/notifications` — wysyłka na żądanie innego serwisu
+- [x] `POST /internal/notifications` - wysyłka na żądanie innego serwisu
 - [x] Zapis każdej wysyłki z `providerId` i statusem
 - [x] Walidacja adresu odbiorcy
 
@@ -39,7 +39,7 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 
 ---
 
-### I-076 — Szablony wiadomości
+### I-076 - Szablony wiadomości
 
 **Etykiety:** `backend` `P0` · **Estymata:** 7 h · **Zależności:** I-075
 
@@ -49,7 +49,7 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 - [x] Silnik szablonów (Handlebars lub MJML), wersja HTML + tekstowa
 - [x] Szablony: `WELCOME`, `EMAIL_VERIFICATION`, `PASSWORD_RESET`, `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ORDER_CONFIRMATION`, `PAYMENT_SUCCESS`, `PAYMENT_FAILED`, `ORDER_CANCELLED`, `REFUND_PROCESSED`, `DELIVERY_TOMORROW`, `DELIVERY_COMPLETED`, `MEAL_PLAN_READY`
 - [x] Wspólny layout z nagłówkiem i stopką dla wiadomości transakcyjnych; marketing i link wypisania dopiero z I-079
-- [x] **Escapowanie zmiennych** — ochrona przed wstrzyknięciem HTML w treść e-maila
+- [x] **Escapowanie zmiennych** - ochrona przed wstrzyknięciem HTML w treść e-maila
 - [x] Podgląd szablonów: `GET /internal/notifications/preview/:template`
 
 **Kryteria akceptacji:**
@@ -59,7 +59,7 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 
 ---
 
-### I-077 — Konsumenci zdarzeń
+### I-077 - Konsumenci zdarzeń
 
 **Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-076, I-005
 
@@ -69,7 +69,7 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 - [x] Subskrypcje: `user.registered`, `order.created`, `payment.succeeded`, `payment.failed`, `payment.expired`, `order.cancelled`, `delivery.scheduled`, `delivery.completed`, `mealplan.generated` oraz `payment.refunded` z I-068
 - [x] Mapowanie zdarzenie → szablon → odbiorca
 - [x] Komunikat payment.failed dotyczy próby i możliwości ponowienia, nie twierdzi, że zamówienie anulowano; wygaśnięcie/cancelled to osobny komunikat
-- [x] **Idempotencja** — zapis Notification i ProcessedEvent w jednej transakcji przed XACK; duplikat nie tworzy drugiego zadania wysyłki
+- [x] **Idempotencja** - zapis Notification i ProcessedEvent w jednej transakcji przed XACK; duplikat nie tworzy drugiego zadania wysyłki
 - [x] Pobranie danych odbiorcy z users-service (`/internal`)
 - [x] Obsługa braku danych odbiorcy → log `warn`, brak crashu
 
@@ -80,7 +80,7 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 
 ---
 
-### I-078 — Kolejka i ponawianie
+### I-078 - Kolejka i ponawianie
 
 **Etykiety:** `backend` `P0` · **Estymata:** 5 h · **Zależności:** I-077
 
@@ -92,8 +92,8 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 - [x] Ponawianie z rosnącym opóźnieniem: 1 min → 5 min, max 3 próby łącznie (pierwsza od razu)
 - [x] Po wyczerpaniu prób → `DEAD_LETTER` + log `error`
 - [x] Ochrona przed równoległym przetwarzaniem tej samej wiadomości (blokada w Redis)
-- [x] `GET /api/v1/admin/notifications` — podgląd z filtrem po statusie
-- [x] `POST /api/v1/admin/notifications/:id/retry` — ręczne ponowienie
+- [x] `GET /api/v1/admin/notifications` - podgląd z filtrem po statusie
+- [x] `POST /api/v1/admin/notifications/:id/retry` - ręczne ponowienie
 
 **Kryteria akceptacji:**
 - [x] Symulowana awaria transportu → wiadomość ponawiana zgodnie z harmonogramem
@@ -102,7 +102,7 @@ Opis API, migracji i granic trwałości: `docs/notifications-service.md`.
 
 ---
 
-### I-079 — Preferencje powiadomień i zgody
+### I-079 - Preferencje powiadomień i zgody
 
 **Etykiety:** `backend` `P3` · **Estymata:** 2 h · **Zależności:** I-077
 
@@ -127,7 +127,7 @@ potwierdzenie na ekranie bez logowania.
 
 ---
 
-### I-080 — Ograniczanie częstotliwości wysyłki
+### I-080 - Ograniczanie częstotliwości wysyłki
 
 **Etykiety:** `backend` `security` `P2` · **Estymata:** 2 h · **Zależności:** I-078
 

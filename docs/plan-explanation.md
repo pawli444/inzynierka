@@ -1,4 +1,4 @@
-# I-050 — wyjaśnienie jadłospisu
+# I-050 - wyjaśnienie jadłospisu
 
 `GET /api/v1/meal-plans/:id/explanation` wymaga JWT właściciela planu. Domyślnie
 zwraca `data.deterministic` i `narrative: null`. Liczby są obliczane przez
@@ -9,7 +9,7 @@ Zwracane są kalorie per dzień/slot, realizacja makro, koszt i budżet w grosza
 oraz złotych, odsetek wykorzystania budżetu, unikalne posiłki, różnorodność,
 entropia, błędy MAPE i naruszenia reguł. Nowe plany zapisują listę posiłków
 odrzuconych przez alergeny, dietę, nielubiane składniki, dostępność lub limit
-puli. Starsze plany mają w tym miejscu null — brak historycznych danych.
+puli. Starsze plany mają w tym miejscu null - brak historycznych danych.
 Kaloryczność jest ograniczana na poziomie dnia, więc samo niewybranie dania
 nie uprawnia do przypisania mu powodu „zła kaloryczność”.
 

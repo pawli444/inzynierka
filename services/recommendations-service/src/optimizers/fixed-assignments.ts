@@ -1,4 +1,4 @@
-import type { CandidateMeal, OptimizerRules } from '../domain/types.ts';
+import type { CandidateMeal, MealPlanCandidate, OptimizerRules } from '../domain/types.ts';
 import type { FixedAssignment } from './types.ts';
 
 export function fixedMealIndices(
@@ -23,4 +23,15 @@ export function fixedMealIndices(
     fixed.set(position, mealIndex);
   }
   return fixed;
+}
+
+export function respectsFixedAssignments(
+  plan: MealPlanCandidate,
+  fixed: readonly FixedAssignment[],
+) {
+  return fixed.every(({ day, slot, mealId }) =>
+    plan.days
+      .find((entry) => entry.day === day)
+      ?.items.some((item) => item.slot === slot && item.meal.id === mealId),
+  );
 }

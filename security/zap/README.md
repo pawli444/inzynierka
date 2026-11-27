@@ -1,4 +1,4 @@
-# I-115 — lokalny OWASP ZAP
+# I-115 - lokalny OWASP ZAP
 
 Działa lokalny skan pasywny z przypiętym obrazem Dockera i zapisem raportów
 HTML/JSON. Skaner może zalogować konto testowe i wysłać JWT wyłącznie do dokładnie
@@ -49,7 +49,7 @@ Runner przyjmuje tylko lokalny origin, bez credentials, ścieżki ani query.
 Hook wysyła tylko GET na jawne ścieżki, blokuje odkrywanie tras auth, wyłącza
 wysyłanie formularzy i nie uruchamia aktywnych reguł atakujących. Obraz ma limit
 2 GiB i 2 CPU; po 5 minutach runner zatrzymuje kontener. Kod zakończenia:
-0 — ukończono bez High, 1 — znaleziono High, 3 — brak kompletnego wyniku/błąd.
+0 - ukończono bez High, 1 - znaleziono High, 3 - brak kompletnego wyniku/błąd.
 Low/Medium pozostają w raportach do przeglądu. Nie są ignorowane przez konfigurację.
 
 ## Pierwszy wykonany skan
@@ -186,11 +186,11 @@ Wyniki z 16 listopada 2026:
 - [COURIER](reports/application-2026-11-16T13-30-01.814Z/courier/report.html)
 
 Każdy baseline ma zero High/Medium/Low i jeden informacyjny alert 10049.
-`probes.json` i `discovery.json` pokazują rzeczywisty zakres — są to wybrane
+`probes.json` i `discovery.json` pokazują rzeczywisty zakres - są to wybrane
 odczyty GET, nie kompletne 64 operacje ani aktywny fuzzing. JWT nie występują
 w zapisanych raportach. Schematy i serwery usunięto po testach.
 
-Weryfikacja: pełne make test — 390 jednostkowych, 82 frontendu i 222 integracyjne,
+Weryfikacja: pełne make test - 390 jednostkowych, 82 frontendu i 222 integracyjne,
 build frontendu, TypeScript i ESLint. Po rozdzieleniu przyszłego zamówienia od
 historycznej trasy powtórzono test integracyjny fixture i trzy baselines.
 

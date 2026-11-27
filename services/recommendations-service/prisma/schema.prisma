@@ -75,6 +75,7 @@ enum PlanAlgorithm {
   MILP
   GENETIC
   GREEDY
+  MANUAL
 }
 
 enum MealSlot {

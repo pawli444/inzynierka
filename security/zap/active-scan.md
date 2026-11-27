@@ -1,4 +1,4 @@
-# I-115 — aktywny skan z JWT
+# I-115 - aktywny skan z JWT
 
 16 listopada 2026 uruchomiono rzeczywisty ZAP na izolowanej aplikacji, osobno
 jako CLIENT, ADMIN i COURIER. Każda rola otrzymała świeże siedem schematów bazy,

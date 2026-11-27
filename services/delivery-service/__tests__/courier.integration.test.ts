@@ -218,6 +218,11 @@ it('restricts courier setup and multi-route allocation to admins and assigns 60 
   const courierIds = [courierId, otherCourierId, randomUUID()];
   const date = clock.toISOString().slice(0, 10);
   await request(app).put(profilePath(courierId)).send({}).expect(401);
+  await request(app).get(profilePath(courierId)).expect(401);
+  await send('get', profilePath(courierId), 'COURIER').expect(403);
+  await send('get', profilePath('invalid'), 'ADMIN').expect(400);
+  const unconfigured = await send('get', profilePath(courierId), 'ADMIN').expect(200);
+  expect(unconfigured.body.data).toBeNull();
   await send('put', profilePath(courierId), 'COURIER').send({}).expect(403);
   await request(app).post(allocation).send({ date, courierIds }).expect(401);
   await send('post', allocation, 'CLIENT').send({ date, courierIds }).expect(403);
@@ -230,6 +235,15 @@ it('restricts courier setup and multi-route allocation to admins and assigns 60 
   ];
   for (const [index, id] of courierIds.entries())
     await setProfile(id, { capacityBoxes: 100, area: areas[index] }).expect(200);
+  const configured = await send('get', profilePath(courierId.toUpperCase()), 'ADMIN').expect(200);
+  expect(configured.headers['cache-control']).toBe('no-store');
+  expect(configured.body.data).toEqual({
+    id: courierId,
+    capacityBoxes: 100,
+    workFrom: '06:00',
+    workTo: '12:00',
+    area: areas[0],
+  });
   const stops = [];
   for (let index = 0; index < 60; index++) {
     const point = ((index % 20) + 1) / 10 + Math.floor(index / 20) * 5;

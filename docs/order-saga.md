@@ -1,4 +1,4 @@
-# Saga zamówienia i płatności — I-058
+# Saga zamówienia i płatności - I-058
 
 Orders odbiera payment.succeeded, payment.failed, payment.expired oraz
 delivery.completed z Redis Streams. Grupa orders-saga-v1 jest osobna od grup

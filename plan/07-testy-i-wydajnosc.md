@@ -3,24 +3,24 @@
 ## 7.1. Piramida testów
 
 ```
-        ╱╲          E2E (Playwright) — 5 %
+        ╱╲          E2E (Playwright) - 5 %
        ╱  ╲         3–5 kluczowych ścieżek użytkownika
       ╱────╲
-     ╱      ╲       Integracyjne (Jest + Supertest) — 25 %
+     ╱      ╲       Integracyjne (Jest + Supertest) - 25 %
     ╱        ╲      endpointy z prawdziwą bazą testową
    ╱──────────╲
-  ╱            ╲    Jednostkowe (Jest) — 70 %
+  ╱            ╲    Jednostkowe (Jest) - 70 %
  ╱______________╲   logika domenowa, kalkulatory, solvery, ewaluator
 ```
 
 ## 7.2. Testy jednostkowe
 
-**Priorytet — te moduły muszą mieć wysokie pokrycie:**
+**Priorytet - te moduły muszą mieć wysokie pokrycie:**
 
 | Moduł | Co testować |
 |---|---|
 | `nutrition-calculator` | BMR/TDEE dla obu płci, wszystkich poziomów aktywności i celów; wartości brzegowe; podłoga kaloryczna |
-| `evaluatePlan` | MAPE kalorii i makro, różnorodność, wykrywanie naruszeń — na ręcznie policzonych przykładach |
+| `evaluatePlan` | MAPE kalorii i makro, różnorodność, wykrywanie naruszeń - na ręcznie policzonych przykładach |
 | `milp-optimizer` | poprawność modelu na małej instancji o znanym optimum; wykrycie braku rozwiązania; respektowanie limitu czasu |
 | `genetic-optimizer` | operatory, zachowanie kategorii, elityzm według dopuszczalności i Z; determinizm przy seedzie oraz stałym budżecie generacji |
 | `order-state-machine` | wszystkie legalne przejścia + odrzucenie nielegalnych |
@@ -154,7 +154,7 @@ P95 <3 s jest celem do zweryfikowania, a nie podstawą ukrywania wolnych lub nie
 ### Ważne zasady
 
 - **Nie obciążaj zewnętrznych API.** Uruchom testy z `STRIPE_MOCK=true`, `GROQ_MOCK=true`,
-  `ORS_MOCK=true` — inaczej wyczerpiesz darmowe limity w kilkanaście sekund
+  `ORS_MOCK=true` - inaczej wyczerpiesz darmowe limity w kilkanaście sekund
   i dostaniesz wyniki mierzące cudzy rate limiter, nie swój system.
 - Mierz osobno endpointy tanie (`GET /meals`) i drogie (`POST /meal-plans/generate`).
   Uśrednienie ich razem daje bezużyteczną liczbę.
@@ -165,7 +165,7 @@ P95 <3 s jest celem do zweryfikowania, a nie podstawą ukrywania wolnych lub nie
   i przygotowanych sesji; produkcja ma odrzucać taki profil przy starcie. Osobne testy
   sprawdzają realne limity bezpieczeństwa. Bez tego jeden adres IP generatora k6 może
   wyczerpać limit i mierzyć głównie odpowiedzi 429.
-- Zbieraj metryki systemowe równolegle (`docker stats`, CPU/RAM per kontener) — to pokazuje,
+- Zbieraj metryki systemowe równolegle (`docker stats`, CPU/RAM per kontener) - to pokazuje,
   **który serwis** jest wąskim gardłem.
 - Każdy test uruchom **dwa razy**: przed optymalizacją i po. Porównanie przed/po
   to gotowy, mocny rozdział pracy.
@@ -197,7 +197,7 @@ docker run --rm -v $(pwd)/security:/zap/wrk \
 ```
 
 **Kluczowe:** skan bez uwierzytelnienia sprawdzi tylko strony publiczne i nic nie znajdzie.
-Skonfiguruj ZAP z tokenem JWT, żeby przeskanował chronione endpointy — dopiero to jest
+Skonfiguruj ZAP z tokenem JWT, żeby przeskanował chronione endpointy - dopiero to jest
 prawdziwy test.
 
 ### Ręczna weryfikacja (skan automatyczny tego nie wykryje)
@@ -228,7 +228,7 @@ coverageThreshold: {
 }
 ```
 
-Solvery mają wyższy próg — to najważniejszy i najbardziej podatny na błędy kod w projekcie.
+Solvery mają wyższy próg - to najważniejszy i najbardziej podatny na błędy kod w projekcie.
 
 ## 7.8. Zestawienie raportów do pracy dyplomowej
 
@@ -236,7 +236,7 @@ Wersjonowane dowody, rozdziały i załączniki są zebrane w [pakiecie I-136](..
 
 | Raport | Źródło | Rozdział pracy |
 |---|---|---|
-| Porównanie MILP vs. GA vs. baseline | `benchmarks/results.csv` + wykresy | Badanie własne — rdzeń |
+| Porównanie MILP vs. GA vs. baseline | `benchmarks/results.csv` + wykresy | Badanie własne - rdzeń |
 | Strojenie parametrów GA | grid search | Badanie własne |
 | Wynik nearest neighbor; NN+2-opt tylko po I-088 | `delivery-service` pomiar / opcjonalny benchmark | Optymalizacja logistyki |
 | Pokrycie testami | `coverage/lcov-report` | Zapewnienie jakości |

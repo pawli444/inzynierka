@@ -1025,7 +1025,7 @@ const mealRows = recipes.flatMap((recipe) =>
       ...new Set(recipeIngredients.flatMap((ingredient) => ingredient.allergens)),
     ].sort();
     const weightG = Math.round(composition.reduce((sum, [, amount]) => sum + amount, 0));
-    const name = `${recipe.name} — ${variant.suffix}`;
+    const name = `${recipe.name} - ${variant.suffix}`;
     return {
       slug: slugify(name),
       name,
@@ -1076,7 +1076,7 @@ const ingredientCsv = [
       ingredient.carbs,
       ingredient.fat,
       ingredient.fiber,
-      'USDA FoodData Central — generic reference, normalized 4/4/9',
+      'USDA FoodData Central - generic reference, normalized 4/4/9',
       `food search: ${ingredient.name}`,
     ]
       .map(quote)

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — profil, ograniczenia, adresy i administracja kont",
+    "title": "NutriPlan - profil, ograniczenia, adresy i administracja kont",
     "version": "1.0.0",
     "description": "Kontrakt zaimplementowanego modułu API. Kwoty PLN to całkowite grosze. Trasy zewnętrzne podlegają limitowi gatewaya 100/15 min/IP."
   },

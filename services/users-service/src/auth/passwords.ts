@@ -125,8 +125,9 @@ export function createPasswordRouter(
     validate,
     asyncRoute(async (req, res) => {
       const user = await db.user.findUnique({ where: { id: req.user!.id } });
-      if (!user?.isActive || !(await bcrypt.compare(req.body.oldPassword, user.passwordHash)))
-        throw new UnauthorizedError('Invalid password');
+      if (!user?.isActive) throw new UnauthorizedError();
+      if (!(await bcrypt.compare(req.body.oldPassword, user.passwordHash)))
+        throw new UnauthorizedError('Invalid current password', 'INVALID_CURRENT_PASSWORD');
       const passwordHash = await bcrypt.hash(req.body.password, config.bcryptRounds);
       await db.$transaction(async (tx) => {
         await lockUser(tx, user.id);

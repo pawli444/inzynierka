@@ -1,4 +1,4 @@
-# I-038 — protokół strojenia GA i kalibracji wspólnych reguł
+# I-038 - protokół strojenia GA i kalibracji wspólnych reguł
 
 Ten protokół ustalono przed pełnym pomiarem. Wszystkie dane i seedy są ze zbioru
 `tuning`; dobór konfiguracji nie korzysta z wyników `evaluation`.

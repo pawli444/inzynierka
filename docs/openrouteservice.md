@@ -1,10 +1,10 @@
-# OpenRouteService / HeiGIT — I-086
+# OpenRouteService / HeiGIT - I-086
 
 Klucz `ORS_API_KEY` działa wyłącznie na backendzie. Nie trafia do URL zapytania,
 frontendu, cache ani logów. Prawidłowe bazowe adresy:
 
-- `ORS_BASE_URL=https://api.heigit.org/openrouteservice` — POST `/v2/matrix/driving-car`.
-- `ORS_GEOCODING_BASE_URL=https://api.heigit.org/pelias/v1` — GET `/search`.
+- `ORS_BASE_URL=https://api.heigit.org/openrouteservice` - POST `/v2/matrix/driving-car`.
+- `ORS_GEOCODING_BASE_URL=https://api.heigit.org/pelias/v1` - GET `/search`.
 
 Zaktualizowano też `.env.example`; nie trzeba dopisywać tych zmiennych do istniejącego
 .env, jeśli mają zostać użyte domyślne wartości. Stary host został zdeprecjonowany;

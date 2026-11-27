@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import axios from 'axios';
 import { orderMealSlots } from '@nutriplan/contracts';
 import { api } from './http';
 const numeric = z
@@ -48,9 +49,11 @@ export const planSchema = z
     }
   });
 export type MealPlan = z.infer<typeof planSchema>;
+export const savedPeriodKey = (userId: string | undefined) =>
+  `nutriplan:last-plan-period:${userId}`;
 
-export async function getDraftPlans(signal?: AbortSignal) {
-  const result = z
+export async function getSavedPlans(page: number, signal?: AbortSignal) {
+  return z
     .object({
       items: z.array(
         z.object({
@@ -59,8 +62,28 @@ export async function getDraftPlans(signal?: AbortSignal) {
           status: planSchema.shape.status,
         }),
       ),
+      total: z.int().nonnegative(),
+      page: z.int().positive(),
+      limit: z.int().positive(),
     })
-    .parse((await api.get('/meal-plans', { signal })).data.data);
+    .parse((await api.get('/meal-plans', { params: { page }, signal })).data.data);
+}
+
+export async function getCurrentPlan(signal?: AbortSignal) {
+  try {
+    return planSchema.parse((await api.get('/meal-plans/current', { signal })).data.data);
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function removeMealDraft(id: string) {
+  await api.delete(`/meal-plans/${id}`);
+}
+
+export async function getDraftPlans(signal?: AbortSignal) {
+  const result = await getSavedPlans(1, signal);
   const today = new Date().toISOString().slice(0, 10);
   return result.items.filter(
     (item) => item.status === 'DRAFT' && item.weekStart.slice(0, 10) >= today,
@@ -198,8 +221,14 @@ export async function getPlanBundle(id: string, signal?: AbortSignal): Promise<P
     throw new Error('Plan cost mismatch');
   return { plan, explanation };
 }
-export async function generateMealPlan(weekStart: string) {
-  const plan = planSchema.parse((await api.post('/meal-plans/generate', { weekStart })).data.data);
+export async function generateMealPlan(
+  weekStart: string,
+  selections?: Array<Partial<Record<(typeof orderMealSlots)[number], string>>>,
+) {
+  const plan = planSchema.parse(
+    (await api.post('/meal-plans/generate', { weekStart, ...(selections && { selections }) })).data
+      .data,
+  );
   if (plan.weekStart.slice(0, 10) !== weekStart) throw new Error('Plan date mismatch');
   return plan;
 }
@@ -211,4 +240,10 @@ export function firstDeliveryDate(now = new Date()) {
   const midnight = new Date(earliest.toISOString().slice(0, 10));
   if (earliest.getTime() > midnight.getTime()) midnight.setUTCDate(midnight.getUTCDate() + 1);
   return midnight.toISOString().slice(0, 10);
+}
+
+export function firstSubscriptionMonday(now = new Date()) {
+  const date = new Date(firstDeliveryDate(now));
+  date.setUTCDate(date.getUTCDate() + ((8 - date.getUTCDay()) % 7));
+  return date.toISOString().slice(0, 10);
 }

@@ -1,4 +1,4 @@
-# Materiały do pracy dyplomowej — NutriPlan
+# Materiały do pracy dyplomowej - NutriPlan
 
 Pakiet I-136 łączy tekst rozdziałów z dowodami z repozytorium. Każdy raport
 należy cytować razem z wersją i zakresem pomiaru podanymi w jego manifeście.

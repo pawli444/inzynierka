@@ -1,7 +1,7 @@
-# I-112 — JWT i sesje (częściowe domknięcie)
+# I-112 - JWT i sesje (częściowe domknięcie)
 
 Wdrożono i zweryfikowano część aplikacyjną. Pozostaje odczyt statystyk bcrypt na
-rzeczywistej bazie produkcyjnej — w tym środowisku użyto wyłącznie baz testowych.
+rzeczywistej bazie produkcyjnej - w tym środowisku użyto wyłącznie baz testowych.
 Nie oznaczamy całego I-112 jako ukończonego na podstawie testów lokalnych.
 
 ## Tokeny dostępu
@@ -25,7 +25,7 @@ Starsze access JWT bez nowych pól nie są już akceptowane. Istniejące poprawn
 refresh cookies nadal mogą otrzymać nowy token; zmiana nie wymaga resetowania bazy.
 Access JWT pozostaje stateless: logout, zmiana hasła i reuse unieważniają rodziny
 refresh, natomiast już wydany token dostępu może działać do wygaśnięcia. Nie ma
-natychmiastowej globalnej listy revokacji JWT — to dotychczasowe ograniczenie MVP.
+natychmiastowej globalnej listy revokacji JWT - to dotychczasowe ograniczenie MVP.
 
 ## Refresh, hasła i cookies
 
@@ -45,7 +45,7 @@ Konfiguracja nie pozwala zapisywać nowych haseł z kosztem bcrypt poniżej 12.
 Test rejestracji odczytuje getRounds z rzeczywistego hasha w testowej bazie.
 Kontrola produkcyjnych istniejących rekordów wymaga osobnego uruchomienia poniżej.
 
-## Statystyki produkcyjnego bcrypt — do wykonania
+## Statystyki produkcyjnego bcrypt - do wykonania
 
 `npm run audit:passwords` wymaga USERS_AUDIT_DATABASE_URL wskazującego właściwą
 bazę users (najlepiej konto tylko do odczytu). URL należy podać przez środowisko,
@@ -62,7 +62,7 @@ na bazie produkcyjnej; odpowiedni checkbox planu pozostaje otwarty.
 
 ## Weryfikacja zestawu
 
-make test: 277 testów jednostkowych, 82 frontendu, 211 integracyjnych — wszystkie
+make test: 277 testów jednostkowych, 82 frontendu, 211 integracyjnych - wszystkie
 przeszły. TypeScript, lint i build przechodzą. Zestawy backendu używają teraz
 poprawnych tokenów z produkcyjnego wystawcy; niezależne negatywne przypadki JWT
 pozostają w osobnym audycie. Poprzednie testy kontroli dostępu I-111 nadal przechodzą.

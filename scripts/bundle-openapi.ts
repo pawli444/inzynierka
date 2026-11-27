@@ -99,7 +99,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   await mkdir(new URL('../docs/openapi/services/', import.meta.url), { recursive: true });
   for (const [name, sources] of Object.entries(services)) {
     const specification = bundleOpenApi(modules.filter((module) => sources.includes(module.name)));
-    specification.info.title = `NutriPlan — ${name}`;
+    specification.info.title = `NutriPlan - ${name}`;
     await writeFile(
       new URL(`../docs/openapi/services/${name}.json`, import.meta.url),
       JSON.stringify(specification, null, 2) + '\n',

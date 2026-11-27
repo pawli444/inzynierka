@@ -149,27 +149,27 @@
 | S7 | GREEDY | Różnorodność | 1 | 150 | 0.5714 | 0.5714 | 0.0000 | 0.5714 | 0.5714 | 0.5714 |
 | S7 | GREEDY | Entropia Shannona | nat | 150 | 2.9612 | 2.9612 | 0.0000 | 2.9612 | 2.9612 | 2.9612 |
 | S7 | GREEDY | Entropia znormalizowana | 1 | 150 | 0.8329 | 0.8329 | 0.0000 | 0.8329 | 0.8329 | 0.8329 |
-| S8 | MILP | Z | 1 | 0 | — | — | — | — | — | — |
-| S8 | MILP | MAPE kcal | % | 0 | — | — | — | — | — | — |
-| S8 | MILP | MAPE makro | % | 0 | — | — | — | — | — | — |
-| S8 | MILP | Koszt tygodnia | PLN | 0 | — | — | — | — | — | — |
-| S8 | MILP | Różnorodność | 1 | 0 | — | — | — | — | — | — |
-| S8 | MILP | Entropia Shannona | nat | 0 | — | — | — | — | — | — |
-| S8 | MILP | Entropia znormalizowana | 1 | 0 | — | — | — | — | — | — |
-| S8 | GENETIC | Z | 1 | 0 | — | — | — | — | — | — |
-| S8 | GENETIC | MAPE kcal | % | 0 | — | — | — | — | — | — |
-| S8 | GENETIC | MAPE makro | % | 0 | — | — | — | — | — | — |
-| S8 | GENETIC | Koszt tygodnia | PLN | 0 | — | — | — | — | — | — |
-| S8 | GENETIC | Różnorodność | 1 | 0 | — | — | — | — | — | — |
-| S8 | GENETIC | Entropia Shannona | nat | 0 | — | — | — | — | — | — |
-| S8 | GENETIC | Entropia znormalizowana | 1 | 0 | — | — | — | — | — | — |
-| S8 | GREEDY | Z | 1 | 0 | — | — | — | — | — | — |
-| S8 | GREEDY | MAPE kcal | % | 0 | — | — | — | — | — | — |
-| S8 | GREEDY | MAPE makro | % | 0 | — | — | — | — | — | — |
-| S8 | GREEDY | Koszt tygodnia | PLN | 0 | — | — | — | — | — | — |
-| S8 | GREEDY | Różnorodność | 1 | 0 | — | — | — | — | — | — |
-| S8 | GREEDY | Entropia Shannona | nat | 0 | — | — | — | — | — | — |
-| S8 | GREEDY | Entropia znormalizowana | 1 | 0 | — | — | — | — | — | — |
+| S8 | MILP | Z | 1 | 0 | - | - | - | - | - | - |
+| S8 | MILP | MAPE kcal | % | 0 | - | - | - | - | - | - |
+| S8 | MILP | MAPE makro | % | 0 | - | - | - | - | - | - |
+| S8 | MILP | Koszt tygodnia | PLN | 0 | - | - | - | - | - | - |
+| S8 | MILP | Różnorodność | 1 | 0 | - | - | - | - | - | - |
+| S8 | MILP | Entropia Shannona | nat | 0 | - | - | - | - | - | - |
+| S8 | MILP | Entropia znormalizowana | 1 | 0 | - | - | - | - | - | - |
+| S8 | GENETIC | Z | 1 | 0 | - | - | - | - | - | - |
+| S8 | GENETIC | MAPE kcal | % | 0 | - | - | - | - | - | - |
+| S8 | GENETIC | MAPE makro | % | 0 | - | - | - | - | - | - |
+| S8 | GENETIC | Koszt tygodnia | PLN | 0 | - | - | - | - | - | - |
+| S8 | GENETIC | Różnorodność | 1 | 0 | - | - | - | - | - | - |
+| S8 | GENETIC | Entropia Shannona | nat | 0 | - | - | - | - | - | - |
+| S8 | GENETIC | Entropia znormalizowana | 1 | 0 | - | - | - | - | - | - |
+| S8 | GREEDY | Z | 1 | 0 | - | - | - | - | - | - |
+| S8 | GREEDY | MAPE kcal | % | 0 | - | - | - | - | - | - |
+| S8 | GREEDY | MAPE makro | % | 0 | - | - | - | - | - | - |
+| S8 | GREEDY | Koszt tygodnia | PLN | 0 | - | - | - | - | - | - |
+| S8 | GREEDY | Różnorodność | 1 | 0 | - | - | - | - | - | - |
+| S8 | GREEDY | Entropia Shannona | nat | 0 | - | - | - | - | - | - |
+| S8 | GREEDY | Entropia znormalizowana | 1 | 0 | - | - | - | - | - | - |
 | S9 | MILP | Z | 1 | 150 | 0.0566 | 0.0569 | 0.0023 | 0.0544 | 0.0610 | 0.0610 |
 | S9 | MILP | MAPE kcal | % | 150 | 1.5779 | 1.5052 | 0.3244 | 0.9935 | 1.8766 | 1.8766 |
 | S9 | MILP | MAPE makro | % | 150 | 2.6026 | 2.7495 | 0.3820 | 2.4056 | 3.4847 | 3.4847 |

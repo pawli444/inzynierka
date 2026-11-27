@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -31,6 +31,7 @@ export function RegisterPage() {
   usePageTitle('Utwórz konto');
   const { session, user, status } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [error, setError] = useState('');
   const {
     register,
@@ -42,7 +43,10 @@ export function RegisterPage() {
     setError('');
     try {
       await session.register({ firstName, lastName, email, password });
-      navigate('/login', { replace: true, state: { registered: true } });
+      navigate('/login', {
+        replace: true,
+        state: { registered: true, from: location.state?.from },
+      });
     } catch (failure) {
       setError(apiError(failure, 'Sprawdź dane i użyj długiego, niepopularnego hasła.'));
     }

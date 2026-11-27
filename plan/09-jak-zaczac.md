@@ -37,7 +37,7 @@ oraz limity ORS sprawdź w dniu integracji i zapisz z datą w dokumentacji.
 Klucze zapisuj w ignorowanym `.env`; `.env.example` ma tylko puste sekrety i bezpieczne
 przykładowe ustawienia.
 
-## 9.3. Fundament — E01 i początek E12
+## 9.3. Fundament - E01 i początek E12
 
 1. I-001: monorepo, TypeScript, skrypty typecheck/build/lint, `.gitignore`.
 2. I-002/I-003: infrastruktura i szablon serwisu.
@@ -57,7 +57,7 @@ curl http://localhost:8080/health
 docker compose exec users-service wget -qO- http://localhost:3001/health
 ```
 
-## 9.4. Najbliższy działający fragment — konto i logowanie
+## 9.4. Najbliższy działający fragment - konto i logowanie
 
 Po fundamencie:
 
@@ -109,7 +109,7 @@ przy minimum 8 zł i 35 posiłkach budżet musi wynosić co najmniej 280 zł.
 
 Skrypt `scripts/validate-menu.ts` sprawdza makro, kategorie, ceny, alergeny, różnorodność
 oraz wykonalność znanych przykładowych planów. Globalna liczba posiłków wegańskich
-nie wystarcza — muszą pokrywać każdą kategorię. Dla planów badawczych przygotuj
+nie wystarcza - muszą pokrywać każdą kategorię. Dla planów badawczych przygotuj
 oddzielne instancje tuning/evaluation zgodnie z dokumentem 04.
 
 ## 9.6. Rytm pracy
@@ -123,8 +123,8 @@ oddzielne instancje tuning/evaluation zgodnie z dokumentem 04.
   robocze mogą być ignorowane. Negatywny wynik jest pełnoprawnym wynikiem.
 - P2/P3 realizuj dopiero po potwierdzeniu czasu i sprawdzeniu zależności zakresu obowiązkowego.
 
-Źródła: [SendGrid — okres próbny](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/upgrading-your-plan),
-[k6 — TypeScript](https://grafana.com/docs/k6/latest/using-k6/javascript-typescript-compatibility-mode/).
+Źródła: [SendGrid - okres próbny](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/upgrading-your-plan),
+[k6 - TypeScript](https://grafana.com/docs/k6/latest/using-k6/javascript-typescript-compatibility-mode/).
 
 ## 9.7. Jakie ustawienia integracji przygotować
 

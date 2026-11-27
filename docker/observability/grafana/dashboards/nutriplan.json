@@ -1,6 +1,6 @@
 {
   "uid": "nutriplan-overview",
-  "title": "NutriPlan — usługi i generowanie planów",
+  "title": "NutriPlan - usługi i generowanie planów",
   "schemaVersion": 39,
   "version": 1,
   "tags": ["NutriPlan", "I-126"],
@@ -273,7 +273,7 @@
     },
     {
       "id": 7,
-      "title": "Solver — p95 czasu ściennego [s]",
+      "title": "Solver - p95 czasu ściennego [s]",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -311,7 +311,7 @@
     },
     {
       "id": 8,
-      "title": "Outbox — oczekujące i martwe zdarzenia",
+      "title": "Outbox - oczekujące i martwe zdarzenia",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -349,7 +349,7 @@
     },
     {
       "id": 9,
-      "title": "Outbox — poprawność odczytu",
+      "title": "Outbox - poprawność odczytu",
       "type": "stat",
       "datasource": {
         "type": "prometheus",

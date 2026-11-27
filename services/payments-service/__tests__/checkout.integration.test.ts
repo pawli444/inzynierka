@@ -861,10 +861,32 @@ it('binds recurring consent to one immutable test Checkout and verifies the save
       .auth(token(order.userId, role), { type: 'bearer' })
       .send({ orderId: order.id, recurringConsent });
   const enabled = makeApp({ subscriptionCheckoutEnabled: true });
+  const path = `/api/v1/payments/${order.id}/options`;
+  const options = (app: ReturnType<typeof makeApp>, accessToken = token(order.userId)) =>
+    request(app).get(path).auth(accessToken, { type: 'bearer' });
+  await request(enabled).get(path).expect(401);
+  await options(enabled, token(randomUUID(), 'ADMIN')).expect(403);
+  expect((await options(makeApp()).expect(200)).body.data).toEqual({
+    eligibility: 'DISABLED',
+    started: false,
+    recurringConsent: null,
+  });
+  expect((await options(enabled).expect(200)).body.data).toEqual({
+    eligibility: 'AVAILABLE',
+    started: false,
+    recurringConsent: null,
+  });
   await send(makeApp(), input).expect(409);
   await send(enabled, input, 'ADMIN').expect(403);
   await send(enabled, { ...input, accepted: false }).expect(400);
   const first = await send(enabled, input).expect(201);
+  const resumed = await options(enabled).expect(200);
+  expect(resumed.headers['cache-control']).toBe('no-store');
+  expect(resumed.body.data).toEqual({
+    eligibility: 'AVAILABLE',
+    started: true,
+    recurringConsent: input,
+  });
   await send(enabled, { ...input, maxTotalPln: 40001 }).expect(409);
   await pay(enabled, order).expect(409);
   await send(enabled, input).expect(200);
@@ -1331,6 +1353,32 @@ it('applies two partial refunds, publishes one final event and updates the order
   const firstKey = randomUUID();
   const secondKey = randomUUID();
   const first = await refundPost(payment.id, firstKey).send({ amountPln: 15000 }).expect(201);
+  const lookup = `/api/v1/admin/payments/orders/${order.id}`;
+  const app = makeApp();
+  await request(app).get(lookup).expect(401);
+  for (const role of ['CLIENT', 'COURIER'])
+    await request(app).get(lookup).auth(token(order.userId, role), { type: 'bearer' }).expect(403);
+  const admin = token(randomUUID(), 'ADMIN');
+  await request(app)
+    .get('/api/v1/admin/payments/orders/invalid')
+    .auth(admin, { type: 'bearer' })
+    .expect(400);
+  await request(app)
+    .get(`/api/v1/admin/payments/orders/${randomUUID()}`)
+    .auth(admin, { type: 'bearer' })
+    .expect(404);
+  const summary = await request(app).get(lookup).auth(admin, { type: 'bearer' }).expect(200);
+  expect(summary.headers['cache-control']).toBe('no-store');
+  expect(summary.body.data).toMatchObject({
+    id: payment.id,
+    orderId: order.id,
+    hasPendingRefund: false,
+    availableRefundPln: 20000,
+    refunds: [{ id: first.body.data.id, amountPln: 15000, status: 'SUCCEEDED' }],
+  });
+  expect(summary.body.data).not.toHaveProperty('card');
+  expect(summary.body.data).not.toHaveProperty('stripePaymentIntentId');
+  expect(summary.body.data.refunds[0]).not.toHaveProperty('requestKey');
   expect(first.body.data).toMatchObject({ amountPln: 15000, status: 'SUCCEEDED' });
   expect((await db.payment.findUniqueOrThrow({ where: { id: payment.id } })).status).toBe(
     'SUCCEEDED',
@@ -1469,6 +1517,13 @@ it('restricts checkout cancellation to administrators and rejects invalid or alr
 it('atomically closes checkout without a payment intent and refuses future checkout creation', async () => {
   const order = await fixture();
   expect((await cancelOrder(order.id)).status).toBe(202);
+  const history = (role: 'ADMIN' | 'CLIENT') =>
+    request(ordersServer)
+      .get(`/api/v1/orders/${order.id}/history`)
+      .auth(token(order.userId, role), { type: 'bearer' })
+      .expect(200);
+  expect((await history('ADMIN')).body.meta.cancellationStatus).toBe('PENDING');
+  expect((await history('CLIENT')).body.meta).not.toHaveProperty('cancellationStatus');
   await pay(makeApp(), order).expect(409);
   await cancelWorkers(async (workerConfig) => {
     const internal = `/internal/payments/${order.id}/close-checkout`;
@@ -1482,6 +1537,7 @@ it('atomically closes checkout without a payment intent and refuses future check
     await processCancellations(orders, workerConfig);
   });
   expect((await cancelOrder(order.id)).body.data.status).toBe('CANCELLED');
+  expect((await history('ADMIN')).body.meta.cancellationStatus).toBe('COMPLETED');
   expect(await db.payment.count()).toBe(0);
   expect(sessions.size).toBe(0);
   expect(await orders.outboxEvent.count({ where: { type: 'order.cancelled' } })).toBe(1);

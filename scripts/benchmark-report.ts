@@ -106,11 +106,11 @@ Limits, code, hardware, pool and GA configuration must match. Watchdog checks ar
       throw new Error(`Plot rendering failed: ${render.error?.message ?? render.stderr}`);
     const renderer = JSON.parse(await readFile(path.join(out, 'renderer.json'), 'utf8'));
     const markdown =
-      `# Raport benchmarku — ${report.cohort.purpose === 'final' ? 'evaluation (wariant final)' : 'PILOT'}\n\n` +
+      `# Raport benchmarku - ${report.cohort.purpose === 'final' ? 'evaluation (wariant final)' : 'PILOT'}\n\n` +
       `Split: ${report.cohort.split}; limit: ${report.cohort.timeLimitMs} ms; pula: ${report.cohort.poolMode}; pomiary: ${report.rows}.\n\n` +
       `Źródła CSV, ich SHA-256, wersja kodu benchmarku i sprzęt: [manifest.json](manifest.json). Definicje statystyk także w manifeście.\n\n` +
       `## Zakres i ograniczenia\n\n${report.warnings.map((warning) => `- ${warning}`).join('\n')}\n\n` +
-      `Brak wartości oznaczamy „—”, nigdy zerem. Odchylenie standardowe jest próbkowe (n−1); dla n<2 nie jest określone. Percentyle: interpolacja liniowa typu 7.\n\n` +
+      `Brak wartości oznaczamy „-”, nigdy zerem. Odchylenie standardowe jest próbkowe (n−1); dla n<2 nie jest określone. Percentyle: interpolacja liniowa typu 7.\n\n` +
       `## Tabele\n\n- [Czas](runtime.md) / [LaTeX](runtime.tex)\n- [Jakość](quality.md) / [LaTeX](quality.tex)\n- [Statusy i odsetek poprawnych planów](statuses.md) / [LaTeX](statuses.tex)\n\n` +
       `LaTeX: pakiety longtable/booktabs/pdflscape, UTF-8 (LuaLaTeX); pliki zawierają otoczenie landscape. Dane tabel zaokrąglono do 4 miejsc; pełna precyzja w report-data.json.\n\n` +
       renderer.artifacts

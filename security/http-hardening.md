@@ -1,4 +1,4 @@
-# I-110 — konfiguracja HTTP
+# I-110 - konfiguracja HTTP
 
 Wszystkie osiem usług API i szablon używają wspólnego apiSecurityHeaders/apiCors
 z libs/common. API zwraca JSON, więc CSP blokuje skrypty, style, obrazy, połączenia,

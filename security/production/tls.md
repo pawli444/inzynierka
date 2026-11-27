@@ -1,4 +1,4 @@
-# I-118 — HTTPS dla API
+# I-118 - HTTPS dla API
 
 Dodano `docker-compose.tls.yml`, nakładany **po** głównym i produkcyjnym Compose.
 W tym wariancie gateway nie publikuje żadnego portu. Nginx publikuje HTTP/HTTPS
@@ -84,7 +84,7 @@ osobnej konfiguracji zaufania. Obecny wariant produkcyjny buduje i serwuje
 frontend w ramach I-130; osobny obraz `docker/nginx/Dockerfile` pozostaje
 wariantem samego proxy API dla wcześniejszych testów transportu.
 
-## Publiczny certyfikat — opcjonalne I-131
+## Publiczny certyfikat - opcjonalne I-131
 
 Po skonfigurowaniu DNS własnej domeny i udostępnieniu portu 80 można użyć
 zainstalowanego na hoście Certbota w trybie standalone. Na czas wystawiania

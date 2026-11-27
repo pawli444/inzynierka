@@ -1,4 +1,4 @@
-# I-118 — konfiguracja produkcyjna i hardening
+# I-118 - konfiguracja produkcyjna i hardening
 
 I-118 ukończono i zweryfikowano lokalnie 2026-11-16. Obowiązkowy wariant planu
 obejmuje lokalny certyfikat developerski; publiczna domena i wdrożenie chmurowe

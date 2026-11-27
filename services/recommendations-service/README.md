@@ -43,5 +43,15 @@ Akceptacja planu i checkout należą do kolejnych zadań; obecnie generacja twor
 
 Diagnostyka przed solverem zwraca 422 z kodem `INSUFFICIENT_MEALS`,
 `CALORIE_TARGET_UNREACHABLE` lub `BUDGET_TOO_LOW` i konkretną sugestią w `details`.
-`minimumBudgetPln` jest w groszach i stanowi dolną granicę — poprawne makro może
+`minimumBudgetPln` jest w groszach i stanowi dolną granicę - poprawne makro może
 wymagać większej kwoty. System nie zmienia sam celu, alergii, budżetu ani tolerancji.
+
+## Własny tydzień
+
+`POST /api/v1/meal-plans/generate` przyjmuje również `selections` zamiast
+`algorithm`. To tablica siedmiu dni od `weekStart`. Każdy dzień zawiera do pięciu
+par kategoria i UUID dania. W częściowym tygodniu solver uzupełnia puste
+miejsca, a serwer zachowuje pozycje klienta i oznacza je jako zablokowane. Serwer pobiera ceny i parametry z menu i sprawdza
+dostępność oraz ograniczenia z profilu. Ocena C1–C9 decyduje o przyjęciu
+dokładnego wyboru. Serwer zapisuje poprawny plan jako szkic. Metoda `MANUAL` oznacza w pełni
+ręczny wybór. W przypadku uzupełnienia zapisuje metodę użytego solvera. Akceptacja i zakup ponownie sprawdzają aktualność danych.

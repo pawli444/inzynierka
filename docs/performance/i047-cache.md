@@ -1,4 +1,4 @@
-# I-047 — cache puli i awaria Redis
+# I-047 - cache puli i awaria Redis
 
 2026-11-11, Linux/WSL2, Intel Core i5-12450H, 12 logicznych CPU, 16 GB RAM,
 Node 24.21.0, PostgreSQL 16 i Redis 7 w Dockerze. Test `plans.integration.test.ts`,

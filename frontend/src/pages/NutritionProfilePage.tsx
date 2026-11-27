@@ -391,8 +391,8 @@ function ProfileEditor({
             <dl className="nutrition-targets">
               {(
                 [
-                  ['bmr', 'BMR — energia w spoczynku', 'kcal'],
-                  ['tdee', 'TDEE — dzienne zapotrzebowanie', 'kcal'],
+                  ['bmr', 'BMR - energia w spoczynku', 'kcal'],
+                  ['tdee', 'TDEE - dzienne zapotrzebowanie', 'kcal'],
                   ['targetCalories', 'Cel kaloryczny', 'kcal'],
                   ['targetProteinG', 'Białko', 'g'],
                   ['targetCarbsG', 'Węglowodany', 'g'],

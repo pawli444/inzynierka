@@ -1,4 +1,4 @@
-# I-117 — zależności, historia Git i obrazy
+# I-117 - zależności, historia Git i obrazy
 
 Data: 2026-11-16. **Zadanie pozostaje częściowe.** Końcowy lokalny audyt przeszedł: **0 High/Critical we wszystkich 12 obrazach**
 i w zależnościach npm, bez nierozstrzygniętych znalezisk sekretów. Otwarte są
@@ -142,5 +142,5 @@ Po zmianach przeszły: lint, TypeScript, 403 testy jednostkowe i wszystkie
 224 testy integracyjne. Kontenery testowe usunięto po weryfikacji.
 
 Dokumentacja narzędzi: [Gitleaks](https://github.com/gitleaks/gitleaks),
-[Trivy — obrazy](https://trivy.dev/docs/latest/target/container_image/),
+[Trivy - obrazy](https://trivy.dev/docs/latest/target/container_image/),
 [oficjalne wydania Adminera](https://github.com/docker-library/official-images/blob/master/library/adminer).

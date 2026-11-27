@@ -2,7 +2,7 @@
 
 ## Doradca, okna modalne i trasy dostaw
 
-### I-138 — Dopytywanie w doradcy żywieniowym
+### I-138 - Dopytywanie w doradcy żywieniowym
 
 **Etykiety** `backend` `testing` · **Zależności** I-048, I-049, I-102 · **Estymata** 4 h
 
@@ -16,7 +16,7 @@
 Testy integracyjne sprawdzają historię zapisaną w bazie. Po przebudowaniu serwisu
 sprawdzono też obie przykładowe wiadomości z rzeczywistym modelem Groq.
 
-### I-139 — Zamykanie modali przez kliknięcie w tło
+### I-139 - Zamykanie modali przez kliknięcie w tło
 
 **Etykiety** `frontend` `testing` · **Zależności** I-098, I-100 · **Estymata** 2 h
 
@@ -26,7 +26,7 @@ sprawdzono też obie przykładowe wiadomości z rzeczywistym modelem Groq.
 - [x] Po zamknięciu fokus wraca do elementu otwierającego.
 - [x] Przycisk zamknięcia, Escape i tło respektują zapis lub weryfikację podmiany w toku.
 
-### I-140 — Weryfikacja algorytmów dostaw w aplikacji
+### I-140 - Weryfikacja algorytmów dostaw w aplikacji
 
 **Etykiety** `testing` `docs` · **Zależności** I-086, I-087, I-088, I-089 · **Estymata** 2 h
 

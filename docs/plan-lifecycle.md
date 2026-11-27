@@ -1,4 +1,4 @@
-# I-051 — akceptacja i walidacja oferty
+# I-051 - akceptacja i walidacja oferty
 
 `PATCH /api/v1/meal-plans/:id/accept` wymaga JWT właściciela i statusu DRAFT.
 Ponownie ocenia plan z zapisanymi regułami, pobiera aktualny profil/restrykcje

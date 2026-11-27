@@ -1,0 +1,1 @@
+ALTER TYPE "PlanAlgorithm" ADD VALUE 'MANUAL';

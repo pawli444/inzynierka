@@ -1,6 +1,6 @@
 # 08. DevOps, konteneryzacja i chmura
 
-## 8.1. Docker Compose — środowisko lokalne
+## 8.1. Docker Compose - środowisko lokalne
 
 ```yaml
 # docker-compose.yml (szkielet)
@@ -60,7 +60,7 @@ volumes:
 
 ### Kluczowe zasady
 
-1. **`depends_on` z `condition: service_healthy`**, nie zwykłe `depends_on` —
+1. **`depends_on` z `condition: service_healthy`**, nie zwykłe `depends_on` -
    inaczej serwis wystartuje przed gotowością bazy i padnie w pętli restartów.
 2. **Tylko gateway wystawia port na hosta.** Serwisy komunikują się w sieci Dockera
    po nazwach kontenerów. To też odwzorowanie produkcyjnej topologii.
@@ -100,7 +100,7 @@ To szkic: rootowy `build` kompiluje kontrakty, common i serwisy we właściwej k
 `.dockerignore` wyklucza `.env`, `node_modules`, raporty i pliki robocze.
 Compose uruchamia etap `migrations` jako zadanie jednorazowe, a runner zależy od jego sukcesu.
 
-## 8.2. Makefile — skróty operacyjne
+## 8.2. Makefile - skróty operacyjne
 
 ```makefile
 up:        ## Uruchom całe środowisko
@@ -146,7 +146,7 @@ kontrole z README. Wdrożenie chmurowe pozostaje opcjonalne.
 - Prometheus + Grafana w compose, dashboard: RPS, latencja p50/p95/p99, błędy, czas solvera
 - Wykres „czas generowania planu w czasie” to bardzo dobry materiał do pracy
 
-## 8.5. Lokalnie vs. chmura — porównanie (rozdział pracy)
+## 8.5. Lokalnie vs. chmura - porównanie (rozdział pracy)
 
 Obowiązkowe jest uruchomienie lokalne oraz analiza wariantu chmurowego. I-131 jest
 opcjonalne: bez niego raport opisuje wycenę modelową, a nie rzeczywisty pomiar chmury.

@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { MenuPage } from './MenuPage';
 import { getMeals, getMeal, getFavoriteMealIds, saveFavoriteMeal, type Meal } from '../api/meals';
 import { getProfile } from '../api/profile';
+import { loadWeekDraft } from '../lib/week-draft';
 vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'menu-test-user' } }) }));
 vi.mock('../api/meals', async (original) => ({
   ...(await original<typeof import('../api/meals')>()),
@@ -56,6 +57,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   for (const client of clients.splice(0)) client.clear();
 });
 function Location() {
@@ -75,7 +77,7 @@ function mount(path = '/menu') {
   );
   return userEvent.setup();
 }
-it('saves and removes an account favorite and links to the chosen meal in the draft planner', async () => {
+it('saves and removes an account favorite', async () => {
   vi.mocked(saveFavoriteMeal).mockResolvedValueOnce([meal.id]).mockResolvedValueOnce([]);
   const user = mount();
   const heart = await screen.findByRole('button', { name: 'Owsianka, ulubione' });
@@ -87,10 +89,6 @@ it('saves and removes an account favorite and links to the chosen meal in the dr
     expect.anything(),
   );
   await user.click(screen.getByRole('button', { name: 'Ulubione (1)' }));
-  expect(await screen.findByRole('link', { name: 'Dodaj do jadłospisu' })).toHaveAttribute(
-    'href',
-    `/meal-plan?pick=${meal.id}`,
-  );
   await user.click(screen.getByRole('button', { name: 'Owsianka, ulubione' }));
   expect(await screen.findByText(/Zapisz pierwsze danie/)).toBeInTheDocument();
 });
@@ -150,6 +148,7 @@ it('waits for two characters, keeps the last search while typing and rejects lon
   );
   expect(vi.mocked(getMeals).mock.calls).toHaveLength(2);
   cleanup();
+  sessionStorage.clear();
   vi.mocked(getMeals).mockClear();
   mount(`/menu?q=${'a'.repeat(101)}`);
   expect(screen.getByRole('alert')).toHaveTextContent('nieprawidłowe filtry');
@@ -179,7 +178,7 @@ it('warns about profile allergens and shows a complete accessible detail dialog'
   const dialog = await screen.findByRole('dialog');
   await waitFor(() => expect(dialog).toHaveAccessibleName('Owsianka'));
   expect(screen.getByRole('heading', { name: 'Składniki' })).toBeVisible();
-  expect(screen.getByText('Mleko — 100 g')).toBeVisible();
+  expect(screen.getByText('Mleko - 100 g')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Zamknij szczegóły posiłku' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
@@ -209,6 +208,7 @@ it('paginates, supports empty results and rejects invalid URL filters before req
     expect(getMeals).toHaveBeenLastCalledWith({ page: 2 }, expect.any(AbortSignal)),
   );
   cleanup();
+  sessionStorage.clear();
   for (const client of clients.splice(0)) client.clear();
   vi.mocked(getMeals).mockClear();
   mount('/menu?maxCalories=invalid');
@@ -223,6 +223,7 @@ it('shows loading placeholders and reports profile and catalog failures without 
   mount();
   expect(screen.getByRole('status', { name: 'Wczytuję menu' })).toBeVisible();
   cleanup();
+  sessionStorage.clear();
   for (const client of clients.splice(0)) client.clear();
   vi.mocked(getMeals).mockRejectedValue(new Error('offline'));
   vi.mocked(getProfile).mockRejectedValue(new Error('offline'));
@@ -232,5 +233,29 @@ it('shows loading placeholders and reports profile and catalog failures without 
   fireEvent.change(screen.getByLabelText('Maksymalna cena (zł)'), { target: { value: '17.50' } });
   await waitFor(() =>
     expect(getMeals).toHaveBeenLastCalledWith({ maxPrice: 1750, page: 1 }, expect.any(AbortSignal)),
+  );
+});
+
+it('adds a dish from the menu card to a selected day and preserves the filter', async () => {
+  const user = mount('/menu?category=BREAKFAST');
+  await user.click(await screen.findByRole('button', { name: 'Dodaj do tygodnia: Owsianka' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Dodaj do tygodnia' });
+  const macros = within(dialog).getByLabelText('Wartości odżywcze porcji');
+  expect(macros).toHaveTextContent('Białko20 g');
+  expect(macros).toHaveTextContent('Węglowodany50 g');
+  expect(macros).toHaveTextContent('Tłuszcze13 g');
+  await user.selectOptions(
+    await within(dialog).findByRole('combobox', { name: 'Dzień dostawy' }),
+    '3',
+  );
+  await user.click(within(dialog).getByRole('button', { name: 'Dodaj do tygodnia' }));
+  expect(await screen.findByText(/Dodano Owsianka/)).toBeVisible();
+  expect(screen.getByLabelText('Adres strony')).toHaveTextContent('?category=BREAKFAST');
+  const draft = loadWeekDraft('menu-test-user');
+  expect(draft.days[3].BREAKFAST?.id).toBe(meal.id);
+  expect(draft.days[0].BREAKFAST).toBeUndefined();
+  expect(screen.getByRole('link', { name: 'Przejdź do zamawiania' })).toHaveAttribute(
+    'href',
+    '/meal-plan/manual',
   );
 });

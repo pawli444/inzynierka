@@ -13,7 +13,7 @@ import { OPTIMIZER_DEFAULTS } from '../config/optimizer-defaults.ts';
 import { GENERATION_POLICY } from '../config/generation-policy.ts';
 import { GenerationQueue } from './generation-queue.ts';
 import { loadOptimizerRules } from '../evaluation/config.ts';
-import { assertMealPoolReady } from '../filtering/content-based.ts';
+import { assertMealPoolReady, hardFilterMeals } from '../filtering/content-based.ts';
 import { cachedMealPool, type PoolCache } from './pool-cache.ts';
 import {
   optimizeWithCascade,
@@ -23,6 +23,7 @@ import {
 import { planStartDate, saveGeneratedPlan } from './repository.ts';
 import type { PrismaClient } from '../generated/prisma/client.ts';
 import { diagnoseMealPool } from './diagnostics.ts';
+import type { FixedAssignment } from '../optimizers/types.ts';
 
 export const generationQueue = new GenerationQueue(
   GENERATION_POLICY.concurrency,
@@ -76,6 +77,16 @@ export interface GenerateDependencies {
   optimize?: typeof optimizeWithCascade;
 }
 
+export const manualSelections = z
+  .array(
+    z.partialRecord(
+      z.enum(MEAL_SLOTS),
+      z.uuid().transform((id) => id.toLowerCase()),
+    ),
+  )
+  .length(7)
+  .refine((days) => days.some((day) => Object.keys(day).length > 0));
+
 export async function generatePlan(
   {
     db,
@@ -91,11 +102,17 @@ export async function generatePlan(
     role: 'ADMIN' | 'CLIENT' | 'COURIER';
     weekStart: string;
     strategy?: OptimizerStrategy;
+    selections?: z.infer<typeof manualSelections>;
     correlationId?: string;
     renewal?: { key: string; maxTotalPln: number };
   },
 ) {
-  planStartDate(input.weekStart);
+  const start = planStartDate(input.weekStart);
+  if (input.selections && start.getTime() < Date.now() + 48 * 3600000)
+    throw new AppError('Pierwsza dostawa wymaga 48 godzin wyprzedzenia', {
+      statusCode: 400,
+      code: 'MANUAL_START_TOO_EARLY',
+    });
   if (input.strategy && input.role !== 'ADMIN')
     throw new ForbiddenError('Only ADMIN can override the optimizer strategy');
   const deadline = Date.now() + GENERATION_POLICY.deadlineMs;
@@ -164,6 +181,76 @@ export async function generatePlan(
     allergenCodes: meal.allergens,
     ingredientCodes: meal.ingredients.map((ingredient) => ingredient.code),
   }));
+  const ensureCurrent = async () => {
+    const [latestMenu, latestProfile] = await Promise.all([
+      request(config.menuUrl, '/internal/meals/version', 'menu-service'),
+      request(
+        config.usersUrl,
+        `/internal/users/${input.userId}/nutrition-profile`,
+        'users-service',
+      ),
+    ]);
+    if (
+      latestMenu.menuVersion !== catalog.data.menuVersion ||
+      latestProfile.data?.profileVersion !== source.profileVersion
+    )
+      throw new AppError('Profil lub menu zmieniły się; sprawdź plan ponownie', {
+        statusCode: 409,
+        code: 'PLAN_STALE',
+      });
+    checkDeadline();
+  };
+  const fixed: FixedAssignment[] = [];
+  if (input.selections) {
+    const approved = new Map(hardFilterMeals(meals, profile).map((meal) => [meal.id, meal]));
+    const problems: { code: string; day?: number; slot?: (typeof MEAL_SLOTS)[number] }[] = [];
+    const counts = new Map<string, number>();
+    let selectedCost = 0;
+    const days = input.selections.map((selection, index) => ({
+      day: index + 1,
+      items: MEAL_SLOTS.flatMap((slot) => {
+        const mealId = selection[slot];
+        if (!mealId) return [];
+        const meal = approved.get(mealId);
+        if (meal?.category === slot) {
+          const uses = (counts.get(mealId) ?? 0) + 1;
+          counts.set(mealId, uses);
+          selectedCost += meal.pricePln;
+          if (uses > rules.maximumMealRepeats)
+            problems.push({ code: 'WEEKLY_REPEAT_LIMIT', day: index + 1, slot });
+          fixed.push({ day: index + 1, slot, mealId });
+          return [{ slot, meal }];
+        }
+        problems.push({ code: 'MEAL_UNAVAILABLE_OR_RESTRICTED', day: index + 1, slot });
+        return [];
+      }),
+    }));
+    if (selectedCost > profile.weeklyBudgetPln) problems.push({ code: 'WEEKLY_BUDGET_EXCEEDED' });
+    if (problems.length)
+      throw new AppError('Sprawdź wybrane posiłki i ograniczenia profilu', {
+        statusCode: 422,
+        code: 'INVALID_MEAL_PLAN',
+        details: problems,
+      });
+    if (fixed.length === rules.days * rules.slots.length) {
+      await ensureCurrent();
+      return saveGeneratedPlan(db, {
+        userId: input.userId,
+        weekStart: input.weekStart,
+        candidate: { days },
+        profile,
+        rules,
+        profileVersion: source.profileVersion,
+        menuVersion: catalog.data.menuVersion,
+        configurationId: OPTIMIZER_DEFAULTS.configurationId,
+        poolSeed,
+        algorithm: 'MANUAL',
+        solveTimeMs: 0,
+        deadlineAtMs: deadline,
+        correlationId: input.correlationId,
+      });
+    }
+  }
   diagnoseMealPool(meals, profile, rules);
   const pool = assertMealPoolReady(
     await cachedMealPool(
@@ -180,6 +267,17 @@ export async function generatePlan(
       cacheMetric,
     ),
   );
+  const chosenIds = new Set(fixed.map(({ mealId }) => mealId));
+  const poolIds = new Set(pool.meals.map(({ id }) => id));
+  const candidates = fixed.length
+    ? {
+        ...pool,
+        meals: [
+          ...pool.meals,
+          ...pool.fullPool.filter(({ id }) => chosenIds.has(id) && !poolIds.has(id)),
+        ],
+      }
+    : pool;
   checkDeadline();
   const queueBudget = deadline - Date.now() - GENERATION_POLICY.persistenceReserveMs;
   if (queueBudget <= 0)
@@ -199,7 +297,7 @@ export async function generatePlan(
         });
       return optimize(
         profile,
-        pool,
+        candidates,
         {
           rules,
           requestedStrategy: input.strategy,
@@ -208,26 +306,14 @@ export async function generatePlan(
           totalTimeLimitMs: remaining,
           tryDayMenuMilp: true,
           milpAttemptLimitMs: GENERATION_POLICY.milpAttemptMs,
+          ...(fixed.length && { fixedAssignments: fixed }),
         },
         { observeAttempt: observeSolver },
       );
     },
     Math.min(GENERATION_POLICY.maxQueueWaitMs, queueBudget),
   );
-  checkDeadline();
-  const [latestMenu, latestProfile] = await Promise.all([
-    request(config.menuUrl, '/internal/meals/version', 'menu-service'),
-    request(config.usersUrl, `/internal/users/${input.userId}/nutrition-profile`, 'users-service'),
-  ]);
-  if (
-    latestMenu.menuVersion !== catalog.data.menuVersion ||
-    latestProfile.data?.profileVersion !== source.profileVersion
-  )
-    throw new AppError('Profil lub menu zmieniły się; wygeneruj nowy plan', {
-      statusCode: 409,
-      code: 'PLAN_STALE',
-    });
-  checkDeadline();
+  await ensureCurrent();
   if (!outcome.result.plan || !outcome.result.feasible)
     throw new AppError('No feasible plan', { statusCode: 504, code: 'OPTIMIZER_TIMEOUT' });
   try {
@@ -236,6 +322,7 @@ export async function generatePlan(
       weekStart: input.weekStart,
       renewal: input.renewal,
       candidate: outcome.result.plan,
+      fixedAssignments: fixed,
       profile,
       rules,
       profileVersion: source.profileVersion,
@@ -261,7 +348,7 @@ export async function generatePlan(
           reasons.push('DIET');
         if (meal.ingredientCodes.some((code) => profile.dislikedIngredientCodes?.includes(code)))
           reasons.push('DISLIKED_INGREDIENT');
-        if (!reasons.length && !pool.meals.some((candidate) => candidate.id === meal.id))
+        if (!reasons.length && !candidates.meals.some((candidate) => candidate.id === meal.id))
           reasons.push('POOL_LIMIT');
         return reasons.length ? [{ mealId: meal.id, mealName: meal.name, reasons }] : [];
       }),

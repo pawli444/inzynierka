@@ -1,6 +1,6 @@
-# I-135 — instrukcja uruchomienia i przygotowanie danych demo
+# I-135 - instrukcja uruchomienia i przygotowanie danych demo
 
-Data: 2026-11-23. **Status: częściowe — przygotowanie i automatyczna weryfikacja.**
+Data: 2026-11-23. **Status: częściowe - przygotowanie i automatyczna weryfikacja.**
 Nie potwierdzono jeszcze przejścia instrukcji przez osobę nieznającą projektu.
 
 ## Wykonany zakres
@@ -33,7 +33,7 @@ Nie potwierdzono jeszcze przejścia instrukcji przez osobę nieznającą projekt
    blokada produkcji, zewnętrznego hosta oraz kolizji istniejącego konta.
    Fikstura usuwa prywatny kontener/tmpfs i pliki z hasłami. Nie używa `.env`
    użytkownika ani jego wolumenów.
-2. **40 testów / 5 zestawów benchmarku — PASS**:
+2. **40 testów / 5 zestawów benchmarku - PASS**:
 
    ```bash
    node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --selectProjects recommendations-service --testPathPatterns='benchmark.*\.unit\.test\.ts$' --no-cache
@@ -45,14 +45,14 @@ Nie potwierdzono jeszcze przejścia instrukcji przez osobę nieznającą projekt
    To kontrola działania polecenia README, a nie nowe badanie końcowe I-039.
    Historycznych danych badania ani zamrożonych parametrów nie nadpisano.
 4. `make help`, `make bench`, suche rozwinięcie `make up seed frontend`, sprawdzenie
-   wszystkich lokalnych linków README, lint i pełna kontrola typów — **PASS**.
-5. `npm run diagrams:check` — **PASS**; I-134 zachowuje zgodność po tych zmianach.
-   `npm run openapi:validate` — **PASS**, 64/64 operacje, 16 dokumentów,
+   wszystkich lokalnych linków README, lint i pełna kontrola typów - **PASS**.
+5. `npm run diagrams:check` - **PASS**; I-134 zachowuje zgodność po tych zmianach.
+   `npm run openapi:validate` - **PASS**, 64/64 operacje, 16 dokumentów,
    2235 przykładów (operacje powtarzają się w agregacji i dokumentach serwisów).
 6. Najnowsza weryfikacja trybu developerskiego [raport](reports/i135-setup-b3e96568-18b2-457d-a681-4cc21a29688c.json)
-   — **PASS, 23,554 s** — dodatkowo odrzuca brak `NODE_ENV`, tryb produkcyjny
+   - **PASS, 23,554 s** - dodatkowo odrzuca brak `NODE_ENV`, tryb produkcyjny
    i zewnętrzny host bazy. Osobny test [`.dockerignore`](reports/i135-dockerignore.json)
-   — **PASS** — potwierdził, że prywatny plik kont demo nie trafia do obrazu.
+   - **PASS** - potwierdził, że prywatny plik kont demo nie trafia do obrazu.
 7. Ponowna kontrola 2026-11-24 objęła 82 testy frontendu, jego kompilację
    do tymczasowego katalogu i sprawdzenie 13 par diagramów po przeglądzie źródeł.
    Smoke k6 ukończył 10 zakupów z lokalnym mockiem płatności.

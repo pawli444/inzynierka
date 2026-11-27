@@ -1,4 +1,4 @@
-# I-122 — wykonane testy integracyjne API
+# I-122 - wykonane testy integracyjne API
 
 Ukończono 2026-11-17. [Pomiar przed uzupełnieniami](reports/i122-api-baseline.json)
 wykazał 53/64 operacje z oboma rodzajami scenariuszy, mimo 227 poprawnych testów

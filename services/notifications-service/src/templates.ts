@@ -22,79 +22,79 @@ const definitions = {
   },
   EMAIL_VERIFICATION: {
     schema: base.extend({ actionUrl: link }),
-    subject: 'NutriPlan — potwierdź adres e-mail',
+    subject: 'NutriPlan - potwierdź adres e-mail',
     body: 'Potwierdź swój adres e-mail, korzystając z poniższego linku.',
     action: 'Potwierdź adres e-mail',
   },
   PASSWORD_RESET: {
     schema: base.extend({ actionUrl: link }),
-    subject: 'NutriPlan — reset hasła',
+    subject: 'NutriPlan - reset hasła',
     body: 'Aby ustawić nowe hasło, otwórz poniższy link (ważny 30 minut). Jeśli nie prosisz o reset, zignoruj wiadomość.',
     action: 'Ustaw nowe hasło',
   },
   PASSWORD_CHANGED: {
     schema: base,
-    subject: 'NutriPlan — hasło zmienione',
+    subject: 'NutriPlan - hasło zmienione',
     body: 'Hasło konta zostało zmienione. Dotychczasowe sesje odświeżania zostały unieważnione.',
   },
   ACCOUNT_LOCKED: {
     schema: base,
-    subject: 'NutriPlan — czasowa blokada konta',
+    subject: 'NutriPlan - czasowa blokada konta',
     body: 'Po wielu nieudanych próbach logowania konto zablokowano na 30 minut. Możesz skorzystać z resetu hasła.',
   },
   ORDER_CONFIRMATION: {
     schema: order,
-    subject: 'NutriPlan — zamówienie przyjęte',
+    subject: 'NutriPlan - zamówienie przyjęte',
     body: 'Przyjęliśmy zamówienie {{orderId}}. Oczekuje ono na płatność. Potwierdzenie wpłaty otrzymasz osobno.',
   },
   PAYMENT_SUCCESS: {
     schema: paid,
-    subject: 'NutriPlan — płatność otrzymana',
+    subject: 'NutriPlan - płatność otrzymana',
     body: 'Otrzymaliśmy płatność {{amountLabel}} za zamówienie {{orderId}}. Aktualny status realizacji sprawdzisz w aplikacji.',
   },
   PAYMENT_FAILED: {
     schema: order,
-    subject: 'NutriPlan — nieudana próba płatności',
+    subject: 'NutriPlan - nieudana próba płatności',
     body: 'Próba płatności za zamówienie {{orderId}} nie powiodła się. Możesz ponowić płatność, jeśli sesja pozostaje aktywna. Ta wiadomość nie oznacza anulowania zamówienia.',
   },
   PAYMENT_EXPIRED: {
     schema: order,
-    subject: 'NutriPlan — sesja płatności wygasła',
+    subject: 'NutriPlan - sesja płatności wygasła',
     body: 'Sesja płatności za zamówienie {{orderId}} wygasła. Aktualny status zamówienia sprawdzisz w aplikacji.',
   },
   ORDER_CANCELLED: {
     schema: order,
-    subject: 'NutriPlan — zamówienie anulowane',
+    subject: 'NutriPlan - zamówienie anulowane',
     body: 'Zamówienie {{orderId}} zostało anulowane. Aktualny status i szczegóły znajdziesz w aplikacji.',
   },
   SUBSCRIPTION_RENEWAL_REMINDER: {
     schema: base.extend({ renewalDate: z.string().min(1).max(80), weekStart: z.iso.date() }),
-    subject: 'NutriPlan — przypomnienie o odnowieniu subskrypcji',
+    subject: 'NutriPlan - przypomnienie o odnowieniu subskrypcji',
     body: 'Jeśli Twoja subskrypcja pozostanie aktywna, odnowienie jest zaplanowane na {{renewalDate}} (czas polski). Plan obejmie tydzień od {{weekStart}}. Status subskrypcji sprawdzisz w aplikacji.',
   },
   REFUND_PROCESSED: {
     schema: paid,
-    subject: 'NutriPlan — zwrot płatności',
+    subject: 'NutriPlan - zwrot płatności',
     body: 'Zlecono zwrot {{amountLabel}} za zamówienie {{orderId}}. Termin zaksięgowania zależy od operatora płatności i banku.',
   },
   DELIVERY_TOMORROW: {
     schema: order.extend({ deliveryDate: z.iso.date() }),
-    subject: 'NutriPlan — zaplanowana dostawa',
+    subject: 'NutriPlan - zaplanowana dostawa',
     body: 'Dostawa zamówienia {{orderId}} jest zaplanowana na {{deliveryDate}}. Szczegóły znajdziesz w aplikacji.',
   },
   DELIVERY_REMINDER: {
     schema: order.extend({ deliveryDate: z.iso.date() }),
-    subject: 'NutriPlan — przypomnienie o jutrzejszej dostawie',
+    subject: 'NutriPlan - przypomnienie o jutrzejszej dostawie',
     body: 'Jutro ({{deliveryDate}}) dostarczymy zamówienie {{orderId}}. Status i przewidywaną godzinę znajdziesz w aplikacji.',
   },
   DELIVERY_COMPLETED: {
     schema: order.extend({ deliveryDate: z.iso.date() }),
-    subject: 'NutriPlan — dostawa zrealizowana',
+    subject: 'NutriPlan - dostawa zrealizowana',
     body: 'Potwierdzono dostawę zamówienia {{orderId}} na dzień {{deliveryDate}}. Smacznego!',
   },
   MEAL_PLAN_READY: {
     schema: base.extend({ mealPlanId: z.uuid() }),
-    subject: 'NutriPlan — jadłospis gotowy',
+    subject: 'NutriPlan - jadłospis gotowy',
     body: 'Twój jadłospis {{mealPlanId}} jest gotowy. Otwórz aplikację, aby sprawdzić posiłki i szczegóły planu.',
   },
   MARKETING_UPDATE: {
@@ -127,7 +127,7 @@ const engine = Handlebars.create();
 const header =
   '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="font-family:Arial,sans-serif;color:#17372d;background:#f5f7f6;padding:24px"><main style="max-width:600px;margin:auto;background:#fff;padding:24px"><header><strong style="font-size:24px">NutriPlan</strong></header><h1 style="font-size:20px">{{subject}}</h1><p>Cześć, {{firstName}}!</p>';
 const footer =
-  '<footer style="border-top:1px solid #ddd;margin-top:24px;padding-top:16px;font-size:12px">NutriPlan — wiadomość transakcyjna dotycząca Twojego konta lub usługi.</footer></main></body></html>';
+  '<footer style="border-top:1px solid #ddd;margin-top:24px;padding-top:16px;font-size:12px">NutriPlan - wiadomość transakcyjna dotycząca Twojego konta lub usługi.</footer></main></body></html>';
 const marketingFooter =
   '<footer><a href="{{unsubscribeUrl}}">Wypisz się z wiadomości o nowościach</a></footer></main></body></html>';
 const compiled = new Map(
@@ -151,7 +151,7 @@ const compiled = new Map(
             (action ? `\n\n${action}:\n{{actionUrl}}` : '') +
             (key === 'MARKETING_UPDATE'
               ? '\n\nWypisz się z wiadomości o nowościach:\n{{unsubscribeUrl}}'
-              : '\n\nNutriPlan — wiadomość transakcyjna dotycząca Twojego konta lub usługi.'),
+              : '\n\nNutriPlan - wiadomość transakcyjna dotycząca Twojego konta lub usługi.'),
           { strict: true, noEscape: true },
         ),
       },

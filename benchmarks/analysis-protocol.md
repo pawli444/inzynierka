@@ -1,4 +1,4 @@
-# I-039 — protokół końcowej analizy
+# I-039 - protokół końcowej analizy
 
 Pomiary 4 s i 10 s zakończono. [Wyniki, interpretacja i archiwa](../docs/thesis/badanie-porownawcze.md).
 Konfiguracja zamrożona w I-038: `i038-4e1e081836dd`.
@@ -15,7 +15,7 @@ do CSV oraz PostgreSQL. Skrypt wymaga 4500 pomiarów bez ERROR w każdym przebie
 i stałej wersji źródeł. Po awarii zachowuje ukończone wyniki; ponowny start wymaga
 nowego katalogu. Przerwanego przebiegu nie uznaje za ukończony. Do zakończenia
 badania komputer/WSL i baza muszą pozostać uruchomione. Proces nie wykonuje
-automatycznie commitów ani nie zamyka I-039 — interpretacja wyników jest kolejnym krokiem.
+automatycznie commitów ani nie zamyka I-039 - interpretacja wyników jest kolejnym krokiem.
 
 ## Dwa odrębne przebiegi
 

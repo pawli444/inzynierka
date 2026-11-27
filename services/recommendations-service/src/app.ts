@@ -23,7 +23,7 @@ import {
 } from '@nutriplan/common';
 import type { RecommendationsConfig } from './config/http.ts';
 import { validateLoadTestConfig } from './config/load-test.ts';
-import { generatePlan, type GenerateDependencies } from './plans/generate.ts';
+import { generatePlan, manualSelections, type GenerateDependencies } from './plans/generate.ts';
 import { getOwnedPlan, listOwnedPlans, deleteDraftPlan } from './plans/repository.ts';
 import { createAiRouter } from './ai/routes.ts';
 import type { AiProvider } from './ai/groq.ts';
@@ -207,16 +207,19 @@ export function createRecommendationsApp({
         .object({
           weekStart: z.string(),
           algorithm: z.enum(['milp', 'genetic', 'greedy']).optional(),
+          selections: manualSelections.optional(),
         })
         .strict()
+        .refine(({ algorithm, selections }) => !(algorithm && selections))
         .safeParse(req.body);
       if (!parsed.success)
-        throw new ValidationError('Expected weekStart (YYYY-MM-DD) and optional algorithm');
+        throw new ValidationError('Podaj datę i opcjonalnie algorytm albo posiłki na siedem dni.');
       const plan = await generatePlan(generationDependencies, {
         userId: req.user!.id,
         role: req.user!.role as 'CLIENT' | 'ADMIN' | 'COURIER',
         weekStart: parsed.data.weekStart,
         strategy: parsed.data.algorithm,
+        selections: parsed.data.selections,
         correlationId: req.correlationId,
       });
       res.status(201).json({ data: plan });

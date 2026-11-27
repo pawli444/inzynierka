@@ -24,6 +24,11 @@ const jwtSecret = 'test-only-admin-jwt-secret-at-least-32';
 const adminJwt = issueAccessToken({ id: randomUUID(), role: 'ADMIN' }, jwtSecret);
 const clientJwt = issueAccessToken({ id: randomUUID(), role: 'CLIENT' }, jwtSecret);
 const noop = createMailTransport({ EMAIL_TRANSPORT: 'noop' });
+const smtp = createMailTransport({
+  EMAIL_TRANSPORT: 'mailhog',
+  SMTP_HOST: process.env.TEST_SMTP_HOST ?? '127.0.0.1',
+  SMTP_PORT: process.env.TEST_SMTP_PORT ?? '1026',
+});
 const offline: MailTransport = {
   async send() {
     throw new Error('SMTP down');
@@ -412,7 +417,8 @@ it('authorizes admin filters and retries atomically without exposing encrypted b
   );
   expect(outcomes.map((x) => x.status).sort()).toEqual([202, 409]);
   expect(await row(job.id)).toMatchObject({ status: 'QUEUED', attempts: 0, nextAttemptAt: null });
-  await pump(noop);
+  await pump(smtp);
+  expect(await row(job.id)).toMatchObject({ status: 'SENT', providerId: expect.any(String) });
   await request(api).post(`${path}/${job.id}/retry`).auth(adminJwt, { type: 'bearer' }).expect(409);
   await request(api).post(`${path}/invalid/retry`).auth(adminJwt, { type: 'bearer' }).expect(400);
   await request(api)

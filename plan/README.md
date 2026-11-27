@@ -1,12 +1,12 @@
-# NutriPlan — catering dietetyczny z doradcą AI
+# NutriPlan - catering dietetyczny z doradcą AI
 
 Dokumentacja planistyczna projektu inżynierskiego: aplikacja webowa do zamawiania
 cateringowego jadłospisu dopasowanego do celu żywieniowego użytkownika
 (redukcja / masa / utrzymanie), zbudowana w architekturze mikroserwisów,
 z modułem optymalizacji diety oraz doradcą AI.
 
-> **Rdzeń naukowy pracy:** porównanie dwóch algorytmów optymalizacji jadłospisu —
-> **programowania liniowego całkowitoliczbowego (MILP)** oraz **algorytmu genetycznego (GA)** —
+> **Rdzeń naukowy pracy:** porównanie dwóch algorytmów optymalizacji jadłospisu -
+> **programowania liniowego całkowitoliczbowego (MILP)** oraz **algorytmu genetycznego (GA)** -
 > pod kątem czasu działania, jakości rozwiązania i zgodności z wymaganiami użytkownika.
 > W systemie produkcyjnie zostaje wdrożony algorytm, który wypadnie lepiej.
 
@@ -36,9 +36,9 @@ AI ani badania bez uzgodnienia wymagań pracy.
 
 ## Jak czytać ten plan
 
-1. Zacznij od [09-jak-zaczac.md](09-jak-zaczac.md) — to instrukcja „co zrobić dzisiaj”.
+1. Zacznij od [09-jak-zaczac.md](09-jak-zaczac.md) - to instrukcja „co zrobić dzisiaj”.
 2. Przejrzyj [05-plan-wdrozenia.md](05-plan-wdrozenia.md), żeby zobaczyć kolejność faz.
-3. Backlog w [epiki/](epiki/) jest gotowy do wklejenia do GitHub Issues — każdy issue ma
+3. Backlog w [epiki/](epiki/) jest gotowy do wklejenia do GitHub Issues - każdy issue ma
    cel, listę zadań, kryteria akceptacji (DoD), etykiety, estymatę i zależności.
 
 ## Zasada nadrzędna

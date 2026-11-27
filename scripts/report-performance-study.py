@@ -132,10 +132,10 @@ def value(case, metric, statistic="p(95)"):
 
 
 def fmt(number):
-    return "—" if number is None else f"{number:.2f}"
+    return "-" if number is None else f"{number:.2f}"
 
 
-lines = ["# I-125 — wyniki pomiarów", "",
+lines = ["# I-125 - wyniki pomiarów", "",
          "Status: " + ("pełne pomiary przed/po; interpretacja w osobnym raporcie." if report["complete"] else "częściowe pomiary; I-125 nieukończone."), "",
          "Przepustowość to HTTP req/s; błędy obejmują także odpowiedzi inne niż oczekiwany kontrakt.",
          "Statystyki endpointów obejmują cały profil, kolumna plateau tylko stałe 100 VU.", "",
@@ -176,8 +176,8 @@ if before and after and set(before["cases"]) & set(after["cases"]):
     figure, axes = plt.subplots(2, 2, figsize=(15, 10))
     panels = [("CRUD plateau 100 VU", ["load-100-cold"], "stage_steady_100_http_ms", 500),
               ("Generacja 1 VU", ["generate-1-cold", "generate-1-warm"], "endpoint_generate_ms", 3000),
-              ("Granica generacji — bez celu 3 s", ["generate-2-warm", "generate-4-warm"], "endpoint_generate_ms", None),
-              ("Przeciążenie — bez celu 500 ms", ["stress-500-cold", "spike-1000-cold"], "http_req_duration", None)]
+              ("Granica generacji - bez celu 3 s", ["generate-2-warm", "generate-4-warm"], "endpoint_generate_ms", None),
+              ("Przeciążenie - bez celu 500 ms", ["stress-500-cold", "spike-1000-cold"], "http_req_duration", None)]
     for axis, (title, selected, metric, goal) in zip(axes.flat, panels):
         selected = [name for name in selected if name in names]
         for i, phase in enumerate(("before", "after")):
@@ -193,7 +193,7 @@ if before and after and set(before["cases"]) & set(after["cases"]):
         axis.legend()
         axis.grid(axis="y", alpha=.2)
         axis.margins(y=.15)
-    figure.suptitle("I-125 — pomiary przed/po na tym samym komputerze; osobne skale")
+    figure.suptitle("I-125 - pomiary przed/po na tym samym komputerze; osobne skale")
     figure.tight_layout()
     figure.savefig(output / "before-after.png", dpi=args.dpi)
     figure.savefig(output / "before-after.svg")
@@ -211,7 +211,7 @@ if before and after and set(before["cases"]) & set(after["cases"]):
         axis.set_yticks(range(len(endpoints)), [key.removeprefix("endpoint_").removesuffix("_ms") for key in endpoints])
         axis.axvline(500, color="#a33232", linestyle="--", label="cel CRUD 500 ms")
         axis.set_xlabel("p95 HTTP [ms], cały profil 100 VU 2 + 10 + 2 min")
-        axis.set_title("I-125 — porównanie endpointów CRUD przed/po")
+        axis.set_title("I-125 - porównanie endpointów CRUD przed/po")
         axis.legend(); axis.grid(axis="x", alpha=.2); axis.margins(x=.15)
         figure.tight_layout()
         figure.savefig(output / "endpoints-before-after.png", dpi=args.dpi)
@@ -230,9 +230,9 @@ if before and after and set(before["cases"]) & set(after["cases"]):
                 axis.bar([i + (index-.5)*.36 for i in range(len(generation))],
                          [value(phases[phase]["cases"][name], metric, "avg") for name in generation], .36, label=phase)
             axis.set_xticks(range(len(generation)), [name.removeprefix("generate-") for name in generation])
-            axis.set_title(label + " — mniej jest lepiej")
+            axis.set_title(label + " - mniej jest lepiej")
             axis.grid(axis="y", alpha=.2); axis.legend()
-        figure.suptitle("I-125 — średnia jakość zwróconych planów; błędy i liczebności w tabeli")
+        figure.suptitle("I-125 - średnia jakość zwróconych planów; błędy i liczebności w tabeli")
         figure.tight_layout()
         figure.savefig(output / "quality-before-after.png", dpi=args.dpi)
         figure.savefig(output / "quality-before-after.svg")

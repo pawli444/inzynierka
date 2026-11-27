@@ -1,4 +1,4 @@
-# I-120 — weryfikacja 2026-11-16
+# I-120 - weryfikacja 2026-11-16
 
 Zadanie ukończono przez wdrożenie i rzeczywiste uruchomienie infrastruktury;
 nie jest to samo odhaczenie wcześniej istniejących testów.

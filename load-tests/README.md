@@ -1,4 +1,4 @@
-# I-124 — lokalne testy obciążeniowe k6
+# I-124 - lokalne testy obciążeniowe k6
 
 ```bash
 npm run test:load -- --scenario smoke
@@ -75,19 +75,19 @@ w oknie pomiaru. Nie zmieniamy budżetów solvera na potrzeby testu.
 Smoke używa mocka płatności w procesie, a pozostałe profile mają lokalny
 endpoint HTTPS dla Stripe SDK. ORS używa istniejącego mocka, e-mail ma transport
 `noop`, a Groq jest wyłączony. W repozytorium
-nie ma flagi `GROQ_MOCK` — nie traktujemy jej jako działającego przełącznika.
+nie ma flagi `GROQ_MOCK` - nie traktujemy jej jako działającego przełącznika.
 Hook `diagnostics_channel`, ładowany przed entrypointami ośmiu usług, liczy
 próby HTTP do dostawców. Wynik z próbą wywołania zewnętrznego API jest odrzucany.
 Nie ma eksportu do Grafana Cloud ani obciążania prawdziwego Stripe.
 
 Wyniki znajdują się w ignorowanym `testing/load-results/<data>/`:
 
-- `summary.json` — agregaty k6, RPS, per-endpoint p95/p99 i progi;
-- `metadata.json` — CPU/RAM, dane, cache, sesje, konfiguracja solvera, audyt sieci;
-- `runtime.json` — obrazy i limity CPU/RAM kontenerów, również gdy próg nie przejdzie;
-- `system.json` — udane scenariusze i sprzątanie;
-- `runner.json` — wynik całego polecenia;
-- `endpoint-p95.png/.svg` — osobne osie CRUD, logowania i generacji.
+- `summary.json` - agregaty k6, RPS, per-endpoint p95/p99 i progi;
+- `metadata.json` - CPU/RAM, dane, cache, sesje, konfiguracja solvera, audyt sieci;
+- `runtime.json` - obrazy i limity CPU/RAM kontenerów, również gdy próg nie przejdzie;
+- `system.json` - udane scenariusze i sprzątanie;
+- `runner.json` - wynik całego polecenia;
+- `endpoint-p95.png/.svg` - osobne osie CRUD, logowania i generacji.
 
 Nie zapisujemy surowych próbek każdego żądania: wielominutowy test nie produkuje
 gigabajtów trace. Po przebiegu usuwamy własne kontenery, wolumeny, sieci, pobrany

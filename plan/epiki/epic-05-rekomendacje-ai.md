@@ -1,13 +1,13 @@
-# EPIC-05 — recommendations-service: API planów i doradca AI
+# EPIC-05 - recommendations-service: API planów i doradca AI
 
 **Faza:** 2 (tydzień 12–23) · **Kamień milowy:** M2 · **Estymata:** ~48 h · **Port:** 3004
 
 **Cel epiku:** wystawienie silnika optymalizacji jako API oraz integracja doradcy AI (Groq, model konfigurowalny),
-który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
+który wyjaśnia zalecenia - **ale nigdy nie generuje planu**.
 
 ---
 
-### I-045 — API generowania i pobierania planów
+### I-045 - API generowania i pobierania planów
 
 **Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-035, I-024
 
@@ -17,13 +17,13 @@ który wyjaśnia zalecenia — **ale nigdy nie generuje planu**.
 - [x] Modele `MealPlan`, `MealPlanDay`, `MealPlanItem` + migracja
 - [x] Wejście generacji zawiera pierwszy dzień planu; zamówienie obejmuje dokładnie te 7 dni × 5 slotów, bez zmiany zakresu w checkout
 - [x] Snapshot profilu, C1–C9, wag, wersji menu i budżetu użytych do generacji
-- [x] `POST /api/v1/meal-plans/generate` — pobranie profilu (users-service) i puli (menu-service) → CBF → solver → zapis
-- [x] **Snapshot danych posiłku** w `MealPlanItem` (nazwa, makro, cena) — plan czytelny bez menu-service
+- [x] `POST /api/v1/meal-plans/generate` - pobranie profilu (users-service) i puli (menu-service) → CBF → solver → zapis
+- [x] **Snapshot danych posiłku** w `MealPlanItem` (nazwa, makro, cena) - plan czytelny bez menu-service
 - [x] Zapis metryk jakości: `calorieDeviationPct`, `macroDeviationPct`, `diversityScore`, `solveTimeMs`, `algorithm`
-- [x] `GET /api/v1/meal-plans` — lista planów użytkownika z paginacją
-- [x] `GET /api/v1/meal-plans/:id` — pełny plan pogrupowany po dniach
+- [x] `GET /api/v1/meal-plans` - lista planów użytkownika z paginacją
+- [x] `GET /api/v1/meal-plans/:id` - pełny plan pogrupowany po dniach
 - [x] `DELETE /api/v1/meal-plans/:id` (tylko `DRAFT`)
-- [x] `GET /internal/meal-plans/:id` — dla orders-service
+- [x] `GET /internal/meal-plans/:id` - dla orders-service
 - [x] Middleware `requireOwnership` na wszystkich trasach planu
 - [x] Publikacja `mealplan.generated`
 - [x] Rate limit 10 generowań/godz. na użytkownika
@@ -49,7 +49,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 
-### I-046 — Obsługa braku rozwiązania dopuszczalnego
+### I-046 - Obsługa braku rozwiązania dopuszczalnego
 
 **Etykiety:** `backend` `P0` · **Estymata:** 5 h · **Zależności:** I-045
 
@@ -77,7 +77,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 
-### I-047 — Cache i unieważnianie
+### I-047 - Cache i unieważnianie
 
 **Etykiety:** `backend` `P2` · **Estymata:** 4 h · **Zależności:** I-045
 
@@ -111,7 +111,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 
-### I-048 — Integracja z Groq API (doradca AI)
+### I-048 - Integracja z Groq API (doradca AI)
 
 **Etykiety:** `backend` `P0` · **Estymata:** 10 h · **Zależności:** I-045
 
@@ -124,7 +124,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 - [x] **Minimalizacja danych:** bez imienia, e-maila, adresu i identyfikatorów konta; ograniczenie kontekstu i redakcja tekstu, który może zawierać dane osobowe
 - [x] Informacja o zewnętrznym przetwarzaniu; dane żywieniowe i swobodny tekst nie są automatycznie anonimowe
 - [x] `POST /api/v1/ai/conversations` i `POST /api/v1/ai/conversations/:id/messages`
-- [x] `GET /api/v1/ai/conversations` — historia rozmów użytkownika
+- [x] `GET /api/v1/ai/conversations` - historia rozmów użytkownika
 - [x] SSE dla postępu i fragmentów uprzednio sprawdzonej, zapisanej odpowiedzi
 - [x] Zapis `tokensUsed` i `latencyMs` (dane do rozdziału o kosztach AI)
 - [x] **Graceful degradation:** niedostępność Groq → 503 z komunikatem, reszta systemu działa
@@ -143,7 +143,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 
-### I-049 — Zabezpieczenia warstwy AI
+### I-049 - Zabezpieczenia warstwy AI
 
 **Etykiety:** `backend` `security` `P0` · **Estymata:** 6 h · **Zależności:** I-048
 
@@ -153,7 +153,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 - [x] Rate limit 20 wiadomości/godz. na użytkownika (Redis)
 - [x] Limit długości wiadomości (2000 znaków) i liczby wiadomości w kontekście (10 ostatnich)
 - [x] Sztywny prompt systemowy; treść użytkownika w wyraźnie oddzielonej sekcji
-- [x] Filtr tematyczny — odmowa odpowiedzi poza dietetyką i żywieniem
+- [x] Filtr tematyczny - odmowa odpowiedzi poza dietetyką i żywieniem
 - [x] **Odmowa porad medycznych** (leki, choroby, diagnozy) + przekierowanie do specjalisty
 - [x] Obowiązkowa klauzula „nie zastępuje porady lekarskiej” w UI i odpowiedzi
 - [x] Limit `max_tokens` odpowiedzi (kontrola kosztu)
@@ -173,11 +173,11 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 
-### I-050 — Wyjaśnianie planu („dlaczego taki jadłospis?")
+### I-050 - Wyjaśnianie planu („dlaczego taki jadłospis?")
 
 **Etykiety:** `backend` `P2` · **Estymata:** 6 h · **Zależności:** I-048
 
-**Cel:** transparentność algorytmu — bardzo dobrze wypada na obronie.
+**Cel:** transparentność algorytmu - bardzo dobrze wypada na obronie.
 
 **Zadania:**
 - [x] `GET /api/v1/meal-plans/:id/explanation`
@@ -197,14 +197,14 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 
-### I-051 — Historia i akceptacja planów
+### I-051 - Historia i akceptacja planów
 
 **Etykiety:** `backend` `P0` · **Estymata:** 4 h · **Zależności:** I-045, I-046
 
 **Cel:** cykl życia planu od szkicu do zamówienia.
 
 **Zadania:**
-- [x] `PATCH /api/v1/meal-plans/:id/accept` — `DRAFT` → `ACCEPTED`
+- [x] `PATCH /api/v1/meal-plans/:id/accept` - `DRAFT` → `ACCEPTED`
 - [x] Akceptacja wymaga `feasible = true` i zachowanej migawki reguł; błędny/niepełny plan → 422
 - [x] Akceptacja zamraża zawartość; edycja/re-optymalizacja tylko DRAFT lub nowa kopia. Przed akceptacją aktualne wersje profilu i oferty; zmiana → 409 `PLAN_STALE`
 - [x] `POST /internal/meal-plans/:id/validate-order`: bieżący profil, restrykcje i menu; zgodność wersji, dostępności, cen i C1–C9 → zweryfikowana migawka oferty
@@ -212,7 +212,7 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 - [x] Konsument `order.created` ustawia ORDERED idempotentnie jako projekcję; jeden plan → jedno zamówienie egzekwuje orders-service
 - [x] Maszyna stanów: `DRAFT` → `ACCEPTED` → `ORDERED` → `ARCHIVED`
 - [x] Automatyczna archiwizacja planów starszych niż 8 tygodni
-- [x] `GET /api/v1/meal-plans/current` — aktywny plan na bieżący tydzień
+- [x] `GET /api/v1/meal-plans/current` - aktywny plan na bieżący tydzień
 - [x] Blokada usunięcia planu w statusie `ORDERED`
 
 **Kryteria akceptacji:**
@@ -230,16 +230,16 @@ i identyfikatorów wszystkich 35 pozycji podczas checkoutu.
 
 ---
 
-### I-052 — Panel administratora: podgląd benchmarków
+### I-052 - Panel administratora: podgląd benchmarków
 
 **Etykiety:** `backend` `research` `P3` · **Estymata:** 5 h · **Zależności:** I-036
 
-**Cel:** wyniki badania dostępne w aplikacji — świetny element demonstracji.
+**Cel:** wyniki badania dostępne w aplikacji - świetny element demonstracji.
 
 **Zadania:**
-- [x] `GET /api/v1/admin/benchmarks` — lista przebiegów z filtrem po scenariuszu i algorytmie
-- [x] `GET /api/v1/admin/benchmarks/summary` — agregaty per algorytm
-- [x] `POST /api/v1/admin/benchmarks/run` — uruchomienie przebiegu demonstracyjnego z panelu (asynchronicznie)
+- [x] `GET /api/v1/admin/benchmarks` - lista przebiegów z filtrem po scenariuszu i algorytmie
+- [x] `GET /api/v1/admin/benchmarks/summary` - agregaty per algorytm
+- [x] `POST /api/v1/admin/benchmarks/run` - uruchomienie przebiegu demonstracyjnego z panelu (asynchronicznie)
 - [x] Statystyki: mediana czasu, mediana `objectiveValue`, odsetek rozwiązań dopuszczalnych
 
 **Kryteria akceptacji:**

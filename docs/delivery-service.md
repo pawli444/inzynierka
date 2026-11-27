@@ -1,4 +1,4 @@
-# Dostawy — I-085
+# Dostawy - I-085
 
 Serwis działa na wewnętrznym porcie 3007 i używa własnej bazy PostgreSQL `delivery`.
 Gateway ma już mapowanie `/api/v1/delivery`. Implementacja jest w TypeScript,
@@ -48,8 +48,8 @@ szczegóły API i panelu opisuje [courier-routes.md](courier-routes.md).
 
 ## Okna dostaw
 
-- `GET /api/v1/delivery/preferences` — własne okno, domyślnie 06:00–10:00.
-- `PATCH /api/v1/delivery/preferences` — `{ "timeWindowFrom": "07:00", "timeWindowTo": "09:30" }`.
+- `GET /api/v1/delivery/preferences` - własne okno, domyślnie 06:00–10:00.
+- `PATCH /api/v1/delivery/preferences` - `{ "timeWindowFrom": "07:00", "timeWindowTo": "09:30" }`.
 
 Obie trasy wymagają JWT; userId pochodzi z tokenu. Walidacja wymaga godzin HH:MM,
 początku przed końcem i odrzuca obce pola. Okna nie przechodzą przez północ.

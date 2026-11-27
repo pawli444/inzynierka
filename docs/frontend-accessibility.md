@@ -1,4 +1,4 @@
-# Responsywność i dostępność — I-107
+# Responsywność i dostępność - I-107
 
 Menu główne jest zwijane poniżej 1024 px. Przycisk ma nazwę, aria-controls i
 aktualne aria-expanded; Escape zamyka menu i zwraca fokus na przycisk. Zmiana

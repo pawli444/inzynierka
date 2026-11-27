@@ -1,11 +1,13 @@
 import { ListSkeleton } from '../components/ListSkeleton';
 import { AdminOrderOverview } from '../components/AdminOrderOverview';
+import { AdminRefundPanel } from '../components/AdminRefundPanel';
+import { ModalDialog } from '../components/ModalDialog';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import axios from 'axios';
 import { ArrowRight, ClipboardList, RefreshCw } from 'lucide-react';
-import { getOrderHistory, changeOrderStatus, orderStatusLabels } from '../api/orders';
+import { getOrderHistory, changeOrderStatus, cancelOrder, orderStatusLabels } from '../api/orders';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 import { apiError } from '../api/http';
@@ -30,28 +32,52 @@ export function AdminOrderStatusPage() {
   const [inputError, setInputError] = useState('');
   const [reason, setReason] = useState('');
   const [success, setSuccess] = useState('');
+  const [cancelReason, setCancelReason] = useState<string | null>(null);
   const queryKey = ['orders', 'history', user?.id, loadedId];
   const history = useQuery({
     queryKey,
     queryFn: ({ signal }) => getOrderHistory(loadedId, signal),
     enabled: !!loadedId,
     retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.meta.cancellationStatus === 'PENDING' ? 15000 : false,
   });
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey }),
+      client.invalidateQueries({ queryKey: ['admin-orders', user?.id] }),
+      client.invalidateQueries({ queryKey: ['admin-order-stats', user?.id] }),
+    ]);
   const change = useMutation({
     mutationFn: changeOrderStatus,
     onSuccess: async () => {
       setReason('');
       setSuccess('Zapisano zmianę statusu.');
-      await Promise.all([
-        client.invalidateQueries({ queryKey }),
-        client.invalidateQueries({ queryKey: ['admin-orders', user?.id] }),
-        client.invalidateQueries({ queryKey: ['admin-order-stats', user?.id] }),
-      ]);
+      await refresh();
     },
     onError: async () => {
       await client.invalidateQueries({ queryKey });
     },
   });
+  const cancellation = useMutation({
+    mutationFn: cancelOrder,
+    onSuccess: async ({ cancellationStatus }) => {
+      setCancelReason(null);
+      setSuccess(
+        cancellationStatus === 'PENDING'
+          ? 'Zlecono anulowanie zamówienia.'
+          : 'Zamówienie zostało zamknięte.',
+      );
+      await refresh();
+    },
+    onError: () => client.invalidateQueries({ queryKey }),
+  });
+  const busy = change.isPending || cancellation.isPending;
+  const status = history.data?.meta.status;
+  const cancellationPending = history.data?.meta.cancellationStatus === 'PENDING';
+  const canCancel =
+    !cancellationPending &&
+    (status === 'PENDING_PAYMENT' || status === 'PAID' || status === 'CONFIRMED');
   const openOrder = (value: string) => {
     const parsed = z.string().uuid().safeParse(value.trim());
     if (!parsed.success) {
@@ -62,6 +88,8 @@ export function AdminOrderStatusPage() {
     setReason('');
     setSuccess('');
     change.reset();
+    cancellation.reset();
+    setCancelReason(null);
     const id = parsed.data.toLowerCase();
     setInputId(id);
     if (loadedId === id) void history.refetch();
@@ -78,7 +106,8 @@ export function AdminOrderStatusPage() {
       !next ||
       !history.data ||
       !reason.trim() ||
-      change.isPending ||
+      busy ||
+      cancellationPending ||
       history.isFetching ||
       history.isError
     )
@@ -98,7 +127,7 @@ export function AdminOrderStatusPage() {
       </span>
       <h1>Zamówienie pod kontrolą.</h1>
       <p className="lead">Sprawdź historię i zapisz kolejny etap realizacji.</p>
-      <AdminOrderOverview userId={user?.id} openOrder={openOrder} busy={change.isPending} />
+      <AdminOrderOverview userId={user?.id} openOrder={openOrder} busy={busy} />
       <form className="order-lookup" onSubmit={load} noValidate>
         <div className="form-field">
           <label htmlFor="order-id">Identyfikator zamówienia</label>
@@ -107,7 +136,7 @@ export function AdminOrderStatusPage() {
             value={inputId}
             autoComplete="off"
             spellCheck={false}
-            disabled={change.isPending}
+            disabled={busy}
             aria-invalid={!!inputError}
             aria-describedby={inputError ? 'order-id-error' : undefined}
             onChange={(event) => {
@@ -124,15 +153,11 @@ export function AdminOrderStatusPage() {
             </p>
           )}
         </div>
-        <button
-          className="button primary"
-          disabled={change.isPending || history.isFetching}
-          type="submit"
-        >
+        <button className="button primary" disabled={busy || history.isFetching} type="submit">
           Pokaż zamówienie <ArrowRight size={17} aria-hidden="true" />
         </button>
       </form>
-      {history.isFetching && <ListSkeleton label="Pobieramy bieżący status…" />}
+      {history.isFetching && !history.data && <ListSkeleton label="Pobieramy bieżący status…" />}
       {history.isError && (
         <p role="alert" className="error-message">
           {orderError(history.error)}
@@ -150,7 +175,7 @@ export function AdminOrderStatusPage() {
               <button
                 type="button"
                 className="button secondary"
-                disabled={change.isPending || history.isFetching}
+                disabled={busy || history.isFetching}
                 onClick={() => {
                   setSuccess('');
                   change.reset();
@@ -171,7 +196,11 @@ export function AdminOrderStatusPage() {
                 {orderError(change.error)}
               </p>
             )}
-            {next ? (
+            {cancellationPending ? (
+              <p role="status" className="notice">
+                Anulowanie w toku. Status aktualizuje się automatycznie.
+              </p>
+            ) : next ? (
               <form onSubmit={submit}>
                 <p className="next-status">
                   Następny etap: <strong>{orderStatusLabels[next]}</strong>
@@ -184,7 +213,7 @@ export function AdminOrderStatusPage() {
                     maxLength={500}
                     required
                     value={reason}
-                    disabled={change.isPending}
+                    disabled={busy}
                     onChange={(event) => setReason(event.target.value)}
                     aria-describedby="reason-hint"
                   />
@@ -195,9 +224,7 @@ export function AdminOrderStatusPage() {
                 <button
                   className="button primary"
                   type="submit"
-                  disabled={
-                    !reason.trim() || change.isPending || history.isFetching || history.isError
-                  }
+                  disabled={!reason.trim() || busy || history.isFetching || history.isError}
                 >
                   {change.isPending ? 'Zapisujemy…' : `Zmień na: ${orderStatusLabels[next]}`}
                 </button>
@@ -207,6 +234,18 @@ export function AdminOrderStatusPage() {
                 Ten status nie wymaga ręcznej zmiany. Płatność i potwierdzenia dostaw aktualizują
                 się po otrzymaniu potwierdzeń systemowych.
               </p>
+            )}
+            {canCancel && (
+              <button
+                className="button secondary"
+                disabled={busy || history.isError}
+                onClick={() => {
+                  cancellation.reset();
+                  setCancelReason('');
+                }}
+              >
+                Anuluj zamówienie
+              </button>
             )}
           </section>
           <section className="order-panel" aria-labelledby="history-heading">
@@ -231,6 +270,67 @@ export function AdminOrderStatusPage() {
             </ol>
           </section>
         </div>
+      )}
+      {history.data && user && (
+        <AdminRefundPanel
+          key={loadedId}
+          orderId={loadedId}
+          adminId={user.id}
+          cancellationPending={cancellationPending || cancellation.isPending}
+        />
+      )}
+      {cancelReason !== null && (
+        <ModalDialog
+          titleId="cancel-order-title"
+          busy={cancellation.isPending}
+          close={() => setCancelReason(null)}
+        >
+          <h2 id="cancel-order-title">Anuluj zamówienie {history.data?.meta.orderNumber}</h2>
+          <p>Jeśli zamówienie zostało opłacone, rozliczenie zwrotu może potrwać.</p>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (canCancel && cancelReason.trim() && !busy && !history.isError) {
+                setSuccess('');
+                cancellation.mutate({ id: loadedId, reason: cancelReason.trim() });
+              }
+            }}
+          >
+            <div className="form-field">
+              <label htmlFor="order-cancel-reason">Powód anulowania</label>
+              <textarea
+                id="order-cancel-reason"
+                value={cancelReason}
+                maxLength={500}
+                required
+                disabled={cancellation.isPending}
+                onChange={(event) => setCancelReason(event.target.value)}
+              />
+            </div>
+            {cancellation.isError && (
+              <p role="alert" className="error-message">
+                {apiError(cancellation.error)}
+              </p>
+            )}
+            <div className="form-actions">
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => setCancelReason(null)}
+                disabled={busy}
+              >
+                Wróć
+              </button>
+              <button
+                className="button primary"
+                type="submit"
+                disabled={busy || !canCancel || history.isError || !cancelReason.trim()}
+              >
+                Potwierdź anulowanie
+              </button>
+            </div>
+          </form>
+        </ModalDialog>
       )}
     </section>
   );

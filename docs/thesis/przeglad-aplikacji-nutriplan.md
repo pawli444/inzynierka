@@ -147,20 +147,20 @@ Każdy wiersz oznacza jedną operację. Wspólny prefiks `/api/v1` pominięto w 
 | [POST](../../services/users-service/src/auth/passwords.ts#L35) `/auth/password-reset/request` | Gość | Inicjuje odzyskanie konta i zleca e-mail. Zwraca jednolitą odpowiedź niezależnie od istnienia adresu. | body `email` | 202 `message` | Brak UI konta |
 | [POST](../../services/users-service/src/auth/passwords.ts#L78) `/auth/password-reset/confirm` | Gość | Ustawia nowe hasło na podstawie ważnego tokenu jednorazowego i zamyka sesje odświeżania. | body `token`, `password` | 204 bez treści | Brak UI konta |
 | [PATCH](../../services/users-service/src/auth/passwords.ts#L119) `/users/me/password` | JWT | Sprawdza dotychczasowe hasło, ustawia nowe i unieważnia odświeżanie sesji. | body `oldPassword`, `password` | 204 bez treści | Brak UI konta |
-| [GET](../../services/users-service/src/auth/routes.ts#L277) `/users/me` | JWT | Pobierz publiczne dane własnego konta. | — | 200 `user` | UI sesja |
-| [GET](../../services/users-service/src/nutrition/routes.ts#L88) `/users/nutrition-config` | Gość | Pobierz wzór kalkulatora dla gości. | — | 200 `bmrFormula` | UI `/calculator` |
-| [GET](../../services/users-service/src/nutrition/routes.ts#L161) `/users/me/profile/config` | JWT | Pobierz konfigurację obliczeń. | — | 200 `bmrFormula`, `mealsPerDay`, `defaultWeeklyBudgetPln` | UI `/profile` |
-| [GET](../../services/users-service/src/nutrition/routes.ts#L249) `/users/me/profile` | JWT | Profil żywieniowy użytkownika. | — | 200 `NutritionProfile` | UI `/profile` |
+| [GET](../../services/users-service/src/auth/routes.ts#L277) `/users/me` | JWT | Pobierz publiczne dane własnego konta. | - | 200 `user` | UI sesja |
+| [GET](../../services/users-service/src/nutrition/routes.ts#L88) `/users/nutrition-config` | Gość | Pobierz wzór kalkulatora dla gości. | - | 200 `bmrFormula` | UI `/calculator` |
+| [GET](../../services/users-service/src/nutrition/routes.ts#L161) `/users/me/profile/config` | JWT | Pobierz konfigurację obliczeń. | - | 200 `bmrFormula`, `mealsPerDay`, `defaultWeeklyBudgetPln` | UI `/profile` |
+| [GET](../../services/users-service/src/nutrition/routes.ts#L249) `/users/me/profile` | JWT | Profil żywieniowy użytkownika. | - | 200 `NutritionProfile` | UI `/profile` |
 | [POST](../../services/users-service/src/nutrition/routes.ts#L171) `/users/me/profile` | JWT | Profil żywieniowy użytkownika. | body `sex`, `birthDate`, `heightCm`, `weightKg`, `activityLevel`, `goal`, `mealsPerDay?`, `weeklyBudgetPln?` | 201 `NutritionProfile` | UI `/profile` |
 | [PATCH](../../services/users-service/src/nutrition/routes.ts#L171) `/users/me/profile` | JWT | Profil żywieniowy użytkownika. | body `sex?`, `birthDate?`, `heightCm?`, `weightKg?`, `activityLevel?`, `goal?`, `mealsPerDay?`, `weeklyBudgetPln?` | 200 `NutritionProfile` | UI `/profile` |
 | [PUT](../../services/users-service/src/nutrition/routes.ts#L255) `/users/me/restrictions` | JWT | Zastępuje całą listę ograniczeń, w tym alergeny, typ diety i wykluczone składniki. | body `restrictions` | 200 `NutritionProfile` | Częściowo · `/profile` edytuje alergeny i typ diety |
-| [GET](../../services/users-service/src/nutrition/routes.ts#L331) `/users/me/addresses` | JWT | Pobierz własne adresy. | — | 200 lista | UI `/checkout` |
+| [GET](../../services/users-service/src/nutrition/routes.ts#L331) `/users/me/addresses` | JWT | Pobierz własne adresy. | - | 200 lista | UI `/checkout` |
 | [POST](../../services/users-service/src/nutrition/routes.ts#L343) `/users/me/addresses` | JWT | Dodaj adres. | body `label?`, `street`, `city`, `postalCode`, `latitude?`, `longitude?`, `isDefault?` | 201 `Address` | UI `/checkout` |
 | [PATCH](../../services/users-service/src/nutrition/routes.ts#L343) `/users/me/addresses/{id}` | JWT | Zmień własny adres. | body `label?`, `street?`, `city?`, `postalCode?`, `latitude?`, `longitude?`, `isDefault?` | 200 `Address` | Brak UI edycji adresu |
-| [DELETE](../../services/users-service/src/nutrition/routes.ts#L407) `/users/me/addresses/{id}` | JWT | Usuń własny adres. | — | 204 bez treści | Brak UI edycji adresu |
+| [DELETE](../../services/users-service/src/nutrition/routes.ts#L407) `/users/me/addresses/{id}` | JWT | Usuń własny adres. | - | 204 bez treści | Brak UI edycji adresu |
 | [GET](../../services/users-service/src/nutrition/routes.ts#L437) `/admin/users` | ADMIN | Pobierz listę użytkowników. | query `page?` · query `limit?` · query `role?` · query `isActive?` | 200 lista + meta | Pośrednio · wybór kuriera w `/admin/routes` |
 | [PATCH](../../services/users-service/src/nutrition/routes.ts#L468) `/admin/users/{id}` | ADMIN | Zmień aktywność konta. | body `isActive` | 200 `AdminUser` | Brak UI zarządzania użytkownikami |
-| [GET](../../services/users-service/src/nutrition/routes.ts#L124) `/users/me/favorite-meals` | JWT | Zwraca zapisane identyfikatory dań. Działa również bez profilu żywieniowego. | — | 200 lista | UI `/menu` |
+| [GET](../../services/users-service/src/nutrition/routes.ts#L124) `/users/me/favorite-meals` | JWT | Zwraca zapisane identyfikatory dań. Działa również bez profilu żywieniowego. | - | 200 lista | UI `/menu` |
 | [PUT](../../services/users-service/src/nutrition/routes.ts#L134) `/users/me/favorite-meals` | JWT | Idempotentnie zapisuje lub usuwa wskazane danie. Limit 20 identyfikatorów na konto. | body `mealId`, `favorite` | 200 lista | UI `/menu` |
 
 ### Katalog posiłków 14 operacji
@@ -169,14 +169,14 @@ Każdy wiersz oznacza jedną operację. Wspólny prefiks `/api/v1` pominięto w 
 | --- | --- | --- | --- | --- | --- |
 | [GET](../../services/menu-service/src/menu/routes.ts#L338) `/meals` | Gość | Lista dostępnych posiłków. | query `page?` · query `limit?` · query `q?` · query `category?` · query `maxCalories?` · query `minProtein?` · query `maxPrice?` · query `sort?` · query `order?` · query `dietTags?` · query `excludeAllergens?` | 200 lista + meta | UI `/menu` |
 | [GET](../../services/menu-service/src/menu/routes.ts#L288) `/meals/search` | Gość | Wyszukaj dostępne posiłki pełnotekstowo. | query `q` · query `limit?` | 200 lista | Alternatywa · `/menu` używa listy z filtrem `q` |
-| [GET](../../services/menu-service/src/menu/routes.ts#L273) `/meals/categories` | Gość | Kategorie posiłków. | — | 200 lista | Alternatywa · słowniki współdzielone w frontendzie |
-| [GET](../../services/menu-service/src/menu/routes.ts#L280) `/meals/allergens` | Gość | Słownik alergenów. | — | 200 lista | Alternatywa · słowniki współdzielone w frontendzie |
-| [GET](../../services/menu-service/src/menu/routes.ts#L404) `/meals/{id}` | Gość | Szczegóły dostępnego posiłku. | — | 200 `Meal` | UI `/menu` |
+| [GET](../../services/menu-service/src/menu/routes.ts#L273) `/meals/categories` | Gość | Kategorie posiłków. | - | 200 lista | Alternatywa · słowniki współdzielone w frontendzie |
+| [GET](../../services/menu-service/src/menu/routes.ts#L280) `/meals/allergens` | Gość | Słownik alergenów. | - | 200 lista | Alternatywa · słowniki współdzielone w frontendzie |
+| [GET](../../services/menu-service/src/menu/routes.ts#L404) `/meals/{id}` | Gość | Szczegóły dostępnego posiłku. | - | 200 `Meal` | UI `/menu` |
 | [GET](../../services/menu-service/src/menu/routes.ts#L115) `/admin/meals` | ADMIN | Lista całego katalogu. | query `page?` · query `limit?` · query `q?` · query `available?` | 200 lista + meta | UI `/admin/menu` |
 | [POST](../../services/menu-service/src/menu/routes.ts#L233) `/admin/meals` | ADMIN | Dodaj posiłek. | body `slug?`, `name`, `description`, `category`, `pricePln`, `weightG`, `calories`, `proteinG`, `carbsG`, `fatG`, `fiberG?`, `imageUrl?`, `prepTimeMin?`, `dietTags?`, `allergenCodes?`, `ingredients`, `source?`, `sourceUrl?`, `isAvailable?` | 201 `Meal` | UI `/admin/menu` |
-| [GET](../../services/menu-service/src/menu/routes.ts#L145) `/admin/meals/dictionaries` | ADMIN | Składniki i alergeny do edycji. | — | 200 `ingredients`, `allergens` | UI `/admin/menu` |
+| [GET](../../services/menu-service/src/menu/routes.ts#L145) `/admin/meals/dictionaries` | ADMIN | Składniki i alergeny do edycji. | - | 200 `ingredients`, `allergens` | UI `/admin/menu` |
 | [PATCH](../../services/menu-service/src/menu/routes.ts#L242) `/admin/meals/{id}` | ADMIN | Zmień posiłek. | body `slug?`, `name?`, `description?`, `category?`, `pricePln?`, `weightG?`, `calories?`, `proteinG?`, `carbsG?`, `fatG?`, `fiberG?`, `imageUrl?`, `prepTimeMin?`, `dietTags?`, `allergenCodes?`, `ingredients?`, `source?`, `sourceUrl?`, `isAvailable?` | 200 `Meal` | UI `/admin/menu` |
-| [DELETE](../../services/menu-service/src/menu/routes.ts#L263) `/admin/meals/{id}` | ADMIN | Wyłącz posiłek (soft delete). | — | 204 bez treści | UI `/admin/menu` |
+| [DELETE](../../services/menu-service/src/menu/routes.ts#L263) `/admin/meals/{id}` | ADMIN | Wyłącz posiłek (soft delete). | - | 204 bez treści | UI `/admin/menu` |
 | [PATCH](../../services/menu-service/src/menu/routes.ts#L251) `/admin/meals/{id}/availability` | ADMIN | Zmień dostępność posiłku. | body `isAvailable` | 200 `Meal` | Alternatywa · edycja pojedynczej pozycji w `/admin/menu` |
 | [PATCH](../../services/menu-service/src/menu/routes.ts#L209) `/admin/meals/availability` | ADMIN | Zmień dostępność wielu posiłków. | body `ids`, `isAvailable` | 200 `updated` | Brak UI masowej zmiany dostępności |
 | [POST](../../services/menu-service/src/menu/routes.ts#L177) `/admin/meals/import/preview` | ADMIN | Sprawdź CSV bez zapisu. | body `csv` | 200 `total`, `valid`, `failed`, `items`, `errors` | UI `/admin/menu/import` |
@@ -188,24 +188,24 @@ Każdy wiersz oznacza jedną operację. Wspólny prefiks `/api/v1` pominięto w 
 | --- | --- | --- | --- | --- | --- |
 | [POST](../../services/recommendations-service/src/app.ts#L196) `/meal-plans/generate` | JWT | Generuje dopuszczalny tydzień i zapisuje migawkę szkicu. Administrator może wskazać metodę. | body `weekStart`, `algorithm?` | 201 `MealPlan` | Częściowo · `/meal-plan` bez wyboru solvera |
 | [GET](../../services/recommendations-service/src/app.ts#L225) `/meal-plans` | JWT | Zwraca stronicowany wykaz zapisanych planów własnego konta. | query `page?` · query `limit?` | 200 `items`, `total`, `page`, `limit` | Częściowo · szkice przy wyborze dania |
-| [GET](../../services/recommendations-service/src/app.ts#L164) `/meal-plans/current` | JWT | Aktywny jadłospis na bieżący tydzień. | — | 200 `MealPlan` | Brak UI bieżącego planu i kasowania szkicu |
-| [GET](../../services/recommendations-service/src/app.ts#L249) `/meal-plans/{id}` | JWT | Pobierz własny jadłospis. | — | 200 `MealPlan` | UI `/meal-plan` |
-| [DELETE](../../services/recommendations-service/src/app.ts#L262) `/meal-plans/{id}` | JWT | Usuń własny szkic DRAFT. | — | 204 bez treści | Brak UI bieżącego planu i kasowania szkicu |
-| [PATCH](../../services/recommendations-service/src/app.ts#L270) `/meal-plans/{id}/accept` | JWT | Potwierdza własny szkic po ponownej walidacji profilu, oferty, dostępności i ceny. | — | 200 `MealPlan` | UI `/meal-plan` |
+| [GET](../../services/recommendations-service/src/app.ts#L164) `/meal-plans/current` | JWT | Aktywny jadłospis na bieżący tydzień. | - | 200 `MealPlan` | Brak UI bieżącego planu i kasowania szkicu |
+| [GET](../../services/recommendations-service/src/app.ts#L249) `/meal-plans/{id}` | JWT | Pobierz własny jadłospis. | - | 200 `MealPlan` | UI `/meal-plan` |
+| [DELETE](../../services/recommendations-service/src/app.ts#L262) `/meal-plans/{id}` | JWT | Usuń własny szkic DRAFT. | - | 204 bez treści | Brak UI bieżącego planu i kasowania szkicu |
+| [PATCH](../../services/recommendations-service/src/app.ts#L270) `/meal-plans/{id}/accept` | JWT | Potwierdza własny szkic po ponownej walidacji profilu, oferty, dostępności i ceny. | - | 200 `MealPlan` | UI `/meal-plan` |
 | [POST](../../services/recommendations-service/src/app.ts#L285) `/meal-plans/{id}/reoptimize` | JWT | Przelicz szkic z blokadami. | body `expectedRevision`, `lockedItemIds`, `day?` | 200 `PlanEdit` | UI `/meal-plan` |
-| [GET](../../services/recommendations-service/src/app.ts#L302) `/meal-plans/{id}/items/{itemId}/alternatives` | JWT | Alternatywy posiłku według dopasowania. | — | 200 lista | UI `/meal-plan` |
+| [GET](../../services/recommendations-service/src/app.ts#L302) `/meal-plans/{id}/items/{itemId}/alternatives` | JWT | Alternatywy posiłku według dopasowania. | - | 200 lista | UI `/meal-plan` |
 | [POST](../../services/recommendations-service/src/app.ts#L314) `/meal-plans/{id}/items/{itemId}/swap` | JWT | Sprawdza albo zapisuje podmianę pozycji. Zapis może wymagać odcisku podglądu. | body `expectedRevision`, `mealId`, `lockedItemIds?`, `preview?`, `expectedPreview?` | 200 `PlanEdit` | UI `/meal-plan` |
 | [POST](../../services/recommendations-service/src/app.ts#L332) `/meal-plans/{id}/undo` | JWT | Cofnij ostatnią edycję szkicu. | body `expectedRevision` | 200 `PlanEdit` | UI `/meal-plan` |
 | [GET](../../services/recommendations-service/src/app.ts#L353) `/meal-plans/{id}/explanation` | JWT | Zwraca deterministyczne metryki. Opcjonalna narracja wymaga odrębnego potwierdzenia przetwarzania. | query `narrative?` · query `externalProcessingAccepted?` | 200 `deterministic`, `narrative` | Częściowo · `/meal-plan` wyjaśnienie liczbowe |
-| [GET](../../services/recommendations-service/src/ai/routes.ts#L77) `/ai/disclosure` | JWT | Informacja o zewnętrznym przetwarzaniu danych. | — | 200 `version`, `text` | UI czat |
+| [GET](../../services/recommendations-service/src/ai/routes.ts#L77) `/ai/disclosure` | JWT | Informacja o zewnętrznym przetwarzaniu danych. | - | 200 `version`, `text` | UI czat |
 | [POST](../../services/recommendations-service/src/ai/routes.ts#L80) `/ai/conversations` | JWT | Zakłada wątek z wersją informacji o Groq i opcjonalnym kontekstem własnego planu. | body `externalProcessingAccepted`, `mealPlanId?` | 201 `AiConversation` | UI czat |
-| [GET](../../services/recommendations-service/src/ai/routes.ts#L107) `/ai/conversations` | JWT | Lista własnych rozmów. | — | 200 lista | UI czat |
-| [GET](../../services/recommendations-service/src/ai/routes.ts#L125) `/ai/conversations/{id}` | JWT | Rozmowa i ostatnie wiadomości. | — | 200 `AiConversationDetail` | UI czat |
+| [GET](../../services/recommendations-service/src/ai/routes.ts#L107) `/ai/conversations` | JWT | Lista własnych rozmów. | - | 200 lista | UI czat |
+| [GET](../../services/recommendations-service/src/ai/routes.ts#L125) `/ai/conversations/{id}` | JWT | Rozmowa i ostatnie wiadomości. | - | 200 `AiConversationDetail` | UI czat |
 | [POST](../../services/recommendations-service/src/ai/routes.ts#L137) `/ai/conversations/{id}/messages` | JWT | Przyjmuje wiadomość, zapisuje odpowiedź i może zwrócić wynik jako SSE. | body `content` | 200 SSE lub 201 `AiMessage` | UI czat |
 | [GET](../../services/recommendations-service/src/benchmark/routes.ts#L28) `/admin/benchmarks` | ADMIN | Lista zapisanych pomiarów optymalizacji. | query `scenarioId?` · query `algorithm?` · query `sessionId?` · query `page?` · query `limit?` | 200 lista + meta | UI `/admin/benchmarks` |
 | [GET](../../services/recommendations-service/src/benchmark/routes.ts#L71) `/admin/benchmarks/summary` | ADMIN | Statystyki wybranej sesji. | query `scenarioId?` · query `algorithm?` · query `sessionId?` | 200 lista + meta | UI `/admin/benchmarks` |
 | [POST](../../services/recommendations-service/src/benchmark/routes.ts#L114) `/admin/benchmarks/run` | ADMIN | Zleca demonstracyjny przebieg porównania w tle, odrębnie od oficjalnych danych badania. | body `scenarioId` | 202 `BenchmarkJob` | UI `/admin/benchmarks` |
-| [GET](../../services/recommendations-service/src/benchmark/routes.ts#L124) `/admin/benchmarks/jobs/{id}` | ADMIN | Zwraca stan zadania w tle i wynik po zakończeniu. | — | 200 `BenchmarkJob` | UI `/admin/benchmarks` |
+| [GET](../../services/recommendations-service/src/benchmark/routes.ts#L124) `/admin/benchmarks/jobs/{id}` | ADMIN | Zwraca stan zadania w tle i wynik po zakończeniu. | - | 200 `BenchmarkJob` | UI `/admin/benchmarks` |
 
 ### Zamówienia rabaty i subskrypcje 17 operacji
 
@@ -213,20 +213,20 @@ Każdy wiersz oznacza jedną operację. Wspólny prefiks `/api/v1` pominięto w 
 | --- | --- | --- | --- | --- | --- |
 | [GET](../../services/orders-service/src/app.ts#L212) `/orders` | JWT | Lista wyłącznie własnych zamówień. | query `page?` · query `limit?` · query `status?` | 200 lista + meta | UI `/orders` |
 | [POST](../../services/orders-service/src/app.ts#L253) `/orders` | JWT | Waliduje zaakceptowany plan i adres, liczy cenę po stronie serwera oraz zapisuje migawkę z kluczem idempotencji. | header `Idempotency-Key` · body `mealPlanId`, `addressId?`, `discountCode?`, `expectedTotalPln?` | 200 `CreatedOrder` lub 201 `CreatedOrder` | UI `/checkout` |
-| [GET](../../services/orders-service/src/app.ts#L229) `/orders/{id}` | Właściciel lub ADMIN | Snapshot zamówienia w podziale na dni. | — | 200 `OrderDetails` | UI `/orders/:id` |
-| [GET](../../services/orders-service/src/app.ts#L276) `/orders/{id}/history` | Właściciel lub ADMIN | Historia i dozwolone zmiany statusu. | — | 200 lista + meta | UI `/orders/:id` |
+| [GET](../../services/orders-service/src/app.ts#L229) `/orders/{id}` | Właściciel lub ADMIN | Snapshot zamówienia w podziale na dni. | - | 200 `OrderDetails` | UI `/orders/:id` |
+| [GET](../../services/orders-service/src/app.ts#L276) `/orders/{id}/history` | Właściciel lub ADMIN | Historia i dozwolone zmiany statusu. | - | 200 lista + meta | UI `/orders/:id` |
 | [GET](../../services/orders-service/src/app.ts#L372) `/admin/orders` | ADMIN | Lista zamówień dla administratora. | query `page?` · query `limit?` · query `status?` · query `userId?` · query `from?` · query `to?` | 200 lista + meta | UI `/admin/orders/status` |
 | [GET](../../services/orders-service/src/app.ts#L389) `/admin/orders/stats` | ADMIN | Statystyki zamówień dla administratora. | query `status?` · query `userId?` · query `from?` · query `to?` | 200 lista + meta | UI `/admin/orders/status` |
 | [PATCH](../../services/orders-service/src/app.ts#L430) `/admin/orders/{id}/status` | ADMIN | Zmień status operacyjny zamówienia. | body `status`, `expectedStatus`, `reason` | 200 `id`, `orderNumber`, `status`, `allowedNextStatuses` | UI `/admin/orders/status` |
 | [POST](../../services/orders-service/src/app.ts#L237) `/orders/validate-discount` | JWT | Sprawdza kod i zwraca aktualną wycenę przed złożeniem zamówienia. | body `mealPlanId`, `code` | 200 `code`, `subtotalPln`, `discountPln`, `totalPln` | UI `/checkout` |
 | [GET](../../services/orders-service/src/app.ts#L298) `/admin/orders/discounts` | ADMIN | Pobierz kody rabatowe i liczbę użyć. | query `page?` · query `limit?` | 200 lista + meta | Brak UI administracji rabatami |
 | [POST](../../services/orders-service/src/app.ts#L317) `/admin/orders/discounts` | ADMIN | Dodaj kod rabatowy. | body `type`, `value`, `startsAt`, `expiresAt`, `maxUses`, `maxUsesPerUser`, `minimumOrderPln`, `enabled?`, `code` | 201 `DiscountCode` | Brak UI administracji rabatami |
-| [GET](../../services/orders-service/src/app.ts#L332) `/admin/orders/discounts/{id}` | ADMIN | Pobierz kod i liczbę użyć. | — | 200 `DiscountCode` | Brak UI administracji rabatami |
+| [GET](../../services/orders-service/src/app.ts#L332) `/admin/orders/discounts/{id}` | ADMIN | Pobierz kod i liczbę użyć. | - | 200 `DiscountCode` | Brak UI administracji rabatami |
 | [PUT](../../services/orders-service/src/app.ts#L345) `/admin/orders/discounts/{id}` | ADMIN | Zmień zasady kodu rabatowego. | body `type`, `value`, `startsAt`, `expiresAt`, `maxUses`, `maxUsesPerUser`, `minimumOrderPln`, `enabled?` | 200 `DiscountCode` | Brak UI administracji rabatami |
-| [DELETE](../../services/orders-service/src/app.ts#L359) `/admin/orders/discounts/{id}` | ADMIN | Wyłącza kod, zachowując historię użyć. | — | 204 bez treści | Brak UI administracji rabatami |
+| [DELETE](../../services/orders-service/src/app.ts#L359) `/admin/orders/discounts/{id}` | ADMIN | Wyłącza kod, zachowując historię użyć. | - | 204 bez treści | Brak UI administracji rabatami |
 | [POST](../../services/orders-service/src/app.ts#L411) `/admin/orders/{id}/cancel` | ADMIN | Zleca procedurę anulowania wraz z weryfikacją stanu checkoutu i ewentualną kompensacją. | body `reason` | 200 `id`, `status`, `cancellationStatus` lub 202 `id`, `status`, `cancellationStatus` | Brak UI anulowania zamówienia |
-| [POST](../../services/orders-service/src/app.ts#L195) `/subscriptions/{id}/pause` | CLIENT właściciel | Wstrzymuje przyszłe tygodniowe odnowienia. | — | 200 `Subscription` | Brak UI subskrypcji |
-| [POST](../../services/orders-service/src/app.ts#L195) `/subscriptions/{id}/cancel` | CLIENT właściciel | Kończy subskrypcję. Dotychczasowe zamówienia pozostają w historii. | — | 200 `Subscription` | Brak UI subskrypcji |
+| [POST](../../services/orders-service/src/app.ts#L195) `/subscriptions/{id}/pause` | CLIENT właściciel | Wstrzymuje przyszłe tygodniowe odnowienia. | - | 200 `Subscription` | Brak UI subskrypcji |
+| [POST](../../services/orders-service/src/app.ts#L195) `/subscriptions/{id}/cancel` | CLIENT właściciel | Kończy subskrypcję. Dotychczasowe zamówienia pozostają w historii. | - | 200 `Subscription` | Brak UI subskrypcji |
 | [GET](../../services/orders-service/src/app.ts#L178) `/subscriptions` | CLIENT właściciel | Lista własnych subskrypcji tygodniowych. | query `page?` · query `limit?` | 200 lista + meta | Brak UI subskrypcji |
 
 ### Płatności 5 operacji
@@ -234,7 +234,7 @@ Każdy wiersz oznacza jedną operację. Wspólny prefiks `/api/v1` pominięto w 
 | Metoda i ścieżka | Dostęp | Działanie | Wejście poza ścieżką | Sukces | Interfejs |
 | --- | --- | --- | --- | --- | --- |
 | [GET](../../services/payments-service/src/app.ts#L225) `/payments` | JWT | Lista własnych płatności. | query `page?` · query `limit?` · query `status?` | 200 lista + meta | Brak UI listy płatności |
-| [GET](../../services/payments-service/src/app.ts#L242) `/payments/{orderId}` | Właściciel | Zwraca stan płatności odpowiadający wskazanemu zamówieniu. | — | 200 `PaymentSummary` | UI `/orders/:id` i powrót z checkout |
+| [GET](../../services/payments-service/src/app.ts#L242) `/payments/{orderId}` | Właściciel | Zwraca stan płatności odpowiadający wskazanemu zamówieniu. | - | 200 `PaymentSummary` | UI `/orders/:id` i powrót z checkout |
 | [POST](../../services/payments-service/src/app.ts#L281) `/payments/checkout` | JWT | Tworzy lub przywraca sesję płatności. Kontrolowany tryb testowy dopuszcza zgodę na odnowienia. | body `orderId`, `recurringConsent?` | 200 `CheckoutResult` lub 201 `CheckoutResult` | Częściowo · `/checkout` bez zgody na odnowienia |
 | [POST](../../services/payments-service/src/app.ts#L108) `/payments/webhook` | Podpis Stripe | Weryfikuje podpis Stripe i przekazuje zdarzenie płatności do deduplikowanej obsługi. | header `Stripe-Signature` · body JSON | 200 `received` | Integracja Stripe |
 | [POST](../../services/payments-service/src/app.ts#L252) `/admin/payments/{id}/refund` | ADMIN | Rejestruje pełny albo częściowy zwrot i ponawia operację w granicach idempotencji. | header `Idempotency-Key` · body `amountPln` albo `full: true` | 200, 201 lub 202 z danymi zwrotu | Brak UI zwrotów |
@@ -244,8 +244,8 @@ Każdy wiersz oznacza jedną operację. Wspólny prefiks `/api/v1` pominięto w 
 | Metoda i ścieżka | Dostęp | Działanie | Wejście poza ścieżką | Sukces | Interfejs |
 | --- | --- | --- | --- | --- | --- |
 | [GET](../../services/notifications-service/src/app.ts#L195) `/admin/notifications` | ADMIN | Lista metadanych powiadomień. | query `page?` · query `limit?` · query `status?` | 200 lista + meta | Brak UI administracji powiadomieniami |
-| [POST](../../services/notifications-service/src/app.ts#L235) `/admin/notifications/{id}/retry` | ADMIN | Ponów dostarczenie wiadomości. | — | 202 `id`, `status` | Brak UI administracji powiadomieniami |
-| [GET](../../services/notifications-service/src/app.ts#L155) `/users/me/notification-preferences` | JWT | Odczytaj własne preferencje powiadomień. | — | 200 `marketingUpdates`, `payment`, `delivery` | UI `/account` |
+| [POST](../../services/notifications-service/src/app.ts#L235) `/admin/notifications/{id}/retry` | ADMIN | Ponów dostarczenie wiadomości. | - | 202 `id`, `status` | Brak UI administracji powiadomieniami |
+| [GET](../../services/notifications-service/src/app.ts#L155) `/users/me/notification-preferences` | JWT | Odczytaj własne preferencje powiadomień. | - | 200 `marketingUpdates`, `payment`, `delivery` | UI `/account` |
 | [PATCH](../../services/notifications-service/src/app.ts#L165) `/users/me/notification-preferences` | JWT | Zmień zgodę na wiadomości o nowościach. | body `marketingUpdates` | 200 `marketingUpdates`, `payment`, `delivery` | UI `/account` |
 | [POST](../../services/notifications-service/src/app.ts#L179) `/notifications/unsubscribe` | Token wypisania | Wyłącz wiadomości o nowościach jednorazowym tokenem. | body `token` | 200 `unsubscribed` | UI z linku marketingowego |
 
@@ -253,20 +253,20 @@ Każdy wiersz oznacza jedną operację. Wspólny prefiks `/api/v1` pominięto w 
 
 | Metoda i ścieżka | Dostęp | Działanie | Wejście poza ścieżką | Sukces | Interfejs |
 | --- | --- | --- | --- | --- | --- |
-| [GET](../../services/delivery-service/src/app.ts#L70) `/delivery/preferences` | JWT | Własne preferencje godzin dostawy. | — | 200 `DeliveryWindow` | Brak UI preferencji godzin dostawy |
+| [GET](../../services/delivery-service/src/app.ts#L70) `/delivery/preferences` | JWT | Własne preferencje godzin dostawy. | - | 200 `DeliveryWindow` | Brak UI preferencji godzin dostawy |
 | [PATCH](../../services/delivery-service/src/app.ts#L82) `/delivery/preferences` | JWT | Zapisz preferencje godzin dostawy. | body `timeWindowFrom`, `timeWindowTo` | 200 `DeliveryWindow` | Brak UI preferencji godzin dostawy |
 | [GET](../../services/delivery-service/src/routes-api.ts#L87) `/admin/deliveries` | ADMIN | Lista dostaw na wskazany dzień. | query `date` | 200 lista | UI `/admin/routes` |
 | [POST](../../services/delivery-service/src/routes-api.ts#L101) `/admin/routes/generate` | ADMIN | Zaplanuj trasę kuriera. | body `date`, `courierId`, `algorithm?`, `departureTime?` | 201 `RouteView` | UI `/admin/routes` |
 | [PUT](../../services/delivery-service/src/routes-api.ts#L143) `/admin/routes/couriers/{id}` | ADMIN | Zapisuje pojemność, obszar i godziny pracy aktywnego kuriera. | body `capacityBoxes`, `workFrom`, `workTo`, `area` | 200 `id`, `capacityBoxes`, `workFrom`, `workTo`, `area` | Brak UI ustawień i przydziału wielu kurierów |
 | [POST](../../services/delivery-service/src/routes-api.ts#L157) `/admin/routes/allocate` | ADMIN | Przypisuje dostawy kilku kurierom i atomowo zapisuje ich trasy. | body `date`, `courierIds`, `algorithm?` | 201 lista | Brak UI ustawień i przydziału wielu kurierów |
 | [GET](../../services/delivery-service/src/routes-api.ts#L189) `/admin/routes/compare` | ADMIN | Porównaj NN i NN+2-opt dla zweryfikowanych dostaw. | query `date` | 200 `RouteMap` | UI `/admin/routes` |
-| [GET](../../services/delivery-service/src/routes-api.ts#L206) `/routes/today` | COURIER | Dzisiejsza własna trasa kuriera. | — | 200 `NullableRouteView` | UI `/courier/route` |
-| [GET](../../services/delivery-service/src/routes-api.ts#L254) `/routes/{id}` | COURIER właściciel lub ADMIN | Szczegóły trasy i przystanków. | — | 200 `RouteView` | Alternatywa · kurier odczytuje dzisiejszą trasę |
-| [GET](../../services/delivery-service/src/routes-api.ts#L239) `/routes/{id}/map` | COURIER właściciel lub ADMIN | Mapa zapisanej trasy kuriera. | — | 200 `RouteMap` | UI `/courier/route` mapa |
-| [POST](../../services/delivery-service/src/routes-api.ts#L263) `/routes/{id}/start` | COURIER właściciel | Rozpocznij własną trasę. | — | 200 `RouteView` | UI `/courier/route` |
-| [PATCH](../../services/delivery-service/src/routes-api.ts#L277) `/routes/{id}/stops/{stopId}/complete` | COURIER właściciel | Zapisuje wykonanie kolejnego dozwolonego przystanku i publikuje potwierdzenie. | — | 200 `RouteView` | UI `/courier/route` |
+| [GET](../../services/delivery-service/src/routes-api.ts#L206) `/routes/today` | COURIER | Dzisiejsza własna trasa kuriera. | - | 200 `NullableRouteView` | UI `/courier/route` |
+| [GET](../../services/delivery-service/src/routes-api.ts#L254) `/routes/{id}` | COURIER właściciel lub ADMIN | Szczegóły trasy i przystanków. | - | 200 `RouteView` | Alternatywa · kurier odczytuje dzisiejszą trasę |
+| [GET](../../services/delivery-service/src/routes-api.ts#L239) `/routes/{id}/map` | COURIER właściciel lub ADMIN | Mapa zapisanej trasy kuriera. | - | 200 `RouteMap` | UI `/courier/route` mapa |
+| [POST](../../services/delivery-service/src/routes-api.ts#L263) `/routes/{id}/start` | COURIER właściciel | Rozpocznij własną trasę. | - | 200 `RouteView` | UI `/courier/route` |
+| [PATCH](../../services/delivery-service/src/routes-api.ts#L277) `/routes/{id}/stops/{stopId}/complete` | COURIER właściciel | Zapisuje wykonanie kolejnego dozwolonego przystanku i publikuje potwierdzenie. | - | 200 `RouteView` | UI `/courier/route` |
 | [GET](../../services/delivery-service/src/tracking.ts#L27) `/deliveries` | JWT | Lista własnych dostaw z ETA. | query `orderId?` · query `page?` · query `limit?` | 200 lista + meta | UI `/deliveries` |
-| [GET](../../services/delivery-service/src/tracking.ts#L52) `/deliveries/{id}` | JWT | Status i ETA własnej dostawy. | — | 200 `DeliveryTrackingItem` | Alternatywa · status i ETA w liście dostaw |
+| [GET](../../services/delivery-service/src/tracking.ts#L52) `/deliveries/{id}` | JWT | Status i ETA własnej dostawy. | - | 200 `DeliveryTrackingItem` | Alternatywa · status i ETA w liście dostaw |
 | [PATCH](../../services/delivery-service/src/tracking.ts#L67) `/deliveries/{id}/date` | JWT | Przenosi zaplanowany dzień po kontroli własności, terminu, dostępności dnia i przypisania kuriera. | body `date` | 200 `DeliveryTrackingItem` | UI `/deliveries` |
 
 ## 7 API wewnętrzne i techniczne
@@ -314,6 +314,10 @@ Prywatne operacje korzystają z uwierzytelnienia serwisu. Ścieżek `/internal/*
 [Dokumentacja HTTP](../api-documentation.md) · [Kod Swaggera](../../libs/common/src/api-docs.ts) · [Metryki](../../libs/common/src/metrics.ts) · [Zdrowie gatewaya](../../services/api-gateway/src/app.ts)
 
 ## 8 Audyt dostępności funkcji w interfejsie
+
+Wykaz opisuje stan po E15. Postęp we wdrażaniu brakujących operacji jest w epikach [E16 - konto i dostawy](../../plan/epiki/epic-16-domkniecie-konta.md), [E17 - zamówienia i płatności](../../plan/epiki/epic-17-obsluga-zamowien-i-platnosci.md) i [E18 - panel operacyjny](../../plan/epiki/epic-18-panel-operacyjny.md).
+
+Po ukończeniu E16–E18 wszystkie 26 operacji ujętych w tym wykazie ma ścieżkę w React. E16 objął 9 operacji konta, dostaw i jadłospisu. E17 dodał 11 operacji płatności, subskrypcji, zamówień i rabatów. E18 dodał 6 operacji administracyjnych dotyczących użytkowników, dostępności menu, powiadomień i tras. Dwa dodatkowe odczyty tylko dla administratora, `GET /admin/payments/orders/{orderId}` i `GET /admin/routes/couriers/{id}`, pozwalają wczytać odpowiednio saldo zwrotów i zapisany profil kuriera. Umieszczono je w aktualnym kontrakcie zawierającym 100 publicznych operacji. [OpenAPI](../openapi/openapi.json)
 
 Inwentaryzacja tras korzysta z drzewa składni TypeScript po stronie serwera i z kontraktu OpenAPI. Klasyfikacja po stronie Reacta pochodzi z tras, adapterów HTTP, komponentów i parametrów rzeczywiście wysyłanych przez widoki. W grupie 98 operacji jest 59 używanych w całości z UI, pięć używanych częściowo, jedna używana pośrednio, sześć z pokryciem analogicznej funkcji inną ścieżką, 26 bez odpowiedniej akcji oraz jeden webhook integracyjny. Liczby dotyczą operacji HTTP, a jedna funkcja biznesowa może mieć kilka operacji. Wykaz nie stanowi testu E2E każdej z 98 operacji. [Router React](../../frontend/src/App.tsx) · [Adaptery przeglądarki](../../frontend/src/api/) · [Inwentaryzacja serwera](../../scripts/audit-access-routes.ts)
 
@@ -371,3 +375,16 @@ Badanie tras porównało NN i NN+2-opt na 100 instancjach tej samej syntetycznej
 W historycznym pomiarze I-125 po pakiecie zmian p95 generowania z zimnym cache przy 1 VU spadł z 4271,11 ms do 186,29 ms. Zbiorczy p95 CRUD przy plateau 100 VU wzrósł z 401,52 ms do 491,14 ms. Profil przeciążenia po poprawkach wciąż przekraczał własne założenia. Próba generowania dotyczyła wcześniejszej ścieżki aplikacyjnej MILP. Obecna strategia GA, większa liczba profili i rzeczywisty ruch wymagają osobnej oceny. [Pomiary wydajności](wydajnosc.md) · [Dane I-125](data/i125/README.md)
 
 Najważniejsze w demonstracji pracy są trzy osobne ścieżki. Klient generuje i zamawia sprawdzony tydzień. Administrator planuje dostawy i porównuje trasy. Rozdział badawczy zestawia metody rozwiązania tego samego problemu na zamrożonych danych. Pokrycie kontraktu, testy funkcjonalne i wyniki benchmarku są odrębnymi dowodami. Historyczne raporty bezpieczeństwa i wydajności zachowują swój pierwotny zakres. [Materiały źródłowe do pracy](README.md) · [Bezpieczeństwo](bezpieczenstwo.md) · [Scenariusz obrony](../defense/scenariusz.md) · [Bibliografia](bibliografia.md)
+
+## 12 Przepływ zakupowy po E19
+
+Strona startowa pokazuje dania i ceny z Menu, a nagłówek prowadzi do jadłospisu
+i konta. Własny jadłospis zaczyna się od pustej rozpiski siedmiu dni.
+Przeglądarka przechowuje robocze wybory w sesji. Recommendations zapisuje
+dokładny zestaw zweryfikowany na podstawie aktualnego profilu, menu i C1–C9.
+Metoda `MANUAL` rozróżnia ten przypadek od generowania przez algorytm.
+Akceptacja, wycena i zamówienie korzystają ze wspólnego procesu.
+Kasa umożliwia cotygodniowe odnowienie w konfiguracji testowej, po ustawieniu
+limitu i wyrażeniu zgody. Powrót do Stripe odczytuje pierwotną zgodę.
+Lokalny transport to Mailpit. Kod integracji SendGrid można włączyć przez
+konfigurację i klucz dostawcy. [Zakres E19](../../plan/epiki/epic-19-przeplyw-zamawiania.md)

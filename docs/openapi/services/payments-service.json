@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — payments-service",
+    "title": "NutriPlan - payments-service",
     "version": "1.0.0",
     "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
   },
@@ -922,6 +922,341 @@
           },
           "415": {
             "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/payments/orders/{orderId}": {
+      "get": {
+        "operationId": "getAdminPaymentByOrder",
+        "summary": "Odczytaj saldo do zwrotu i ostatnie zwroty zamówienia",
+        "description": "Wymaga roli ADMIN. Zwraca do 10 ostatnich zwrotów i saldo pomniejszone o zwroty potwierdzone i w toku. Nie ujawnia danych karty, identyfikatorów Stripe ani kluczy żądań. Cache-Control: no-store.",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Płatność i stan zwrotów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "orderId",
+                        "amountPln",
+                        "currency",
+                        "status",
+                        "requiresReview",
+                        "hasPendingRefund",
+                        "availableRefundPln",
+                        "refunds"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "orderId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "amountPln": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Kwota w groszach"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "PLN"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "CREATED",
+                            "PROCESSING",
+                            "SUCCEEDED",
+                            "EXPIRED",
+                            "FAILED",
+                            "REFUNDED"
+                          ]
+                        },
+                        "requiresReview": {
+                          "type": "boolean"
+                        },
+                        "hasPendingRefund": {
+                          "type": "boolean"
+                        },
+                        "availableRefundPln": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Kwota w groszach"
+                        },
+                        "refunds": {
+                          "type": "array",
+                          "maxItems": 10,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "id",
+                              "status",
+                              "amountPln",
+                              "createdAt"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "REQUESTED",
+                                  "PENDING",
+                                  "SUCCEEDED",
+                                  "FAILED",
+                                  "CANCELED"
+                                ]
+                              },
+                              "amountPln": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "Kwota w groszach"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                    "amountPln": 35000,
+                    "currency": "PLN",
+                    "status": "SUCCEEDED",
+                    "requiresReview": false,
+                    "hasPendingRefund": false,
+                    "availableRefundPln": 20000,
+                    "refunds": [
+                      {
+                        "id": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d6",
+                        "status": "SUCCEEDED",
+                        "amountPln": 15000,
+                        "createdAt": "2026-11-27T11:42:18Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/{orderId}/options": {
+      "get": {
+        "operationId": "getCheckoutOptions",
+        "summary": "Odczytaj opcje i zapisany wybór płatności",
+        "description": "Właściciel zamówienia. Testowa subskrypcja jest dostępna dla klienta, jeśli konfiguracja na to pozwala i tydzień zaczyna się w poniedziałek. Wcześniejsza zgoda jest potrzebna do wznowienia tej samej sesji.",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dostępność i zapisany wybór",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "eligibility",
+                        "started",
+                        "recurringConsent"
+                      ],
+                      "properties": {
+                        "eligibility": {
+                          "type": "string",
+                          "enum": [
+                            "UNAVAILABLE",
+                            "DISABLED",
+                            "MONDAY_REQUIRED",
+                            "AVAILABLE"
+                          ]
+                        },
+                        "started": {
+                          "type": "boolean"
+                        },
+                        "recurringConsent": {
+                          "type": "object",
+                          "nullable": true,
+                          "additionalProperties": false,
+                          "required": [
+                            "termsVersion",
+                            "maxTotalPln",
+                            "accepted"
+                          ],
+                          "properties": {
+                            "termsVersion": {
+                              "type": "string",
+                              "enum": [
+                                "weekly-v1"
+                              ]
+                            },
+                            "maxTotalPln": {
+                              "type": "integer",
+                              "minimum": 200,
+                              "maximum": 500000
+                            },
+                            "accepted": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "eligibility": "AVAILABLE",
+                    "started": false,
+                    "recurringConsent": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/Error429"

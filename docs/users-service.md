@@ -1,4 +1,4 @@
-# users-service — epik 02
+# users-service - epik 02
 
 Backend działa przez gateway na `http://localhost:8080`. Konta i sesje opisuje
 [accounts.md](accounts.md), wzory i zaokrąglenia [nutrition-formulas.md](nutrition-formulas.md).
@@ -73,7 +73,7 @@ Współrzędne nie są wymagane. Adres jest PENDING; weryfikacja i geokodowanie 
 do E09. Nie przyjmujemy verificationStatus od klienta. Zmiana lokalizacji unieważnia
 wcześniejszą weryfikację. Pierwszy adres automatycznie staje się domyślny; ustawienie
 innego odznacza poprzedni. Usunięcie domyślnego wybiera kolejny, jeżeli istnieje.
-Samo isDefault=false nie usuwa jedynego domyślnego — wybierz inny lub usuń adres.
+Samo isDefault=false nie usuwa jedynego domyślnego - wybierz inny lub usuń adres.
 Blokada użytkownika i częściowy indeks UNIQUE zabezpieczają równoległe operacje.
 Cudze adresy zwracają 404. Orders-service w E06 ma zapisywać kopię adresu w zamówieniu;
 pełny test niezmienności tej kopii wymaga powstania E06.
@@ -98,6 +98,7 @@ logowania; regułę stosujemy przy ustawianiu nowego hasła.
 - POST `/api/v1/auth/password-reset/confirm`: `{"token":"<64 znaki hex>","password":"NoweBezpieczneHaslo456!"}` → 204.
   Token jest jednorazowy i ważny 30 min. Kolejne żądanie resetu zastępuje wcześniejsze.
 - PATCH `/api/v1/users/me/password`: JWT oraz `{"oldPassword":"...","password":"..."}` → 204.
+  Błędne obecne hasło zwraca 401 z kodem `INVALID_CURRENT_PASSWORD`.
 
 Reset i zmiana hasła unieważniają wszystkie refresh tokeny i pozostałe tokeny resetu.
 Wydany JWT może działać jeszcze do 15 minut. Nie ma automatycznego logowania po resecie.
@@ -105,10 +106,14 @@ Wydany JWT może działać jeszcze do 15 minut. Nie ma automatycznego logowania 
 ## Lokalna poczta i zależność od E08
 
 Uruchomiony notifications-service odbiera trzy zdarzenia bezpieczeństwa przez
-Redis Streams. E-maile oglądasz w `http://localhost:8025`. Token resetu jest w linku
-`/reset-password#token=...`; formularz pod tym adresem powstanie w E10. Do testu
-API skopiuj token z wiadomości i wywołaj endpoint confirm. Fragment URL ogranicza
-przekazanie tokenu jako Referer; URL pochodzi z FRONTEND_URL, a nie nagłówka Host.
+Redis Streams. Lokalna skrzynka jest pod `http://localhost:8025`. Wybierz
+„Nie pamiętam hasła” na stronie logowania i otwórz link z e-maila.
+`/reset-password#token=...` otwiera formularz nowego hasła. Fragment URL ogranicza
+przekazanie tokenu w Referer. Adres pochodzi z FRONTEND_URL.
+
+Zalogowany użytkownik może zmienić hasło w „Moim koncie”. Przy błędnym
+obecnym haśle sesja pozostaje aktywna. Po pomyślnej zmianie aplikacja wraca
+do logowania.
 
 W tabeli resetu zapisany jest SHA-256, w outboxie i Streams kopia zaszyfrowana
 AES-256-GCM kluczem wydzielonym z SERVICE_TOKEN. Users i notifications muszą mieć

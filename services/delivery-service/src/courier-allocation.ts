@@ -25,6 +25,14 @@ export const courierProfileSchema = z
 type CourierProfile = z.infer<typeof courierProfileSchema>;
 type StoredCourier = CourierProfile & { id: string; revision: number };
 
+export async function getCourierProfile(db: Pool, id: string) {
+  const { rows } = await db.query<CourierProfile & { id: string }>(
+    'SELECT "userId" AS id,"capacityBoxes","workFrom","workTo",area FROM "Courier" WHERE "userId"=$1',
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
 export async function saveCourierProfile(db: Pool, id: string, profile: CourierProfile) {
   await db.query(
     `INSERT INTO "Courier" ("userId","capacityBoxes","workFrom","workTo",area)

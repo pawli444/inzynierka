@@ -1,4 +1,4 @@
-# Raport benchmarku — evaluation (wariant final)
+# Raport benchmarku - evaluation (wariant final)
 
 Split: evaluation; limit: 10000 ms; pula: full; pomiary: 4500.
 
@@ -11,7 +11,7 @@ Split: evaluation; limit: 10000 ms; pula: full; pomiary: 4500.
 - Skalowalność pokazuje osobne scenariusze. Ograniczenia/profil także się różnią; wykres nie izoluje wpływu samego rozmiaru menu. S8 (precheck) jest pominięty.
 - S8: część prób GA nie ma historii zbieżności (np. precheck lub watchdog).
 
-Brak wartości oznaczamy „—”, nigdy zerem. Odchylenie standardowe jest próbkowe (n−1); dla n<2 nie jest określone. Percentyle: interpolacja liniowa typu 7.
+Brak wartości oznaczamy „-”, nigdy zerem. Odchylenie standardowe jest próbkowe (n−1); dla n<2 nie jest określone. Percentyle: interpolacja liniowa typu 7.
 
 ## Tabele
 

@@ -1,4 +1,4 @@
-# Frontend — I-095 i I-096
+# Frontend - I-095 i I-096
 
 Uruchom backend: `docker compose up -d`. Z katalogu głównego uruchom
 `npm run dev:frontend`, następnie otwórz **http://localhost:5173**.
@@ -57,7 +57,7 @@ jest HttpOnly, brak błędów JavaScript i poziomego przewijania. Syntetyczne ko
 testowe usunięto po sprawdzeniu. Powyższy historyczny test obejmował I-095/I-096;
 wdrożenie profilu I-097 opisano poniżej. Menu i plan pozostają I-098/I-100.
 
-## Strony publiczne — I-099
+## Strony publiczne - I-099
 
 `/how-it-works` opisuje wybór planu, wycenę tygodnia i najczęstsze pytania.
 `/calculator` szacuje wydatek energii dla dorosłych. Pobiera nazwę aktywnego
@@ -66,7 +66,7 @@ z `@nutriplan/contracts` co zapis profilu. Dane formularza są używane lokalnie
 do obliczeń. Chromium potwierdziło działanie bez sesji, wynik dla syntetycznych
 danych i widoczną klauzulę przy szerokościach 390 i 1365 px.
 
-## Profil żywieniowy — I-097
+## Profil żywieniowy - I-097
 
 Chroniona strona `/profile` jest dostępna z nawigacji i ekranu konta. Cztery kroki
 prowadzą przez dane podstawowe, aktywność, cel/budżet i restrykcje. Każdy krok
@@ -97,7 +97,7 @@ Weryfikacja: testy interakcji kreatora i formatów żądań, istniejące testy k
 integracja PostgreSQL/users-service z konfiguracją obu wzorów, lint, typecheck i build.
 To zamknięcie nie obejmuje rzeczywistego przejścia przez Stripe ani generowania planu.
 
-## Menu — I-098
+## Menu - I-098
 
 Publiczna strona `/menu` pokazuje karty posiłków, zdjęcia (z czytelnym zamiennikiem
 przy braku lub błędzie obrazu), makro i cenę w złotych. Na stronie jest 12 kart,
@@ -130,7 +130,7 @@ renderowanie 12 kart, przejście na drugą stronę, natywny fokus i Escape dialo
 brak poziomego przewijania menu i kreatora profilu oraz brak błędów JavaScript.
 Ten test przeglądarkowy używał danych syntetycznych, a nie rzeczywistego menu-service.
 
-## Jadłospis — I-100
+## Jadłospis - I-100
 
 Chroniona strona `/meal-plan` generuje tydzień od wybranej daty. Domyślny pierwszy
 dzień to najbliższa pełna data z co najmniej 48 godzinami wyprzedzenia (checkout
@@ -166,7 +166,7 @@ błędy 422/504/409. Chromium z kontrolowanym API przy 375 i 1365 px potwierdzi�
 7×5 pozycji, poziome przewijanie dni bez przewijania całej strony i akceptację.
 Ten przegląd nie jest testem prawdziwego solvera ani Stripe.
 
-## Checkout — I-103
+## Checkout - I-103
 
 Chroniony `/checkout?mealPlanId=<uuid>` pobiera zaakceptowany plan razem z oceną
 i listą własnych adresów. Pokazuje cały tydzień i kwotę; wybrany adres jest przekazywany
@@ -219,7 +219,7 @@ Po tym zestawie zmian pełne `make test` przeszło: 210 testów Jest unit,
 Stary test protokołu konsumenta dostosowano do rozdzielenia enqueue/dispatch;
 sprawdza commit zadania i ACK przed wysyłką oraz jedną wysyłkę po duplikacie.
 
-## Historia zamówień — I-104
+## Historia zamówień - I-104
 
 Chroniona lista `/orders` korzysta z własnych zamówień z I-059, filtra statusu
 i paginacji po 10 pozycji, zapisanych w URL. Szczegóły `/orders/:id` pokazują

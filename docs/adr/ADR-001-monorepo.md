@@ -1,4 +1,4 @@
-# ADR-001 — Monorepo z npm workspaces
+# ADR-001 - Monorepo z npm workspaces
 
 Usługi, frontend i współdzielone biblioteki mają osobne pakiety w jednym
 repozytorium. Jeden lockfile pozwala zastosować zmianę kontraktu i konsumentów

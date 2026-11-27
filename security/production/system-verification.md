@@ -1,4 +1,4 @@
-# I-118 — zamknięcie i dowody akceptacji
+# I-118 - zamknięcie i dowody akceptacji
 
 Ukończono 2026-11-16 zgodnie z lokalnym wariantem wdrożenia z
 [§8.5 planu](../../plan/08-devops-i-chmura.md). Publiczna domena, zaufany publicznie

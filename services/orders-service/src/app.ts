@@ -280,16 +280,26 @@ export function createOrdersApp({
     route(async (req, res) => {
       const order = await db.order.findUnique({
         where: { id: req.params.id },
-        include: { history: { orderBy: { sequence: 'asc' } } },
+        include: {
+          history: { orderBy: { sequence: 'asc' } },
+          cancellation: { select: { completedAt: true } },
+        },
       });
       if (!order) throw new NotFoundError('Zamówienie nie istnieje');
-      res.json({
+      res.set('Cache-Control', 'no-store').json({
         data: order.history,
         meta: {
           orderId: order.id,
           orderNumber: order.orderNumber,
           status: order.status,
           allowedNextStatuses: req.user!.role === 'ADMIN' ? adminNextStates(order.status) : [],
+          ...(req.user!.role === 'ADMIN' && {
+            cancellationStatus: order.cancellation
+              ? order.cancellation.completedAt
+                ? 'COMPLETED'
+                : 'PENDING'
+              : null,
+          }),
         },
       });
     }),

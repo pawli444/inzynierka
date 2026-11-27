@@ -1,13 +1,13 @@
-# EPIC-07 — payments-service
+# EPIC-07 - payments-service
 
 **Faza:** 3 (tydzień 24–32) · **Kamień milowy:** M3 · **Estymata:** ~46 h · **Port:** 3005
 
-**Cel epiku:** integracja ze Stripe w trybie testowym — bezpieczna, idempotentna obsługa płatności
+**Cel epiku:** integracja ze Stripe w trybie testowym - bezpieczna, idempotentna obsługa płatności
 i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`).**
 
 ---
 
-### I-065 — Stripe Checkout Session
+### I-065 - Stripe Checkout Session
 
 **Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-055
 
@@ -15,7 +15,7 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 
 **Zadania:**
 - [x] Modele `Payment`, `Refund`, `ProcessedWebhook`, lokalny `OutboxEvent` + migracja
-- [x] `POST /api/v1/payments/checkout` — pobranie zamówienia z orders-service (`/internal`), utworzenie sesji Stripe
+- [x] `POST /api/v1/payments/checkout` - pobranie zamówienia z orders-service (`/internal`), utworzenie sesji Stripe
 - [x] **Kwota pobierana z orders-service, nigdy z żądania klienta**
 - [x] `client_reference_id` = `orderId`, metadane z `userId`
 - [x] `success_url` / `cancel_url` z konfiguracji
@@ -47,7 +47,7 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 
 ---
 
-### I-066 — Webhook Stripe z weryfikacją podpisu
+### I-066 - Webhook Stripe z weryfikacją podpisu
 
 **Etykiety:** `backend` `security` `P0` · **Estymata:** 14 h · **Zależności:** I-065, I-005
 
@@ -57,8 +57,8 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 **Cel:** bezpieczne, idempotentne przyjmowanie zdarzeń od Stripe.
 
 **Zadania:**
-- [x] `POST /api/v1/payments/webhook` z `express.raw({ type: 'application/json' })` — **surowe body wymagane do weryfikacji podpisu**
-- [x] `stripe.webhooks.constructEvent(rawBody, signature, webhookSecret)` — odrzucenie przy błędzie
+- [x] `POST /api/v1/payments/webhook` z `express.raw({ type: 'application/json' })` - **surowe body wymagane do weryfikacji podpisu**
+- [x] `stripe.webhooks.constructEvent(rawBody, signature, webhookSecret)` - odrzucenie przy błędzie
 - [x] Gateway przepuszcza trasę bez access JWT i bez zmiany bajtów body; weryfikacja podpisu w payments-service
 - [x] **Idempotencja:** `event.id` w `ProcessedWebhook`, zmiana Payment i outbox w jednej transakcji; powtórka → 200 bez efektu
 - [x] `checkout.session.completed` z payment_status=paid i zgodną kwotą/walutą → SUCCEEDED + payment.succeeded
@@ -84,18 +84,18 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 > webhooki przeszły przez gateway, Outbox i Redis Streams. Zob. docs/order-saga.md.
 ---
 
-### I-067 — API statusu płatności
+### I-067 - API statusu płatności
 
 **Etykiety:** `backend` `P0` · **Estymata:** 4 h · **Zależności:** I-066
 
 **Cel:** klient i inne serwisy sprawdzają stan płatności.
 
 **Zadania:**
-- [x] `GET /api/v1/payments/:orderId` — status płatności zamówienia
-- [x] `GET /api/v1/payments` — historia płatności użytkownika
+- [x] `GET /api/v1/payments/:orderId` - status płatności zamówienia
+- [x] `GET /api/v1/payments` - historia płatności użytkownika
 - [x] `requireOwnership`
-- [x] `GET /internal/payments/:orderId` — dla orders-service
-- [x] **Brak zwracania pełnych danych karty** — wyłącznie 4 ostatnie cyfry i marka z metadanych Stripe
+- [x] `GET /internal/payments/:orderId` - dla orders-service
+- [x] **Brak zwracania pełnych danych karty** - wyłącznie 4 ostatnie cyfry i marka z metadanych Stripe
 
 **Kryteria akceptacji:**
 - [x] Odpowiedź nie zawiera żadnych wrażliwych danych karty
@@ -109,7 +109,7 @@ i webhooków. **W projekcie używane są wyłącznie klucze testowe (`sk_test_`)
 
 ---
 
-### I-068 — Anulowanie i zwroty (rozszerzenie)
+### I-068 - Anulowanie i zwroty (rozszerzenie)
 
 **Etykiety:** `backend` `P2` · **Estymata:** 8 h · **Zależności:** I-066
 
@@ -120,7 +120,7 @@ opisuje stany i ponowienia, w tym przypadek utraty odpowiedzi Stripe.
 
 **Zadania:**
 - [x] `POST /api/v1/admin/orders/:id/cancel`: zapis dyspozycji, zamknięcie Checkout i rozstrzygnięcie wyścigu z zapłatą
-- [x] `POST /api/v1/admin/payments/:id/refund` — pełny lub częściowy
+- [x] `POST /api/v1/admin/payments/:id/refund` - pełny lub częściowy
 - [x] Konsument `order.cancelled` dla zamówień opłaconych → automatyczny zwrot (kompensacja sagi)
 - [x] Zapis `Refund` z `stripeRefundId`
 - [x] Walidacja: suma zwrotów ≤ kwota płatności
@@ -140,7 +140,7 @@ opisuje stany i ponowienia, w tym przypadek utraty odpowiedzi Stripe.
 
 ---
 
-### I-069 — Tryb mock Stripe (dla testów i k6)
+### I-069 - Tryb mock Stripe (dla testów i k6)
 
 **Etykiety:** `backend` `testing` `P1` · **Estymata:** 5 h · **Zależności:** I-065
 
@@ -167,7 +167,7 @@ kodem 1. W k6 wszystkie 10 płatności przeszło do `SUCCEEDED`, a saga potwierd
 
 ---
 
-### I-070 — Reguły bezpieczeństwa i limity płatności
+### I-070 - Reguły bezpieczeństwa i limity płatności
 
 **Etykiety:** `backend` `security` `P2` · **Estymata:** 4 h · **Zależności:** I-066
 
@@ -193,7 +193,7 @@ odrzuceniach i jego deduplikację, alert zwrotu oraz ochronę logów.
 
 ---
 
-### I-071 — Minimalne uzgadnianie stanu płatności
+### I-071 - Minimalne uzgadnianie stanu płatności
 
 **Etykiety:** `backend` `P0` · **Estymata:** 3 h · **Zależności:** I-066
 

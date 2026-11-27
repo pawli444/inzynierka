@@ -1,4 +1,4 @@
-# I-125 — analiza i porównanie wydajności przed/po
+# I-125 - analiza i porównanie wydajności przed/po
 
 Zakończono po osiem profili przed zmianami (2026-11-17) i po zmianach
 (2026-11-18). Faza po zmianach trwała 52 minuty łącznie z przygotowaniem

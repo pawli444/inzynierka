@@ -178,7 +178,7 @@ describe('benchmark report methodology', () => {
     ]);
     expect(report.groups[0].objectives).toEqual([]);
     expect(report.groups[0].quality.objectiveValue).toMatchObject({ n: 0, mean: null });
-    expect(reportTables(report).find((table) => table.name === 'quality')!.markdown).toContain('—');
+    expect(reportTables(report).find((table) => table.name === 'quality')!.markdown).toContain('-');
   });
 
   it('averages convergence within each instance first and never extends a stopped run', () => {

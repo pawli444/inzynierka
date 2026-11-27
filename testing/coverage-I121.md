@@ -1,4 +1,4 @@
-# I-121 — testy domenowe i pokrycie
+# I-121 - testy domenowe i pokrycie
 
 Ukończono 2026-11-17. [Pełny przebieg](reports/i121-coverage-baseline.json)
 obejmuje 790/790 testów w 80 zestawach, w tym 122 nowe testy. Jest wykonał je
@@ -66,7 +66,7 @@ pomocnicze testy/scaffold oraz pliki startowe lub eksportujące `index.ts`
 nie wchodzą do pomiaru. Testy frontendu mają osobny zestaw Vitest.
 
 Szybkie `npm run test:unit` nie zastępuje tej bramki: pomiar globalny wymaga
-również integracji API. Celowo uruchomiono sam kalkulator z pokryciem — 14/14
+również integracji API. Celowo uruchomiono sam kalkulator z pokryciem - 14/14
 przypadków przeszło, ale Jest zakończył się kodem 1 za niewystarczające pokrycie
 całego zakresu. Potwierdza to odrzucenie niepełnego pomiaru.
 

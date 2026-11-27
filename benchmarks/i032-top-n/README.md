@@ -1,4 +1,4 @@
-# I-032 — Wpływ przycięcia puli posiłków
+# I-032 - Wpływ przycięcia puli posiłków
 
 Porównano pełną pulę 300 posiłków z Top-N ograniczonym do 40 posiłków w każdej
 z pięciu kategorii. Każdy wariant otrzymał te same dane bazowe i ziarna solvera.

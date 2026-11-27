@@ -1,4 +1,4 @@
-# I-132 — weryfikacja analizy kosztów
+# I-132 - weryfikacja analizy kosztów
 
 Data: 2026-11-23. Zakres: analiza i artefakty do pracy; bez wdrażania chmury.
 

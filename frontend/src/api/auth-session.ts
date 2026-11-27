@@ -59,6 +59,7 @@ export class AuthSession {
       async (error: unknown) => {
         if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config)
           throw error;
+        if (error.response.data?.error?.code === 'INVALID_CURRENT_PASSWORD') throw error;
         const config = error.config as AuthRequest;
         if (config._sessionVersion !== this.version || !this.token) throw error;
         if (config._retried) {

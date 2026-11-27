@@ -58,7 +58,7 @@ def main():
         ax.set_ylabel("Prawdopodobieństwo mutacji pm [1]")
         ax.set_title(f"Populacja {population}")
     fig.colorbar(image, ax=list(axes.flat), label="Średnia median Z po instancjach i scenariuszach [1]")
-    fig.suptitle(smoke + "Siatka GA — wspólne, stałe wagi; czerwona ramka: wybór")
+    fig.suptitle(smoke + "Siatka GA - wspólne, stałe wagi; czerwona ramka: wybór")
     fig.supxlabel(f"{len(data['protocol']['gridScenarios']) * data['protocol']['instances'] * data['protocol']['repeats']} prób / konfigurację; {len(data['protocol']['gridScenarios']) * data['protocol']['instances']} niezależnych instancji; wspólna skala Z.", fontsize=9)
     save(fig, "heatmap.png")
 
@@ -93,7 +93,7 @@ def main():
         ax.set_ylabel(title)
         ax.set_xlabel("Wagi / granice C3–C5")
         ax.grid(axis="y", alpha=0.2)
-    fig.suptitle(smoke + "Pilot wspólnych wag i granic — bez porównywania Z między wagami")
+    fig.suptitle(smoke + "Pilot wspólnych wag i granic - bez porównywania Z między wagami")
     fig.supxlabel("Zielony: wybrana kalibracja. Błędy i koszt: tylko poprawne plany, równe wagi scenariuszy/metod i niezależnych instancji.", fontsize=8)
     save(fig, "calibration.png")
     (out / "renderer.json").write_text(json.dumps({"matplotlib": matplotlib.__version__, "python": sys.version, "artifacts": artifacts}, ensure_ascii=False, indent=2)+"\n", encoding="utf8")

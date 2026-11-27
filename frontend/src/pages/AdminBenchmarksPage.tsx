@@ -23,7 +23,7 @@ const labels: Record<string, string> = {
   INTERRUPTED: 'Pomiar przerwany',
 };
 const format = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 });
-const metric = (value: number | null) => (value === null ? '—' : format.format(value));
+const metric = (value: number | null) => (value === null ? '-' : format.format(value));
 
 export default function AdminBenchmarksPage() {
   usePageTitle('Benchmarki');

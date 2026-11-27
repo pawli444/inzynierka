@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — users-service",
+    "title": "NutriPlan - users-service",
     "version": "1.0.0",
     "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
   },
@@ -562,7 +562,7 @@
           "Authentication"
         ],
         "summary": "Zmień hasło zalogowanego użytkownika",
-        "description": "Weryfikuje stare hasło; unieważnia wszystkie sesje odświeżania i tokeny resetu. Już wydany JWT ma granicę ważności 15 minut.",
+        "description": "Weryfikuje stare hasło i unieważnia wszystkie sesje odświeżania oraz tokeny resetu. Błędne obecne hasło zwraca 401 z kodem INVALID_CURRENT_PASSWORD. Już wydany JWT ma granicę ważności 15 minut.",
         "security": [
           {
             "bearerAuth": []

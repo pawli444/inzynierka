@@ -1,4 +1,4 @@
-# ADR-008 — Domyślna strategia optymalizacji planów
+# ADR-008 - Domyślna strategia optymalizacji planów
 
 Status: przyjęta 24 listopada 2026 r. na podstawie I-039. Zadanie wdrożeniowe I-040.
 

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — delivery-service",
+    "title": "NutriPlan - delivery-service",
     "version": "1.0.0",
     "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
   },
@@ -611,6 +611,122 @@
           },
           "415": {
             "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "getCourierProfile",
+        "summary": "Odczytaj ustawienia aktywnego kuriera",
+        "description": "Wymagana rola ADMIN. data jest null dla aktywnego kuriera bez ustawień.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Zapisane ustawienia kuriera lub null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "capacityBoxes": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 2147483647
+                        },
+                        "workFrom": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "workTo": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "area": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "nullable": true,
+                          "description": "Prostokąt WGS 84 [zachód, południe, wschód, północ]. Null dopuszcza wszystkie lokalizacje."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "capacityBoxes",
+                        "workFrom",
+                        "workTo",
+                        "area"
+                      ],
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                    "capacityBoxes": 100,
+                    "workFrom": "06:00",
+                    "workTo": "12:00",
+                    "area": [
+                      20.9,
+                      51.9,
+                      21.03,
+                      52.1
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
           },
           "429": {
             "$ref": "#/components/responses/Error429"

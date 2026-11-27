@@ -1,13 +1,13 @@
-# EPIC-02 — users-service
+# EPIC-02 - users-service
 
 **Faza:** 1 (tydzień 4–11) · **Kamień milowy:** M1 · **Estymata:** ~53 h · **Port:** 3001
 
-**Cel epiku:** pełne zarządzanie tożsamością i profilem żywieniowym — od rejestracji
+**Cel epiku:** pełne zarządzanie tożsamością i profilem żywieniowym - od rejestracji
 po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optymalizatora.
 
 ---
 
-### I-010 — Rejestracja i logowanie
+### I-010 - Rejestracja i logowanie
 
 **Etykiety:** `backend` `security` `P0` · **Estymata:** 10 h · **Zależności:** I-005, I-006
 
@@ -16,10 +16,10 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 **Zadania:**
 - [x] Model Prisma `User` + migracja
 - [x] Model `RefreshToken` do wydania i unieważnienia sesji; I-011 dodaje rotację i endpoint refresh
-- [x] `POST /api/v1/auth/register` — walidacja (express-validator), bcrypt (rounds z ENV, min. 12), 201
-- [x] `POST /api/v1/auth/login` — porównanie hasha, wydanie access JWT (15 min) i refresh tokenu
+- [x] `POST /api/v1/auth/register` - walidacja (express-validator), bcrypt (rounds z ENV, min. 12), 201
+- [x] `POST /api/v1/auth/login` - porównanie hasha, wydanie access JWT (15 min) i refresh tokenu
 - [x] Refresh token: losowe 256 bit, do bazy wyłącznie hash SHA-256, cookie HttpOnly + SameSite=Strict + Secure w produkcji według §2.8
-- [x] `POST /api/v1/auth/logout` — unieważnienie tokenu i wyczyszczenie cookie
+- [x] `POST /api/v1/auth/logout` - unieważnienie tokenu i wyczyszczenie cookie
 - [x] `GET /api/v1/users/me`
 - [x] `GET /internal/users/:id/contact` chronione Service-Token, wyłącznie id/email/firstName do powiadomień
 - [x] Utworzenie User i `user.registered` w lokalnym outboxie w jednej transakcji; wysyłka poza requestem
@@ -37,7 +37,7 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 ---
 
-### I-011 — Rotacja refresh tokenów z wykrywaniem reuse
+### I-011 - Rotacja refresh tokenów z wykrywaniem reuse
 
 **Etykiety:** `backend` `security` `P0` · **Estymata:** 8 h · **Zależności:** I-010
 
@@ -45,13 +45,13 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 **Zadania:**
 - [x] Model `RefreshToken` z `familyId`, `revokedAt`, `expiresAt`, `userAgent`, `ipAddress`
-- [x] `POST /api/v1/auth/refresh` — jednorazowość tokenu, wydanie następcy w tej samej rodzinie
+- [x] `POST /api/v1/auth/refresh` - jednorazowość tokenu, wydanie następcy w tej samej rodzinie
 - [x] Wykrycie użycia unieważnionego tokenu → **unieważnienie całej rodziny** + log bezpieczeństwa
 - [x] Atomowe zużycie starego tokenu i zapis następcy; blokada wiersza lub warunkowy UPDATE zapobiega dwóm następcom
 - [x] Przy reuse zapis unieważnienia rodziny musi zostać zatwierdzony przed odpowiedzią 401; wyjątek nie może wycofać tej zmiany
 - [x] Refresh zwraca accessToken/expiresIn i cookie; dane użytkownika pobiera się osobno przez `/users/me`
 - [x] Zadanie czyszczące wygasłe tokeny (cron w serwisie lub `node-cron`)
-- [x] Limit aktywnych sesji na użytkownika (np. 5) — najstarsze unieważniane
+- [x] Limit aktywnych sesji na użytkownika (np. 5) - najstarsze unieważniane
 
 **Kryteria akceptacji:**
 - [x] Test: dwukrotne użycie tego samego refresh tokenu → 401 + wszystkie tokeny rodziny unieważnione
@@ -61,11 +61,11 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 ---
 
-### I-012 — Kalkulator BMR / TDEE / makroskładników
+### I-012 - Kalkulator BMR / TDEE / makroskładników
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 6 h · **Zależności:** I-010
 
-**Cel:** deterministyczne wyliczenie celów żywieniowych — wejście dla optymalizatora.
+**Cel:** deterministyczne wyliczenie celów żywieniowych - wejście dla optymalizatora.
 
 **Zadania:**
 - [x] Implementacja Mifflin-St Jeor dla obu płci
@@ -73,7 +73,7 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 - [x] Modyfikacja wg celu: −20 % / 0 / +15 %
 - [x] Rozkład makro wg celu, przeliczenie na gramy (4/4/9 kcal)
 - [x] Reguła prototypu: max(wynik wg celu, BMR, 1500 kcal M / 1200 kcal K); ograniczenie projektowe dla 18+, nie gwarancja medyczna
-- [x] Alternatywny wzór Harris-Benedict za flagą — do porównania w pracy
+- [x] Alternatywny wzór Harris-Benedict za flagą - do porównania w pracy
 - [x] Dokumentacja wzorów w `docs/nutrition-formulas.md` ze źródłami bibliograficznymi
 
 **Kryteria akceptacji:**
@@ -84,7 +84,7 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 ---
 
-### I-013 — Profil żywieniowy
+### I-013 - Profil żywieniowy
 
 **Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-012
 
@@ -92,11 +92,11 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 **Zadania:**
 - [x] Model `NutritionProfile` + migracja
-- [x] `POST /api/v1/users/me/profile` i `PATCH` — walidacja zakresów (waga 30–300 kg, wzrost 100–250 cm, wiek ≥18); MVP: 5 posiłków, budżet w groszach z jawnym domyślnym limitem 700 zł
+- [x] `POST /api/v1/users/me/profile` i `PATCH` - walidacja zakresów (waga 30–300 kg, wzrost 100–250 cm, wiek ≥18); MVP: 5 posiłków, budżet w groszach z jawnym domyślnym limitem 700 zł
 - [x] Automatyczne przeliczenie BMR/TDEE/makro przy każdym zapisie
 - [x] `GET /api/v1/users/me/profile`
-- [x] Publikacja `user.profile.updated` (konsument: recommendations-service — unieważnienie cache)
-- [x] `GET /internal/users/:id/nutrition-profile` — dla recommendations-service
+- [x] Publikacja `user.profile.updated` (konsument: recommendations-service - unieważnienie cache)
+- [x] `GET /internal/users/:id/nutrition-profile` - dla recommendations-service
 
 **Kryteria akceptacji:**
 - [x] Zapis profilu zwraca wyliczone `targetCalories` i makro
@@ -106,15 +106,15 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 ---
 
-### I-014 — Alergie, preferencje i wykluczenia
+### I-014 - Alergie, preferencje i wykluczenia
 
 **Etykiety:** `backend` `P0` · **Estymata:** 5 h · **Zależności:** I-013
 
-**Cel:** twarde ograniczenia dla optymalizatora — bezpieczeństwo zdrowotne użytkownika.
+**Cel:** twarde ograniczenia dla optymalizatora - bezpieczeństwo zdrowotne użytkownika.
 
 **Zadania:**
 - [x] Model `UserRestriction` (`ALLERGEN` / `DIET_TYPE` / `DISLIKED_INGREDIENT`)
-- [x] `PUT /api/v1/users/me/restrictions` — pełne zastąpienie listy
+- [x] `PUT /api/v1/users/me/restrictions` - pełne zastąpienie listy
 - [x] Zmiana restrykcji zwiększa profileVersion i zapisuje `user.profile.updated` w outboxie tej samej transakcji
 - [x] Walidacja kodów alergenów wobec słownika 14 kategorii alergenów UE
 - [x] Słownik wspólny z menu i ewaluatorem (§3.2); `MILK` nie jest zastępowany tagiem `LACTOSE_FREE`
@@ -128,7 +128,7 @@ po wyliczone cele kaloryczne i makroskładnikowe, które są wejściem dla optym
 
 ---
 
-### I-015 — Adresy dostawy
+### I-015 - Adresy dostawy
 
 **Etykiety:** `backend` `P0` · **Estymata:** 5 h · **Zależności:** I-013
 
@@ -153,16 +153,16 @@ migawkę. [Scenariusz](../../scripts/security/system-scenarios.ts).
 
 ---
 
-### I-016 — Reset hasła i zmiana hasła
+### I-016 - Reset hasła i zmiana hasła
 
 **Etykiety:** `backend` `security` `P1` · **Estymata:** 5 h · **Zależności:** I-010, I-075
 
 **Cel:** bezpieczne odzyskiwanie dostępu do konta.
 
 **Zadania:**
-- [x] `POST /api/v1/auth/password-reset/request` — token jednorazowy, ważny 30 min, **hash w bazie**
-- [x] `POST /api/v1/auth/password-reset/confirm` — walidacja tokenu, ustawienie hasła, unieważnienie tokenu
-- [x] `PATCH /api/v1/users/me/password` — wymaga podania starego hasła
+- [x] `POST /api/v1/auth/password-reset/request` - token jednorazowy, ważny 30 min, **hash w bazie**
+- [x] `POST /api/v1/auth/password-reset/confirm` - walidacja tokenu, ustawienie hasła, unieważnienie tokenu
+- [x] `PATCH /api/v1/users/me/password` - wymaga podania starego hasła
 - [x] **Po zmianie hasła:** unieważnienie wszystkich refresh tokenów użytkownika
 - [x] Publikacja zdarzenia do notifications-service
 - [x] Rate limit: 3 żądania/godz. na e-mail
@@ -174,7 +174,7 @@ migawkę. [Scenariusz](../../scripts/security/system-scenarios.ts).
 
 ---
 
-### I-017 — Ochrona przed brute force i blokada konta
+### I-017 - Ochrona przed brute force i blokada konta
 
 **Etykiety:** `backend` `security` `P0` · **Estymata:** 4 h · **Zależności:** I-010
 
@@ -194,15 +194,15 @@ migawkę. [Scenariusz](../../scripts/security/system-scenarios.ts).
 
 ---
 
-### I-018 — Panel administratora: zarządzanie użytkownikami
+### I-018 - Panel administratora: zarządzanie użytkownikami
 
 **Etykiety:** `backend` `P3` · **Estymata:** 4 h · **Zależności:** I-013
 
 **Cel:** admin widzi i moderuje konta.
 
 **Zadania:**
-- [x] `GET /api/v1/admin/users` — lista z paginacją, filtrem po roli i statusie
-- [x] `PATCH /api/v1/admin/users/:id` — dezaktywacja/aktywacja konta
+- [x] `GET /api/v1/admin/users` - lista z paginacją, filtrem po roli i statusie
+- [x] `PATCH /api/v1/admin/users/:id` - dezaktywacja/aktywacja konta
 - [x] Middleware `requireRole('ADMIN')` na całym routerze
 - [x] Log audytowy operacji administracyjnych
 
@@ -211,7 +211,7 @@ migawkę. [Scenariusz](../../scripts/security/system-scenarios.ts).
 - [x] Dezaktywowany użytkownik nie może się zalogować
 - [x] Lista nie zwraca hashy haseł ani tokenów
 
-## Stan weryfikacji — 2026-11-02
+## Stan weryfikacji - 2026-11-02
 
 API I-010…I-018 zaimplementowane i sprawdzone lokalnie. I-016 ma działającą
 ścieżkę e-mail przez MailHog i minimalnego konsumenta notifications-service;

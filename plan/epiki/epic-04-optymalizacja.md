@@ -1,4 +1,4 @@
-# EPIC-04 — ⭐ Silnik optymalizacji i badanie porównawcze
+# EPIC-04 - ⭐ Silnik optymalizacji i badanie porównawcze
 
 **Faza:** 2 (tydzień 12–23) · **Kamień milowy:** M2 · **Estymata:** ~128 h · **Serwis:** recommendations-service (3004)
 
@@ -7,31 +7,31 @@
 > i zgodności z wymaganiami użytkownika; zaimplementowany zostanie lepszy z nich”.
 >
 > **Kolejność wynika z zależności.** W szczególności I-030 (ewaluator)
-> musi powstać **przed** jakimkolwiek solverem — bez wspólnej miary porównanie jest bezwartościowe.
+> musi powstać **przed** jakimkolwiek solverem - bez wspólnej miary porównanie jest bezwartościowe.
 
 Podstawa teoretyczna: [../04-optymalizacja-badanie.md](../04-optymalizacja-badanie.md)
 
 ---
 
-### I-030 — Ewaluator planu (wspólna funkcja oceny)
+### I-030 - Ewaluator planu (wspólna funkcja oceny)
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 8 h · **Zależności:** I-014, I-023
 
 > **Pisz to jako pierwsze.** Bez wspólnej, niezależnej od algorytmu funkcji oceny nie da się
-> uczciwie porównać MILP i GA — każdy zwracałby wynik we własnej skali.
+> uczciwie porównać MILP i GA - każdy zwracałby wynik we własnej skali.
 
 **Cel:** jedna funkcja `evaluatePlan(plan, profile)` oceniająca dowolny plan, niezależnie od
 tego, który algorytm go wygenerował.
 
 **Zadania:**
 - [x] Struktura danych planu (`MealPlanCandidate`) niezależna od solvera
-- [x] `calorieMape` — średni bezwzględny błąd procentowy kalorii per dzień
-- [x] `macroMape` — MAPE dla białka, węglowodanów i tłuszczu
-- [x] `totalCost` — suma cen tygodniowych
-- [x] `diversityScore` — unikalne posiłki / liczba slotów **oraz** entropia Shannona
-- [x] `constraintViolations` — lista naruszeń z typem i wielkością
-- [x] `feasible` — czy wszystkie ograniczenia twarde spełnione
-- [x] `objectiveValue` — **znormalizowana** wartość funkcji celu z wagami z konfiguracji
+- [x] `calorieMape` - średni bezwzględny błąd procentowy kalorii per dzień
+- [x] `macroMape` - MAPE dla białka, węglowodanów i tłuszczu
+- [x] `totalCost` - suma cen tygodniowych
+- [x] `diversityScore` - unikalne posiłki / liczba slotów **oraz** entropia Shannona
+- [x] `constraintViolations` - lista naruszeń z typem i wielkością
+- [x] `feasible` - czy wszystkie ograniczenia twarde spełnione
+- [x] `objectiveValue` - **znormalizowana** wartość funkcji celu z wagami z konfiguracji
 - [x] Konfigurowalne wagi $w_1, w_2, w_3$ i tolerancje przez ENV
 
 **Kryteria akceptacji:**
@@ -39,19 +39,19 @@ tego, który algorytm go wygenerował.
 - [x] Plan idealny pod względem kcal i makro → `objectiveValue = w2 × koszt / budżet`
 - [x] Przy identycznych kcal i makro tańszy poprawny plan ma niższe `objectiveValue`
 - [x] Plan z alergenem → `feasible = false` i wpis w `constraintViolations`
-- [x] Funkcja jest **czysta** — brak dostępu do bazy, brak efektów ubocznych
+- [x] Funkcja jest **czysta** - brak dostępu do bazy, brak efektów ubocznych
 - [x] Pokrycie ≥ 95 %
 
 ---
 
-### I-031 — Algorytm zachłanny (baseline i fallback)
+### I-031 - Algorytm zachłanny (baseline i fallback)
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 6 h · **Zależności:** I-030
 
 > Bez baseline'u nie da się wykazać, że MILP i GA cokolwiek wnoszą. Recenzent zapyta o to
 > niemal na pewno. Pełni też rolę awaryjnego fallbacku w produkcji.
 
-**Cel:** najprostszy działający generator planu — punkt odniesienia dla obu metod.
+**Cel:** najprostszy działający generator planu - punkt odniesienia dla obu metod.
 
 **Zadania:**
 - [x] Dla każdego slotu: wybierz posiłek o kaloryczności najbliższej pozostałemu budżetowi / liczbę pozostałych slotów
@@ -69,7 +69,7 @@ tego, który algorytm go wygenerował.
 
 ---
 
-### I-032 — Content-based filtering (przygotowanie puli posiłków)
+### I-032 - Content-based filtering (przygotowanie puli posiłków)
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 10 h · **Zależności:** I-030
 
@@ -91,7 +91,7 @@ tego, który algorytm go wygenerował.
 > podłączony w kaskadzie I-035, ponieważ to warstwa strategii zarządza czasem solverów.
 
 **Kryteria akceptacji:**
-- [x] **Zero fałszywych negatywów przy alergenach** — test właściwościowy na 500 losowych kombinacji
+- [x] **Zero fałszywych negatywów przy alergenach** - test właściwościowy na 500 losowych kombinacji
 - [x] Użytkownik wegański dostaje wyłącznie posiłki z tagiem `VEGAN`
 - [x] Pomiar wpływu top-N na czas, jakość i wykonalność; przy równych kategoriach 300 → 5×40 = 200 kandydatów
 - [x] Pula 4 posiłków na kategorię nie jest automatycznie odrzucana za rzekomy zakaz powtórzeń
@@ -104,7 +104,7 @@ Raport zawiera czasy, statusy, różnice Z i surowe dane. [Pomiar](../../benchma
 
 ---
 
-### I-033 — Solver MILP (glpk.js)
+### I-033 - Solver MILP (glpk.js)
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 16 h · **Zależności:** I-032
 
@@ -120,13 +120,13 @@ Raport zawiera czasy, statusy, różnice Z i surowe dane. [Pomiar](../../benchma
 - [x] Bez obietnicy przerywania MIP flagą JS; natywny limit, margines na wynik, awaryjny watchdog całej operacji 8 s
 - [x] Rozróżnienie statusów: `OPTIMAL`, `FEASIBLE` (przerwane limitem), `INFEASIBLE`, `TIMEOUT`
 - [x] Mapowanie rozwiązania solvera → struktura `MealPlanCandidate`
-- [x] Uruchamianie w `worker_threads` — solver nie może blokować event loopa
+- [x] Uruchamianie w `worker_threads` - solver nie może blokować event loopa
 - [x] Logowanie rozmiaru modelu (liczba zmiennych, ograniczeń) i czasu
 
 **Kryteria akceptacji:**
 - [x] Na instancji o znanym optimum solver zwraca dokładnie to optimum (test jednostkowy)
 - [x] Scenariusz S8 (celowo niedopuszczalny) → status `INFEASIBLE` + komunikat wskazujący, które ograniczenie nie może być spełnione
-- [x] Przekroczenie limitu czasu nie zawiesza requestu — zwraca najlepsze rozwiązanie lub fallback
+- [x] Przekroczenie limitu czasu nie zawiesza requestu - zwraca najlepsze rozwiązanie lub fallback
 - [x] Solver działający 10 s **nie blokuje** innych żądań do serwisu (test równoległy)
 - [x] Przerwanie limitem z poprawnym incumbentem zwraca FEASIBLE; brak kandydata nie jest zamieniany w fikcyjny plan
 - [x] Na bazowych wykonalnych instancjach S1–S7 znajduje poprawny plan; każdy zwrócony plan przechodzi `evaluatePlan`, timeout jest odrębnym wynikiem pomiaru
@@ -140,11 +140,11 @@ odtworzyć przez [skrypt](../../scripts/verify-milp-isolation.ts).
 
 ---
 
-### I-034 — Algorytm genetyczny
+### I-034 - Algorytm genetyczny
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 18 h · **Zależności:** I-031, I-032
 
-**Cel:** metaheurystyczne rozwiązanie tego samego zadania — druga metoda do porównania.
+**Cel:** metaheurystyczne rozwiązanie tego samego zadania - druga metoda do porównania.
 
 **Zadania:**
 - [x] Reprezentacja chromosomu: wektor 35 genów, gen losowany z puli **właściwej kategorii** (poprawność strukturalna z konstrukcji)
@@ -156,7 +156,7 @@ odtworzyć przez [skrypt](../../scripts/verify-milp-isolation.ts).
 - [x] **Mutacja ukierunkowana:** 20 % mutacji celuje w dzień o największym odchyleniu kalorycznym
 - [x] Elityzm (3 najlepsze osobniki przechodzą bez zmian)
 - [x] Trzy warunki stopu: max generacji, stagnacja (60 generacji bez poprawy), deadline sprawdzany między generacjami; 10 s badawczo, 4 s jako metoda główna aplikacji
-- [x] **Deterministyczny generator losowy z ziarnem** (`seedrandom`) — powtarzalność testów i badania
+- [x] **Deterministyczny generator losowy z ziarnem** (`seedrandom`) - powtarzalność testów i badania
 - [x] Rejestrowanie historii zbieżności (best/avg fitness per generacja) do wykresu
 - [x] Uruchamianie w `worker_threads`
 
@@ -174,11 +174,11 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-035 — Interfejs strategii i wybór algorytmu przez konfigurację
+### I-035 - Interfejs strategii i wybór algorytmu przez konfigurację
 
 **Etykiety:** `backend` `P0` · **Estymata:** 4 h · **Zależności:** I-031, I-033, I-034
 
-**Cel:** przełączanie solvera bez zmiany kodu — kluczowe dla demonstracji na obronie.
+**Cel:** przełączanie solvera bez zmiany kodu - kluczowe dla demonstracji na obronie.
 
 **Zadania:**
 - [x] `OptimizerFactory` wybierająca implementację wg `OPTIMIZER_STRATEGY` (`milp` / `genetic` / `greedy`)
@@ -205,7 +205,7 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-036 — Harness benchmarkowy
+### I-036 - Harness benchmarkowy
 
 **Etykiety:** `research` `testing` `P0` · **Estymata:** 14 h · **Zależności:** I-035
 
@@ -215,7 +215,7 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 - [x] Definicja S1–S10; min. 5 instancji/scenariusz, osobne tuning/evaluation, kontrola wykonalności wg §4.5
 - [x] Generator syntetycznych menu o zadanym rozmiarze (100 / 300 / 500) z kontrolowanym rozrzutem
 - [x] Runner: scenariusz × instancja × algorytm × N powtórzeń (domyślnie 30); narzędzie i pilot teraz, finalne użycie w I-039 po I-038
-- [x] **Ocena każdego wyniku wspólnym `evaluatePlan`** — niezależnie od algorytmu
+- [x] **Ocena każdego wyniku wspólnym `evaluatePlan`** - niezależnie od algorytmu
 - [x] Zapis do tabeli `BenchmarkRun` **oraz** do `benchmarks/results.csv`
 - [x] Rozgrzewka JIT przed pomiarem (odrzucenie pierwszych 3 uruchomień)
 - [x] Pomiar czasu wyłącznie solvera (bez I/O bazy i sieci)
@@ -250,19 +250,19 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-037 — Generator raportu i wykresów
+### I-037 - Generator raportu i wykresów
 
 **Etykiety:** `research` `docs` `P0` · **Estymata:** 8 h · **Zależności:** I-036
 
 **Cel:** gotowe tabele i wykresy do wklejenia do pracy dyplomowej.
 
 **Zadania:**
-- [x] `npm run benchmark:report` — wczytanie CSV, agregacja
+- [x] `npm run benchmark:report` - wczytanie CSV, agregacja
 - [x] Statystyki opisowe per (scenariusz, algorytm): mediana, średnia, odchylenie std., min, max, p95
 - [x] Wykres 1: boxplot czasu działania per algorytm i scenariusz
 - [x] Wykres 2: boxplot `objectiveValue`
 - [x] Wykres 3: krzywa zbieżności GA (best/avg fitness vs. generacja)
-- [x] Wykres 4: skalowalność — czas vs. rozmiar menu (100/300/500)
+- [x] Wykres 4: skalowalność - czas vs. rozmiar menu (100/300/500)
 - [x] Wykres 5: różnorodność diety per algorytm
 - [x] Eksport tabel w formacie markdown i LaTeX
 - [x] Wykresy PNG w rozdzielczości ≥ 300 dpi (jakość druku)
@@ -281,11 +281,11 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-038 — Strojenie parametrów GA (grid search)
+### I-038 - Strojenie parametrów GA (grid search)
 
 **Etykiety:** `research` `P0` · **Estymata:** 14 h · **Zależności:** I-036
 
-**Cel:** uzasadniony dobór parametrów algorytmu genetycznego — osobny rozdział pracy.
+**Cel:** uzasadniony dobór parametrów algorytmu genetycznego - osobny rozdział pracy.
 
 **Zadania:**
 - [x] Siatka: $p_c \in \{0{,}7; 0{,}85; 0{,}95\}$ × $p_m \in \{0{,}01; 0{,}03; 0{,}05; 0{,}10\}$ × populacja $\in \{50; 100; 150; 300\}$ = 48 kombinacji
@@ -312,7 +312,7 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-039 — Analiza statystyczna i wnioski
+### I-039 - Analiza statystyczna i wnioski
 
 **Etykiety:** `research` `docs` `P0` · **Estymata:** 12 h · **Zależności:** I-037, I-038
 
@@ -344,7 +344,7 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 - [x] Weryfikacja hipotez H1–H5 z [§4.6](../04-optymalizacja-badanie.md)
 - [x] Analiza zachowania na scenariuszach brzegowych (S8 niedopuszczalny, S9 skalowalność, S10 wąski korytarz)
 - [x] Analiza powtarzalności GA (rozrzut między uruchomieniami) i jej konsekwencji dla UX
-- [x] **Rzetelny opis wyników negatywnych** — jeśli hipoteza się nie potwierdziła, opisz to wprost
+- [x] **Rzetelny opis wyników negatywnych** - jeśli hipoteza się nie potwierdziła, opisz to wprost
 - [x] Rozdział `docs/thesis/badanie-porownawcze.md`
 
 **Kryteria akceptacji:**
@@ -355,7 +355,7 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-040 — Wybór i wdrożenie zwycięskiego algorytmu
+### I-040 - Wybór i wdrożenie zwycięskiego algorytmu
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 4 h · **Zależności:** I-039
 
@@ -370,7 +370,7 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 - [x] Wybór na podstawie wariantu aplikacyjnego 4 s: poprawność i odsetek planów, przy remisie ocena z §4.7; wyniki 10 s opisane osobno
 - [x] Tabela punktacji w dokumentacji
 - [x] Ustawienie zwycięzcy jako `OPTIMIZER_STRATEGY` domyślnego
-- [x] Zachowanie drugiego algorytmu w kodzie (przełączalny — demo na obronie)
+- [x] Zachowanie drugiego algorytmu w kodzie (przełączalny - demo na obronie)
 - [x] ADR-008 dokumentujący decyzję i jej uzasadnienie
 
 **Kryteria akceptacji:**
@@ -380,11 +380,11 @@ zawiera również licznik nieudanych prób i dane sprzętu. [Pomiar](../../bench
 
 ---
 
-### I-041 — Rozwiązanie hybrydowe: granica wyniku GA w MILP
+### I-041 - Rozwiązanie hybrydowe: granica wyniku GA w MILP
 
 **Etykiety:** `research` `P3` · **Estymata:** 8 h · **Zależności:** I-040
 
-> Rozszerzenie. Jeśli starczy czasu — mocny argument na ocenę wyróżniającą.
+> Rozszerzenie. Jeśli starczy czasu - mocny argument na ocenę wyróżniającą.
 
 **Cel:** połączenie szybkości metaheurystyki z dokładnością metody dokładnej.
 
@@ -405,7 +405,7 @@ przyspieszyła etapu MILP, a sam GA uzyskał lepszy lub równy wynik hybrydzie.
 
 ---
 
-### I-042 — Re-optymalizacja z blokadą wybranych posiłków
+### I-042 - Re-optymalizacja z blokadą wybranych posiłków
 
 **Etykiety:** `backend` `P2` · **Estymata:** 6 h · **Zależności:** I-040
 
@@ -417,7 +417,7 @@ przyspieszyła etapu MILP, a sam GA uzyskał lepszy lub równy wynik hybrydzie.
 - [x] Modyfikacje tylko DRAFT; zaakceptowany/zamówiony plan wymaga nowej kopii i ponownej akceptacji
 - [x] W MILP: ustalenie $x_{i,d,s} = 1$ dla zablokowanych (fixed variables)
 - [x] W GA: zablokowane geny wyłączone z mutacji i krzyżowania
-- [x] `POST /api/v1/meal-plans/:id/items/:itemId/swap` — podmiana pojedynczego posiłku + re-optymalizacja reszty dnia
+- [x] `POST /api/v1/meal-plans/:id/items/:itemId/swap` - podmiana pojedynczego posiłku + re-optymalizacja reszty dnia
 - [x] Zwrócenie porównania metryk przed/po (użytkownik widzi wpływ swojej zmiany)
 
 **Kryteria akceptacji:**

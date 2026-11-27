@@ -28,6 +28,11 @@ export function ApiFeedback({ http = api }: { http?: AxiosInstance }) {
             setReachable(!!error.response);
             // These statuses also represent normal bootstrap/absence flows handled by each page.
             if ([401, 404].includes(error.response?.status ?? 0)) return Promise.reject(error);
+            if (
+              error.response?.data?.error?.code === 'INVALID_MEAL_PLAN' &&
+              error.config?.url === '/meal-plans/generate'
+            )
+              return Promise.reject(error);
           }
           const text = apiError(error),
             id = ++sequence.current;

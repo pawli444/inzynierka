@@ -1,4 +1,4 @@
-# I-134 — diagramy rzeczywistej architektury
+# I-134 - diagramy rzeczywistej architektury
 
 Data: 2026-11-23. [Indeks 13 diagramów](../docs/diagrams/README.md).
 Zakres: trzy poziomy C4, ERD siedmiu baz i trzy diagramy procesów.
@@ -32,23 +32,23 @@ Nie realizowano przy okazji zadań kolejnych epików.
 
 ## Weryfikacja narzędzi i eksportów
 
-- `npm run diagrams:erd -- --generate` — wykonanie wszystkich migracji siedmiu
+- `npm run diagrams:erd -- --generate` - wykonanie wszystkich migracji siedmiu
   baz i odczyt katalogów: **PASS**. Kontener bez sieci i bez trwałego wolumenu,
   tmpfs 512 MB, usuwany w `finally`.
 - Podczas ponownej próby wykryto wyścig gotowości: `pg_isready` na gnieździe Unix
   akceptował tymczasowy serwer entrypointa przed jego restartem. Zmieniono
   sprawdzenie na TCP loopback, dostępny dopiero dla serwera docelowego.
   Próba po poprawce przeszła; nie pozostał kontener po nieudanej próbie.
-- `npm run diagrams:events -- --generate` oraz zwykła kontrola — **PASS**.
-- `npm run diagrams:render` — **13/13 PASS**, przypięty Mermaid 11.12.0
+- `npm run diagrams:events -- --generate` oraz zwykła kontrola - **PASS**.
+- `npm run diagrams:render` - **13/13 PASS**, przypięty Mermaid 11.12.0
   z weryfikacją SHA-256; [raport](../docs/diagrams/render-report.json) zawiera
   rozmiary, hashe źródeł/eksportów, wersję Chromium i hash renderera.
 - Obejrzano podglądy wszystkich 13 diagramów. Uproszczono nakładające się
   etykiety i granice C4, poprawiono kontrast etykiet FK motywu Mermaid oraz
   zawijanie notatek sekwencji. Notacja flowchart zachowuje poziomy modelu C4.
-- `npm run diagrams:check` — **PASS**: źródła ERD/zdarzeń, tabela zdarzeń,
+- `npm run diagrams:check` - **PASS**: źródła ERD/zdarzeń, tabela zdarzeń,
   manifest przeglądu oraz komplet 13 par Mermaid/SVG.
-- `npm run lint`, `npm run typecheck` — **PASS**.
+- `npm run lint`, `npm run typecheck` - **PASS**.
 
 Nie powtarzano pełnego badania solverów, pentestu ani ścieżki zamówienia:
 zmiany dotyczą dokumentacji i narzędzi generujących diagramy. Poprzednie

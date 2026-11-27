@@ -1,4 +1,4 @@
-# I-127 — odporność na awarie
+# I-127 - odporność na awarie
 
 Ukończono 2026-11-18. [Końcowy raport](../testing/reports/resilience-I127-281a1ffb.json)
 zaliczył wszystkie pięć scenariuszy. Przeszło też 66 testów celowanych

@@ -1,4 +1,4 @@
-# Uzgadnianie zaległych płatności — I-071
+# Uzgadnianie zaległych płatności - I-071
 
 Payments wykonuje przebieg po uruchomieniu procesu, potem co 15 minut.
 Jedna instancja nie uruchamia dwóch przebiegów równocześnie. Wiele instancji

@@ -11,6 +11,9 @@ export function AdminLayout() {
           </NavLink>
           <NavLink to="/admin/menu/import">Import CSV</NavLink>
           <NavLink to="/admin/orders/status">Statusy zamówień</NavLink>
+          <NavLink to="/admin/orders/discounts">Kody rabatowe</NavLink>
+          <NavLink to="/admin/users">Konta użytkowników</NavLink>
+          <NavLink to="/admin/notifications">Powiadomienia</NavLink>
           <NavLink to="/admin/routes">Trasy dostaw</NavLink>
           <NavLink to="/admin/benchmarks">Benchmarki</NavLink>
         </nav>

@@ -1,4 +1,4 @@
-# I-132 — lokalnie, Railway i AWS
+# I-132 - lokalnie, Railway i AWS
 
 **Stan analizy: 23 listopada 2026 r.** Kwoty miesięczne netto, bez VAT, dla
 730 godzin. To analiza infrastruktury NutriPlan, a nie oferta ani rachunek.
@@ -16,7 +16,7 @@ Opcjonalne I-131 pozostaje niewykonane.
 | Lokalny prąd i sprzęt              | Model; brak pomiaru watomierzem, rachunku autora i wyceny konkretnego komputera      | [Scenariusze](data/i132/)                                                                                               |
 
 Po optymalizacji lokalny profil CRUD osiągnął 226,31 HTTP req/s, a oddzielny profil
-`generate-4-warm` — p95 468,22 ms przy 4 VU i 3,23 HTTP req/s. Profil skoku
+`generate-4-warm` - p95 468,22 ms przy 4 VU i 3,23 HTTP req/s. Profil skoku
 1000 VU nadal nie spełniał SLO. Są to różne obciążenia; nie można ich sumować ani
 uznać za gwarancję pojemności chmury. Nie zmierzono opóźnień AWS/Railway,
 wydajności ARM w RDS, kosztów pod obciążeniem ani czasu failover w tych platformach.

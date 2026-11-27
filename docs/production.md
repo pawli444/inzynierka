@@ -1,4 +1,4 @@
-# Lokalne wydanie produkcyjne — I-130
+# Lokalne wydanie produkcyjne - I-130
 
 Wariant obowiązkowy uruchamia aplikację na Dockerze, z lokalnym certyfikatem.
 Publiczna domena i wdrożenie chmurowe należą do opcjonalnego I-131.

@@ -2,7 +2,7 @@ import { ListSkeleton } from '../components/ListSkeleton';
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Lock, LockOpen, Utensils } from 'lucide-react';
 import { MealSwapDialog } from '../components/MealSwapDialog';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { z } from 'zod';
@@ -10,9 +10,11 @@ import { orderMealSlots } from '@nutriplan/contracts';
 import {
   getPlanBundle,
   getDraftPlans,
+  savedPeriodKey,
   generateMealPlan,
   acceptMealPlan,
   firstDeliveryDate,
+  firstSubscriptionMonday,
   swapDraftMeal,
   reoptimizeDraft,
   undoDraftEdit,
@@ -115,8 +117,10 @@ function TargetBar({
 export function MealPlanPage() {
   usePageTitle('Twój jadłospis');
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams(),
     id = params.get('id');
+  const recurring = params.get('weekly') === '1';
   const pickedMealId = z.uuid().safeParse(params.get('pick')).data;
   const pickedMeal = useQuery({
     queryKey: ['meal', pickedMealId],
@@ -144,7 +148,9 @@ export function MealPlanPage() {
         ? [id]
         : [];
   const activeWeek = id ? weeks.indexOf(id) : -1;
-  const [weekStart, setWeekStart] = useState(() => seriesStart ?? firstDeliveryDate()),
+  const [weekStart, setWeekStart] = useState(
+      () => seriesStart ?? (recurring ? firstSubscriptionMonday() : firstDeliveryDate()),
+    ),
     [period, setPeriod] = useState(seriesLength ?? 1),
     [inputError, setInputError] = useState('');
   useEffect(() => {
@@ -192,7 +198,7 @@ export function MealPlanPage() {
     })),
   });
   const query = weekQueries[activeWeek];
-  const storedPeriodKey = `nutriplan:last-plan-period:${user?.id}`;
+  const storedPeriodKey = savedPeriodKey(user?.id);
   const periodSearch =
     seriesStart && seriesIds === weeks && query?.data
       ? new URLSearchParams({
@@ -235,14 +241,28 @@ export function MealPlanPage() {
         );
       }
     },
+    onSettled: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['saved-meal-plans', user?.id] }),
+        client.invalidateQueries({ queryKey: ['draft-meal-plans', user?.id] }),
+      ]);
+    },
     onSuccess: () => {
       accept.reset();
     },
   });
   const accept = useMutation({
     mutationFn: acceptMealPlan,
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey });
+    onSuccess: async (accepted) => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey }),
+        client.invalidateQueries({ queryKey: ['saved-meal-plans', user?.id] }),
+        client.invalidateQueries({ queryKey: ['draft-meal-plans', user?.id] }),
+        client.invalidateQueries({ queryKey: ['current-meal-plan', user?.id] }),
+      ]);
+      if (inView.current && accepted.status === 'ACCEPTED') {
+        navigate(`/checkout?mealPlanId=${accepted.id}`);
+      }
     },
   });
   const bundle = query?.data,
@@ -310,10 +330,22 @@ export function MealPlanPage() {
           <h1>Twój jadłospis</h1>
           <p>Wybierz okres i przejrzyj posiłki dzień po dniu.</p>
         </div>
-        <Link className="button secondary" to="/menu">
-          Przejrzyj menu
+        <Link className="text-link" to="/meal-plan/saved">
+          Zapisane jadłospisy
         </Link>
       </header>
+      {!id && !pickedMealId && (
+        <div className="order-panel mb-5">
+          <h2>Jak chcesz zacząć?</h2>
+          <p>Wygeneruj propozycję poniżej albo samodzielnie wybierz każde danie.</p>
+          <Link
+            className="text-link"
+            to={recurring ? '/meal-plan/manual?weekly=1' : '/meal-plan/manual'}
+          >
+            Ułóż własny tydzień
+          </Link>
+        </div>
+      )}
       {pickedMealId && (
         <section className="order-panel plan-meal-pick" aria-labelledby="picked-meal-heading">
           <h2 id="picked-meal-heading">{requestedMeal?.name ?? 'Wybrany posiłek'}</h2>
@@ -362,7 +394,7 @@ export function MealPlanPage() {
         </section>
       )}
       <details className="plan-setup" open={!id || generate.isPending || generate.isError}>
-        <summary>Zmień okres lub datę rozpoczęcia</summary>
+        <summary>{id ? 'Zaplanuj inny termin' : 'Zaproponuj mi jadłospis'}</summary>
         <form
           className="plan-generation order-panel"
           noValidate
@@ -526,7 +558,7 @@ export function MealPlanPage() {
         <>
           <div className="order-panel plan-summary">
             <h2>
-              Twój tydzień: {formatDate(plan.weekStart)} —{' '}
+              Twój tydzień: {formatDate(plan.weekStart)} -{' '}
               {formatDate(plan.days.find((day) => day.dayOfWeek === 7)!.date)}
             </h2>
             <dl className="plan-week-totals">
@@ -550,19 +582,15 @@ export function MealPlanPage() {
             {plan.status === 'DRAFT' ? (
               <>
                 <p>
-                  Plan spełnia sprawdzone reguły. Przejrzyj posiłki i zaakceptuj jadłospis przed
-                  zamówieniem.
+                  Sprawdź koszt i posiłki. Przejście dalej zapisze akceptację tego tygodnia i
+                  otworzy kasę.
                 </p>
                 <button
                   className="button primary"
                   disabled={busy || query?.isFetching}
                   onClick={() => accept.mutate(plan.id)}
                 >
-                  {accept.isPending
-                    ? 'Potwierdzam aktualność planu…'
-                    : seriesLength
-                      ? 'Akceptuję ten tydzień'
-                      : 'Akceptuję jadłospis'}
+                  {accept.isPending ? 'Sprawdzam aktualność…' : 'Zamów ten tydzień'}
                 </button>
               </>
             ) : plan.status === 'ACCEPTED' ? (
@@ -571,7 +599,7 @@ export function MealPlanPage() {
                   Plan zaakceptowany. Daty i posiłki są gotowe do podsumowania zamówienia.
                 </p>
                 <Link className="button primary" to={`/checkout?mealPlanId=${plan.id}`}>
-                  {seriesLength ? 'Zamów ten tydzień' : 'Przejdź do zamówienia'}
+                  Zamów ten tydzień
                 </Link>
               </>
             ) : (

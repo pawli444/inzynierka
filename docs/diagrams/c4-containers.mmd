@@ -1,5 +1,5 @@
 ---
-title: C4 — poziom 2 / kontenery lokalnego wydania I-130
+title: C4 - poziom 2 / kontenery lokalnego wydania I-130
 ---
 flowchart LR
   user["Osoba<br/>Klient / administrator / kurier"]
@@ -19,8 +19,8 @@ flowchart LR
     redis[("Redis 7<br/>Streams, cache i limity<br/>AOF / grupy / retry / DLQ")]
     migrate["Migrator<br/>Prisma CLI / SQL<br/>Proces jednorazowy przed startem"]
   end
-  stripe["System zewnętrzny<br/>Stripe — tryb testowy"]
-  groq["System zewnętrzny<br/>Groq — po zgodzie"]
+  stripe["System zewnętrzny<br/>Stripe - tryb testowy"]
+  groq["System zewnętrzny<br/>Groq - po zgodzie"]
   ors["System zewnętrzny<br/>ORS / jawny mock w testach"]
   osm["System zewnętrzny<br/>OpenStreetMap / kafelki"]
   mail["Transport zewnętrzny<br/>Mailpit dev / noop prod<br/>SendGrid opcjonalny"]

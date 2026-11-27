@@ -112,7 +112,7 @@ async function main() {
         pHolm?: number;
         rankBiserial: number | null;
       }) =>
-        `| ${row.scenario} | ${row.left}–${row.right} | ${row.metric} | ${row.n} | ${row.excludedInstances} | ${row.medianDifference ?? '—'} | ${row.p ?? '—'} | ${row.pHolm ?? '—'} | ${row.rankBiserial ?? '—'} |`,
+        `| ${row.scenario} | ${row.left}–${row.right} | ${row.metric} | ${row.n} | ${row.excludedInstances} | ${row.medianDifference ?? '-'} | ${row.p ?? '-'} | ${row.pHolm ?? '-'} | ${row.rankBiserial ?? '-'} |`,
     ),
   ].join('\n');
   await writeFile(path.join(out, 'paired-tests.md'), table + '\n');

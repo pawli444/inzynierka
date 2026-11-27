@@ -140,3 +140,9 @@ export async function importMenuCsv(csv: string) {
     .object({ total: z.number(), imported: z.number(), failed: z.number(), errors: errorRows })
     .parse((await api.post('/admin/meals/import', { csv })).data);
 }
+
+export async function bulkMealAvailability(input: { ids: string[]; isAvailable: boolean }) {
+  return z
+    .object({ updated: z.int().nonnegative() })
+    .parse((await api.patch('/admin/meals/availability', input)).data);
+}

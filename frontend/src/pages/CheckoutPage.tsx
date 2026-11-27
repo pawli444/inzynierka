@@ -1,11 +1,17 @@
 import { ListSkeleton } from '../components/ListSkeleton';
+import { CustomerPage } from '../components/CustomerPage';
+import { ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { discountCodeSchema } from '@nutriplan/contracts';
+import {
+  discountCodeSchema,
+  MAX_ORDER_TOTAL_PLN,
+  MIN_PAYABLE_TOTAL_PLN,
+} from '@nutriplan/contracts';
 import axios from 'axios';
 import { getPlanBundle } from '../api/meal-plans';
 import {
@@ -14,12 +20,14 @@ import {
   addressInputSchema,
   createOrder,
   getOrder,
+  getCheckoutOptions,
   openCheckout,
   loadCheckoutAttempt,
   storeCheckoutAttempt,
   validateDiscount,
   type AddressInput,
 } from '../api/checkout';
+import { parsePln } from '../lib/money-input';
 import { pln } from '../api/meals';
 import { orderStatusLabels } from '../api/orders';
 import { apiError } from '../api/http';
@@ -39,9 +47,15 @@ export function CheckoutPage() {
 function CheckoutContent() {
   usePageTitle('Podsumowanie zamówienia');
   const { user } = useAuth();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
   const planId = params.get('mealPlanId') ?? '',
     orderId = params.get('orderId') ?? '';
+  const acceptedHere =
+    !!orderId &&
+    !!user &&
+    location.state?.termsFor === orderId &&
+    location.state?.acceptedBy === user.id;
   const [attempt, setAttempt] = useState(() =>
     user ? loadCheckoutAttempt(user.id, planId) : null,
   );
@@ -49,9 +63,12 @@ function CheckoutContent() {
   const validPlan = z.uuid().safeParse(planId).success,
     validOrder = z.uuid().safeParse(activeOrderId).success;
   const [addressId, setAddressId] = useState(attempt?.addressId ?? ''),
-    [terms, setTerms] = useState(false),
+    [terms, setTerms] = useState(acceptedHere),
     [error, setError] = useState('');
   const [code, setCode] = useState('');
+  const [weekly, setWeekly] = useState(false);
+  const [limit, setLimit] = useState('');
+  const [consent, setConsent] = useState(false);
   const client = useQueryClient();
   const bundle = useQuery({
     queryKey: ['checkout-plan', user?.id, planId],
@@ -71,6 +88,16 @@ function CheckoutContent() {
     enabled: validOrder,
     retry: false,
   });
+  const options = useQuery({
+    queryKey: ['checkout-options', user?.id, activeOrderId],
+    queryFn: ({ signal }) => getCheckoutOptions(activeOrderId, signal),
+    enabled: validOrder && order.data?.status === 'PENDING_PAYMENT',
+    retry: false,
+    staleTime: 0,
+  });
+  const maxWeekly = parsePln(limit);
+  const validWeeklyLimit = maxWeekly >= MIN_PAYABLE_TOTAL_PLN && maxWeekly <= MAX_ORDER_TOTAL_PLN;
+  const weeklyReady = !weekly || (consent && validWeeklyLimit);
   const selected =
     addressId ||
     addresses.data?.find((address) => address.isDefault)?.id ||
@@ -122,7 +149,14 @@ function CheckoutContent() {
       setAttempt(complete);
       return result;
     },
-    onSuccess: (result) => setParams({ orderId: result.id }, { replace: true }),
+    onSuccess: (result) =>
+      setParams(
+        { orderId: result.id },
+        {
+          replace: true,
+          state: { termsFor: result.id, acceptedBy: user?.id },
+        },
+      ),
     onError: (failure) => {
       // A definitive validation failure cannot have committed an order. Ambiguous
       // network/5xx failures keep the original key and address for a safe replay.
@@ -144,10 +178,21 @@ function CheckoutContent() {
     mutationFn: async () => {
       if (!order.data || order.data.status !== 'PENDING_PAYMENT' || !terms)
         throw new Error('Order is not payable');
-      const result = await openCheckout(order.data.id);
+      const checkout = options.data;
+      if (!checkout || checkout.eligibility === 'UNAVAILABLE' || options.isError)
+        throw new Error('Payment options unavailable');
+      if (!checkout.started && weekly && (checkout.eligibility !== 'AVAILABLE' || !weeklyReady))
+        throw new Error('Missing recurring consent');
+      const recurring = checkout.started
+        ? (checkout.recurringConsent ?? undefined)
+        : weekly
+          ? { termsVersion: 'weekly-v1' as const, accepted: true as const, maxTotalPln: maxWeekly }
+          : undefined;
+      const result = await openCheckout(order.data.id, recurring);
       if (result.amountPln !== order.data.totalPln) throw new Error('Checkout amount mismatch');
       window.location.assign(result.url);
     },
+    onError: () => options.refetch(),
   });
   const submit = () => {
     setError('');
@@ -161,10 +206,45 @@ function CheckoutContent() {
     }
     create.mutate();
   };
+  const termsField = (
+    <div className="my-4 space-y-2">
+      <details>
+        <summary>Regulamin wersji demonstracyjnej</summary>
+        <p>
+          NutriPlan jest prototypem projektu inżynierskiego. Płatności Stripe są testowe i nie
+          powodują rzeczywistego obciążenia karty. Zamówienie obejmuje 7 kolejnych dni po 5
+          posiłków. Daty, adres i ceny zostają zapisane przy utworzeniu zamówienia. Pierwsza dostawa
+          wymaga co najmniej 48 godzin wyprzedzenia. Wersja demonstracyjna nie realizuje dostaw.
+        </p>
+      </details>
+      <label className="checkout-terms">
+        <input
+          type="checkbox"
+          checked={terms}
+          onChange={(event) => setTerms(event.target.checked)}
+        />
+        Akceptuję regulamin wersji demonstracyjnej
+      </label>
+    </div>
+  );
   return (
-    <section className="admin-page">
-      <span className="eyebrow">Ostatni krok przed płatnością</span>
-      <h1>Podsumowanie zamówienia</h1>
+    <CustomerPage
+      title="Podsumowanie zamówienia"
+      description={
+        validOrder
+          ? 'Sprawdź kwotę i wybierz sposób płatności.'
+          : 'Sprawdź jadłospis i wybierz adres dostawy.'
+      }
+      icon={ShoppingBag}
+      back={
+        validOrder
+          ? { to: `/orders/${activeOrderId}`, label: 'Szczegóły zamówienia' }
+          : {
+              to: validPlan ? `/meal-plan?id=${planId}` : '/meal-plan',
+              label: 'Wróć do jadłospisu',
+            }
+      }
+    >
       {!validPlan && !validOrder && (
         <p className="error-message" role="alert">
           Wybierz najpierw{' '}
@@ -197,11 +277,23 @@ function CheckoutContent() {
       {bundle.data && !activeOrderId && (
         <div className="order-panel checkout-panel">
           <h2>Zaakceptowany jadłospis</h2>
-          <p>
-            {date(bundle.data.plan.weekStart)} —{' '}
-            {date(bundle.data.plan.days.find((day) => day.dayOfWeek === 7)!.date)}
-          </p>
-          <p>35 posiłków · 7 dni · {pln(bundle.data.plan.totalCostPln)}</p>
+          <dl className="customer-facts mb-5">
+            <div className="max-sm:col-span-full">
+              <dt>Termin</dt>
+              <dd>
+                {date(bundle.data.plan.weekStart)} -{' '}
+                {date(bundle.data.plan.days.find((day) => day.dayOfWeek === 7)!.date)}
+              </dd>
+            </div>
+            <div>
+              <dt>Posiłki</dt>
+              <dd>35 posiłków na 7 dni</dd>
+            </div>
+            <div>
+              <dt>Wartość jadłospisu</dt>
+              <dd>{pln(bundle.data.plan.totalCostPln)}</dd>
+            </div>
+          </dl>
           {bundle.data.plan.status !== 'ACCEPTED' ? (
             <p className="error-message">
               Ten plan nie jest gotowy do zamówienia.{' '}
@@ -219,7 +311,7 @@ function CheckoutContent() {
                 <label htmlFor="delivery-address">Adres dostawy</label>
                 <select
                   id="delivery-address"
-                  disabled={!!attempt || create.isPending}
+                  disabled={!!attempt || create.isPending || !addresses.data?.length}
                   value={selected}
                   onChange={(event) => setAddressId(event.target.value)}
                 >
@@ -341,6 +433,7 @@ function CheckoutContent() {
                   </form>
                 </details>
               )}
+              {termsField}
               <button
                 type="button"
                 className="button primary"
@@ -353,7 +446,7 @@ function CheckoutContent() {
                 }
                 onClick={submit}
               >
-                {create.isPending ? 'Tworzę zamówienie…' : 'Utwórz zamówienie'}
+                {create.isPending ? 'Zapisuję zamówienie…' : 'Dalej do płatności'}
               </button>
             </>
           )}
@@ -364,7 +457,7 @@ function CheckoutContent() {
           <h2>Zamówienie {order.data.orderNumber}</h2>
           <p className="status-badge">{orderStatusLabels[order.data.status]}</p>
           <p>
-            {date(order.data.startDate)} — {date(order.data.endDate)}
+            {date(order.data.startDate)} - {date(order.data.endDate)}
           </p>
           <p>
             {order.data.addressSnapshot.street}, {order.data.addressSnapshot.postalCode}{' '}
@@ -374,17 +467,126 @@ function CheckoutContent() {
             Do zapłaty: <strong>{pln(order.data.totalPln)}</strong>
           </p>
           {Boolean(order.data.discountPln) && <p>Rabat {pln(order.data.discountPln!)}</p>}
-          <p className="input-hint">
-            To zapisane dane zamówienia. Zmiana adresu w profilu nie zmieni tej migawki.
-          </p>
+          <p className="input-hint">Adres został zapisany dla tego zamówienia.</p>
           {order.data.status === 'PENDING_PAYMENT' ? (
-            <button
-              className="button primary"
-              disabled={pay.isPending || !terms}
-              onClick={() => pay.mutate()}
-            >
-              {pay.isPending ? 'Otwieram Stripe…' : 'Zapłać w Stripe'}
-            </button>
+            <>
+              {options.isPending && <p role="status">Sprawdzam opcje płatności…</p>}
+              {options.isError && (
+                <p role="alert">
+                  Nie udało się wczytać opcji płatności.{' '}
+                  <button
+                    className="text-link"
+                    type="button"
+                    onClick={() => void options.refetch()}
+                  >
+                    Ponów
+                  </button>
+                </p>
+              )}
+              {options.data?.started ? (
+                <p>
+                  {options.data.recurringConsent
+                    ? `Rozpoczęto płatność z odnowieniem tygodniowym do ${pln(options.data.recurringConsent.maxTotalPln)}.`
+                    : 'Rozpoczęto płatność jednorazową.'}
+                </p>
+              ) : options.data?.eligibility === 'AVAILABLE' ? (
+                <fieldset className="my-4 space-y-2" disabled={pay.isPending}>
+                  <legend className="font-semibold">Sposób zamawiania</legend>
+                  <label className="checkout-terms">
+                    <input
+                      type="radio"
+                      name="frequency"
+                      checked={!weekly}
+                      onChange={() => {
+                        setWeekly(false);
+                        setConsent(false);
+                      }}
+                    />{' '}
+                    Tylko ten tydzień
+                  </label>
+                  <label className="checkout-terms">
+                    <input
+                      type="radio"
+                      name="frequency"
+                      checked={weekly}
+                      onChange={() => {
+                        setWeekly(true);
+                        if (!limit) setLimit((order.data.totalPln / 100).toFixed(2));
+                      }}
+                    />{' '}
+                    Co tydzień w wersji testowej
+                  </label>
+                  {weekly && (
+                    <>
+                      <p>
+                        Po potwierdzeniu płatności NutriPlan będzie układał kolejne tygodnie z
+                        aktualnego menu i profilu. Przed odnowieniem aplikacja wysyła przypomnienie.
+                        Odnowieniami zarządzasz w Moich subskrypcjach.
+                      </p>
+                      <label className="form-field max-w-xs">
+                        Limit przyszłego tygodnia (zł)
+                        <input
+                          inputMode="decimal"
+                          value={limit}
+                          aria-invalid={!validWeeklyLimit}
+                          aria-describedby="weekly-limit-hint"
+                          onChange={(event) => {
+                            setLimit(event.target.value);
+                            setConsent(false);
+                          }}
+                        />
+                      </label>
+                      <p id="weekly-limit-hint" className="input-hint">
+                        Podaj kwotę od {pln(MIN_PAYABLE_TOTAL_PLN)} do {pln(MAX_ORDER_TOTAL_PLN)}.
+                      </p>
+                      <label className="checkout-terms">
+                        <input
+                          type="checkbox"
+                          checked={consent}
+                          onChange={(event) => setConsent(event.target.checked)}
+                        />
+                        Zgadzam się na automatyczne testowe płatności kartą za przyszłe tygodnie do
+                        podanego limitu.
+                      </label>
+                    </>
+                  )}
+                </fieldset>
+              ) : options.data?.eligibility === 'MONDAY_REQUIRED' ? (
+                <p className="input-hint">
+                  Ten tydzień jest jednorazowy. Do subskrypcji potrzebny jest{' '}
+                  <Link className="text-link" to="/meal-plan?weekly=1">
+                    jadłospis od poniedziałku
+                  </Link>
+                  .
+                </p>
+              ) : options.data?.eligibility === 'UNAVAILABLE' ? (
+                <p role="status">To zamówienie nie przyjmuje nowych płatności w kasie.</p>
+              ) : null}
+              {options.data &&
+                options.data.eligibility !== 'UNAVAILABLE' &&
+                !acceptedHere &&
+                termsField}
+              {options.data && options.data.eligibility !== 'UNAVAILABLE' && (
+                <button
+                  className="button primary mt-4"
+                  type="button"
+                  disabled={
+                    pay.isPending ||
+                    options.isFetching ||
+                    options.isError ||
+                    !terms ||
+                    (!options.data.started && !weeklyReady)
+                  }
+                  onClick={() => pay.mutate()}
+                >
+                  {pay.isPending
+                    ? 'Otwieram Stripe…'
+                    : options.data.started
+                      ? 'Wróć do Stripe'
+                      : 'Przejdź do Stripe'}
+                </button>
+              )}
+            </>
           ) : (
             <p>
               Stan płatności i realizacji sprawdzisz po{' '}
@@ -394,28 +596,6 @@ function CheckoutContent() {
               .
             </p>
           )}
-        </div>
-      )}
-      {(bundle.data?.plan.status === 'ACCEPTED' || order.data?.status === 'PENDING_PAYMENT') && (
-        <div className="order-panel checkout-panel">
-          <details>
-            <summary>Regulamin wersji demonstracyjnej</summary>
-            <p>
-              NutriPlan jest prototypem projektu inżynierskiego. Płatności Stripe są testowe i nie
-              powodują rzeczywistego obciążenia karty. Zamówienie obejmuje 7 kolejnych dni po 5
-              posiłków. Daty, adres i ceny zostają zapisane przy utworzeniu zamówienia. Pierwsza
-              dostawa wymaga co najmniej 48 godzin wyprzedzenia. Ta wersja nie udostępnia ręcznego
-              anulowania ani rzeczywistych dostaw.
-            </p>
-          </details>
-          <label className="checkout-terms">
-            <input
-              type="checkbox"
-              checked={terms}
-              onChange={(event) => setTerms(event.target.checked)}
-            />
-            Akceptuję regulamin wersji demonstracyjnej
-          </label>
         </div>
       )}
       {(error || create.isError || pay.isError) && (
@@ -432,6 +612,6 @@ function CheckoutContent() {
           )}
         </p>
       )}
-    </section>
+    </CustomerPage>
   );
 }

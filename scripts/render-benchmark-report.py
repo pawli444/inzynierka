@@ -80,7 +80,7 @@ def convergence(report, out, artifacts):
     scenarios = [series["scenario"] for series in report["convergence"]]
     if not scenarios:
         scenarios = ["GA"]
-    fig, axes = facets(scenarios, report_title(report, "Zbieżność GA — najlepszy i średni fitness"),
+    fig, axes = facets(scenarios, report_title(report, "Zbieżność GA - najlepszy i średni fitness"),
                        "Średnie po instancjach; bez przedłużania zakończonych prób. Liczebności przy generacji: report-data.json.")
     by_scenario = {series["scenario"]: series["points"] for series in report["convergence"]}
     for ax, scenario in zip(axes, scenarios):
@@ -119,9 +119,9 @@ def scalability(report, out, artifacts):
         ax.grid(alpha=0.2)
         if not any(group["algorithm"] == algorithm for group in groups):
             ax.text(0.5, 0.5, "Brak porównywalnych danych", transform=ax.transAxes, ha="center")
-    fig.suptitle(report_title(report, "Czas a rozmiar menu — osobne scenariusze"), fontsize=15, y=0.995)
+    fig.suptitle(report_title(report, "Czas a rozmiar menu - osobne scenariusze"), fontsize=15, y=0.995)
     fig.legend(handles=[Line2D([], [], color="gray", marker=markers[s], linestyle="none", label=s) for s in scenarios], loc="upper center", bbox_to_anchor=(0.5, 0.94), ncol=max(1, len(scenarios)), frameon=False)
-    fig.text(0.5, 0.006, "Scenariusze różnią się również profilem i ograniczeniami — wykres opisowy. S8 (dowód niewykonalności) pominięto.", ha="center", fontsize=9)
+    fig.text(0.5, 0.006, "Scenariusze różnią się również profilem i ograniczeniami - wykres opisowy. S8 (dowód niewykonalności) pominięto.", ha="center", fontsize=9)
     save(fig, out, "04-scalability.png", artifacts)
 
 

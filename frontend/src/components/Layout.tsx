@@ -1,4 +1,4 @@
-import { ArrowUpRight, Leaf, Menu, X } from 'lucide-react';
+import { Leaf, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -14,6 +14,7 @@ export function Layout() {
   useEffect(() => {
     if (previousPath.current !== location.pathname) {
       setMenuOpen(false);
+      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
       document.getElementById('main')?.focus({ preventScroll: true });
       previousPath.current = location.pathname;
     }
@@ -44,7 +45,7 @@ export function Layout() {
           }
         }}
       >
-        <Link className="brand" to="/" aria-label="NutriPlan — strona główna">
+        <Link className="brand" to="/" aria-label="NutriPlan - strona główna">
           <span className="brand-icon">
             <Leaf size={23} aria-hidden="true" />
           </span>
@@ -67,22 +68,18 @@ export function Layout() {
           className={menuOpen ? 'site-navigation-open' : ''}
           aria-label="Nawigacja główna"
         >
-          <NavLink to="/" end>
-            Na początek
-          </NavLink>
           <NavLink to="/menu">Menu</NavLink>
-          <NavLink to="/how-it-works">
-            Jak to działa <ArrowUpRight size={15} aria-hidden="true" />
+          <NavLink className="nav-order" to="/meal-plan/manual">
+            Zamów
           </NavLink>
+          <NavLink to="/how-it-works">Jak to działa</NavLink>
           {user ? (
             <>
-              <NavLink to="/account">Moje konto</NavLink>
-              <NavLink to="/profile">Profil żywieniowy</NavLink>
               <NavLink to="/meal-plan">Jadłospis</NavLink>
-              <NavLink to="/orders">Moje zamówienia</NavLink>
+              <NavLink to="/account">Moje konto</NavLink>
               {user.role === 'ADMIN' && <NavLink to="/admin">Administracja</NavLink>}
               {user.role === 'COURIER' && <NavLink to="/courier/route">Moja trasa</NavLink>}
-              <button className="nav-button" onClick={() => void logout()}>
+              <button className="text-link" onClick={() => void logout()}>
                 Wyloguj
               </button>
             </>
@@ -105,7 +102,6 @@ export function Layout() {
       </main>
       <footer className="site-footer">
         <span>NutriPlan © {new Date().getFullYear()}</span>
-        <span>Małe decyzje. Dobry tydzień.</span>
       </footer>
       {user && location.pathname !== '/advisor' && <AdvisorWidget key={user.id} />}
     </div>

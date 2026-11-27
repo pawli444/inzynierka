@@ -1,4 +1,4 @@
-# EPIC-01 — Fundament i infrastruktura
+# EPIC-01 - Fundament i infrastruktura
 
 **Faza:** 0 (tydzień 1–3) · **Kamień milowy:** M0 · **Estymata:** ~54 h
 
@@ -6,13 +6,13 @@
 > historycznym zapisem; nowe wymagania mają osobne pozycje `[ ]` do sprawdzenia.
 
 **Cel epiku:** działający szkielet monorepo z konteneryzacją, wspólną biblioteką,
-gatewayem i lokalnymi narzędziami testowymi — fundament, na którym każdy kolejny serwis powstaje w kilka godzin, nie dni.
+gatewayem i lokalnymi narzędziami testowymi - fundament, na którym każdy kolejny serwis powstaje w kilka godzin, nie dni.
 
 ---
 
-### I-001 — Inicjalizacja monorepo (npm workspaces)
+### I-001 - Inicjalizacja monorepo (npm workspaces)
 
-**Etykiety:** `infra` `P0` · **Estymata:** 6 h · **Zależności:** —
+**Etykiety:** `infra` `P0` · **Estymata:** 6 h · **Zależności:** -
 
 **Cel:** repozytorium z workspace'ami, lintem i konwencją commitów, gotowe na dodawanie serwisów.
 
@@ -38,7 +38,7 @@ CI i 21 etapach bazowych 12 Dockerfile'i. Przypięty obraz uruchomił Node v24.2
 
 ---
 
-### I-002 — Docker Compose: PostgreSQL, Redis, narzędzia developerskie
+### I-002 - Docker Compose: PostgreSQL, Redis, narzędzia developerskie
 
 **Etykiety:** `infra` `P0` · **Estymata:** 6 h · **Zależności:** I-001
 
@@ -51,7 +51,7 @@ CI i 21 etapach bazowych 12 Dockerfile'i. Przypięty obraz uruchomił Node v24.2
 - [x] Wolumeny nazwane dla trwałości danych
 - [x] Redis z `requirepass` i `appendonly yes`
 - [x] `.env.example` z pełną listą zmiennych (bez rzeczywistych sekretów)
-- [x] `docker-compose.test.yml` — izolowane bazy na porcie innym niż dev
+- [x] `docker-compose.test.yml` - izolowane bazy na porcie innym niż dev
 
 **Kryteria akceptacji:**
 - [x] `docker compose up -d` → wszystkie kontenery `healthy` w < 60 s
@@ -67,7 +67,7 @@ zniknęły wraz z wolumenami próby.
 
 ---
 
-### I-003 — Szablon mikroserwisu + generator
+### I-003 - Szablon mikroserwisu + generator
 
 **Etykiety:** `infra` `P0` · **Estymata:** 6 h · **Zależności:** I-001
 
@@ -77,7 +77,7 @@ zniknęły wraz z wolumenami próby.
 - [x] Katalog `templates/service/` ze strukturą: `src/{routes,controllers,services,repositories,middleware,config,events}`, `prisma/`, `__tests__/`
 - [x] Dockerfile wieloetapowy (`USER node`, `HEALTHCHECK`)
 - [x] Docelowy obraz bazowy `node:24-alpine` oraz kompilacja TypeScript do `dist/`
-- [x] `src/config/env.ts` — walidacja zmiennych środowiskowych z fail-fast przy starcie
+- [x] `src/config/env.ts` - walidacja zmiennych środowiskowych z fail-fast przy starcie
 - [x] `src/app.ts` z helmet, cors, json limit, `GET /health` i `GET /health/ready`
 - [x] Skrypt `scripts/create-service.ts <nazwa> <port>` kopiujący i parametryzujący szablon
 - [x] Konfiguracja Jest w szablonie
@@ -95,7 +95,7 @@ brakującej zmiennej.
 
 ---
 
-### I-004 — Konwencja API i obsługa błędów
+### I-004 - Konwencja API i obsługa błędów
 
 **Etykiety:** `infra` `backend` `P0` · **Estymata:** 4 h · **Zależności:** I-001
 
@@ -123,7 +123,7 @@ wyłącznie publiczny kod, komunikat i identyfikator korelacji.
 
 ---
 
-### I-005 — Biblioteka współdzielona `libs/common`
+### I-005 - Biblioteka współdzielona `libs/common`
 
 **Etykiety:** `infra` `backend` `P0` · **Estymata:** 14 h · **Zależności:** I-002, I-004
 
@@ -131,16 +131,16 @@ wyłącznie publiczny kod, komunikat i identyfikator korelacji.
 
 **Zadania:**
 - [x] Logger `pino` z JSON, poziomami i **redakcją pól** (`password`, `token`, `authorization`, `cookie`)
-- [x] Middleware `requestId` — generuje/propaguje `X-Correlation-Id`
+- [x] Middleware `requestId` - generuje/propaguje `X-Correlation-Id`
 - [x] Middleware `authenticate` (weryfikacja JWT) i `requireRole(...roles)`
-- [x] Middleware `requireOwnership(getOwnerId)` — ochrona przed IDOR
+- [x] Middleware `requireOwnership(getOwnerId)` - ochrona przed IDOR
 - [x] Klient Redis (singleton, reconnect, obsługa błędów)
 - [x] `EventBus`: `publish(type, payload)` i `subscribe(type, handler)` z kopertą zdarzenia
 - [x] Docelowy adapter Redis Streams: `XADD`, osobne grupy per serwis, ACK po transakcji, odzyskiwanie pending, retry i DLQ (§2.5)
 - [x] Wspólne narzędzia outbox/ProcessedEvent; producent i konsument przechowują własny stan w swoich bazach
 - [x] Fabryka rate limitera opartego na Redis
 - [x] Klient HTTP do wywołań `/internal/*` z nagłówkiem `X-Service-Token` i timeoutem
-- [x] `libs/contracts` — typy DTO i schematy zdarzeń
+- [x] `libs/contracts` - typy DTO i schematy zdarzeń
 
 **Kryteria akceptacji:**
 - [x] Testy jednostkowe dla `EventBus`, `authenticate`, redakcji logów
@@ -157,7 +157,7 @@ pole `password`.
 
 ---
 
-### I-006 — api-gateway
+### I-006 - api-gateway
 
 **Etykiety:** `infra` `backend` `P0` · **Estymata:** 10 h · **Zależności:** I-005
 
@@ -169,7 +169,7 @@ pole `password`.
 - [x] Whitelist tras publicznych (rejestracja, logowanie, menu, health)
 - [x] Globalny rate limit (Redis) + CORS z listą dozwolonych originów
 - [x] Helmet z CSP, `x-powered-by` wyłączone
-- [x] **Blokada tras `/internal/*`** — gateway nigdy ich nie proxuje
+- [x] **Blokada tras `/internal/*`** - gateway nigdy ich nie proxuje
 - [x] Agregujący `GET /health` odpytujący wszystkie serwisy
 - [x] Obsługa niedostępności serwisu → 503 z czytelnym komunikatem (bez ujawniania topologii)
 - [x] Docelowe mapowania tras zasobów i `/admin/*` według tabeli §2.8; obsługa bazowej ścieżki i podścieżek
@@ -191,7 +191,7 @@ z informacją o degradacji.
 
 ---
 
-### I-007 — CI (GitHub Actions)
+### I-007 - CI (GitHub Actions)
 
 **Etykiety:** `infra` `testing` `P0` · **Estymata:** 5 h · **Zależności:** I-003
 
@@ -214,7 +214,7 @@ poniżej zachowano jako historię prac. Weryfikację wykonujemy lokalnie.
 
 ---
 
-### I-008 — Makefile i skrypty operacyjne
+### I-008 - Makefile i skrypty operacyjne
 
 **Etykiety:** `infra` `P0` · **Estymata:** 3 h · **Zależności:** I-002
 

@@ -55,7 +55,7 @@ export function LoginPage() {
           <br />
           swojego rytmu.
         </h1>
-        <p>Twój plan, cele i posiłki — w jednym miejscu.</p>
+        <p>Twój plan, cele i posiłki - w jednym miejscu.</p>
         <div className="auth-decoration" aria-hidden="true">
           <Leaf size={160} strokeWidth={0.65} />
         </div>
@@ -64,13 +64,18 @@ export function LoginPage() {
         <h2>Zaloguj się</h2>
         <p className="auth-description">
           Nie masz konta?{' '}
-          <Link className="text-link" to="/register">
+          <Link className="text-link" to="/register" state={{ from: destination }}>
             Załóż je tutaj
           </Link>
         </p>
         {location.state?.registered && (
           <p className="success-message" role="status">
             Konto zostało utworzone. Możesz się zalogować.
+          </p>
+        )}
+        {location.state?.passwordChanged && (
+          <p className="success-message" role="status">
+            Hasło zostało zmienione. Zaloguj się ponownie.
           </p>
         )}
         <form onSubmit={submit} noValidate>
@@ -120,6 +125,9 @@ export function LoginPage() {
             <ArrowRight size={18} aria-hidden="true" />
           </button>
         </form>
+        <Link className="text-link mt-4 inline-block" to="/forgot-password">
+          Nie pamiętam hasła
+        </Link>
         <p className="auth-footnote">
           Twoje dane pomagają dopasować plan do Ciebie. Hasło zachowaj tylko dla siebie.
         </p>

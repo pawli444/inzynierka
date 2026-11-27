@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Heart, ShieldAlert, Utensils, X } from 'lucide-react';
 import { MAX_FAVORITE_MEALS } from '@nutriplan/contracts';
@@ -21,6 +21,16 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 import { apiError } from '../api/http';
 import { ModalDialog } from '../components/ModalDialog';
+import { MealMacros } from '../components/MealMacros';
+import { MenuWeekPicker } from '../components/MenuWeekPicker';
+import {
+  loadWeekDraft,
+  mealChoice,
+  storeWeekDraft,
+  weekChoiceCount,
+  weekDraftDay,
+  type WeekDraft,
+} from '../lib/week-draft';
 
 function MealImage({ meal }: { meal: Meal }) {
   const [failed, setFailed] = useState(false);
@@ -42,23 +52,6 @@ function MealImage({ meal }: { meal: Meal }) {
         </span>
       )}
     </div>
-  );
-}
-function MacroList({ meal }: { meal: Meal }) {
-  return (
-    <dl className="meal-macros">
-      {[
-        ['Kalorie', `${meal.calories} kcal`],
-        ['Białko', `${meal.proteinG} g`],
-        ['Węglowodany', `${meal.carbsG} g`],
-        ['Tłuszcze', `${meal.fatG} g`],
-      ].map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 type Restrictions = { type: string; value: string }[];
@@ -120,7 +113,7 @@ function MealDetails({
           <p>{query.data.description}</p>
           <ConflictWarning meal={query.data} restrictions={restrictions} />
           {mealActions(query.data)}
-          <MacroList meal={query.data} />
+          <MealMacros meal={query.data} />
           <p>
             {pln(query.data.pricePln)} · porcja {query.data.weightG} g
             {query.data.fiberG !== null ? ` · błonnik ${query.data.fiberG} g` : ''}
@@ -129,7 +122,7 @@ function MealDetails({
           <ul>
             {query.data.ingredients.map((item) => (
               <li key={item.code}>
-                {item.name} — {item.amountG} g
+                {item.name} - {item.amountG} g
               </li>
             ))}
           </ul>
@@ -155,11 +148,13 @@ const MealCard = memo(function MealCard({
   restrictions,
   openMeal,
   actions,
+  addMeal,
 }: {
   meal: Meal;
   restrictions: Restrictions;
   openMeal: (id: string) => void;
   actions: ReactNode;
+  addMeal: (id: string) => void;
 }) {
   return (
     <article className="meal-card">
@@ -169,19 +164,27 @@ const MealCard = memo(function MealCard({
         <h2>{meal.name}</h2>
         <p>{meal.description}</p>
         <ConflictWarning meal={meal} restrictions={restrictions} />
-        <MacroList meal={meal} />
+        <MealMacros meal={meal} />
         <div className="meal-card-bottom">
           <strong>{pln(meal.pricePln)}</strong>
           <button
-            className="button secondary"
+            type="button"
+            className="button primary"
+            aria-label={`Dodaj do tygodnia: ${meal.name}`}
+            onClick={() => addMeal(meal.id)}
+          >
+            Dodaj do tygodnia
+          </button>
+          <button
+            className="text-link"
             type="button"
             onClick={() => openMeal(meal.id)}
             aria-label={`Szczegóły: ${meal.name}`}
           >
             Szczegóły
           </button>
+          {actions}
         </div>
-        {actions}
       </div>
     </article>
   );
@@ -191,6 +194,51 @@ export function MenuPage() {
   usePageTitle('Menu');
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [selected, setSelected] = useState<{ ownerId: string; week: WeekDraft }>();
+  const [notice, setNotice] = useState('');
+  const pendingAdd = z.uuid().safeParse(params.get('add')).data;
+  const week = user
+    ? selected?.ownerId === user.id
+      ? selected.week
+      : loadWeekDraft(user.id)
+    : null;
+  const chosen = week ? weekChoiceCount(week) : 0;
+  const toAdd = useQuery({
+    queryKey: ['meal', pendingAdd],
+    queryFn: ({ signal }) => getMeal(pendingAdd!, signal),
+    enabled: !!pendingAdd && !!user,
+    retry: false,
+  });
+  const requestAdd = (id: string) => {
+    const next = new URLSearchParams(params);
+    next.delete('meal');
+    next.set('add', id);
+    if (user) setParams(next);
+    else navigate('/login', { state: { from: `/menu?${next}` } });
+  };
+  const closeAdd = () =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete('add');
+        return next;
+      },
+      { replace: true },
+    );
+  const add = (meal: Meal, day: number) => {
+    if (!week || !user) return;
+    const updated = {
+      ...week,
+      days: week.days.map((slots, index) =>
+        index === day ? { ...slots, [meal.category]: mealChoice.parse(meal) } : slots,
+      ),
+    };
+    setSelected({ ownerId: user.id, week: updated });
+    storeWeekDraft(user.id, updated);
+    setNotice(`Dodano ${meal.name} · ${weekDraftDay(updated.start, day)}`);
+    closeAdd();
+  };
   const showingFavorites = !!user && params.get('view') === 'favorites';
   const client = useQueryClient();
   const favoritesKey = ['favorite-meals', user?.id];
@@ -214,12 +262,12 @@ export function MenuPage() {
       retry: false,
     })),
   });
-  const favoriteButton = (mealId: string, name: string) => {
+  const favoriteButton = (mealId: string, name: string, compact = false) => {
     const selected = !!favorites.data?.includes(mealId);
     return (
       <button
         type="button"
-        className="meal-favorite button secondary"
+        className={compact ? 'meal-favorite compact-favorite' : 'meal-favorite button secondary'}
         aria-label={`${name}, ulubione`}
         aria-pressed={selected}
         disabled={
@@ -230,19 +278,18 @@ export function MenuPage() {
         onClick={() => saveFavorite.mutate({ mealId, favorite: !selected })}
       >
         <Heart size={17} aria-hidden="true" />
-        {selected ? 'W ulubionych' : 'Do ulubionych'}
+        {!compact && (selected ? 'W ulubionych' : 'Do ulubionych')}
       </button>
     );
   };
-  const mealActions = (meal: Meal) =>
-    user && (
-      <div className="meal-personal-actions">
-        {favoriteButton(meal.id, meal.name)}
-        <Link className="text-link" to={`/meal-plan?pick=${meal.id}`}>
-          Dodaj do jadłospisu
-        </Link>
-      </div>
-    );
+  const mealActions = (meal: Meal) => (
+    <div className="meal-personal-actions">
+      {user && favoriteButton(meal.id, meal.name)}
+      <button className="button primary" type="button" onClick={() => requestAdd(meal.id)}>
+        Dodaj do tygodnia
+      </button>
+    </div>
+  );
   const searchInUrl = params.get('q') ?? '';
   const [search, setSearch] = useState(searchInUrl);
   useEffect(() => setSearch(searchInUrl), [searchInUrl]);
@@ -268,7 +315,7 @@ export function MenuPage() {
     return () => clearTimeout(timer);
   }, [searchTerm, searchTooShort, searchInUrl, setParams]);
   const filterEntries = Object.fromEntries(
-    [...params.entries()].filter(([key]) => key !== 'meal' && key !== 'view'),
+    [...params.entries()].filter(([key]) => !['meal', 'view', 'add'].includes(key)),
   );
   const parsed = mealFiltersSchema.strict().safeParse(filterEntries);
   const filterKey = JSON.stringify(filterEntries);
@@ -312,6 +359,18 @@ export function MenuPage() {
       <span className="eyebrow">Wybierz coś dla siebie</span>
       <h1>Nasze menu</h1>
       <p className="lead">Sprawdź skład, wartości odżywcze i cenę każdego posiłku.</p>
+      <div className="menu-order-bar">
+        <div>
+          <strong>Twój tydzień</strong>
+          <p>
+            {chosen ? `Wybrane dania · ${chosen} z 35` : 'Dodaj dania lub wygeneruj cały tydzień.'}
+          </p>
+          {notice && <p role="status">{notice}</p>}
+        </div>
+        <Link className="button primary" to="/meal-plan/manual">
+          Przejdź do zamawiania
+        </Link>
+      </div>
       {user && (
         <nav className="meal-menu-views" aria-label="Widok menu">
           <button
@@ -395,7 +454,8 @@ export function MenuPage() {
                     meal={meal}
                     restrictions={restrictions}
                     openMeal={openMeal}
-                    actions={mealActions(meal)}
+                    addMeal={requestAdd}
+                    actions={user && favoriteButton(meal.id, meal.name, true)}
                   />
                 );
               return (
@@ -545,7 +605,8 @@ export function MenuPage() {
                       meal={meal}
                       restrictions={restrictions}
                       openMeal={openMeal}
-                      actions={mealActions(meal)}
+                      addMeal={requestAdd}
+                      actions={user && favoriteButton(meal.id, meal.name, true)}
                     />
                   ))}
                 </div>
@@ -555,30 +616,32 @@ export function MenuPage() {
                   wyczyść filtry.
                 </p>
               )}
-              <nav className="menu-pagination" aria-label="Strony menu">
-                <button
-                  className="button secondary"
-                  disabled={meals.data.meta.page <= 1}
-                  onClick={() => change('page', String(meals.data!.meta.page - 1))}
-                >
-                  Poprzednia
-                </button>
-                <span>
-                  Strona {meals.data.meta.page} z {Math.max(1, meals.data.meta.totalPages)}
-                </span>
-                <button
-                  className="button secondary"
-                  disabled={meals.data.meta.page >= meals.data.meta.totalPages}
-                  onClick={() => change('page', String(meals.data!.meta.page + 1))}
-                >
-                  Następna
-                </button>
-              </nav>
+              {meals.data.meta.totalPages > 1 && (
+                <nav className="menu-pagination" aria-label="Strony menu">
+                  <button
+                    className="button secondary"
+                    disabled={meals.data.meta.page <= 1}
+                    onClick={() => change('page', String(meals.data!.meta.page - 1))}
+                  >
+                    Poprzednia
+                  </button>
+                  <span>
+                    Strona {meals.data.meta.page} z {Math.max(1, meals.data.meta.totalPages)}
+                  </span>
+                  <button
+                    className="button secondary"
+                    disabled={meals.data.meta.page >= meals.data.meta.totalPages}
+                    onClick={() => change('page', String(meals.data!.meta.page + 1))}
+                  >
+                    Następna
+                  </button>
+                </nav>
+              )}
             </>
           )}
         </>
       )}
-      {params.get('meal') && (
+      {!pendingAdd && params.get('meal') && (
         <MealDetails
           id={params.get('meal')!}
           restrictions={restrictions}
@@ -593,6 +656,17 @@ export function MenuPage() {
               { replace: true },
             )
           }
+        />
+      )}
+      {pendingAdd && week && (
+        <MenuWeekPicker
+          key={pendingAdd}
+          meal={toAdd.data}
+          draft={week}
+          pending={toAdd.isPending}
+          failed={toAdd.isError}
+          close={closeAdd}
+          add={add}
         />
       )}
     </section>

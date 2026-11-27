@@ -1,4 +1,4 @@
-# 04. Optymalizacja jadłospisu — analiza i badanie porównawcze
+# 04. Optymalizacja jadłospisu - analiza i badanie porównawcze
 
 To rdzeń naukowy pracy. Dokument definiuje zadanie optymalizacji, dwa podejścia do jego
 rozwiązania, metodykę porównania i sposób wyboru algorytmu do wdrożenia.
@@ -9,9 +9,9 @@ rozwiązania, metodykę porównania i sposób wyboru algorytmu do wdrożenia.
 
 **Dane wejściowe:**
 
-- $M = \{1, \dots, m\}$ — zbiór dostępnych posiłków w menu,
-- $D = \{1, \dots, 7\}$ — dni horyzontu planowania (tydzień),
-- $S = \{1, \dots, s\}$ — sloty posiłkowe w ciągu dnia (śniadanie, II śniadanie, obiad, przekąska, kolacja),
+- $M = \{1, \dots, m\}$ - zbiór dostępnych posiłków w menu,
+- $D = \{1, \dots, 7\}$ - dni horyzontu planowania (tydzień),
+- $S = \{1, \dots, s\}$ - sloty posiłkowe w ciągu dnia (śniadanie, II śniadanie, obiad, przekąska, kolacja),
 - dla każdego posiłku $i$: $kcal_i$, $b_i$ (białko), $w_i$ (węglowodany), $t_i$ (tłuszcz), $c_i$ (cena), $kat_i$ (kategoria), $A_i$ (zbiór alergenów),
 - profil użytkownika: cel kaloryczny $C$, cele makro $B^*, W^*, T^*$, zbiór zakazanych alergenów $A^-$, budżet $Budget$.
 
@@ -29,7 +29,7 @@ od celów żywieniowych i koszt, przy zachowaniu ograniczeń twardych.
 
 **Klasyfikacja problemu:** wariant *diet problem* (Stigler, 1945) rozszerzony o wymiar czasowy,
 przypisanie kategorii i ograniczenie różnorodności. W wersji z decyzjami binarnymi jest to
-problem **NP-trudny** (uogólnienie problemu plecakowego z wieloma wyborami) — co uzasadnia
+problem **NP-trudny** (uogólnienie problemu plecakowego z wieloma wyborami) - co uzasadnia
 zestawienie metody dokładnej z metaheurystyką.
 
 ---
@@ -38,9 +38,9 @@ zestawienie metody dokładnej z metaheurystyką.
 
 ### Zmienne decyzyjne
 
-$$x_{i,d,s} \in \{0,1\} \quad — \text{posiłek } i \text{ przypisany do dnia } d, \text{slotu } s$$
+$$x_{i,d,s} \in \{0,1\} \quad - \text{posiłek } i \text{ przypisany do dnia } d, \text{slotu } s$$
 
-$$p_d^{+}, p_d^{-} \ge 0 \quad — \text{dodatnie i ujemne odchylenie kaloryczne w dniu } d$$
+$$p_d^{+}, p_d^{-} \ge 0 \quad - \text{dodatnie i ujemne odchylenie kaloryczne w dniu } d$$
 
 ### Funkcja celu
 
@@ -49,7 +49,7 @@ $$\min \; Z = \frac{w_1}{|D|} \sum_{d \in D} \frac{p_d^{+} + p_d^{-}}{C} + w_2 \
 gdzie $g \in \{\text{białko}, \text{węglowodany}, \text{tłuszcz}\}$, a $q$ to zmienne odchylenia makro
 (analogiczne do $p$). Wagi startowe do pilota: $w_1 = 0{,}5$, $w_2 = 0{,}2$, $w_3 = 0{,}3$.
 Odchylenia są średnimi względnymi, koszt jest częścią budżetu. Cele i budżet muszą być
-dodatnie. Koszt uwzględniamy także poniżej limitu budżetu — również w GA.
+dodatnie. Koszt uwzględniamy także poniżej limitu budżetu - również w GA.
 Przy idealnym trafieniu w kcal i makro pozostaje dodatni składnik kosztu; `Z` nie musi być zerem.
 Każdy cel makro ma równanie bilansowe z $q^+,q^-$ analogiczne do C2.
 
@@ -68,7 +68,7 @@ i zapisz w scenariuszach. Przed `evaluation` zamroź jedną konfigurację reguł
 wspólną dla MILP, GA, baseline oraz ewaluatora. Z nie opisuje pełnej wartości zdrowotnej
 diety; mierzy tylko jawnie zdefiniowane kryteria tego modelu.
 
-> Wartość bezwzględna $|x|$ nie jest liniowa — dlatego stosujemy standardową linearyzację
+> Wartość bezwzględna $|x|$ nie jest liniowa - dlatego stosujemy standardową linearyzację
 > przez parę zmiennych nieujemnych $p^+ , p^-$ i równanie bilansowe. To jeden z ciekawszych
 > punktów do opisania w pracy.
 
@@ -76,7 +76,7 @@ diety; mierzy tylko jawnie zdefiniowane kryteria tego modelu.
 
 **(C1) Dokładnie jeden posiłek na slot:**
 $$\sum_{i \in M_s} x_{i,d,s} = 1 \qquad \forall d \in D,\; s \in S$$
-gdzie $M_s = \{i : kat_i = s\}$ — tylko posiłki właściwej kategorii.
+gdzie $M_s = \{i : kat_i = s\}$ - tylko posiłki właściwej kategorii.
 
 **(C2) Bilans kaloryczny dnia (linearyzacja odchylenia):**
 $$\sum_{i,s} kcal_i \, x_{i,d,s} - p_d^{+} + p_d^{-} = C \qquad \forall d$$
@@ -92,10 +92,10 @@ $$\sum_{i,s} t_i \, x_{i,d,s} \le 1{,}15 \, T^* \qquad \forall d$$
 
 **(C6) Wykluczenie alergenów (ograniczenie twarde, nienegocjowalne):**
 $$x_{i,d,s} = 0 \qquad \forall i : A_i \cap A^{-} \ne \emptyset$$
-W praktyce realizowane przez **usunięcie takich posiłków z puli przed budową modelu** —
+W praktyce realizowane przez **usunięcie takich posiłków z puli przed budową modelu** -
 zmniejsza rozmiar problemu.
 
-**(C7) Różnorodność — limit powtórzeń posiłku w tygodniu:**
+**(C7) Różnorodność - limit powtórzeń posiłku w tygodniu:**
 $$\sum_{d \in D} \sum_{s \in S} x_{i,d,s} \le R_{max} \qquad \forall i \in M, \quad R_{max} = 2$$
 
 **(C8) Brak powtórzenia posiłku w obrębie jednego dnia:**
@@ -113,13 +113,13 @@ Czas wykonania jest hipotezą do pomiaru na opisanym sprzęcie, a nie gwarancją
 
 ### Implementacja
 
-Biblioteka: **`glpk.js`** (port GLPK do WebAssembly) — solver MILP branch-and-cut, działa w Node.js
+Biblioteka: **`glpk.js`** (port GLPK do WebAssembly) - solver MILP branch-and-cut, działa w Node.js
 bez dodatkowego środowiska. Alternatywy do omówienia w pracy:
 `javascript-lp-solver` (czysty JS, wolniejszy, słabszy na MILP), `highs-js`,
-albo osobny mikroserwis w Pythonie z PuLP/OR-Tools (plan B — mocniejszy, ale dokłada język do stosu).
+albo osobny mikroserwis w Pythonie z PuLP/OR-Tools (plan B - mocniejszy, ale dokłada język do stosu).
 
 ```ts
-// services/recommendations-service/src/optimizers/milp.ts — szkic
+// services/recommendations-service/src/optimizers/milp.ts - szkic
 const problem = {
   name: 'meal_plan',
   objective: { direction: glpk.GLP_MIN, name: 'obj', vars: objectiveVars },
@@ -131,8 +131,8 @@ const res = await glpk.solve(problem, { msglev: glpk.GLP_MSG_OFF, tmlim: 10 });
 
 **Limit badawczy:** 10 s na każdą metodę, bez fallbacku; odnotuj status i najlepszy
 dopuszczalny wynik znaleziony przed limitem. `OPTIMAL` oznacza dowiedzione optimum,
-`FEASIBLE` — znaleziony plan bez dowodu optymalności, `INFEASIBLE` — dowiedziony brak
-rozwiązania w podanym modelu, `TIMEOUT` — brak rozstrzygnięcia w limicie.
+`FEASIBLE` - znaleziony plan bez dowodu optymalności, `INFEASIBLE` - dowiedziony brak
+rozwiązania w podanym modelu, `TIMEOUT` - brak rozstrzygnięcia w limicie.
 
 `GLP_INFEAS` oznacza niepoprawny kandydat, a nie dowód braku rozwiązań; taki dowód
 mapujemy wyłącznie z właściwego statusu, np. `GLP_NOFEAS`, dla pełnego modelu.
@@ -147,7 +147,7 @@ kończy workera, nawet jeśli nie udało się odzyskać kandydata. Gateway ma 12
 Nigdy nie wydłużamy pracy solvera do limitu gatewaya. Zwracany kandydat zawsze przechodzi
 niezależny ewaluator, także przy FEASIBLE i greedy. [API glpk.js](https://raw.githubusercontent.com/jvail/glpk.js/master/src/types.d.ts).
 Potwierdzonego `INFEASIBLE` **pełnej puli po filtrach twardych** nie naprawi inna metoda
-na tym samym modelu — zwróć 422. Pula przycięta może wymagać rozszerzenia.
+na tym samym modelu - zwróć 422. Pula przycięta może wymagać rozszerzenia.
 Timeout bez poprawnego wyniku daje 504 `OPTIMIZER_TIMEOUT`, a nie dowód niewykonalności.
 
 ---
@@ -219,7 +219,7 @@ zapisuj ją razem z seedem i czasem, zamiast obiecywać identyczny wynik każdeg
 Zaimplementuj też **prosty algorytm zachłanny**: dla każdego slotu wybierz posiłek,
 którego kaloryczność najbliższa jest pozostałemu budżetowi kalorycznemu dnia podzielonemu
 przez liczbę pozostałych slotów. Bez tego baseline'u nie da się wykazać, że MILP i GA
-faktycznie wnoszą wartość — recenzent na obronie zapyta o to niemal na pewno.
+faktycznie wnoszą wartość - recenzent na obronie zapyta o to niemal na pewno.
 Baseline pełni też funkcję **awaryjnego fallbacku** w aplikacji, wyłącznie gdy niezależny
 ewaluator potwierdzi C1–C9. Brak poprawnego wyniku jest dozwolonym rezultatem heurystyki.
 
@@ -256,7 +256,7 @@ powinny mieć tę samą wartość celu.
 
 W finalnym porównaniu: ten sam sprzęt, jedna metoda naraz, limit 10 s, te same C1–C9,
 wagi i dane. Wyłącz rankingowe przycinanie puli dla podstawowego testu skalowalności;
-wpływ top-N badaj osobno. Wyłącz kaskadę fallbacku — wynik GA nie może być zapisany
+wpływ top-N badaj osobno. Wyłącz kaskadę fallbacku - wynik GA nie może być zapisany
 jako wynik MILP. Zapisuj wersję kodu, dane/ich hash, seed, status, limit czasu,
 liczbę generacji i specyfikację CPU/RAM. Statystyki jakości licz tylko dla poprawnych
 wyników, obok zawsze raportuj odsetek znalezionych planów i timeoutów.
@@ -277,7 +277,7 @@ Nie mieszaj wyników obu limitów w jednej grupie statystycznej.
 | `totalCost` | suma cen posiłków w tygodniu | mniej = lepiej |
 | `diversityScore` | $\frac{\text{liczba unikalnych posiłków}}{\text{liczba slotów}}$ oraz entropia Shannona | więcej = lepiej |
 | `constraintViolations` | liczba złamanych ograniczeń | 0 |
-| `objectiveValue` | wartość funkcji celu (wspólna dla obu — kluczowe dla uczciwości porównania!) | mniej = lepiej |
+| `objectiveValue` | wartość funkcji celu (wspólna dla obu - kluczowe dla uczciwości porównania!) | mniej = lepiej |
 | `stdDev(objective)` | odchylenie standardowe z 30 uruchomień | mniej = lepiej |
 
 > **Warunek uczciwego porównania:** obie metody muszą być oceniane **tą samą funkcją celu**.
@@ -303,7 +303,7 @@ npm run benchmark:report          # generuje wykresy PNG + tabele markdown
 ```
 
 Wyniki trafiają do tabeli `BenchmarkRun` oraz do `benchmarks/results.csv`
-(surowe dane muszą być załącznikiem pracy — to dowód przeprowadzenia badania).
+(surowe dane muszą być załącznikiem pracy - to dowód przeprowadzenia badania).
 
 ---
 
@@ -312,12 +312,12 @@ Wyniki trafiają do tabeli `BenchmarkRun` oraz do `benchmarks/results.csv`
 | # | Hipoteza | Oczekiwany wynik |
 |---|---|---|
 | H1 | MILP znajduje rozwiązania o niższej wartości funkcji celu niż GA | do weryfikacji; tylko status OPTIMAL oznacza dowiedzione optimum |
-| H2 | GA jest szybszy przy dużym menu (≥ 500 posiłków) | do weryfikacji — MILP może rosnąć wykładniczo |
-| H3 | GA daje bardziej różnorodne plany | prawdopodobnie prawdziwa — losowość sprzyja różnorodności |
-| H4 | MILP jednoznacznie wykrywa brak rozwiązania dopuszczalnego (S8), GA tylko „nie znajduje” | prawdopodobnie prawdziwa — istotna przewaga praktyczna MILP |
-| H5 | GA ma istotny rozrzut wyników między uruchomieniami | prawdopodobnie prawdziwa — problem dla UX (ten sam profil → różne plany) |
+| H2 | GA jest szybszy przy dużym menu (≥ 500 posiłków) | do weryfikacji - MILP może rosnąć wykładniczo |
+| H3 | GA daje bardziej różnorodne plany | prawdopodobnie prawdziwa - losowość sprzyja różnorodności |
+| H4 | MILP jednoznacznie wykrywa brak rozwiązania dopuszczalnego (S8), GA tylko „nie znajduje” | prawdopodobnie prawdziwa - istotna przewaga praktyczna MILP |
+| H5 | GA ma istotny rozrzut wyników między uruchomieniami | prawdopodobnie prawdziwa - problem dla UX (ten sam profil → różne plany) |
 
-Uwaga: **hipotezy mogą się nie potwierdzić i to jest w porządku** — negatywny wynik
+Uwaga: **hipotezy mogą się nie potwierdzić i to jest w porządku** - negatywny wynik
 opisany rzetelnie jest lepszy niż naciągnięty pozytywny.
 
 ## 4.7. Kryteria wyboru algorytmu do wdrożenia
@@ -337,11 +337,11 @@ Normalizację punktów ustal przed końcowym badaniem i opisz brakujące wyniki.
 | Różnorodność diety | 10 % |
 
 Wybrany algorytm zostaje domyślny w `recommendations-service`, drugi pozostaje w kodzie
-za flagą (`OPTIMIZER_STRATEGY=milp|genetic|greedy`) — dzięki temu na obronie można
+za flagą (`OPTIMIZER_STRATEGY=milp|genetic|greedy`) - dzięki temu na obronie można
 przełączyć algorytm na żywo i pokazać różnicę. Bardzo dobry element demonstracji.
 
 **Rozwiązanie hybrydowe (rozszerzenie):** GA generuje szybkie rozwiązanie startowe,
-MILP używa go jako warm start / ograniczenia górnego. Jeśli starczy czasu — świetny punkt
+MILP używa go jako warm start / ograniczenia górnego. Jeśli starczy czasu - świetny punkt
 na ocenę wyróżniającą.
 
 ---
@@ -352,7 +352,7 @@ Optymalizator działa na **przefiltrowanej i wstępnie ocenionej** puli posiłk�
 
 1. **Filtrowanie twarde:** usuń posiłki z alergenami użytkownika, niezgodne z typem diety,
    niedostępne, zawierające nielubiane składniki.
-2. **Scoring podobieństwa** — wektor cech posiłku:
+2. **Scoring podobieństwa** - wektor cech posiłku:
    `[kcal_norm, białko%, węgle%, tłuszcz%, cena_norm, tagi_diety (one-hot)]`,
    wektor preferencji użytkownika budowany z profilu + historii zamówień (posiłki zamówione
    i nieodrzucone dostają wagę +1).
@@ -369,24 +369,24 @@ Optymalizator działa na **przefiltrowanej i wstępnie ocenionej** puli posiłk�
 4. **Rozszerzanie:** gdy przycięta pula nie daje poprawnego wyniku, rozszerz ją do pełnej
    puli w pozostałym limicie czasu. Niewykonalność przyciętej puli nie dowodzi
    niewykonalności pełnego menu. Dobór różnorodny nie gwarantuje wykonalności ani
-   przyspieszenia — porównaj go z samym top-CBF i pełną pulą w osobnym eksperymencie.
+   przyspieszenia - porównaj go z samym top-CBF i pełną pulą w osobnym eksperymencie.
 
 Podstawowe badanie solverów nadal korzysta z pełnej puli po filtrach twardych.
 W dodatkowych pomiarach przycięcia wszystkie metody otrzymują identyczną, wcześniej
 zapisaną pulę i seed. Zmiana sposobu doboru nie może być ukryta pod nazwą algorytmu.
 
 Przy 7 dniach i limicie dwóch użyć posiłku potrzeba co najmniej `ceil(7/2) = 4` posiłków
-na kategorię. To warunek konieczny, ale niewystarczający — pozostają kcal, makro i budżet.
+na kategorię. To warunek konieczny, ale niewystarczający - pozostają kcal, makro i budżet.
 Na początku bez historii zamówień wektor preferencji wynika wyłącznie z profilu;
 historia jest opcjonalnym wzbogaceniem, nie zależnością blokującą pierwszą generację.
 
-To ważne: filtrowanie i optymalizacja to **dwa różne etapy** — w pracy opisz je osobno,
+To ważne: filtrowanie i optymalizacja to **dwa różne etapy** - w pracy opisz je osobno,
 bo często są mylone.
 
 ## 4.9. Doradca AI (Groq, model konfigurowalny)
 
 Rola AI: **wyjaśnianie i doradztwo, nigdy generowanie planu**. Plan pochodzi z algorytmu
-optymalizacji — LLM nie może wymyślać wartości odżywczych.
+optymalizacji - LLM nie może wymyślać wartości odżywczych.
 
 - Model wybierany przez `GROQ_MODEL`; dostępność i limity konta sprawdź przy integracji,
   a nazwę i datę pomiaru zapisz w raporcie. Plan nie zakłada stałego darmowego limitu.
@@ -394,10 +394,10 @@ optymalizacji — LLM nie może wymyślać wartości odżywczych.
 - **Zabezpieczenia:** limit długości wiadomości, rate limit (np. 20 wiadomości/h/użytkownik),
   filtr tematyczny (odmowa odpowiedzi poza dietetyką), obowiązkowa klauzula
   „nie zastępuje porady lekarskiej”, minimalizacja kontekstu i usunięcie identyfikatorów.
-  Dane żywieniowe i tekst rozmowy nadal mogą być wrażliwe — nie nazywaj ich automatycznie
+  Dane żywieniowe i tekst rozmowy nadal mogą być wrażliwe - nie nazywaj ich automatycznie
   anonimowymi. Całe żądanie, łącznie z maksymalnie jednym ponowieniem, ma limit 15 s;
   gateway ma 20 s timeoutu tej trasy. Niedostępność czatu nie blokuje planów ani zamówień.
-- Rejestruj `tokensUsed` i `latencyMs` — dane do rozdziału o kosztach i wydajności integracji AI.
+- Rejestruj `tokensUsed` i `latencyMs` - dane do rozdziału o kosztach i wydajności integracji AI.
 
 ---
 
@@ -406,7 +406,7 @@ optymalizacji — LLM nie może wymyślać wartości odżywczych.
 Osobny, mniejszy problem optymalizacyjny (TSP/VRP) w `delivery-service`:
 
 1. Pobierz dostawy na dany dzień → współrzędne (geokodowane przy zapisie adresu).
-2. Pobierz **macierz odległości i czasów** z ORS (`/v2/matrix/driving-car`) — z cache.
+2. Pobierz **macierz odległości i czasów** z ORS (`/v2/matrix/driving-car`) - z cache.
 3. **Nearest neighbor:** start z depotu, zawsze najbliższy nieodwiedzony punkt, powrót do depotu.
 4. **Ulepszenie 2-opt** (rozszerzenie): iteracyjnie odwracaj fragmenty trasy, jeśli skraca to długość.
 5. Zapisz `Route` + `RouteStop` z sekwencją i ETA.

@@ -4,9 +4,11 @@ import { useAuth } from '../contexts/AuthContext';
 export function ProtectedRoute({
   admin = false,
   courier = false,
+  clientOnly = false,
 }: {
   admin?: boolean;
   courier?: boolean;
+  clientOnly?: boolean;
 }) {
   const { status, user } = useAuth();
   const location = useLocation();
@@ -18,7 +20,11 @@ export function ProtectedRoute({
     );
   if (!user)
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  if ((admin && user.role !== 'ADMIN') || (courier && user.role !== 'COURIER'))
+  if (
+    (admin && user.role !== 'ADMIN') ||
+    (courier && user.role !== 'COURIER') ||
+    (clientOnly && user.role !== 'CLIENT')
+  )
     return <Navigate to="/403" replace />;
   return <Outlet />;
 }

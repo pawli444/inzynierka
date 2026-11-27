@@ -9,11 +9,13 @@ import {
   getDailyDeliveries,
   generateCourierRoute,
   compareRouteMap,
+  allocateCourierRoutes,
 } from '../api/routes';
 import { apiError } from '../api/http';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 import { RouteSummary } from '../components/RouteSummary';
+import { CourierProfileEditor } from '../components/CourierProfileEditor';
 import { routeAlgorithmLabels as algorithmLabels } from '../lib/route-algorithm-labels';
 const RouteMap = lazy(() => import('../components/RouteMap'));
 
@@ -26,6 +28,10 @@ export function AdminRoutesPage() {
     [departureTime, setDepartureTime] = useState('06:00'),
     [algorithm, setAlgorithm] = useState<RouteAlgorithm>('NEAREST_NEIGHBOR'),
     [inputError, setInputError] = useState('');
+  const [mode, setMode] = useState<'single' | 'multiple'>('single');
+  const [selectedCouriers, setSelectedCouriers] = useState<string[]>([]);
+  const [settings, setSettings] = useState(false);
+  const [settingsNotice, setSettingsNotice] = useState('');
   const couriers = useQuery({
     queryKey: ['couriers', user?.id],
     queryFn: ({ signal }) => getCouriers(signal),
@@ -43,6 +49,14 @@ export function AdminRoutesPage() {
     mutationFn: generateCourierRoute,
     onSuccess: () => client.invalidateQueries({ queryKey: ['admin-deliveries', user?.id] }),
   });
+  const allocate = useMutation({
+    mutationFn: allocateCourierRoutes,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['admin-deliveries', user?.id] }),
+  });
+  const planning = allocate.isPending || generate.isPending;
+  const latestSelected = selectedCouriers.filter((id) =>
+    couriers.data?.some((courier) => courier.id === id),
+  );
   const compare = useMutation({ mutationFn: (day: string) => compareRouteMap(day) });
   const selected = courierId || couriers.data?.[0]?.id || '',
     ready =
@@ -61,14 +75,55 @@ export function AdminRoutesPage() {
         </Link>
         .
       </p>
+      <div className="form-actions">
+        <button
+          className="button secondary"
+          disabled={!couriers.data?.length || planning}
+          onClick={() => {
+            setSettingsNotice('');
+            setSettings(true);
+          }}
+        >
+          Ustawienia kurierów
+        </button>
+      </div>
+      {settingsNotice && (
+        <p role="status" className="success-message">
+          {settingsNotice}
+        </p>
+      )}
+      {settings && user && couriers.data?.length ? (
+        <CourierProfileEditor
+          adminId={user.id}
+          couriers={couriers.data}
+          close={() => setSettings(false)}
+          saved={() => {
+            setSettings(false);
+            setSettingsNotice('Zapisano ustawienia kuriera.');
+          }}
+        />
+      ) : null}
       <form
         className="order-panel"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          if (planning || !ready) return;
+          if (!dateValid || date < new Date().toISOString().slice(0, 10)) {
+            setInputError('Wybierz dzisiejszy lub przyszły dzień.');
+            return;
+          }
+          if (mode === 'multiple') {
+            if (latestSelected.length < 2 || latestSelected.length > 5) {
+              setInputError('Wybierz od 2 do 5 aktywnych kurierów.');
+              return;
+            }
+            setInputError('');
+            allocate.mutate({ date, courierIds: latestSelected, algorithm });
+            return;
+          }
           if (
             !z.uuid().safeParse(selected).success ||
-            !z.iso.date().safeParse(date).success ||
             !/^([01]\d|2[0-3]):[0-5]\d$/.test(departureTime)
           ) {
             setInputError('Wybierz dzień, aktywnego kuriera i poprawną godzinę UTC.');
@@ -78,6 +133,22 @@ export function AdminRoutesPage() {
           generate.mutate({ date, courierId: selected, departureTime, algorithm });
         }}
       >
+        <label className="form-field">
+          Tryb planowania
+          <select
+            value={mode}
+            disabled={planning}
+            onChange={(event) => {
+              setMode(event.target.value === 'multiple' ? 'multiple' : 'single');
+              setInputError('');
+              generate.reset();
+              allocate.reset();
+            }}
+          >
+            <option value="single">Jedna trasa</option>
+            <option value="multiple">Przydział wielu tras</option>
+          </select>
+        </label>
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="route-date">Dzień dostaw (UTC)</label>
@@ -85,29 +156,35 @@ export function AdminRoutesPage() {
               id="route-date"
               type="date"
               value={date}
+              disabled={planning}
               min={new Date().toISOString().slice(0, 10)}
               onChange={(event) => {
                 setDate(event.target.value);
                 generate.reset();
+                allocate.reset();
                 compare.reset();
               }}
             />
           </div>
-          <div className="form-field">
-            <label htmlFor="route-time">Planowany wyjazd (UTC)</label>
-            <input
-              id="route-time"
-              type="time"
-              value={departureTime}
-              onChange={(event) => setDepartureTime(event.target.value)}
-            />
-          </div>
+          {mode === 'single' && (
+            <div className="form-field">
+              <label htmlFor="route-time">Planowany wyjazd (UTC)</label>
+              <input
+                id="route-time"
+                type="time"
+                value={departureTime}
+                disabled={planning}
+                onChange={(event) => setDepartureTime(event.target.value)}
+              />
+            </div>
+          )}
         </div>
         <div className="form-field">
           <label htmlFor="route-algorithm">Algorytm</label>
           <select
             id="route-algorithm"
             value={algorithm}
+            disabled={planning}
             onChange={(event) => setAlgorithm(routeAlgorithmSchema.parse(event.target.value))}
           >
             {routeAlgorithmSchema.options.map((value) => (
@@ -117,33 +194,72 @@ export function AdminRoutesPage() {
             ))}
           </select>
         </div>
-        <div className="form-field">
-          <label htmlFor="route-courier">Kurier</label>
-          <select
-            id="route-courier"
-            value={selected}
-            onChange={(event) => setCourierId(event.target.value)}
-          >
-            <option value="">Wybierz kuriera</option>
-            {couriers.data?.map((courier) => (
-              <option key={courier.id} value={courier.id}>
-                {courier.firstName} {courier.lastName}
-              </option>
-            ))}
-          </select>
-        </div>
+        {mode === 'single' ? (
+          <div className="form-field">
+            <label htmlFor="route-courier">Kurier</label>
+            <select
+              id="route-courier"
+              value={selected}
+              disabled={planning}
+              onChange={(event) => setCourierId(event.target.value)}
+            >
+              <option value="">Wybierz kuriera</option>
+              {couriers.data?.map((courier) => (
+                <option key={courier.id} value={courier.id}>
+                  {courier.firstName} {courier.lastName}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <fieldset disabled={planning}>
+            <legend>Kurierzy do przydziału (2–5)</legend>
+            <p className="input-hint">
+              Każdy wybrany kurier musi mieć zapisane ustawienia. Godziny wyjazdu wynikają z jego
+              zmiany.
+            </p>
+            <div className="form-row">
+              {couriers.data?.map((courier) => (
+                <label key={courier.id}>
+                  <input
+                    type="checkbox"
+                    checked={latestSelected.includes(courier.id)}
+                    disabled={latestSelected.length >= 5 && !latestSelected.includes(courier.id)}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setSelectedCouriers((ids) =>
+                        checked
+                          ? [...latestSelected, courier.id]
+                          : ids.filter((id) => id !== courier.id),
+                      );
+                    }}
+                  />{' '}
+                  {courier.firstName} {courier.lastName}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <p>Gotowe do przypisania: {ready} dostaw.</p>
         <button
           className="button primary"
           type="submit"
-          disabled={generate.isPending || !ready || !selected}
+          disabled={
+            planning || !ready || (mode === 'single' ? !selected : latestSelected.length < 2)
+          }
         >
-          {generate.isPending ? 'Wyznaczam trasę…' : 'Wygeneruj trasę'}
+          {mode === 'single'
+            ? generate.isPending
+              ? 'Wyznaczam trasę…'
+              : 'Wygeneruj trasę'
+            : allocate.isPending
+              ? 'Przydzielam dostawy…'
+              : 'Przydziel trasy'}
         </button>{' '}
         <button
           className="button secondary"
           type="button"
-          disabled={compare.isPending || !ready || !dateValid}
+          disabled={planning || compare.isPending || !ready || !dateValid}
           onClick={() => compare.mutate(date)}
         >
           {compare.isPending ? 'Porównuję…' : 'Porównaj NN i 2-opt'}
@@ -205,6 +321,47 @@ export function AdminRoutesPage() {
             realizacji.
           </p>
         </div>
+      )}
+      {allocate.isError && (
+        <p role="alert" className="error-message">
+          {apiError(
+            allocate.error,
+            'Nie udało się przydzielić tras. Sprawdź ustawienia wybranych kurierów i dostępne dostawy.',
+          )}
+        </p>
+      )}
+      {allocate.data && (
+        <section className="order-panel checkout-panel">
+          <h2>Zapisane trasy</h2>
+          <p role="status">Przydzielono {allocate.data.length} tras.</p>
+          <ul className="admin-delivery-list">
+            {allocate.data.map((item) => {
+              const courier = couriers.data?.find(({ id }) => id === item.route.courierId);
+              return (
+                <li key={item.route.id}>
+                  <h3>
+                    {courier ? `${courier.firstName} ${courier.lastName}` : item.route.courierId}
+                  </h3>
+                  <p>
+                    {item.stops.length} przystanków · {item.boxCount} pudełek
+                  </p>
+                  <RouteSummary data={item} />
+                </li>
+              );
+            })}
+          </ul>
+          {allocate.variables?.courierIds
+            .filter((id) => !allocate.data.some((item) => item.route.courierId === id))
+            .map((id) => {
+              const courier = couriers.data?.find((item) => item.id === id);
+              return (
+                <p key={id}>
+                  {courier ? `${courier.firstName} ${courier.lastName}` : id} · Brak przydzielonych
+                  dostaw
+                </p>
+              );
+            })}
+        </section>
       )}
       {deliveries.data && (
         <div className="order-panel checkout-panel">

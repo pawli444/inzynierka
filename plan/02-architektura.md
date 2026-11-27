@@ -37,9 +37,9 @@
 
 | Serwis | Port | Odpowiedzialność | Integracje |
 |---|---|---|---|
-| **api-gateway** | 8080 | Pojedynczy punkt wejścia, routing, CORS, rate limit, weryfikacja podpisu JWT, korelacja request-id | — |
-| **users-service** | 3001 | Rejestracja, logowanie, JWT + refresh, profil żywieniowy, BMR/TDEE, alergie i preferencje, adresy | — |
-| **menu-service** | 3002 | Katalog posiłków, składniki, makroskładniki, kategorie, alergeny, ceny, dostępność | — |
+| **api-gateway** | 8080 | Pojedynczy punkt wejścia, routing, CORS, rate limit, weryfikacja podpisu JWT, korelacja request-id | - |
+| **users-service** | 3001 | Rejestracja, logowanie, JWT + refresh, profil żywieniowy, BMR/TDEE, alergie i preferencje, adresy | - |
+| **menu-service** | 3002 | Katalog posiłków, składniki, makroskładniki, kategorie, alergeny, ceny, dostępność | - |
 | **orders-service** | 3003 | Tworzenie zamówień na plan, pozycje, statusy, historia, saga płatności | Redis Streams + outbox |
 | **recommendations-service** | 3004 | Content-based filtering, silnik optymalizacji (MILP + GA), benchmark, doradca AI | Groq API |
 | **payments-service** | 3005 | Stripe Checkout Session, webhooki, idempotencja, zwroty | Stripe |
@@ -48,16 +48,16 @@
 
 ## 2.3. Zasady architektoniczne
 
-1. **Database per service** — każdy serwis ma własną bazę PostgreSQL. Żaden serwis nie czyta
+1. **Database per service** - każdy serwis ma własną bazę PostgreSQL. Żaden serwis nie czyta
    bezpośrednio tabel innego serwisu. Wyłącznie REST lub zdarzenia.
-2. **Brak współdzielonych transakcji** — spójność ostateczna (eventual consistency) przez zdarzenia.
+2. **Brak współdzielonych transakcji** - spójność ostateczna (eventual consistency) przez zdarzenia.
    Przepływ zamówienie→płatność realizowany jako saga z kompensacją.
-3. **Stateless serwisy** — cały stan w PostgreSQL/Redis, dzięki temu skalowanie horyzontalne.
+3. **Stateless serwisy** - cały stan w PostgreSQL/Redis, dzięki temu skalowanie horyzontalne.
 4. **Gateway weryfikuje JWT** i przekazuje `X-User-Id` / `X-User-Role` w nagłówkach;
    serwisy dodatkowo weryfikują podpis (defense in depth, brak zaufania do sieci wewnętrznej).
-5. **Idempotencja** — endpointy przyjmujące zdarzenia zewnętrzne (webhooki Stripe) i konsumenci
+5. **Idempotencja** - endpointy przyjmujące zdarzenia zewnętrzne (webhooki Stripe) i konsumenci
    Streams muszą być idempotentni (klucz zdarzenia w bazie, w transakcji z obsługą).
-6. **Wspólny pakiet `libs/common`** — logger, obsługa błędów, middleware auth, klient Redis,
+6. **Wspólny pakiet `libs/common`** - logger, obsługa błędów, middleware auth, klient Redis,
    schematy walidacji. Bez duplikacji kodu między serwisami.
 
 ## 2.4. Komunikacja synchroniczna (REST)
@@ -66,14 +66,14 @@ Przykłady zależności między serwisami:
 
 | Wywołujący | Wywoływany | Cel |
 |---|---|---|
-| recommendations | users | `GET /internal/users/:id/nutrition-profile` — cel kaloryczny, makro, alergie |
-| recommendations | menu | `GET /internal/meals?available=true` — pula posiłków do optymalizacji |
-| orders | recommendations | `POST /internal/meal-plans/:id/validate-order` — walidacja aktualnego profilu/oferty i zweryfikowana migawka planu |
-| payments | orders | `GET /internal/orders/:id` — kwota do zapłaty |
-| delivery | orders | `GET /internal/orders/:id` — migawka adresu i daty dostawy z zamówienia |
-| notifications | users | `GET /internal/users/:id/contact` — minimalne dane odbiorcy e-mail |
+| recommendations | users | `GET /internal/users/:id/nutrition-profile` - cel kaloryczny, makro, alergie |
+| recommendations | menu | `GET /internal/meals?available=true` - pula posiłków do optymalizacji |
+| orders | recommendations | `POST /internal/meal-plans/:id/validate-order` - walidacja aktualnego profilu/oferty i zweryfikowana migawka planu |
+| payments | orders | `GET /internal/orders/:id` - kwota do zapłaty |
+| delivery | orders | `GET /internal/orders/:id` - migawka adresu i daty dostawy z zamówienia |
+| notifications | users | `GET /internal/users/:id/contact` - minimalne dane odbiorcy e-mail |
 
-Endpointy `/internal/*` nie są wystawiane przez gateway — dostępne wyłącznie w sieci
+Endpointy `/internal/*` nie są wystawiane przez gateway - dostępne wyłącznie w sieci
 Docker i chronione nagłówkiem `X-Service-Token`.
 
 ## 2.5. Komunikacja asynchroniczna (Redis Streams + outbox)
@@ -87,8 +87,8 @@ Docker i chronione nagłówkiem `X-Service-Token`.
 | `order.created` | orders | recommendations, notifications | `{orderId, mealPlanId, userId, amount, currency}` |
 | `order.status.changed` | orders | odbiorcy zmian operacyjnych | `{orderId, userId, from, to, reason, actorId?, sourceEventId?}` |
 | `payment.succeeded` | payments | orders, notifications | `{orderId, paymentId, sessionId, amount, currency, paidAt}` |
-| `payment.failed` | payments | notifications | `{orderId, sessionId, reason}` — nieudana próba, bez anulowania zamówienia |
-| `payment.expired` | payments | orders, notifications | `{orderId, sessionId, expiredAt}` — potwierdzone wygaśnięcie sesji |
+| `payment.failed` | payments | notifications | `{orderId, sessionId, reason}` - nieudana próba, bez anulowania zamówienia |
+| `payment.expired` | payments | orders, notifications | `{orderId, sessionId, expiredAt}` - potwierdzone wygaśnięcie sesji |
 | `order.confirmed` | orders | delivery, notifications | `{orderId, userId, deliveryDates[]}` |
 | `order.cancelled` | orders | payments, delivery, notifications | `{orderId, reason}` |
 | `delivery.scheduled` | delivery | notifications | `{orderId, date, eta}` |
@@ -136,7 +136,7 @@ Podstawa: [semantyka Pub/Sub](https://redis.io/docs/latest/develop/pubsub/)
 i [Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/).
 
 **Test akceptacyjny:** zatrzymaj orders-service, zarejestruj płatność, uruchom orders
-ponownie — zdarzenie zostaje odebrane, a zamówienie aktualizuje się dokładnie raz.
+ponownie - zdarzenie zostaje odebrane, a zamówienie aktualizuje się dokładnie raz.
 Osobno sprawdź awarię odbiorcy po zapisie w bazie, ale przed `XACK`.
 
 ### Odtworzenie po całkowitej utracie danych Redis
@@ -162,7 +162,7 @@ Retencję outboxu licz od pierwszego publishedAt, którego replay nie zmienia;
 ProcessedEvent zachowaj co najmniej 31 dni od processedAt, aby replay nie przeżył deduplikacji.
 Ponowienie nie otrzymuje nowego `eventId`. Poza tym oknem potrzebne są backupy lub
 uzgodnienie stanu domenowego; replay nie odtworzy usuniętych wpisów. Awaria PostgreSQL
-nie jest naprawiana outboxem — wymaga kopii zapasowej. Odbiorca po przerwie dłuższej
+nie jest naprawiana outboxem - wymaga kopii zapasowej. Odbiorca po przerwie dłuższej
 niż okno deduplikacji wymaga ręcznego uzgodnienia, zamiast ślepego wykonania starych pending.
 Te ograniczenia opisuje ADR-002.
 
@@ -212,7 +212,7 @@ services/users-service/
     ├── config/            # wczytanie i walidacja zmiennych środowiskowych
     ├── routes/            # definicje tras + walidatory
     ├── controllers/       # warstwa HTTP (bez logiki biznesowej)
-    ├── services/          # logika domenowa — tu żyje sedno
+    ├── services/          # logika domenowa - tu żyje sedno
     ├── repositories/      # dostęp do danych (Prisma)
     ├── events/            # publikacja i subskrypcja zdarzeń
     ├── middleware/
@@ -278,7 +278,7 @@ Bez access JWT dostępne są wyłącznie jawnie wskazane trasy: register/login/r
 reset hasła, publiczne odczyty menu, health oraz webhook Stripe. Refresh wymaga własnego
 cookie i kontroli Origin/CSRF; webhook własnego podpisu Stripe. Gateway zachowuje
 niezmienione bajty webhooka i kieruje go przed parserem JSON. Logout nie wymaga
-ważnego access JWT — identyfikuje i unieważnia sesję na podstawie refresh cookie.
+ważnego access JWT - identyfikuje i unieważnia sesję na podstawie refresh cookie.
 `/internal/*` zawsze pozostaje zablokowane na gatewayu.
 
 Timeouty gatewaya: 5 s dla CRUD, 12 s dla generowania (limit aplikacji 8 s),
@@ -286,7 +286,7 @@ Timeouty gatewaya: 5 s dla CRUD, 12 s dla generowania (limit aplikacji 8 s),
 dostawcy AI ma limit 15 s. Cele p95 dotyczą konkretnych
 zestawów pomiarowych z dokumentu 07; timeout jest granicą awaryjną, nie celem wydajności.
 
-### Kontrakt konta i sesji — I-010/I-011/I-096
+### Kontrakt konta i sesji - I-010/I-011/I-096
 
 Wszystkie ścieżki poniżej mają prefiks `/api/v1`. `PublicUser` zawiera wyłącznie
 `id`, `email`, `firstName`, `lastName`, `role`, `emailVerified`; nigdy hash ani token refresh.
@@ -324,10 +324,10 @@ systemu bez Redis. Webhook po poprawnej weryfikacji może zapisać stan i outbox
 
 ## 2.9. Decyzje architektoniczne do udokumentowania (ADR)
 
-Zapisz w `docs/adr/` — będą potrzebne w pracy dyplomowej:
+Zapisz w `docs/adr/` - będą potrzebne w pracy dyplomowej:
 
 - **ADR-001** Monorepo (npm workspaces) zamiast polyrepo
-- **ADR-002** Redis Streams + outbox + idempotencja zamiast RabbitMQ/Kafka — dostarczenie, retencja i ograniczenia trwałości
+- **ADR-002** Redis Streams + outbox + idempotencja zamiast RabbitMQ/Kafka - dostarczenie, retencja i ograniczenia trwałości
 - **ADR-003** Database per service zamiast wspólnej bazy
 - **ADR-004** `glpk.js` (WASM) zamiast osobnego serwisu Python z OR-Tools
 - **ADR-005** Autorska implementacja GA zamiast gotowej biblioteki

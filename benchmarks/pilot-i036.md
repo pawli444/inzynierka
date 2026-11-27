@@ -1,4 +1,4 @@
-# Pilot I-036 — 2026-11-10
+# Pilot I-036 - 2026-11-10
 
 Sprawdzono generator, pełny runner i zapis CSV. Nie jest to końcowe badanie
 porównawcze z I-039. Nie przeprowadzono jeszcze strojenia I-038.
@@ -39,7 +39,7 @@ solvera, SHA-256 danych i wejścia, pełne parametry GA, sprzęt i diagnostykę.
 | Razem  |       44 |      10 |          4 |                2 |     0 |
 
 Każdy z 44 zaakceptowanych planów został oceniony niezależnym ewaluatorem
-na kanonicznych posiłkach z puli. Brak kandydata nie ma metryk jakości — pola
+na kanonicznych posiłkach z puli. Brak kandydata nie ma metryk jakości - pola
 te są puste w CSV (`null` po odczycie). Wszystkie pomiary miały trzy zakończone
 rozgrzewki. Greedy powtórzył wartość celu na tych samych instancjach; MILP
 ma dodatkowy test powtarzalnego, potwierdzonego optimum na małej instancji

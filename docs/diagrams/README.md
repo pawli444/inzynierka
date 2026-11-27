@@ -1,4 +1,4 @@
-# Architektura NutriPlan — I-134
+# Architektura NutriPlan - I-134
 
 Stan implementacji 2026-11-25. Diagramy opisują lokalne wydanie
 Docker Compose z TLS. Nie przedstawiają opcjonalnego wdrożenia AWS z I-131.

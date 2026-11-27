@@ -18,7 +18,7 @@ import {
 import { OPTIMIZER_DEFAULTS } from '../services/recommendations-service/src/config/optimizer-defaults.ts';
 
 const formatted = (value: number | null, places = 4) =>
-  value === null ? '—' : value.toFixed(places);
+  value === null ? '-' : value.toFixed(places);
 
 async function main() {
   const { values } = parseArgs({
@@ -203,7 +203,7 @@ async function main() {
         )
         .join('\n');
     const report =
-      `# I-038 — ${protocol.smoke ? 'SMOKE (nie do zamrożenia)' : 'strojenie i zamrożenie konfiguracji'}\n\n` +
+      `# I-038 - ${protocol.smoke ? 'SMOKE (nie do zamrożenia)' : 'strojenie i zamrożenie konfiguracji'}\n\n` +
       `Badanie wykonano wyłącznie na split=tuning, bez użycia wyników evaluation. Limit natywny: ${protocol.timeLimitMs} ms. Pula pełna po filtrach twardych, bez fallbacku. Pomiarów: ${rows.length}.\n\n` +
       `## Protokół ustalony przed pomiarami\n\nKalibracja: cztery warianty wag/granic, scenariusze ${protocol.calibrationScenarios.join(', ')}, ${protocol.instances} niezależnych instancji i ${protocol.repeats} próby na instancję, MILP/GA/greedy. Siatka: ${protocol.grid.length} kombinacji × ${protocol.gridScenarios.length} scenariusze × ${protocol.instances} instancji × ${protocol.repeats} próby GA. Wagi i ograniczenia są ustalone przed siatką.\n\n` +
       `Praca sekwencyjna. Jeden stały worker na konfigurację/metodę, trzy odrzucone rozgrzewki przed pierwszym pomiarem; worker pozostaje rozgrzany między instancjami. Nowy worker po awarii wymaga nowych rozgrzewek. To protokół tuningu, osobny od końcowego benchmarku z rozgrzewką per instancja/metoda.\n\n` +
@@ -216,7 +216,7 @@ async function main() {
       `*Ostatnią poprawę obliczono dla stopReason=STAGNATION, odejmując limit stagnacji od numeru ostatniego pokolenia.\n\nMediana Z obejmuje wszystkie poprawne próby danej konfiguracji. W rankingu i na wykresach używamy średniej median Z obliczonych dla poszczególnych instancji, z równą wagą scenariuszy. Mediana czasu obejmuje pomiary worker-wall. Przerwania przez watchdog uwzględniono w statusach.\n\n` +
       `![Heatmapa](heatmap.png)\n\n## Kompromis jakość/czas\n\n${populationTable}\n\nWybrano **${data.gridChoice}**: populacja ${data.genetic.populationSize}, pc=${data.genetic.crossoverRate}, pm=${data.genetic.mutationRate}. Poprawne wyniki: ${formatted(selected.feasibleRate * 100)}%; zbilansowane Z=${formatted(selected.balancedObjective, 6)}; mediana czasu ${formatted(selected.medianTimeMs)} ms. Pierwszeństwo ma wykonalność, potem jakość w stałym budżecie 4 s; czas rozstrzyga wyłącznie remisy Z. Punkty pozostałych konfiguracji pokazują koszt wyższej populacji bez ukrywania mniej skutecznych wariantów.\n\n` +
       `![Populacja, jakość i czas](population-tradeoff.png)\n\n## Zamrożenie i pochodzenie\n\nKonfiguracja: ${frozen.configurationId}. Źródłowy protokół, sprzęt, wersja kodu i agregaty: [summary.json](summary.json). Parametry: [frozen.json](frozen.json). Pełne pomiary z ID posiłków: [evidence.jsonl.gz](evidence.jsonl.gz); SHA-256 rozpakowanego JSONL: ${evidenceSha256}.\n\n` +
-      `Wspólne parametry obowiązują wszystkie metody i ewaluator; S10 zachowuje zaplanowany wyjątek ±3% kcal. Strojenie nie zmienia domyślnej strategii milp — wybór metody należy do I-040 po I-039.\n\n` +
+      `Wspólne parametry obowiązują wszystkie metody i ewaluator; S10 zachowuje zaplanowany wyjątek ±3% kcal. Strojenie nie zmienia domyślnej strategii milp - wybór metody należy do I-040 po I-039.\n\n` +
       `To dobór konfiguracji, nie końcowy dowód przewagi metody. Próby tej samej instancji nie są niezależnymi problemami. Nie kontrolowano wszystkich zewnętrznych procesów na komputerze; zegarowy stop i obciążenie mogą zmieniać liczbę pokoleń. Ocena końcowa musi użyć nieprzeglądanych instancji i ziaren evaluation oraz osobnych przebiegów 4 s / 10 s.\n`;
     await writeFile(path.join(temporary, 'report.md'), report);
     for (const name of names)

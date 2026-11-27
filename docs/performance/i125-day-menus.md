@@ -1,4 +1,4 @@
-# I-125 — wybór tygodniowego planu z jadłospisów dziennych
+# I-125 - wybór tygodniowego planu z jadłospisów dziennych
 
 W ścieżce HTTP generator rozpoczyna strategię MILP od próby `SAMPLED_DAY_MENUS_V1`. Używa puli posiłków przefiltrowanej zgodnie z dostępnością, alergenami, dietą i wykluczonymi składnikami użytkownika. Z ziarnem zapisanym dla tej puli losuje 8192 jadłospisy dzienne, po jednym posiłku z każdej kategorii. Zachowuje jadłospisy spełniające dzienne ograniczenia kalorii, białka i tłuszczu (C3–C5). Usuwa duplikaty i przekazuje do GLPK maksymalnie 256 jadłospisów o najniższym wkładzie do funkcji celu.
 

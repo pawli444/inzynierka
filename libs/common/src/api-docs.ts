@@ -44,7 +44,7 @@ export function attachApiDocs(app: Express, service: ApiDocsService): void {
     }),
   );
   const options = {
-    customSiteTitle: `NutriPlan — ${service}`,
+    customSiteTitle: `NutriPlan - ${service}`,
     swaggerOptions: {
       url: './openapi.json',
       validatorUrl: null,

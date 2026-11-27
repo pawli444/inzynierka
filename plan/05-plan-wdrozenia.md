@@ -28,7 +28,7 @@ Reset hasła I-016 poczeka na transport e-mail I-075, bez blokowania profilu i m
 
 ## 5.2. Fazy
 
-### Faza 0 — Fundament (tydzień 1–3)
+### Faza 0 - Fundament (tydzień 1–3)
 
 - I-001…I-006: monorepo TypeScript, Node.js 24 LTS, Docker, wspólne biblioteki i gateway.
 - Kontrakty DTO/OpenAPI i routing według dokumentu 02, zamiast niezależnych nazw tras.
@@ -39,7 +39,7 @@ Reset hasła I-016 poczeka na transport e-mail I-075, bez blokowania profilu i m
 
 **M0:** gateway + pierwszy serwis + bazy startują, działają endpointy health oraz lokalne polecenia weryfikacji.
 
-### Faza 1 — Konto, profil i katalog (tydzień 4–11)
+### Faza 1 - Konto, profil i katalog (tydzień 4–11)
 
 - I-010/I-011/I-017: logowanie, odświeżanie sesji, podstawowa ochrona logowania.
 - I-012…I-015: kalkulator, profil 18+, restrykcje, adresy; MVP ma 5 posiłków dziennie.
@@ -51,7 +51,7 @@ Reset hasła I-016 poczeka na transport e-mail I-075, bez blokowania profilu i m
 administrator zarządza posiłkami. Dane przechodzą walidację i mają reprezentatywne
 wykonalne przykłady; znane są także przykłady niewykonalne.
 
-### Faza 2 — Optymalizacja i doradca AI (tydzień 12–23)
+### Faza 2 - Optymalizacja i doradca AI (tydzień 12–23)
 
 1. I-030: niezależny ewaluator, wspólne C1–C9, Z i normalizacja.
 2. I-031/I-032: baseline i filtrowanie; brak historii zamówień nie blokuje generacji.
@@ -70,7 +70,7 @@ I-045 można integrować przed końcowym badaniem; I-040 ustawia później zwyci
 strategię domyślną. Zapisuj wyniki negatywne i brak istotnych różnic bez dobierania
 scenariuszy pod oczekiwanego zwycięzcę.
 
-### Faza 3 — Zamówienie, płatność i e-mail (tydzień 24–32)
+### Faza 3 - Zamówienie, płatność i e-mail (tydzień 24–32)
 
 - I-055/I-056/I-057: świeżo zweryfikowany plan, idempotentne zamówienie, podstawowe statusy admina, outbox i replay.
 - I-065/I-066/I-067/I-071: jedna sesja Stripe na zamówienie, podpis webhooka, atomowy zapis i uzgadnianie nierozstrzygniętych sesji.
@@ -86,7 +86,7 @@ integracji; nie zakładamy stałego darmowego planu. Kupony, subskrypcje i zwrot
 opłaceniu są rozszerzeniami, nie zależnościami podstawowego checkoutu. Ręczne anulowanie
 aktywnej sesji również pozostaje rozszerzeniem; cancel_url jedynie wraca do aplikacji.
 
-### Faza 4 — Dostawy (tydzień 33–35)
+### Faza 4 - Dostawy (tydzień 33–35)
 
 - I-085/I-086: dostawy z zamówienia, geokodowanie jego migawki adresu, macierz ORS i cache.
 - I-087/I-089: nearest neighbor, API oraz prosty widok kuriera bez mapy.
@@ -96,13 +96,13 @@ aktywnej sesji również pozostaje rozszerzeniem; cancel_url jedynie wraca do ap
 **M4:** administrator generuje trasę, kurier widzi przystanki i oznacza realizację,
 a status zamówienia uwzględnia zakończone dostawy.
 
-### Faza 5 — Domknięcie interfejsu (tydzień 36–37)
+### Faza 5 - Domknięcie interfejsu (tydzień 36–37)
 
 - Domknięcie I-106/I-107: błędy, stany puste, klawiatura, wersja mobilna.
 - Sprawdzenie całej ścieżki użytkownika i podstawowego panelu administratora.
 - Rozbudowane panele, mapa i re-optymalizacja nie są warunkiem tej fazy.
 
-### Faza 6 — Końcowa weryfikacja jakości (tydzień 38–40)
+### Faza 6 - Końcowa weryfikacja jakości (tydzień 38–40)
 
 - Domknięcie E11: kontrola dostępu, sesje, rate limiting, walidacja, ZAP i raport poprawek.
 - Domknięcie I-121/I-122 i I-124/I-125: pokrycie, integracja, k6 i pomiary przed/po.
@@ -112,7 +112,7 @@ a status zamówienia uwzględnia zakończone dostawy.
 **M5:** raporty bezpieczeństwa i wydajności, brak nierozwiązanych High/Critical,
 wszystkie odstępstwa od celów wydajności opisane. Testy nie wywołują płatnych API.
 
-### Faza 7 — Dokumentacja i demonstracja (tydzień 41–44)
+### Faza 7 - Dokumentacja i demonstracja (tydzień 41–44)
 
 - I-130: konfiguracja zbliżona do produkcyjnej z TLS i backupem; można ją sprawdzić lokalnie.
 - I-132: analiza kosztów z podaną datą i założeniami, wariant chmurowy może być wyliczeniem.
@@ -126,14 +126,14 @@ wszystkie odstępstwa od celów wydajności opisane. Testy nie wywołują płatn
 
 | Tygodnie | Faza | Kamień milowy |
 |---|---|---|
-| 1–3 | 0 — Fundament | M0: Docker, gateway, wspólne biblioteki, lokalna weryfikacja |
-| 4–11 | 1 — Konto i katalog | M1: profil, restrykcje, menu, sprawdzone dane |
-| 12–23 | 2 — Optymalizacja i AI | M2: poprawny plan, akceptacja, AI i raport badawczy |
-| 24–32 | 3 — Zamówienia | M3: zamówienie, Stripe, e-mail, odporna komunikacja |
-| 33–35 | 4 — Dostawy | M4: ORS, trasa i podstawowa obsługa kuriera |
-| 36–37 | 5 — Interfejs | Ukończona podstawowa ścieżka i stany graniczne |
-| 38–40 | 6 — Weryfikacja | M5: raporty ZAP i k6, usunięte błędy |
-| 41–44 | 7 — Dokumentacja | M6: materiały pracy, instrukcja i próbne demo |
+| 1–3 | 0 - Fundament | M0: Docker, gateway, wspólne biblioteki, lokalna weryfikacja |
+| 4–11 | 1 - Konto i katalog | M1: profil, restrykcje, menu, sprawdzone dane |
+| 12–23 | 2 - Optymalizacja i AI | M2: poprawny plan, akceptacja, AI i raport badawczy |
+| 24–32 | 3 - Zamówienia | M3: zamówienie, Stripe, e-mail, odporna komunikacja |
+| 33–35 | 4 - Dostawy | M4: ORS, trasa i podstawowa obsługa kuriera |
+| 36–37 | 5 - Interfejs | Ukończona podstawowa ścieżka i stany graniczne |
+| 38–40 | 6 - Weryfikacja | M5: raporty ZAP i k6, usunięte błędy |
+| 41–44 | 7 - Dokumentacja | M6: materiały pracy, instrukcja i próbne demo |
 
 To harmonogram od początku projektu, bez oceny aktualnego stanu kodu. Wykonanych
 zadań nie realizujesz ponownie; po ich weryfikacji planujesz tylko pozostały nakład.

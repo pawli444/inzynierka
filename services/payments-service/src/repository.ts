@@ -72,3 +72,62 @@ export async function listPayments(
     { isolationLevel: 'RepeatableRead' },
   );
 }
+
+export async function adminPaymentByOrder(db: PrismaClient, orderId: string) {
+  return db.$transaction(
+    async (tx) => {
+      const payment = await tx.payment.findUnique({
+        where: { orderId },
+        select: {
+          id: true,
+          orderId: true,
+          status: true,
+          amountPln: true,
+          currency: true,
+          requiresReview: true,
+          stripePaymentIntentId: true,
+          stripeSessionId: true,
+          renewalMandateId: true,
+          observedRefundedPln: true,
+          refunds: {
+            select: { id: true, status: true, amountPln: true, createdAt: true },
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            take: 10,
+          },
+        },
+      });
+      if (!payment) throw new NotFoundError('Płatność nie istnieje');
+      const totals = await tx.refund.groupBy({
+        where: { paymentId: payment.id, status: { in: ['REQUESTED', 'PENDING', 'SUCCEEDED'] } },
+        by: ['status'],
+        _sum: { amountPln: true },
+      });
+      const {
+        stripePaymentIntentId,
+        stripeSessionId,
+        renewalMandateId,
+        observedRefundedPln,
+        ...summary
+      } = payment;
+      const confirmed = totals.find(({ status }) => status === 'SUCCEEDED')?._sum.amountPln ?? 0;
+      const requiresReview = payment.requiresReview || observedRefundedPln > confirmed;
+      const eligible =
+        payment.status === 'SUCCEEDED' &&
+        stripePaymentIntentId &&
+        (stripeSessionId || renewalMandateId) &&
+        !requiresReview;
+      return {
+        ...summary,
+        requiresReview,
+        hasPendingRefund: totals.some(({ status }) => status !== 'SUCCEEDED'),
+        availableRefundPln: eligible
+          ? Math.max(
+              0,
+              payment.amountPln - totals.reduce((sum, row) => sum + (row._sum.amountPln ?? 0), 0),
+            )
+          : 0,
+      };
+    },
+    { isolationLevel: 'RepeatableRead' },
+  );
+}

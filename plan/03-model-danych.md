@@ -37,7 +37,7 @@ model RefreshToken {
   id         String    @id @default(uuid())
   userId     String
   tokenHash  String    @unique      // przechowujemy hash, nie token
-  familyId   String                 // rodzina tokenów — wykrywanie reuse
+  familyId   String                 // rodzina tokenów - wykrywanie reuse
   expiresAt  DateTime
   revokedAt  DateTime?
   userAgent  String?
@@ -104,7 +104,7 @@ model Address {
 
 ### Wzory obliczeniowe (implementacja w `services/nutrition-calculator.ts`)
 
-**BMR — Mifflin-St Jeor:**
+**BMR - Mifflin-St Jeor:**
 ```
 mężczyzna: BMR = 10·waga[kg] + 6,25·wzrost[cm] − 5·wiek + 5
 kobieta:   BMR = 10·waga[kg] + 6,25·wzrost[cm] − 5·wiek − 161
@@ -215,7 +215,7 @@ Słownik 14 kategorii: `GLUTEN`, `CRUSTACEANS`, `EGGS`, `FISH`, `PEANUTS`, `SOY`
 `MILK`, `NUTS`, `CELERY`, `MUSTARD`, `SESAME`, `SULPHITES`, `LUPIN`, `MOLLUSCS`.
 Kody i opisy są wspólne dla menu, profilu, importu i ewaluatora. `MILK` oznacza
 kategorię mleka; `LACTOSE_FREE` pozostaje osobnym tagiem diety i nie zastępuje filtra MILK.
-Podstawa słownika: [Komisja Europejska — alergeny](https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en).
+Podstawa słownika: [Komisja Europejska - alergeny](https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en).
 
 > **Ważne dla optymalizacji:** makro posiłku jest **denormalizowane** (zapisane wprost na `Meal`),
 > a nie liczone w locie ze składników. Solver pobiera pulę posiłków jednym zapytaniem
@@ -238,7 +238,7 @@ model MealPlan {
   totalCostPln   Int
   inputSnapshot  Json                         // profil, budżet, restrykcje, wagi, tolerancje, wersja menu
   acceptedAt     DateTime?
-  // metryki jakości — zapisywane przy każdym wygenerowaniu
+  // metryki jakości - zapisywane przy każdym wygenerowaniu
   calorieDeviationPct Decimal @db.Decimal(5,2)
   macroDeviationPct   Decimal @db.Decimal(5,2)
   diversityScore      Decimal @db.Decimal(5,4)
@@ -275,7 +275,7 @@ model MealPlanItem {
   dayId     String
   slot      MealCategory
   mealId    String                    // referencja logiczna do menu-service
-  mealName  String                    // snapshot — plan musi być czytelny bez menu-service
+  mealName  String                    // snapshot - plan musi być czytelny bez menu-service
   calories  Int
   proteinG  Decimal      @db.Decimal(6,2)
   carbsG    Decimal      @db.Decimal(6,2)
@@ -459,7 +459,7 @@ PENDING_PAYMENT → CANCELLED   (tylko potwierdzone payment.expired w MVP)
 PAID | CONFIRMED  → CANCELLED → REFUNDED   (rozszerzenie I-068, poza podstawowym MVP)
 ```
 
-Przejścia egzekwowane w warstwie serwisu przez maszynę stanów — próba nielegalnego przejścia
+Przejścia egzekwowane w warstwie serwisu przez maszynę stanów - próba nielegalnego przejścia
 zwraca `409 Conflict` z kodem `INVALID_STATE_TRANSITION`.
 Podstawowe przejścia administracyjne CONFIRMED → IN_PREPARATION → OUT_FOR_DELIVERY
 należą do P0 I-056. To postęp całego tygodniowego zamówienia; DELIVERED następuje po
@@ -522,7 +522,7 @@ z `payment_status=paid` potwierdza zapłatę; `checkout.session.expired` kończy
 sesję. Minimalne uzgadnianie stanu nierozstrzygniętych sesji jest obowiązkowym I-071.
 Payment oraz stałe parametry utworzenia sesji zapisujemy **przed** żądaniem do Stripe.
 Jeśli Stripe utworzył sesję, ale zapis jej ID się nie udał, retry w bezpiecznym oknie
-używa tego samego klucza i dokładnie tego samego payloadu — także pierwotnego expires_at.
+używa tego samego klucza i dokładnie tego samego payloadu - także pierwotnego expires_at.
 Automatyczne ponowienie tworzenia kończy się po 25 min; później brak ID wymaga
 uzgodnienia z webhookiem lub ręcznej weryfikacji (requiresReview), bez nowego klucza
 i bez przesuwania terminu. Nie obiecujemy wiecznej ważności idempotencji Stripe.

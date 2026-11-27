@@ -1,13 +1,13 @@
-# EPIC-03 — menu-service
+# EPIC-03 - menu-service
 
 **Faza:** 1 (tydzień 4–11) · **Kamień milowy:** M1 · **Estymata:** ~46 h · **Port:** 3002
 
-**Cel epiku:** katalog posiłków z pełną informacją odżywczą i alergenową — **paliwo dla
+**Cel epiku:** katalog posiłków z pełną informacją odżywczą i alergenową - **paliwo dla
 optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badania z epiku E04.
 
 ---
 
-### I-020 — Model danych menu i migracje
+### I-020 - Model danych menu i migracje
 
 **Etykiety:** `backend` `data` `P0` · **Estymata:** 5 h · **Zależności:** I-005
 
@@ -15,7 +15,7 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 **Zadania:**
 - [x] Modele Prisma: `Meal`, `Ingredient`, `MealIngredient`, `Allergen`, `MealAllergen`
-- [x] **Denormalizacja makro na `Meal`** (calories, protein, carbs, fat) — solver pobiera pulę jednym zapytaniem
+- [x] **Denormalizacja makro na `Meal`** (calories, protein, carbs, fat) - solver pobiera pulę jednym zapytaniem
 - [x] Indeksy: `(category, isAvailable)`, `(calories)`, GIN na `dietTags`
 - [x] Ceny jako `Int` w groszach, makro jako `Decimal(6,2)`
 - [x] Migracja + słownik 14 kategorii alergenów UE jako dane startowe
@@ -29,7 +29,7 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 ---
 
-### I-021 — CRUD posiłków (API administratora)
+### I-021 - CRUD posiłków (API administratora)
 
 **Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-020
 
@@ -39,9 +39,9 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 - [x] `POST`, `PATCH`, `DELETE /api/v1/admin/meals` z `requireRole('ADMIN')`
 - [x] Walidacja: kalorie 50–1500, makro ≥ 0, cena > 0, kategoria ze słownika
 - [x] **Walidacja spójności odżywczej:** `|4·B + 4·W + 9·T − kcal| ≤ 10 % kcal` → inaczej 400
-- [x] Soft delete (`isAvailable = false`) zamiast fizycznego usunięcia — zamówienia historyczne muszą pozostać czytelne
+- [x] Soft delete (`isAvailable = false`) zamiast fizycznego usunięcia - zamówienia historyczne muszą pozostać czytelne
 - [x] Przypisywanie alergenów i składników
-- [x] `POST /api/v1/admin/meals/import` — import CSV
+- [x] `POST /api/v1/admin/meals/import` - import CSV
 
 **Kryteria akceptacji:**
 - [x] Posiłek o 200 kcal z 40 g białka i 30 g tłuszczu → 400 (niespójne makro)
@@ -50,7 +50,7 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 ---
 
-### I-022 — ⚠️ Seed danych: 160+ posiłków ze zróżnicowaną kalorycznością
+### I-022 - ⚠️ Seed danych: 160+ posiłków ze zróżnicowaną kalorycznością
 
 **Etykiety:** `data` `P0` · **Estymata:** 18 h · **Zależności:** I-020, I-008
 
@@ -62,15 +62,15 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 **Cel:** realistyczny zbiór danych umożliwiający sensowną optymalizację.
 
 **Zadania:**
-- [x] `data/meals.csv` — min. 160 pozycji (docelowo 300), realne przepisy i wartości odżywcze
+- [x] `data/meals.csv` - min. 160 pozycji (docelowo 300), realne przepisy i wartości odżywcze
 - [x] Rozkład: BREAKFAST 25+, SECOND_BREAKFAST 25+, LUNCH 40+, SNACK 30+, DINNER 40+
 - [x] **Rozrzut kaloryczny w każdej kategorii** (np. LUNCH 400–950 kcal, nie 600±30)
 - [x] Zróżnicowane profile makro: posiłki wysokobiałkowe, wysokowęglowodanowe, wysokotłuszczowe
-- [x] Przypisane alergeny (min. 40 % posiłków ma ≥ 1 alergen — inaczej ograniczenie jest trywialne)
+- [x] Przypisane alergeny (min. 40 % posiłków ma ≥ 1 alergen - inaczej ograniczenie jest trywialne)
 - [x] Tagi diet: min. 30 pozycji wegetariańskich, 15 wegańskich, 40 bezglutenowych
 - [x] Pokrycie wszystkich 5 kategorii dla obsługiwanych diet; globalna liczba tagów nie dowodzi wykonalności tygodnia
-- [x] Zróżnicowane ceny (8–35 zł) — inaczej ograniczenie budżetowe nic nie zmienia
-- [x] `data/ingredients.csv` — ~200 składników z wartościami na 100 g
+- [x] Zróżnicowane ceny (8–35 zł) - inaczej ograniczenie budżetowe nic nie zmienia
+- [x] `data/ingredients.csv` - ~200 składników z wartościami na 100 g
 - [x] Skrypt `prisma/seed.ts` importujący oba pliki, idempotentny (`upsert`)
 - [x] Źródło danych udokumentowane (USDA FoodData Central / tabele IŻŻ)
 
@@ -82,14 +82,14 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 ---
 
-### I-023 — Skrypt walidacji jakości danych menu
+### I-023 - Skrypt walidacji jakości danych menu
 
 **Etykiety:** `data` `testing` `P0` · **Estymata:** 4 h · **Zależności:** I-022
 
 **Cel:** automatyczne wykrycie danych, które zepsują optymalizację.
 
 **Zadania:**
-- [x] `scripts/validate-menu.ts` — raport per kategoria: liczba, min/max/średnia/odchylenie kalorii
+- [x] `scripts/validate-menu.ts` - raport per kategoria: liczba, min/max/średnia/odchylenie kalorii
 - [x] Kontrola spójności makro vs. kalorie (tolerancja 10 %)
 - [x] Kontrola słownika alergenów i tagów diet
 - [x] **Test wykonalności:** dla 5 reprezentatywnych profili sprawdź dostarczony poprawny plan (świadka), bez zależności od przyszłego solvera z E04
@@ -108,17 +108,17 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 ---
 
-### I-024 — Publiczne API menu z filtrowaniem
+### I-024 - Publiczne API menu z filtrowaniem
 
 **Etykiety:** `backend` `P0` · **Estymata:** 5 h · **Zależności:** I-020
 
 **Cel:** frontend przegląda menu, optymalizator pobiera pulę posiłków.
 
 **Zadania:**
-- [x] `GET /api/v1/meals` — paginacja, filtry: `category`, `maxCalories`, `minProtein`, `dietTags`, `excludeAllergens`, `maxPrice`
-- [x] `GET /api/v1/meals/:id` — szczegóły ze składnikami i alergenami
-- [x] `GET /api/v1/meals/categories` i `/allergens` — słowniki
-- [x] `GET /internal/meals?available=true` — **pełna pula dla optymalizatora**, bez paginacji, zoptymalizowana
+- [x] `GET /api/v1/meals` - paginacja, filtry: `category`, `maxCalories`, `minProtein`, `dietTags`, `excludeAllergens`, `maxPrice`
+- [x] `GET /api/v1/meals/:id` - szczegóły ze składnikami i alergenami
+- [x] `GET /api/v1/meals/categories` i `/allergens` - słowniki
+- [x] `GET /internal/meals?available=true` - **pełna pula dla optymalizatora**, bez paginacji, zoptymalizowana
 - [x] Spójna migawka `{menuVersion, meals}` z wersjami posiłków; `GET /internal/meals/version` odczytuje bieżącą wersję z PostgreSQL bez starego cache
 - [x] Endpointy wewnętrzne udostępniają aktualne ceny, skład, alergeny i dostępność do walidacji zamówienia, nie tylko historyczne makro
 - [x] Cache Redis dla `/internal/meals` (TTL 5 min, unieważniany przy zmianie posiłku)
@@ -131,14 +131,14 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 ---
 
-### I-025 — Wyszukiwanie pełnotekstowe posiłków
+### I-025 - Wyszukiwanie pełnotekstowe posiłków
 
 **Etykiety:** `backend` `P2` · **Estymata:** 4 h · **Zależności:** I-024
 
 **Cel:** użytkownik znajduje posiłek po nazwie lub składniku.
 
 **Zadania:**
-- [x] PostgreSQL `tsvector` + indeks GIN na nazwie i opisie (konfiguracja `simple` — polski stemming opcjonalnie)
+- [x] PostgreSQL `tsvector` + indeks GIN na nazwie i opisie (konfiguracja `simple` - polski stemming opcjonalnie)
 - [x] `GET /api/v1/meals/search?q=...` z rankingiem trafności
 - [x] Wyszukiwanie po nazwie składnika
 - [x] Debounce po stronie frontendu, limit długości zapytania
@@ -155,7 +155,7 @@ optymalizatora**. Jakość tych danych bezpośrednio determinuje wartość badan
 
 ---
 
-### I-026 — Zarządzanie dostępnością i cenami
+### I-026 - Zarządzanie dostępnością i cenami
 
 **Etykiety:** `backend` `P2` · **Estymata:** 4 h · **Zależności:** I-021
 

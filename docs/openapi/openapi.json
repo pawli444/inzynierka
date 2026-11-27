@@ -562,7 +562,7 @@
           "Authentication"
         ],
         "summary": "Zmień hasło zalogowanego użytkownika",
-        "description": "Weryfikuje stare hasło; unieważnia wszystkie sesje odświeżania i tokeny resetu. Już wydany JWT ma granicę ważności 15 minut.",
+        "description": "Weryfikuje stare hasło i unieważnia wszystkie sesje odświeżania oraz tokeny resetu. Błędne obecne hasło zwraca 401 z kodem INVALID_CURRENT_PASSWORD. Już wydany JWT ma granicę ważności 15 minut.",
         "security": [
           {
             "bearerAuth": []
@@ -1316,6 +1316,122 @@
           },
           "415": {
             "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "getCourierProfile",
+        "summary": "Odczytaj ustawienia aktywnego kuriera",
+        "description": "Wymagana rola ADMIN. data jest null dla aktywnego kuriera bez ustawień.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Zapisane ustawienia kuriera lub null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "capacityBoxes": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 2147483647
+                        },
+                        "workFrom": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "workTo": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "area": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "nullable": true,
+                          "description": "Prostokąt WGS 84 [zachód, południe, wschód, północ]. Null dopuszcza wszystkie lokalizacje."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "capacityBoxes",
+                        "workFrom",
+                        "workTo",
+                        "area"
+                      ],
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "4ef18856-d747-4217-97a8-4e86491a8e20",
+                    "capacityBoxes": 100,
+                    "workFrom": "06:00",
+                    "workTo": "12:00",
+                    "area": [
+                      20.9,
+                      51.9,
+                      21.03,
+                      52.1
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
           },
           "429": {
             "$ref": "#/components/responses/Error429"
@@ -5879,7 +5995,7 @@
       "get": {
         "operationId": "getOrderHistory",
         "summary": "Historia i dozwolone zmiany statusu",
-        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN.",
+        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN. cancellationStatus jest widoczny wyłącznie dla administratora. Null oznacza brak żądania anulowania.",
         "responses": {
           "200": {
             "description": "Historia i dozwolone zmiany statusu",
@@ -5934,6 +6050,15 @@
                               "REFUNDED"
                             ]
                           }
+                        },
+                        "cancellationStatus": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "PENDING",
+                            "COMPLETED",
+                            null
+                          ]
                         }
                       },
                       "required": [
@@ -8945,11 +9070,346 @@
         ]
       }
     },
+    "/api/v1/admin/payments/orders/{orderId}": {
+      "get": {
+        "operationId": "getAdminPaymentByOrder",
+        "summary": "Odczytaj saldo do zwrotu i ostatnie zwroty zamówienia",
+        "description": "Wymaga roli ADMIN. Zwraca do 10 ostatnich zwrotów i saldo pomniejszone o zwroty potwierdzone i w toku. Nie ujawnia danych karty, identyfikatorów Stripe ani kluczy żądań. Cache-Control: no-store.",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Płatność i stan zwrotów",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "orderId",
+                        "amountPln",
+                        "currency",
+                        "status",
+                        "requiresReview",
+                        "hasPendingRefund",
+                        "availableRefundPln",
+                        "refunds"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "orderId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "amountPln": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Kwota w groszach"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "PLN"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "CREATED",
+                            "PROCESSING",
+                            "SUCCEEDED",
+                            "EXPIRED",
+                            "FAILED",
+                            "REFUNDED"
+                          ]
+                        },
+                        "requiresReview": {
+                          "type": "boolean"
+                        },
+                        "hasPendingRefund": {
+                          "type": "boolean"
+                        },
+                        "availableRefundPln": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Kwota w groszach"
+                        },
+                        "refunds": {
+                          "type": "array",
+                          "maxItems": 10,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "id",
+                              "status",
+                              "amountPln",
+                              "createdAt"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "REQUESTED",
+                                  "PENDING",
+                                  "SUCCEEDED",
+                                  "FAILED",
+                                  "CANCELED"
+                                ]
+                              },
+                              "amountPln": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "Kwota w groszach"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "orderId": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d5",
+                    "amountPln": 35000,
+                    "currency": "PLN",
+                    "status": "SUCCEEDED",
+                    "requiresReview": false,
+                    "hasPendingRefund": false,
+                    "availableRefundPln": 20000,
+                    "refunds": [
+                      {
+                        "id": "b3e1eced-f2bd-4d8c-9765-fbc9d1d222d6",
+                        "status": "SUCCEEDED",
+                        "amountPln": 15000,
+                        "createdAt": "2026-11-27T11:42:18Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-roles": [
+          "ADMIN"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/{orderId}/options": {
+      "get": {
+        "operationId": "getCheckoutOptions",
+        "summary": "Odczytaj opcje i zapisany wybór płatności",
+        "description": "Właściciel zamówienia. Testowa subskrypcja jest dostępna dla klienta, jeśli konfiguracja na to pozwala i tydzień zaczyna się w poniedziałek. Wcześniejsza zgoda jest potrzebna do wznowienia tej samej sesji.",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dostępność i zapisany wybór",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "eligibility",
+                        "started",
+                        "recurringConsent"
+                      ],
+                      "properties": {
+                        "eligibility": {
+                          "type": "string",
+                          "enum": [
+                            "UNAVAILABLE",
+                            "DISABLED",
+                            "MONDAY_REQUIRED",
+                            "AVAILABLE"
+                          ]
+                        },
+                        "started": {
+                          "type": "boolean"
+                        },
+                        "recurringConsent": {
+                          "type": "object",
+                          "nullable": true,
+                          "additionalProperties": false,
+                          "required": [
+                            "termsVersion",
+                            "maxTotalPln",
+                            "accepted"
+                          ],
+                          "properties": {
+                            "termsVersion": {
+                              "type": "string",
+                              "enum": [
+                                "weekly-v1"
+                              ]
+                            },
+                            "maxTotalPln": {
+                              "type": "integer",
+                              "minimum": 200,
+                              "maximum": 500000
+                            },
+                            "accepted": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "eligibility": "AVAILABLE",
+                    "started": false,
+                    "recurringConsent": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "description": "Błąd 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "string",
+                    "correlationId": "string",
+                    "details": null
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/meal-plans/generate": {
       "post": {
         "operationId": "generateMealPlan",
         "summary": "Wygeneruj i zapisz dopuszczalny jadłospis",
-        "description": "10 prób/godzinę/użytkownika. Override algorithm tylko dla ADMIN; inni pomijają pole. Wymaga profilu żywieniowego i bieżącego menu. 422 dla brakującego profilu lub nierozwiązywalnego scenariusza; 503 dla niedostępnych zależności; 504 po limicie 8 sekund. Niezależna walidacja C1–C9 poprzedza zapis.",
+        "description": "10 prób/godzinę/użytkownika. Override algorithm tylko dla ADMIN; inni pomijają pole. Wymaga profilu żywieniowego i bieżącego menu. 422 dla brakującego profilu lub nierozwiązywalnego scenariusza; 503 dla niedostępnych zależności; 504 po limicie 8 sekund. Niezależna walidacja C1–C9 poprzedza zapis. Podanie selections zachowuje dokładnie wskazane posiłki. Brakujące pozycje uzupełnia optymalizator przed sprawdzeniem C1–C9, dostępności i profilu. Pierwsza dostawa wymaga 48 godzin wyprzedzenia.",
         "responses": {
           "201": {
             "description": "Wygeneruj i zapisz dopuszczalny jadłospis",
@@ -9985,11 +10445,49 @@
                       "genetic",
                       "greedy"
                     ]
+                  },
+                  "selections": {
+                    "type": "array",
+                    "minItems": 7,
+                    "maxItems": 7,
+                    "description": "Siedem kolejnych dni. Każdy dzień jest obiektem z maksymalnie pięcioma UUID dań według kategorii. Wskaż co najmniej jedno danie w tygodniu. Puste miejsce uzupełnia solver. Nie łącz z algorithm.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "BREAKFAST": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "SECOND_BREAKFAST": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "LUNCH": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "SNACK": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "DINNER": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      }
+                    }
                   }
                 },
                 "required": [
                   "weekStart"
-                ]
+                ],
+                "not": {
+                  "required": [
+                    "algorithm",
+                    "selections"
+                  ]
+                }
               },
               "example": {
                 "weekStart": "2026-11-30",
@@ -21435,7 +21933,8 @@
             "enum": [
               "MILP",
               "GENETIC",
-              "GREEDY"
+              "GREEDY",
+              "MANUAL"
             ]
           },
           "targetCalories": {
@@ -21688,7 +22187,8 @@
             "enum": [
               "MILP",
               "GENETIC",
-              "GREEDY"
+              "GREEDY",
+              "MANUAL"
             ]
           },
           "targetCalories": {

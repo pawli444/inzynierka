@@ -32,9 +32,9 @@ algorytmów**: programowania liniowego całkowitoliczbowego (MILP) i algorytmu g
 Kryteria porównania:
 
 - **czas działania** (mediana, p95, skalowanie z rozmiarem menu),
-- **jakość rozwiązania** — odchylenie od celu kalorycznego i makroskładnikowego, koszt,
+- **jakość rozwiązania** - odchylenie od celu kalorycznego i makroskładnikowego, koszt,
   różnorodność diety, dopuszczalność (spełnienie ograniczeń twardych),
-- **zgodność z wymaganiami użytkownika** — respektowanie alergii, wykluczeń, budżetu,
+- **zgodność z wymaganiami użytkownika** - respektowanie alergii, wykluczeń, budżetu,
 - **powtarzalność** wyników (GA jest stochastyczny, MILP deterministyczny),
 - **skalowalność** i zachowanie przy braku rozwiązania dopuszczalnego.
 
@@ -113,14 +113,14 @@ Ograniczenia wieku i liczby posiłków są decyzją o zakresie prototypu, nie po
 - Realna obsługa płatności produkcyjnych i zgodność PCI-DSS (tylko tryb testowy Stripe)
 - Aplikacja mobilna natywna
 - Integracja z systemem magazynowym/produkcyjnym kuchni
-- Porady medyczne — system zawiera wyraźne zastrzeżenie, że nie zastępuje dietetyka/lekarza
+- Porady medyczne - system zawiera wyraźne zastrzeżenie, że nie zastępuje dietetyka/lekarza
 
 ## 1.8. Kryteria sukcesu projektu
 
 | # | Kryterium | Miara |
 |---|---|---|
 | K1 | Pełna ścieżka klienta działa end-to-end | Demo bez ręcznej ingerencji w bazę |
-| K2 | Uruchomienie całości | `docker compose up` — 1 polecenie, < 5 min |
+| K2 | Uruchomienie całości | `docker compose up` - 1 polecenie, < 5 min |
 | K3 | Jakość jadłospisu | Każdy zaakceptowany dzień mieści się w domyślnym korytarzu ±8%; raport pokazuje też faktyczne odchylenie |
 | K4 | Zgodność z ograniczeniami twardymi | 100% planów dopuszczonych do zamówienia spełnia C1–C9, w tym wykluczenie alergenów |
 | K5 | Wydajność CRUD | Cel p95 < 500 ms przy 100 VU w opisanym środowisku; stress 200+ VU raportuje granicę wydajności |

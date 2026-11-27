@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getMealAlternatives, swapDraftMeal, type PlanEdit } from '../api/meal-plans';
+import {
+  getMealAlternatives,
+  swapDraftMeal,
+  type MealAlternative,
+  type PlanEdit,
+} from '../api/meal-plans';
 import { categoryLabels, pln } from '../api/meals';
 import { apiError } from '../api/http';
 import { ModalDialog } from './ModalDialog';
+import { MealMacros } from './MealMacros';
 
 export function MealSwapDialog({
   planId,
@@ -33,7 +39,7 @@ export function MealSwapDialog({
   save: (mealId: string, expectedPreview: string) => void;
   saveError: string;
   resetSaveError: () => void;
-  suggestedMeal?: { id: string; name: string; pricePln: number };
+  suggestedMeal?: MealAlternative;
 }) {
   const [mealId, setMealId] = useState(suggestedMeal?.id ?? '');
   const alternatives = useQuery({
@@ -55,6 +61,7 @@ export function MealSwapDialog({
     ? [suggestedMeal, ...(alternatives.data ?? []).filter((meal) => meal.id !== suggestedMeal.id)]
     : (alternatives.data ?? []);
   const fingerprint = preview.data?.previewFingerprint;
+  const chosen = choices.find((meal) => meal.id === mealId);
   return (
     <ModalDialog titleId="swap-title" close={close} busy={working}>
       <button className="button secondary" type="button" onClick={close} disabled={working}>
@@ -97,6 +104,7 @@ export function MealSwapDialog({
               ))}
             </select>
           </div>
+          {chosen && <MealMacros meal={chosen} />}
           <button className="button secondary" type="submit" disabled={!mealId || working}>
             {preview.isPending ? 'Sprawdzam…' : 'Pokaż wpływ zmiany'}
           </button>

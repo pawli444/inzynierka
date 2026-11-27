@@ -1,8 +1,8 @@
-# EPIC-12 — Testy i wydajność
+# EPIC-12 - Testy i wydajność
 
 **Faza:** 0–6 (praca ciągła, przegląd w tyg. 38–40) · **Kamień milowy:** M5 · **Estymata:** ~60 h
 
-**Cel epiku:** udokumentowana jakość systemu — pokrycie testami, testy obciążeniowe
+**Cel epiku:** udokumentowana jakość systemu - pokrycie testami, testy obciążeniowe
 z analizą wąskich gardeł i raport przed/po optymalizacji.
 
 Podstawa: [../07-testy-i-wydajnosc.md](../07-testy-i-wydajnosc.md)
@@ -12,13 +12,13 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-120 — Infrastruktura testowa
+### I-120 - Infrastruktura testowa
 
 **Etykiety:** `testing` `P0` · **Estymata:** 6 h · **Zależności:** I-001, I-002
 
 **Zadania:**
-- [x] `docker-compose.test.yml` — izolowane Postgres i Redis na osobnych portach
-- [x] `libs/testing` — fabryki danych testowych (użytkownik, profil, posiłek, plan, zamówienie)
+- [x] `docker-compose.test.yml` - izolowane Postgres i Redis na osobnych portach
+- [x] `libs/testing` - fabryki danych testowych (użytkownik, profil, posiłek, plan, zamówienie)
 - [x] Helper resetu bazy: `TRUNCATE ... RESTART IDENTITY CASCADE` między testami
 - [x] Helper uwierzytelniania w testach (generowanie tokenu dla roli)
 - [x] Mocki zewnętrznych integracji: `nock` dla HTTP Stripe/Groq/ORS; klient SMTP Nodemailer dla SendGrid oraz lokalny Mailpit
@@ -27,7 +27,7 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 **Kryteria akceptacji:**
 - [x] `npm test` uruchamia testy wszystkich serwisów jednym poleceniem
 - [x] Testy przechodzą **bez dostępu do internetu**
-- [x] Testy są niezależne — losowa kolejność wykonania nie psuje wyników
+- [x] Testy są niezależne - losowa kolejność wykonania nie psuje wyników
 - [x] Pełny przebieg < 5 min
 
 > Ukończono 2026-11-16. Dodano `libs/testing`, projekty Jest per serwis i wspólny
@@ -45,20 +45,20 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-121 — Testy jednostkowe logiki domenowej
+### I-121 - Testy jednostkowe logiki domenowej
 
 **Etykiety:** `testing` `P0` · **Estymata:** 12 h · **Zależności:** I-120
 
 **Cel:** wysokie pokrycie modułów, w których błąd jest najkosztowniejszy.
 
 **Zadania:**
-- [x] `nutrition-calculator` — min. 10 przypadków z ręcznie policzonymi wartościami
-- [x] `evaluatePlan` — wszystkie metryki na znanych przykładach
-- [x] `milp-optimizer` — instancja o znanym optimum, infeasible, timeout
-- [x] `genetic-optimizer` — operatory, seed ze stałym budżetem generacji, elityzm według porządku dopuszczalności i Z
-- [x] `content-based-filter` — filtrowanie alergenów, scoring, top-N
-- [x] `order-state-machine` — wszystkie przejścia legalne i nielegalne
-- [x] `route-optimizer` — NN na znanych macierzach; testy 2-opt dopiero z opcjonalnym I-088
+- [x] `nutrition-calculator` - min. 10 przypadków z ręcznie policzonymi wartościami
+- [x] `evaluatePlan` - wszystkie metryki na znanych przykładach
+- [x] `milp-optimizer` - instancja o znanym optimum, infeasible, timeout
+- [x] `genetic-optimizer` - operatory, seed ze stałym budżetem generacji, elityzm według porządku dopuszczalności i Z
+- [x] `content-based-filter` - filtrowanie alergenów, scoring, top-N
+- [x] `order-state-machine` - wszystkie przejścia legalne i nielegalne
+- [x] `route-optimizer` - NN na znanych macierzach; testy 2-opt dopiero z opcjonalnym I-088
 - [x] Testy właściwościowe (`fast-check`) dla solverów: brak alergenów, poprawność kategorii
 
 **Kryteria akceptacji:**
@@ -79,7 +79,7 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-122 — Testy integracyjne API
+### I-122 - Testy integracyjne API
 
 **Etykiety:** `testing` `P0` · **Estymata:** 10 h · **Zależności:** I-120
 
@@ -109,7 +109,7 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-123 — Testy end-to-end (Playwright)
+### I-123 - Testy end-to-end (Playwright)
 
 **Etykiety:** `testing` `P2` · **Estymata:** 8 h · **Zależności:** I-103
 
@@ -140,15 +140,15 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-124 — Scenariusze k6
+### I-124 - Scenariusze k6
 
 **Etykiety:** `testing` `P0` · **Estymata:** 8 h · **Zależności:** I-122
 
 **Zadania:**
-- [x] `load-tests/smoke.ts` — 1 VU, 1 min (lokalnie; CI wyłączone na polecenie użytkownika)
-- [x] `load-tests/load.ts` — CRUD do 100 VU, plateau 10 min; osobne `generate.ts` dla 1, potem 2/4 równoległych generacji
-- [x] `load-tests/stress.ts` — ramp do 500 VU stopniami
-- [x] `load-tests/spike.ts` — 10 → 1000 VU w 30 s
+- [x] `load-tests/smoke.ts` - 1 VU, 1 min (lokalnie; CI wyłączone na polecenie użytkownika)
+- [x] `load-tests/load.ts` - CRUD do 100 VU, plateau 10 min; osobne `generate.ts` dla 1, potem 2/4 równoległych generacji
+- [x] `load-tests/stress.ts` - ramp do 500 VU stopniami
+- [x] `load-tests/spike.ts` - 10 → 1000 VU w 30 s
 - [x] Realistyczny scenariusz użytkownika: logowanie → menu → plan → zamówienie
 - [x] **Osobne tagowanie endpointów tanich i drogich** (progi nie mogą być uśrednione)
 - [x] Progi oddzielne: CRUD p95<500 ms przy 100 VU; generacja cel p95<3 s przy 1 VU, bez ogólnego progu CRUD na solver
@@ -176,11 +176,11 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-125 — Analiza wydajności i optymalizacja
+### I-125 - Analiza wydajności i optymalizacja
 
 **Etykiety:** `testing` `P0` · **Estymata:** 6 h · **Zależności:** I-124
 
-**Cel:** zmierzona poprawa wydajności — rozdział pracy z porównaniem przed/po.
+**Cel:** zmierzona poprawa wydajności - rozdział pracy z porównaniem przed/po.
 
 **Zadania:**
 - [x] Uruchomienie pełnego zestawu k6 → **raport bazowy (przed)**
@@ -215,7 +215,7 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-126 — Obserwowalność
+### I-126 - Obserwowalność
 
 **Etykiety:** `infra` `P3` · **Estymata:** 6 h · **Zależności:** I-005
 
@@ -246,7 +246,7 @@ obejmuje przegląd, uzupełnienia i pomiary, nie odkładanie wszystkich testów 
 
 ---
 
-### I-127 — Testy odporności (chaos)
+### I-127 - Testy odporności (chaos)
 
 **Etykiety:** `testing` `P3` · **Estymata:** 4 h · **Zależności:** I-122
 

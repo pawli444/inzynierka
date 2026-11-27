@@ -1,4 +1,4 @@
-# EPIC-06 — orders-service
+# EPIC-06 - orders-service
 
 **Faza:** 3 (tydzień 24–32) · **Kamień milowy:** M3 · **Estymata:** ~65 h · **Port:** 3003
 
@@ -7,7 +7,7 @@ zamówienia i koordynacja sagi płatniczej.
 
 ---
 
-### I-055 — Model zamówienia i składanie zamówienia
+### I-055 - Model zamówienia i składanie zamówienia
 
 **Etykiety:** `backend` `P0` · **Estymata:** 12 h · **Zależności:** I-051, I-015
 
@@ -15,8 +15,8 @@ zamówienia i koordynacja sagi płatniczej.
 
 **Zadania:**
 - [x] Modele `Order`, `OrderItem`, `OrderStatusHistory`, `OutboxEvent` + migracja
-- [x] `POST /api/v1/orders` — pobranie planu (recommendations) i adresu (users), rozwinięcie na pozycje per dzień
-- [x] **Wycena po stronie serwera** — cena z menu-service, **nigdy z żądania klienta**
+- [x] `POST /api/v1/orders` - pobranie planu (recommendations) i adresu (users), rozwinięcie na pozycje per dzień
+- [x] **Wycena po stronie serwera** - cena z menu-service, **nigdy z żądania klienta**
 - [x] Snapshot adresu i nazw posiłków w zamówieniu (dane historyczne odporne na zmiany)
 - [x] Generowanie czytelnego numeru zamówienia (`NP-2026-000123`)
 - [x] Walidacja właściciela i ACCEPTED oraz `validate-order` z recommendations: aktualne wersje profilu/menu, ceny, dostępność i C1–C9; nieaktualny plan → 409 `PLAN_STALE`, awaria walidacji → 503
@@ -46,7 +46,7 @@ zamówienia i koordynacja sagi płatniczej.
 
 ---
 
-### I-056 — Maszyna stanów zamówienia
+### I-056 - Maszyna stanów zamówienia
 
 **Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-055, I-096
 
@@ -77,7 +77,7 @@ zamówienia i koordynacja sagi płatniczej.
 
 ---
 
-### I-057 — Wzorzec transactional outbox
+### I-057 - Wzorzec transactional outbox
 
 **Etykiety:** `backend` `P0` · **Estymata:** 14 h · **Zależności:** I-055
 
@@ -110,7 +110,7 @@ zamówienia i koordynacja sagi płatniczej.
 > Nie zamykamy całego I-005. Szczegóły: docs/outbox.md i docs/order-saga.md.
 ---
 
-### I-058 — Saga zamówienie–płatność
+### I-058 - Saga zamówienie–płatność
 
 **Etykiety:** `backend` `P0` · **Estymata:** 12 h · **Zależności:** I-056, I-057, I-066, I-071
 
@@ -122,7 +122,7 @@ zamówienia i koordynacja sagi płatniczej.
 - [x] Późno dostarczony sukces potwierdza faktycznie opłaconą sesję; brak anulowania po lokalnych 30 min i brak cofania sukcesu późniejszym błędem
 - [x] Jeśli opóźnienie przekroczyło termin realizacji, płatność pozostaje PAID do ręcznej weryfikacji z powodem w historii; nie tworzymy dostaw w przeszłości ani fałszywego CANCELLED
 - [x] `delivery.completed` z deliveryId i datą zapisuje CompletedDelivery + ProcessedEvent atomowo; DELIVERED po wszystkich różnych dniach zamówienia
-- [x] **Idempotencja konsumentów** — tabela `ProcessedEvent` z `eventId`
+- [x] **Idempotencja konsumentów** - tabela `ProcessedEvent` z `eventId`
 - [x] Termin płatności pochodzi z Checkout Session; upływ terminu oznacza uzgodnienie w I-071, nie samodzielne anulowanie przez orders
 - [x] MVP nie ma ręcznego anulowania aktywnego zamówienia/checkoutu; protokół anulowania i kompensacji dopiero z I-068
 - [x] Plan nie jest zwalniany po wygaśnięciu zamówienia; nowy zakup wymaga nowego planu i walidacji
@@ -143,18 +143,18 @@ zamówienia i koordynacja sagi płatniczej.
 
 ---
 
-### I-059 — API zarządzania zamówieniami (klient)
+### I-059 - API zarządzania zamówieniami (klient)
 
 **Etykiety:** `backend` `P0` · **Estymata:** 5 h · **Zależności:** I-056
 
 **Cel:** klient widzi i zarządza swoimi zamówieniami.
 
 **Zadania:**
-- [x] `GET /api/v1/orders` — lista z paginacją i filtrem po statusie
-- [x] `GET /api/v1/orders/:id` — szczegóły z pozycjami pogrupowanymi po dniach dostawy
+- [x] `GET /api/v1/orders` - lista z paginacją i filtrem po statusie
+- [x] `GET /api/v1/orders/:id` - szczegóły z pozycjami pogrupowanymi po dniach dostawy
 - [x] Brak ręcznej trasy cancel w MVP; tylko wygaśnięcie potwierdzone przez payments. Rozszerzenie I-068 definiuje anulowanie wraz z zamykaniem sesji/zwrotem
 - [x] `requireOwnership` na wszystkich trasach
-- [x] `GET /internal/orders/:id` — dla payments-service i delivery-service
+- [x] `GET /internal/orders/:id` - dla payments-service i delivery-service
 
 **Kryteria akceptacji:**
 - [x] Lista zwraca wyłącznie zamówienia zalogowanego użytkownika
@@ -171,7 +171,7 @@ zamówienia i koordynacja sagi płatniczej.
 
 ---
 
-### I-060 — Kody rabatowe
+### I-060 - Kody rabatowe
 
 **Etykiety:** `backend` `P3` · **Estymata:** 5 h · **Zależności:** I-055
 
@@ -179,7 +179,7 @@ zamówienia i koordynacja sagi płatniczej.
 
 **Zadania:**
 - [x] Model `DiscountCode` (kod, typ, wartość, ważność, limit użyć, minimalna kwota)
-- [x] `POST /api/v1/orders/validate-discount` — sprawdzenie przed złożeniem
+- [x] `POST /api/v1/orders/validate-discount` - sprawdzenie przed złożeniem
 - [x] **Naliczanie rabatu po stronie serwera** przy tworzeniu zamówienia
 - [x] Zliczanie użyć, limit na użytkownika
 - [x] CRUD kodów dla administratora
@@ -195,16 +195,16 @@ idempotentne ponowienie. [Kody rabatowe](../../docs/orders-service.md#kody-rabat
 
 ---
 
-### I-061 — API administratora: zarządzanie zamówieniami
+### I-061 - API administratora: zarządzanie zamówieniami
 
 **Etykiety:** `backend` `P2` · **Estymata:** 5 h · **Zależności:** I-056
 
 **Cel:** rozbudowany podgląd operacyjny; podstawowe przejścia statusów i prosty formularz istnieją już w P0 I-056.
 
 **Zadania:**
-- [x] `GET /api/v1/admin/orders` — lista z filtrami (status, data, użytkownik)
+- [x] `GET /api/v1/admin/orders` - lista z filtrami (status, data, użytkownik)
 - [x] Rozbudowa interfejsu bazowego endpointu statusów z I-056, bez omijania zasad potwierdzenia płatności/dostaw i bez ręcznego cancel przed I-068
-- [x] `GET /api/v1/admin/orders/stats` — liczba i wartość zamówień per dzień/status
+- [x] `GET /api/v1/admin/orders/stats` - liczba i wartość zamówień per dzień/status
 - [x] Log audytowy operacji administracyjnych
 
 **Kryteria akceptacji:**
@@ -219,7 +219,7 @@ granice UTC, sumy, uprawnienia i wpis audytowy widoczny w historii.
 
 ---
 
-### I-062 — Zamówienia cykliczne (subskrypcje)
+### I-062 - Zamówienia cykliczne (subskrypcje)
 
 **Etykiety:** `backend` `P3` · **Estymata:** 4 h · **Zależności:** I-058
 

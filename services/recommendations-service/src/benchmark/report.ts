@@ -261,7 +261,7 @@ export function buildBenchmarkReport(rows: BenchmarkRecord[]): BenchmarkReport {
       ).length;
       if (externalTimings)
         warnings.add(
-          `${scenario}/${algorithm}: ${externalTimings} pomiarów poza workerem (watchdog/awaria) — w statusach, ale poza statystykami czasu solvera.`,
+          `${scenario}/${algorithm}: ${externalTimings} pomiarów poza workerem (watchdog/awaria) - w statusach, ale poza statystykami czasu solvera.`,
         );
       const times = selected
         .filter((row) => row.timingKind === 'worker-wall')
@@ -353,7 +353,7 @@ export async function readReportInputs(filenames: string[]) {
   return { report: buildBenchmarkReport(rows), sources, records: rows };
 }
 
-const number = (value: number | null) => (value === null ? '—' : value.toFixed(4));
+const number = (value: number | null) => (value === null ? '-' : value.toFixed(4));
 function statisticsCells(stats: DescriptiveStatistics) {
   return [
     String(stats.n),
@@ -432,7 +432,7 @@ export function reportTables(report: BenchmarkReport) {
         group.algorithm,
         String(group.attempts),
         String(group.instances),
-        group.attempts ? number(group.feasibleRate * 100) : '—',
+        group.attempts ? number(group.feasibleRate * 100) : '-',
         ...REPORT_STATUSES.map((status) => String(group.statuses[status])),
         String(group.externalTimings),
       ]),

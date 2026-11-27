@@ -16,6 +16,7 @@ const orderId = 'b9c8b471-869b-4b8f-9a63-6ac9a27c5327';
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'test-administrator', role: 'ADMIN' } }),
 }));
+vi.mock('../components/AdminRefundPanel', () => ({ AdminRefundPanel: () => null }));
 vi.mock('../api/orders', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/orders')>()),
   getOrderHistory: vi.fn(),

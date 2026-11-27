@@ -212,7 +212,7 @@ it('queues a single expiring reminder from a repeated next-day delivery event', 
   );
   expect(rows).toEqual([
     {
-      subject: 'NutriPlan — przypomnienie o jutrzejszej dostawie',
+      subject: 'NutriPlan - przypomnienie o jutrzejszej dostawie',
       status: 'QUEUED',
       expiresAt: new Date('2030-01-15T00:00:00Z'),
     },
@@ -314,7 +314,7 @@ it('sends one confirmation email for a replayed full refund event', async () => 
     (await inboxMessages()).filter(
       (item) => item.MessageID.replace(/^<|>$/g, '') === `${envelope.eventId}@nutriplan.local`,
     ),
-  ).toEqual([expect.objectContaining({ Subject: 'NutriPlan — zwrot płatności' })]);
+  ).toEqual([expect.objectContaining({ Subject: 'NutriPlan - zwrot płatności' })]);
 });
 
 it('rolls back the job if the ledger cannot commit, then allows a safe retry', async () => {

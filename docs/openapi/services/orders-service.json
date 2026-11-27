@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NutriPlan — orders-service",
+    "title": "NutriPlan - orders-service",
     "version": "1.0.0",
     "description": "Agregacja zaimplementowanych kontraktów. Zakres pokrycia sprawdza audit:openapi; wygenerowanie pliku nie oznacza pełnego audytu ZAP."
   },
@@ -622,7 +622,7 @@
       "get": {
         "operationId": "getOrderHistory",
         "summary": "Historia i dozwolone zmiany statusu",
-        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN.",
+        "description": "Właściciel lub ADMIN. allowedNextStatuses puste dla użytkownika innego niż ADMIN. cancellationStatus jest widoczny wyłącznie dla administratora. Null oznacza brak żądania anulowania.",
         "responses": {
           "200": {
             "description": "Historia i dozwolone zmiany statusu",
@@ -677,6 +677,15 @@
                               "REFUNDED"
                             ]
                           }
+                        },
+                        "cancellationStatus": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "PENDING",
+                            "COMPLETED",
+                            null
+                          ]
                         }
                       },
                       "required": [

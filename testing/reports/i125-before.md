@@ -1,4 +1,4 @@
-# I-125 — wyniki pomiarów
+# I-125 - wyniki pomiarów
 
 Status: częściowe pomiary; I-125 nieukończone.
 
@@ -7,14 +7,14 @@ Statystyki endpointów obejmują cały profil, kolumna plateau tylko stałe 100 
 
 | Faza   | Przypadek       | Żądania | HTTP req/s | Błędy HTTP % | CRUD plateau p95 ms | Generacja p95 ms | SLO  |
 | ------ | --------------- | ------: | ---------: | -----------: | ------------------: | ---------------: | ---- |
-| before | load-100-cold   |  205618 |     244.73 |         0.00 |              401.52 |                — | PASS |
-| before | generate-1-cold |      35 |       0.19 |         0.00 |                   — |          4271.11 | FAIL |
-| before | generate-1-warm |      35 |       0.19 |         0.00 |                   — |          4217.88 | FAIL |
-| before | generate-2-warm |      70 |       0.38 |         0.00 |                   — |          4358.67 | PASS |
-| before | generate-4-warm |     122 |       0.66 |        18.85 |                   — |          7325.02 | FAIL |
-| before | stress-500-cold |  103122 |     245.26 |         0.90 |                   — |                — | FAIL |
-| before | spike-1000-cold |   81492 |     661.34 |        77.38 |                   — |                — | FAIL |
-| before | smoke-1-cold    |      55 |       0.88 |         0.00 |                   — |          4349.24 | PASS |
+| before | load-100-cold   |  205618 |     244.73 |         0.00 |              401.52 |                - | PASS |
+| before | generate-1-cold |      35 |       0.19 |         0.00 |                   - |          4271.11 | FAIL |
+| before | generate-1-warm |      35 |       0.19 |         0.00 |                   - |          4217.88 | FAIL |
+| before | generate-2-warm |      70 |       0.38 |         0.00 |                   - |          4358.67 | PASS |
+| before | generate-4-warm |     122 |       0.66 |        18.85 |                   - |          7325.02 | FAIL |
+| before | stress-500-cold |  103122 |     245.26 |         0.90 |                   - |                - | FAIL |
+| before | spike-1000-cold |   81492 |     661.34 |        77.38 |                   - |                - | FAIL |
+| before | smoke-1-cold    |      55 |       0.88 |         0.00 |                   - |          4349.24 | PASS |
 
 ## Endpointy przed/po
 

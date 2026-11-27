@@ -1,14 +1,14 @@
-# EPIC-10 — Frontend (React 18 + Vite)
+# EPIC-10 - Frontend (React 18 + Vite)
 
 **Fazy:** 1–5 (praca równoległa) · **Estymata:** ~96 h · **Port dev:** 5173
 
 **Cel epiku:** interfejs pokrywający pełną ścieżkę klienta oraz panel administratora.
-Frontend rozwijany **równolegle** z backendem — każda funkcja backendu ma swój ekran
+Frontend rozwijany **równolegle** z backendem - każda funkcja backendu ma swój ekran
 w tej samej iteracji.
 
 ---
 
-### I-095 — Szkielet aplikacji
+### I-095 - Szkielet aplikacji
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 6 h · **Zależności:** I-006
 
@@ -28,12 +28,12 @@ w tej samej iteracji.
 
 ---
 
-### I-096 — Uwierzytelnianie po stronie klienta
+### I-096 - Uwierzytelnianie po stronie klienta
 
 **Etykiety:** `frontend` `security` `P0` · **Estymata:** 8 h · **Zależności:** I-010, I-011, I-095
 
 **Zadania:**
-- [x] `AuthContext` — access token **wyłącznie w pamięci** (nigdy localStorage)
+- [x] `AuthContext` - access token **wyłącznie w pamięci** (nigdy localStorage)
 - [x] Formularze rejestracji i logowania z walidacją (react-hook-form + zod)
 - [x] Interceptor axios: `Authorization: Bearer`, `withCredentials: true` dla cookie refresh
 - [x] **Automatyczne odświeżanie tokenu przy 401** + kolejkowanie żądań w trakcie odświeżania
@@ -57,7 +57,7 @@ w tej samej iteracji.
 
 ---
 
-### I-097 — Kreator profilu żywieniowego
+### I-097 - Kreator profilu żywieniowego
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-014, I-096
 
@@ -77,7 +77,7 @@ w tej samej iteracji.
 
 ---
 
-### I-098 — Przeglądanie menu
+### I-098 - Przeglądanie menu
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 7 h · **Zależności:** I-024, I-095
 
@@ -97,13 +97,13 @@ w tej samej iteracji.
 
 ---
 
-### I-099 — Strona główna i informacyjna
+### I-099 - Strona główna i informacyjna
 
 **Etykiety:** `frontend` `P2` · **Estymata:** 5 h · **Zależności:** I-095
 
 **Zadania:**
 - [x] Landing z opisem usługi i wezwaniem do działania
-- [x] **Kalkulator kalorii dla gości** (bez logowania) — wyliczenie po stronie klienta
+- [x] **Kalkulator kalorii dla gości** (bez logowania) - wyliczenie po stronie klienta
 - [x] Sekcja „jak to działa”, cennik, FAQ
 - [x] Widoczna klauzula: system nie zastępuje porady dietetyka/lekarza
 - [x] Podstawowe SEO (tytuły, meta description)
@@ -120,7 +120,7 @@ w tej samej iteracji.
 
 ---
 
-### I-100 — Generowanie i prezentacja jadłospisu
+### I-100 - Generowanie i prezentacja jadłospisu
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 10 h · **Zależności:** I-045, I-046, I-051, I-097
 
@@ -130,7 +130,7 @@ w tej samej iteracji.
 - [x] Przycisk „Generuj plan” z ekranem ładowania (generowanie może trwać sekundy)
 - [x] Wybór pierwszego dnia planu; checkout pokaże cały wygenerowany tydzień, bez zmiany dat po akceptacji
 - [x] Widok tygodniowy: 7 dni × sloty posiłkowe, siatka kart
-- [x] Podsumowanie dnia: kalorie, makro, koszt — z porównaniem do celu
+- [x] Podsumowanie dnia: kalorie, makro, koszt - z porównaniem do celu
 - [x] **Wizualizacja odchylenia** (pasek postępu: cel vs. rzeczywistość, kolor wg odchylenia)
 - [x] Podsumowanie tygodnia: średnie kalorie, koszt, różnorodność
 - [x] Widok mobilny: przewijanie dni w poziomie
@@ -145,7 +145,7 @@ w tej samej iteracji.
 
 ---
 
-### I-101 — Podmiana posiłku i re-optymalizacja
+### I-101 - Podmiana posiłku i re-optymalizacja
 
 **Etykiety:** `frontend` `P2` · **Estymata:** 6 h · **Zależności:** I-042, I-100
 
@@ -167,7 +167,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 
 ---
 
-### I-102 — Czat z doradcą AI
+### I-102 - Czat z doradcą AI
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 7 h · **Zależności:** I-049, I-096
 
@@ -191,7 +191,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 
 ---
 
-### I-103 — Składanie zamówienia
+### I-103 - Składanie zamówienia
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 8 h · **Zależności:** I-015, I-051, I-055, I-067, I-100
 
@@ -210,7 +210,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 
 ---
 
-### I-104 — Historia zamówień i śledzenie
+### I-104 - Historia zamówień i śledzenie
 
 **Etykiety:** `frontend` `P1` · **Estymata:** 6 h · **Zależności:** I-059, I-103
 
@@ -228,7 +228,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 
 ---
 
-### I-105 — Panel administratora
+### I-105 - Panel administratora
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 10 h · **Zależności:** I-021, I-096
 
@@ -245,7 +245,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 
 ---
 
-### I-106 — Obsługa błędów i stanów granicznych
+### I-106 - Obsługa błędów i stanów granicznych
 
 **Etykiety:** `frontend` `P0` · **Estymata:** 5 h · **Zależności:** I-095
 
@@ -253,7 +253,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 - [x] `ErrorBoundary` z ekranem awaryjnym
 - [x] Toasty dla błędów API z komunikatami po polsku (mapowanie kodów błędów)
 - [x] Skeletony ładowania dla każdego widoku listowego
-- [x] Stany puste z podpowiedzią działania („nie masz jeszcze planu — wygeneruj pierwszy”)
+- [x] Stany puste z podpowiedzią działania („nie masz jeszcze planu - wygeneruj pierwszy”)
 - [x] Strona 404 i 403
 - [x] Wykrycie braku połączenia z API + komunikat
 
@@ -264,7 +264,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 
 ---
 
-### I-107 — Responsywność i dostępność
+### I-107 - Responsywność i dostępność
 
 **Etykiety:** `frontend` `P1` · **Estymata:** 5 h · **Zależności:** I-100, I-103
 
@@ -283,7 +283,7 @@ podsumowanie z odpowiedzi API. [Edycja szkicu](../../docs/plan-lifecycle.md#edyc
 
 ---
 
-### I-108 — Optymalizacja wydajności frontendu
+### I-108 - Optymalizacja wydajności frontendu
 
 **Etykiety:** `frontend` `P3` · **Estymata:** 5 h · **Zależności:** I-105
 

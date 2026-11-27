@@ -1,4 +1,4 @@
-# API i panel kuriera — I-089
+# API i panel kuriera - I-089
 
 W `/admin/routes` administrator wybiera dzień, aktywne konto kuriera,
 godzinę wyjazdu i algorytm. Backend pobiera dostawy SCHEDULED ze
@@ -12,6 +12,7 @@ liście do weryfikacji, zamiast trafiać do losowego punktu na mapie.
 | ----------------------------------------------- | ----------------------------------------------------- |
 | GET /api/v1/admin/deliveries?date=YYYY-MM-DD    | ADMIN: lista dostaw i stan geokodowania               |
 | POST /api/v1/admin/routes/generate              | ADMIN: `{ date, courierId, departureTime?: "06:00" }` |
+| GET /api/v1/admin/routes/couriers/:id            | ADMIN: zapisane ustawienia aktywnego kuriera albo null |
 | PUT /api/v1/admin/routes/couriers/:id            | ADMIN: pojemność, obszar i godziny pracy kuriera       |
 | POST /api/v1/admin/routes/allocate              | ADMIN: atomowy przydział tras dla wielu kurierów       |
 | GET /api/v1/routes/today                        | COURIER: własna dzisiejsza trasa albo null            |
@@ -39,6 +40,10 @@ zależności 503. Żądanie nie zmienia wtedy dostawy. DTO kuriera zawiera adres
 przystanku i identyfikatory, bez dodatkowych danych z migawki klienta.
 
 ## Przydział wielu kurierów
+
+Panel `/admin/routes` ma tryb jednej trasy oraz tryb przydziału wielu tras.
+Okno ustawień wczytuje zapisany profil wybranego kuriera. Wynik przydziału
+podaje trasy i wskazuje wybranych kurierów, którzy nie otrzymali dostaw.
 
 Administrator zapisuje profil aktywnego kuriera w
 `PUT /api/v1/admin/routes/couriers/:id`. Przykładowe dane to
@@ -163,7 +168,7 @@ delivery, a powtórne konsumpcje chroni trwała idempotencja odbiorców.
 
 Oba zdarzenia mają kopertę v1 z producer=delivery-service. Payload zawiera
 userId, deliveryId, orderId, deliveryDate i routeId; scheduled dodaje estimatedAt,
-a completed — deliveredAt. Zdarzenie completed odbiera istniejąca Saga zamówień.
+a completed - deliveredAt. Zdarzenie completed odbiera istniejąca Saga zamówień.
 Siedem różnych dat z planu kończy tygodniowe zamówienie jako DELIVERED. Pojedyncza
 dostawa aktualizuje rejestr postępu; zamówienie pozostaje OUT_FOR_DELIVERY do końca
 tygodnia. Powtórzona publikacja nie nalicza daty drugi raz.

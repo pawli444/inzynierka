@@ -1,4 +1,4 @@
-# I-125 — protokół pomiaru wydajności
+# I-125 - protokół pomiaru wydajności
 
 Status: zakończono osiem profili przed i osiem po zmianach.
 [Raport i ograniczenia wyników](performance-I125.md).
@@ -63,7 +63,7 @@ po zatrzymaniu próbkowania (do kilku sekund po k6). Zestaw top 50 obejmuje
 całą pracę usług w tym oknie, w tym
 workery i healthchecki. Event loop: pełne pięciosekundowe okna mieszczące się
 w okresie uruchomienia k6; proces launchera tsx jest wyłączony z analizy.
-Monitor ma rozdzielczość 20 ms — jego odczyty nie są latencją HTTP.
+Monitor ma rozdzielczość 20 ms - jego odczyty nie są latencją HTTP.
 
 Statystyki etapów k6: stałe 100 VU w load, narastanie do 200/500 i plateau
 500 w stress, plateau 1000 w spike. Etap przypisujemy według czasu rozpoczęcia

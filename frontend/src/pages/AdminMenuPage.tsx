@@ -6,6 +6,7 @@ import {
   getMenuDictionaries,
   saveAdminMeal,
   deleteAdminMeal,
+  bulkMealAvailability,
   type AdminMeal,
 } from '../api/admin-menu';
 import { categoryLabels, pln } from '../api/meals';
@@ -13,6 +14,7 @@ import { apiError } from '../api/http';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 import { AdminMealForm } from './AdminMealForm';
+import { ModalDialog } from '../components/ModalDialog';
 export function AdminMenuPage() {
   usePageTitle('Katalog administratora');
   const { user } = useAuth(),
@@ -24,6 +26,8 @@ export function AdminMenuPage() {
   const [editing, setEditing] = useState<AdminMeal | 'new' | null>(null),
     [removing, setRemoving] = useState<AdminMeal | null>(null),
     [notice, setNotice] = useState('');
+  const [selected, setSelected] = useState<string[]>([]);
+  const [bulkTarget, setBulkTarget] = useState<boolean | null>(null);
   const list = useQuery({
     queryKey: ['admin-menu', user?.id, page, q, available],
     queryFn: ({ signal }) =>
@@ -58,7 +62,19 @@ export function AdminMenuPage() {
       await refresh();
     },
   });
-  const busy = save.isPending || remove.isPending;
+  const bulk = useMutation({
+    mutationFn: bulkMealAvailability,
+    onSuccess: async ({ updated }) => {
+      setBulkTarget(null);
+      setSelected([]);
+      setNotice(`Zmieniono dostępność pozycji: ${updated}.`);
+      await refresh();
+    },
+  });
+  const busy = save.isPending || remove.isPending || bulk.isPending;
+  const visibleIds = list.data?.data.map(({ id }) => id) ?? [];
+  const selectedIds = selected.filter((id) => visibleIds.includes(id));
+  const allSelected = visibleIds.length > 0 && selectedIds.length === visibleIds.length;
   return (
     <section className="admin-page">
       <span className="eyebrow">Katalog</span>
@@ -80,6 +96,7 @@ export function AdminMenuPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setQ(search.trim());
+          setSelected([]);
           setPage(1);
         }}
       >
@@ -99,6 +116,7 @@ export function AdminMenuPage() {
             value={available}
             onChange={(e) => {
               setAvailable(e.target.value);
+              setSelected([]);
               setPage(1);
             }}
           >
@@ -155,6 +173,33 @@ export function AdminMenuPage() {
       {list.data && !list.isError && (
         <>
           <p>Znaleziono {list.data.meta.total} posiłków.</p>
+          {visibleIds.length > 0 && (
+            <div className="form-actions">
+              <span>Zaznaczono {selectedIds.length} z tej strony</span>
+              <button
+                className="button secondary"
+                disabled={busy || !selectedIds.length}
+                onClick={() => {
+                  bulk.reset();
+                  setNotice('');
+                  setBulkTarget(true);
+                }}
+              >
+                Włącz zaznaczone
+              </button>
+              <button
+                className="button secondary"
+                disabled={busy || !selectedIds.length}
+                onClick={() => {
+                  bulk.reset();
+                  setNotice('');
+                  setBulkTarget(false);
+                }}
+              >
+                Wyłącz zaznaczone
+              </button>
+            </div>
+          )}
           {!list.data.data.length ? (
             <p className="order-panel">
               Brak posiłków dla tych filtrów. Zmień wyszukiwanie lub dodaj pierwszą pozycję.
@@ -165,6 +210,15 @@ export function AdminMenuPage() {
                 <caption>Katalog posiłków, strona {page}</caption>
                 <thead>
                   <tr>
+                    <th scope="col">
+                      <input
+                        type="checkbox"
+                        aria-label="Zaznacz pozycje na tej stronie"
+                        disabled={busy}
+                        checked={allSelected}
+                        onChange={() => setSelected(allSelected ? [] : visibleIds)}
+                      />
+                    </th>
                     <th scope="col">Posiłek</th>
                     <th scope="col">Kategoria</th>
                     <th scope="col">Cena</th>
@@ -175,6 +229,20 @@ export function AdminMenuPage() {
                 <tbody>
                   {list.data.data.map((meal) => (
                     <tr key={meal.id}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          aria-label={`Zaznacz ${meal.name}`}
+                          checked={selectedIds.includes(meal.id)}
+                          disabled={busy}
+                          onChange={(event) => {
+                            const checked = event.target.checked;
+                            setSelected((ids) =>
+                              checked ? [...ids, meal.id] : ids.filter((id) => id !== meal.id),
+                            );
+                          }}
+                        />
+                      </td>
                       <th scope="row">
                         {meal.name}
                         <small>{meal.calories} kcal</small>
@@ -216,8 +284,11 @@ export function AdminMenuPage() {
           <nav className="pagination" aria-label="Strony katalogu">
             <button
               className="button secondary"
-              disabled={page <= 1 || list.isFetching}
-              onClick={() => setPage((value) => value - 1)}
+              disabled={busy || page <= 1 || list.isFetching}
+              onClick={() => {
+                setSelected([]);
+                setPage((value) => value - 1);
+              }}
             >
               Poprzednia
             </button>
@@ -226,13 +297,47 @@ export function AdminMenuPage() {
             </span>
             <button
               className="button secondary"
-              disabled={page >= list.data.meta.totalPages || list.isFetching}
-              onClick={() => setPage((value) => value + 1)}
+              disabled={busy || page >= list.data.meta.totalPages || list.isFetching}
+              onClick={() => {
+                setSelected([]);
+                setPage((value) => value + 1);
+              }}
             >
               Następna
             </button>
           </nav>
         </>
+      )}
+      {bulkTarget !== null && (
+        <ModalDialog
+          titleId="bulk-meal-title"
+          busy={bulk.isPending}
+          close={() => setBulkTarget(null)}
+        >
+          <h2 id="bulk-meal-title">{bulkTarget ? 'Włącz' : 'Wyłącz'} zaznaczone posiłki</h2>
+          <p>Liczba pozycji {selectedIds.length}.</p>
+          {bulk.isError && (
+            <p role="alert" className="error-message">
+              {apiError(bulk.error)}
+            </p>
+          )}
+          <div className="form-actions">
+            <button
+              className="button secondary"
+              disabled={busy}
+              onClick={() => setBulkTarget(null)}
+            >
+              Wróć
+            </button>
+            <button
+              className="button primary"
+              disabled={busy || !selectedIds.length}
+              onClick={() => bulk.mutate({ ids: selectedIds, isAvailable: bulkTarget })}
+            >
+              Potwierdź zmianę
+            </button>
+          </div>
+        </ModalDialog>
       )}
       {removing && (
         <div className="order-panel" role="region" aria-label="Potwierdzenie wyłączenia">

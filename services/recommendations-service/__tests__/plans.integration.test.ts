@@ -108,6 +108,7 @@ beforeAll(async () => {
       '202611110004_consumer_failures',
       '202611250001_plan_edits',
       '202611260001_renewal_plan',
+      '202611270001_manual_plans',
     ])
       await connection.query(
         await readFile(
@@ -210,6 +211,101 @@ function httpFixture({
   const token = issueAccessToken({ id: data.userId, role: 'CLIENT' }, config.jwtSecret);
   return { app, data, token, cacheEvents, sourceCatalog };
 }
+
+it('stores an exact hand-picked week, checks live availability and runs no solver', async () => {
+  const { app, data, token, sourceCatalog } = httpFixture({
+    optimize: async () => {
+      throw new Error('Manual plans must bypass the solver');
+    },
+  });
+  data.profile.excludedAllergens = ['GLUTEN'];
+  const weekStart = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const selections = data.candidate.days.map(({ items }) =>
+    Object.fromEntries(items.map(({ slot, meal }) => [slot, meal.id])),
+  );
+  const path = '/api/v1/meal-plans/generate';
+  const send = (body: object) => request(app).post(path).auth(token, { type: 'bearer' }).send(body);
+  await request(app).post(path).send({ weekStart, selections }).expect(401);
+  await send({ weekStart, selections: selections.slice(0, 6) }).expect(400);
+  await send({ weekStart: '2000-01-01', selections }).expect(400);
+  await send({ weekStart, selections, algorithm: 'milp' }).expect(400);
+  sourceCatalog[0].allergenCodes = ['GLUTEN'];
+  const blocked = await send({ weekStart, selections }).expect(422);
+  expect(blocked.body.error.details).toContainEqual({
+    day: 1,
+    slot: 'BREAKFAST',
+    code: 'MEAL_UNAVAILABLE_OR_RESTRICTED',
+  });
+  sourceCatalog[0].allergenCodes = [];
+  sourceCatalog[0].calories = 100;
+  const imbalanced = await send({ weekStart, selections }).expect(422);
+  expect(imbalanced.body.error.details).toContainEqual(
+    expect.objectContaining({
+      day: 1,
+      code: 'CALORIES_BELOW_MINIMUM',
+    }),
+  );
+  sourceCatalog[0].calories = 400;
+  expect(await db.mealPlan.count({ where: { userId: data.userId } })).toBe(0);
+  const saved = await send({ weekStart, selections }).expect(201);
+  expect(saved.body.data).toMatchObject({
+    algorithm: 'MANUAL',
+    status: 'DRAFT',
+    totalCostPln: 35000,
+    solveTimeMs: 0,
+  });
+  expect(
+    saved.body.data.days.map(({ items }: { items: { slot: string; mealId: string }[] }) =>
+      Object.fromEntries(items.map(({ slot, mealId }) => [slot, mealId])),
+    ),
+  ).toEqual(selections);
+  await request(app)
+    .patch(`/api/v1/meal-plans/${saved.body.data.id}/accept`)
+    .auth(token, { type: 'bearer' })
+    .send({})
+    .expect(200);
+});
+
+it('fills an incomplete week with the real solver and stores only hand-picked slots as locked', async () => {
+  const { app, data, token } = httpFixture({
+    optimize: (profile, selection, options) =>
+      optimizeWithCascade(profile, selection, { ...options, configuredStrategy: 'milp' }),
+  });
+  const breakfast = data.candidate.days[0].items[0].meal.id;
+  const dinner = data.candidate.days[0].items[4].meal.id;
+  const selections = [{}, { BREAKFAST: breakfast }, {}, {}, {}, {}, { DINNER: dinner }];
+  const weekStart = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const send = (choices: object[]) =>
+    request(app)
+      .post('/api/v1/meal-plans/generate')
+      .auth(token, { type: 'bearer' })
+      .send({ weekStart, selections: choices });
+  await send(Array.from({ length: 7 }, () => ({}))).expect(400);
+  await send([{ LUNCH: breakfast }, {}, {}, {}, {}, {}, {}]).expect(422);
+  await send([
+    { BREAKFAST: breakfast },
+    { BREAKFAST: breakfast },
+    { BREAKFAST: breakfast },
+    {},
+    {},
+    {},
+    {},
+  ]).expect(422);
+  const result = await send(selections).expect(201);
+  expect(result.body.data).toMatchObject({ status: 'DRAFT', feasible: true, algorithm: 'MILP' });
+  const week = await getOwnedPlan(db, result.body.data.id, data.userId);
+  expect(week.days.flatMap(({ items }) => items)).toHaveLength(35);
+  expect(
+    week.days.flatMap(({ dayOfWeek, items }) =>
+      items
+        .filter(({ isLocked }) => isLocked)
+        .map(({ slot, mealId }) => ({ day: dayOfWeek, slot, mealId })),
+    ),
+  ).toEqual([
+    { day: 2, slot: 'BREAKFAST', mealId: breakfast },
+    { day: 7, slot: 'DINNER', mealId: dinner },
+  ]);
+});
 
 it('protects draft edits and alternatives, preserves locks, previews impact and undoes the last edit', async () => {
   const { app, data, token, sourceCatalog } = httpFixture();

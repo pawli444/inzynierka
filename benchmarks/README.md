@@ -1,4 +1,4 @@
-# Instancje badania porównawczego — I-036
+# Instancje badania porównawczego - I-036
 
 Pomiar tras NN i NN + 2-opt ma osobny [raport I-088](routing-report.md) z danymi
 i poleceniem odtworzenia. Poniższa instrukcja dotyczy algorytmów jadłospisu.
@@ -200,7 +200,7 @@ odrzucana. Konflikt innego ID dla tego samego pomiaru chroni indeks unikalny.
 
 CSV jest synchronizowany na dysk przed insertem. Po błędzie zapisu runner
 zatrzymuje się; nie udaje atomowości pliku i bazy. Import uzupełnia brakujący
-wiersz po awarii. Kolejne uruchomienie wymaga nowej nazwy pliku — nie nadpisuje
+wiersz po awarii. Kolejne uruchomienie wymaga nowej nazwy pliku - nie nadpisuje
 istniejących wyników. Manifest `<plik.csv>.manifest.json` zapisuje stan sesji
 (`running`, `complete`, `complete-with-errors`, `failed`, `interrupted`).
 SIGINT/SIGTERM zachowuje zakończone pomiary i zatrzymuje dalsze wywołania.
@@ -208,7 +208,7 @@ SIGINT/SIGTERM zachowuje zakończone pomiary i zatrzymuje dalsze wywołania.
 Wersję kodu opisują commit, `codeDirty` oraz SHA-256 zawartości źródeł, schematów
 i lockfile, uwzględniający też nowe pliki. `codeDirty=null` oznacza niedostępne
 polecenie Git, nie czyste repozytorium. CPU, RAM, system i Node są zapisywane
-w każdym rekordzie. Nie obejmuje to obciążenia innych procesów — końcowe badanie
+w każdym rekordzie. Nie obejmuje to obciążenia innych procesów - końcowe badanie
 trzeba wykonać w kontrolowanych warunkach na jednym opisanym sprzęcie.
 
 Test integracyjny stosuje migrację do własnego losowego schematu, zapisuje te

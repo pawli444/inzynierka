@@ -1,4 +1,4 @@
-# I-124 — weryfikacja infrastruktury k6
+# I-124 - weryfikacja infrastruktury k6
 
 Ukończono 17.11.2026. Polecenia i zakres:
 [load-tests/README.md](../load-tests/README.md).
@@ -36,7 +36,7 @@ Weryfikacja danych i konfiguracji obejmuje:
   generacja 1/2/4, stress, spike; kompilacja bez sieci i wywołań HTTP;
 - 235 testów jednostkowych w 25 zestawach dwóch zmienionych usług;
 - cztery próby uruchomienia prawdziwych obrazów z podwyższonymi limitami w
-  production/development — wszystkie odrzucone przed startem usługi;
+  production/development - wszystkie odrzucone przed startem usługi;
 - test obserwatora diagnostycznego: wewnętrzny HTTP pominięty, kontrolowana
   atrapa rozpoznana, zewnętrzny dostawca wykryty, bez wykonywania połączenia;
 - lint, TypeScript backendu, frontendu i k6, format zmienionych plików.

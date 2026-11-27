@@ -1,4 +1,4 @@
-# Wydajność frontendu — I-108
+# Wydajność frontendu - I-108
 
 Strona główna i wspólna nawigacja są dostępne od pierwszego wczytania.
 Kod pozostałych ekranów jest pobierany po przejściu na ich ścieżkę.

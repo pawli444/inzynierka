@@ -10,7 +10,7 @@
 | **Refresh token** | 7 dni | HttpOnly + SameSite=Strict, Secure w produkcji, host-only, Path=/api/v1/auth | losowe 256 bit, w bazie tylko **hash** |
 
 **Dlaczego nie localStorage:** token w localStorage jest odczytywalny przez dowolny skrypt
-na stronie — jeden udany XSS oznacza przejęcie konta. Cookie `httpOnly` nie jest dostępne dla JS.
+na stronie - jeden udany XSS oznacza przejęcie konta. Cookie `httpOnly` nie jest dostępne dla JS.
 
 ### Rotacja refresh tokenów z wykrywaniem ponownego użycia
 
@@ -20,7 +20,7 @@ na stronie — jeden udany XSS oznacza przejęcie konta. Cookie `httpOnly` nie j
    a dopiero po jej zakończeniu handler zwraca 401; rzucenie wyjątku wewnątrz transakcji
    nie może cofnąć unieważnienia. Dwa równoległe żądania nie tworzą dwóch następców.
 4. Frontend serializuje odświeżanie w jednej karcie. Jednoczesne używanie wielu kart
-   może przy ścisłym reuse wymusić ponowne logowanie — jawne ograniczenie MVP.
+   może przy ścisłym reuse wymusić ponowne logowanie - jawne ograniczenie MVP.
 5. Logout/zmiana hasła/reuse blokują refresh, ale istniejący access JWT może działać
    jeszcze do 15 min. Natychmiastowa revokacja JWT nie jest częścią MVP.
 
@@ -41,13 +41,13 @@ jego Path i pozostałe atrybuty. JWT ma jawny algorytm HS256 oraz stałe issuer/
 ### Autoryzacja
 
 - Kontrola ról na poziomie middleware: `requireRole('ADMIN')`
-- **Kontrola własności zasobu (IDOR)** — najczęściej pomijana:
+- **Kontrola własności zasobu (IDOR)** - najczęściej pomijana:
   `GET /orders/:id` musi sprawdzić, że `order.userId === req.user.id` (lub rola ADMIN).
   Sam fakt bycia zalogowanym nie uprawnia do cudzego zamówienia.
 
 ---
 
-## 6.2. OWASP Top 10 — mapa zabezpieczeń
+## 6.2. OWASP Top 10 - mapa zabezpieczeń
 
 | Kategoria | Zagrożenie w projekcie | Zabezpieczenie |
 |---|---|---|
@@ -92,7 +92,7 @@ app.use(cors({
 app.disable('x-powered-by');
 ```
 
-### Rate limiting (warstwowy, w Redis — wspólny dla wszystkich instancji)
+### Rate limiting (warstwowy, w Redis - wspólny dla wszystkich instancji)
 
 | Zakres | Limit |
 |---|---|
@@ -123,7 +123,7 @@ body('goal').isIn(['WEIGHT_LOSS', 'MUSCLE_GAIN', 'MAINTENANCE']),
 ```
 
 Zasada: **whitelist, nie blacklist**. Odrzucaj wszystko, co nie pasuje do oczekiwanego formatu.
-Dodatkowo `express.json({ limit: '100kb' })` — ochrona przed payload DoS.
+Dodatkowo `express.json({ limit: '100kb' })` - ochrona przed payload DoS.
 `isAdult` oznacza 18+ w zakresie MVP. Parser JSON omija webhook Stripe: podpis wymaga
 oryginalnych bajtów, które gateway musi zachować.
 
@@ -138,7 +138,7 @@ Zabezpieczenia: `SameSite=Strict` + weryfikacja nagłówka `Origin` + token CSRF
 - Wyłącznie zmienne środowiskowe; `.env` w `.gitignore`, `.env.example` bez rzeczywistych sekretów
 - **Sprawdź historię gita** przed publikacją repo: `git log -p | grep -iE 'sk_live|api[_-]key'`
 - Lokalne skanowanie sekretów przez `gitleaks`. GitHub secret scanning pozostaje osobnym punktem I-117.
-- Klucze Stripe: wyłącznie `sk_test_*` / `pk_test_*` — klucz produkcyjny nigdy nie trafia do projektu
+- Klucze Stripe: wyłącznie `sk_test_*` / `pk_test_*` - klucz produkcyjny nigdy nie trafia do projektu
 - Rotacja kluczy przed oddaniem pracy, jeśli repo jest publiczne
 
 ### Bezpieczeństwo kontenerów
@@ -157,7 +157,7 @@ Zabezpieczenia: `SameSite=Strict` + weryfikacja nagłówka `Origin` + token CSRF
 |---|---|
 | Prompt injection (użytkownik próbuje zmienić instrukcje) | Sztywny prompt systemowy, dane użytkownika w osobnej sekcji, walidacja długości, odrzucanie treści sterujących |
 | Wyciek danych osobowych do zewnętrznego API | Minimalny kontekst bez identyfikatorów, redakcja swobodnego tekstu i informacja o przetwarzaniu; danych żywieniowych nie uznajemy automatycznie za anonimowe |
-| Halucynacje wartości odżywczych | AI **nie generuje planu** — plan pochodzi z solvera; AI tylko wyjaśnia |
+| Halucynacje wartości odżywczych | AI **nie generuje planu** - plan pochodzi z solvera; AI tylko wyjaśnia |
 | Nadużycie kosztowe / DoS | Rate limit, limit tokenów w odpowiedzi, timeout 15 s |
 | Porady medyczne | Klauzula w prompcie systemowym i w UI; odmowa odpowiedzi na pytania medyczne (leki, choroby) |
 

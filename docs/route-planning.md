@@ -1,4 +1,4 @@
-# Planowanie trasy — I-087
+# Planowanie trasy - I-087
 
 `NearestNeighborOptimizer` implementuje wspólny interfejs RouteOptimizer:
 `solve(depot, stops, matrix)` zwraca sequence, totalDistance, totalDuration

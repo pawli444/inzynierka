@@ -1,4 +1,4 @@
-MATERIAŁ ŹRÓDŁOWY — PIERWOTNY OPIS PRACY
+MATERIAŁ ŹRÓDŁOWY - PIERWOTNY OPIS PRACY
 Wymagania funkcjonalne (7 mikroserwisów, doradca AI, porównanie algorytmów) pozostają
 obowiązujące. Poniższy zapis zachowano jako materiał źródłowy. Historyczne propozycje
 transportu zdarzeń i darmowych limitów nie są aktualnymi decyzjami technicznymi.

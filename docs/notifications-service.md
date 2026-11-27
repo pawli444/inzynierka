@@ -1,4 +1,4 @@
-# Powiadomienia — I-075
+# Powiadomienia - I-075
 
 Serwis działa na porcie 3006. W Docker Compose jest dostępny w sieci wewnętrznej,
 bez publicznego portu. Wysyłka lokalna korzysta z Mailpit: SMTP `mailhog:1025`,
@@ -85,10 +85,10 @@ odrzucenie błędnych odbiorców/nagłówków, rzeczywistą wysyłkę do testowe
 zapis potwierdzenia SMTP, rzeczywistą odmowę połączenia SMTP i dalszą dostępność
 serwisu oraz tryb `noop`. Istniejący test bezpieczeństwa konta sprawdza reset hasła
 przez Mailpit i deduplikację zdarzenia po wprowadzeniu rejestru wysyłek.
-Wysyłka przez rzeczywiste konto SendGrid pozostaje niesprawdzona — zgodnie z decyzją
+Wysyłka przez rzeczywiste konto SendGrid pozostaje niesprawdzona - zgodnie z decyzją
 o odłożeniu aktywacji tego dostawcy.
 
-## Szablony — I-076
+## Szablony - I-076
 
 `src/templates.ts` używa osobnej instancji Handlebars, wspólnego layoutu HTML i wersji
 tekstowej. Każdy szablon ma własny schemat
@@ -141,7 +141,7 @@ Po włączeniu SendGrid ustaw `SENDGRID_DAILY_LIMIT` na limit dzienny swojego
 konta. Serwis zlicza próby SMTP w dniach UTC i zapisuje alert po osiągnięciu
 80 procent tej wartości. Do Mailpit i `noop` zmienna jest zbędna.
 
-## Zdarzenia — I-077
+## Zdarzenia - I-077
 
 Konsument `notifications-email` subskrybuje 13 typów: rejestrację, trzy zdarzenia
 bezpieczeństwa konta, utworzenie/anulowanie zamówienia, sukces/błąd/wygaśnięcie
@@ -181,7 +181,7 @@ równoległe dostarczenia, rollback, awarie zależności, brak kontaktu,
 awarię transportu i wygasły reset. Obsługa zdarzeń dostaw jest przygotowana;
 producent dostaw pozostaje osobnym zadaniem EPIC-09.
 
-## Kolejka i administracja — I-078
+## Kolejka i administracja - I-078
 
 Niezależny worker co 10 sekund obsługuje do 20 rekordów bez nakładania się przebiegów.
 Nieudane lub przerwane synchroniczne wysyłki wewnętrzne też mogą być ponawiane.
@@ -208,9 +208,9 @@ Tokeny resetowania nadal wygasają po 30 minutach.
 API administratora wymaga JWT z rolą ADMIN również w samym serwisie i jest
 udostępnione przez gateway:
 
-- `GET /api/v1/admin/notifications?status=FAILED&page=1&limit=20` — lista z `meta`
+- `GET /api/v1/admin/notifications?status=FAILED&page=1&limit=20` - lista z `meta`
   zawierającym page, limit i total; limit 1–100, status ze znanego enum.
-- `POST /api/v1/admin/notifications/:id/retry` — FAILED lub DEAD_LETTER → QUEUED,
+- `POST /api/v1/admin/notifications/:id/retry` - FAILED lub DEAD_LETTER → QUEUED,
   zeruje licznik prób; 202 po sukcesie, 409 przy niedozwolonym stanie lub wygasłej
   wiadomości, 404 przy brakującym rekordzie. Równoległe żądania nie resetują drugi raz zadania.
 

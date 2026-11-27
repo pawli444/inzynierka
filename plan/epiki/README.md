@@ -1,4 +1,4 @@
-# Backlog — epiki i issues
+# Backlog - epiki i issues
 
 Kompletna lista zadań gotowa do przeniesienia do GitHub Issues.
 Każdy issue zawiera cel, listę zadań, kryteria akceptacji, etykiety, estymatę i zależności.
@@ -23,10 +23,17 @@ Każdy issue zawiera cel, listę zadań, kryteria akceptacji, etykiety, estymat�
 | **E12** Testy i wydajność | [epic-12-testy-wydajnosc.md](epic-12-testy-wydajnosc.md) | 0–6 | I-120…I-127 (8) | 60 h |
 | **E13** Wdrożenie i dokumentacja | [epic-13-wdrozenie-dokumentacja.md](epic-13-wdrozenie-dokumentacja.md) | 0–7 | I-130…I-137 (8) | 50 h |
 | **E14** Poprawki po próbach aplikacji | [epic-14-poprawki-uzytkowe.md](epic-14-poprawki-uzytkowe.md) | Po MVP | I-138…I-140 (3) | 8 h |
-| **E15** Jadłospis, dostawy i strona startowa | [epic-15-jadlospis-dostawy-i-strona-startowa.md](epic-15-jadlospis-dostawy-i-strona-startowa.md) | Po MVP | I-141…I-149 (9) | — |
+| **E15** Jadłospis, dostawy i strona startowa | [epic-15-jadlospis-dostawy-i-strona-startowa.md](epic-15-jadlospis-dostawy-i-strona-startowa.md) | Po MVP | I-141…I-149 (9) | - |
+| **E16** Konto, dostawy i zapisane plany | [epic-16-domkniecie-konta.md](epic-16-domkniecie-konta.md) | Po E15 | I-150…I-154 (5) | - |
+| **E17** Zamówienia, płatności i subskrypcje | [epic-17-obsluga-zamowien-i-platnosci.md](epic-17-obsluga-zamowien-i-platnosci.md) | Po E16 | I-155…I-158 (4) | - |
+| **E18** Panel operacyjny | [epic-18-panel-operacyjny.md](epic-18-panel-operacyjny.md) | Po E17 | I-159…I-162 (4) | - |
+| **E19** Przepływ zamawiania | [epic-19-przeplyw-zamawiania.md](epic-19-przeplyw-zamawiania.md) | Po E18 | I-163…I-167 (5) | - |
+| **E20** Oferty i wygląd | [epic-20-oferty-i-wyglad.md](epic-20-oferty-i-wyglad.md) | Po E19 | I-168…I-171 (4) | - |
+| **E21** Przegląd UX i widoki klienta | [epic-21-przeglad-ux.md](epic-21-przeglad-ux.md) | Po E20 | I-172…I-174 (3) | - |
 
 **Pierwotny zakres: 113 issues, 774 h.** I-007 (5 h) jest poza aktualnym zakresem.
 Pierwotny plan bez I-007 obejmuje 112 zadań. E14 dodaje 3 zadania i 8 h prac, a E15 dodaje 9 zadań.
+Epiki E16–E18 dodają 13 zadań obejmujących 26 operacji API z audytu. E16 pokrywa 9 operacji, E17 pokrywa 11, a E18 pokrywa 6.
 Pozycje obejmujące CI rozliczamy według ich lokalnych kryteriów. Poniższe
 estymaty zachowują pierwotny punkt odniesienia.
 
@@ -37,8 +44,8 @@ Do planowania terminu dodaj minimum 20% na naukę, integrację i poprawki.
 
 | Zakres | Estymata | Z rezerwą 20% | Tygodnie przy 18 h (z rezerwą) |
 |---|---|---|---|
-| P0 — podstawowe funkcje, badanie i zabezpieczenia | **600 h** | 720 h | ~40 |
-| P0 + P1 — pełny zakres obowiązkowy | **641 h** | 770 h | ~43 |
+| P0 - podstawowe funkcje, badanie i zabezpieczenia | **600 h** | 720 h | ~40 |
+| P0 + P1 - pełny zakres obowiązkowy | **641 h** | 770 h | ~43 |
 | P0 + P1 + P2 | **719 h** | 863 h | ~48 |
 | Wszystko | **774 h** | 929 h | ~52 |
 

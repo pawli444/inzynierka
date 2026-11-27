@@ -1,4 +1,4 @@
-# ADR-002 — Redis Streams i lokalne outboxy
+# ADR-002 - Redis Streams i lokalne outboxy
 
 Status: przyjęty kierunek architektury; wdrożenie I-057 jest ukończone dla obecnych producentów.
 

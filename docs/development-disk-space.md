@@ -30,7 +30,7 @@ Runner E2E:
 
 Inne dłuższe sesje budowania również kończ kontrolą `docker system df` oraz
 sprzątaniem cache przez `docker builder prune --all --force`. Nie usuwaj wolumenów
-przy ogólnym sprzątaniu systemu — są tam bazy.
+przy ogólnym sprzątaniu systemu - są tam bazy.
 
 Jeśli dane nadal zajmują miejsce na Windowsie, wykonaj `sudo fstrim -v /`, zapisz
 pracę i zatrzymaj usługi, a następnie w **PowerShellu Windows**:

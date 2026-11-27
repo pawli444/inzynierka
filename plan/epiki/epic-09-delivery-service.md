@@ -1,13 +1,13 @@
-# EPIC-09 — delivery-service
+# EPIC-09 - delivery-service
 
 **Faza:** 4 (tydzień 33–35) · **Kamień milowy:** M4 · **Estymata:** ~50 h · **Port:** 3007
 
 **Cel epiku:** planowanie dostaw i optymalizacja tras kuriera z użyciem OpenRouteService.
-Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
+Drugi (mniejszy) problem optymalizacyjny w projekcie - TSP z depotem.
 
 ---
 
-### I-085 — Model dostaw i generowanie z zamówień
+### I-085 - Model dostaw i generowanie z zamówień
 
 **Etykiety:** `backend` `P0` · **Estymata:** 6 h · **Zależności:** I-058, I-015
 
@@ -29,7 +29,7 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 
 ---
 
-### I-086 — Integracja z OpenRouteService
+### I-086 - Integracja z OpenRouteService
 
 **Etykiety:** `backend` `P0` · **Estymata:** 8 h · **Zależności:** I-085
 
@@ -43,11 +43,11 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 - [x] Limity endpointów odczytane z aktualnego planu konta; data i źródło zapisane, wartości konfigurowalne
 - [x] Rate limiter po stronie klienta (kolejkowanie żądań)
 - [x] **Fallback na odległość haversine** przy niedostępności ORS lub przekroczeniu limitu
-- [x] Tryb `ORS_MOCK=true` — deterministyczna macierz syntetyczna dla testów i k6
+- [x] Tryb `ORS_MOCK=true` - deterministyczna macierz syntetyczna dla testów i k6
 - [x] Retry z backoffem przy błędach 429/5xx
 
 **Kryteria akceptacji:**
-- [x] Druga identyczna macierz pobierana jest z cache (0 wywołań ORS — zweryfikowane licznikiem)
+- [x] Druga identyczna macierz pobierana jest z cache (0 wywołań ORS - zweryfikowane licznikiem)
 - [x] Te same punkty w innej kolejności nie dostają macierzy z błędnie przypisanymi wierszami; adres FAILED/PENDING nie trafia do trasy
 - [x] Przekroczenie limitu ORS → fallback haversine, system działa dalej
 - [x] Testy przechodzą bez dostępu do internetu (`ORS_MOCK=true`)
@@ -55,7 +55,7 @@ Drugi (mniejszy) problem optymalizacyjny w projekcie — TSP z depotem.
 
 ---
 
-### I-087 — Algorytm nearest neighbor
+### I-087 - Algorytm nearest neighbor
 
 **Etykiety:** `backend` `research` `P0` · **Estymata:** 6 h · **Zależności:** I-086
 
@@ -81,7 +81,7 @@ i czas poniżej 100 ms dla 30 przystanków. [Planowanie tras](../../docs/route-p
 
 ---
 
-### I-088 — Ulepszenie 2-opt i porównanie
+### I-088 - Ulepszenie 2-opt i porównanie
 
 **Etykiety:** `backend` `research` `P2` · **Estymata:** 8 h · **Zależności:** I-087
 
@@ -107,17 +107,17 @@ dotyczą syntetycznej sieci. Opcjonalny Or-opt to propozycja na osobne badanie.
 
 ---
 
-### I-089 — API tras i panel kuriera
+### I-089 - API tras i panel kuriera
 
 **Etykiety:** `backend` `P0` · **Estymata:** 10 h · **Zależności:** I-087
 
 **Cel:** kurier dostaje uporządkowaną listę przystanków na swój dzień.
 
 **Zadania:**
-- [x] `POST /api/v1/admin/routes/generate` — wygenerowanie trasy na dzień (parametry: data, kurier)
-- [x] `GET /api/v1/routes/today` — trasa zalogowanego kuriera (rola `COURIER`)
-- [x] `GET /api/v1/routes/:id` — szczegóły z sekwencją, ETA i adresami
-- [x] `PATCH /api/v1/routes/:id/stops/:stopId/complete` — oznaczenie dostawy jako zrealizowanej
+- [x] `POST /api/v1/admin/routes/generate` - wygenerowanie trasy na dzień (parametry: data, kurier)
+- [x] `GET /api/v1/routes/today` - trasa zalogowanego kuriera (rola `COURIER`)
+- [x] `GET /api/v1/routes/:id` - szczegóły z sekwencją, ETA i adresami
+- [x] `PATCH /api/v1/routes/:id/stops/:stopId/complete` - oznaczenie dostawy jako zrealizowanej
 - [x] Prosty widok kuriera w React/TSX: lista przystanków i przycisk zakończenia; mapa pozostaje I-092
 - [x] Start trasy zmienia jej dostawy ASSIGNED → IN_TRANSIT, zakończenie przystanku → DELIVERED; podstawowy postęp zamówienia obsługuje P0 I-056
 - [x] Publikacja `delivery.completed` i `delivery.scheduled`
@@ -131,18 +131,18 @@ dotyczą syntetycznej sieci. Opcjonalny Or-opt to propozycja na osobne badanie.
 
 ---
 
-### I-090 — Przydział kurierów i klastrowanie
+### I-090 - Przydział kurierów i klastrowanie
 
 **Etykiety:** `backend` `P3` · **Estymata:** 6 h · **Zależności:** I-087
 
-**Cel:** obsługa wielu kurierów — przejście od TSP do uproszczonego VRP.
+**Cel:** obsługa wielu kurierów - przejście od TSP do uproszczonego VRP.
 
 **Zadania:**
 - [x] Model `Courier` (pojemność, godziny pracy, przypisany obszar)
 - [x] Klastrowanie dostaw metodą k-means po współrzędnych (k = liczba kurierów)
 - [x] Optymalizacja trasy osobno w każdym klastrze
 - [x] Ograniczenie pojemności (max liczba pudełek na kuriera)
-- [x] Porównanie: jeden kurier vs. k kurierów — łączny dystans i czas
+- [x] Porównanie: jeden kurier vs. k kurierów - łączny dystans i czas
 
 **Kryteria akceptacji:**
 - [x] 60 dostaw / 3 kurierów → 3 rozłączne trasy, każda dostawa przypisana raz
@@ -155,15 +155,15 @@ wycofanie zapisu przy konflikcie. [Wynik porównania](../../docs/courier-routes.
 
 ---
 
-### I-091 — Śledzenie dostawy przez klienta
+### I-091 - Śledzenie dostawy przez klienta
 
 **Etykiety:** `backend` `P3` · **Estymata:** 3 h · **Zależności:** I-089
 
 **Cel:** klient widzi status i szacowany czas dostawy.
 
 **Zadania:**
-- [x] `GET /api/v1/deliveries` — dostawy zalogowanego użytkownika
-- [x] `GET /api/v1/deliveries/:id` — status i ETA
+- [x] `GET /api/v1/deliveries` - dostawy zalogowanego użytkownika
+- [x] `GET /api/v1/deliveries/:id` - status i ETA
 - [x] Powiadomienie e-mail dzień przed dostawą (`delivery.reminder`, szablon `DELIVERY_REMINDER`)
 - [x] Odczyt ograniczony do dostaw właściciela przez warunek w zapytaniu SQL
 
@@ -179,11 +179,11 @@ wiadomość po powtórzeniach workera przy lokalnym transporcie.
 
 ---
 
-### I-092 — Wizualizacja trasy na mapie
+### I-092 - Wizualizacja trasy na mapie
 
 **Etykiety:** `frontend` `P3` · **Estymata:** 3 h · **Zależności:** I-089
 
-**Cel:** graficzna prezentacja trasy — bardzo dobrze wygląda na obronie.
+**Cel:** graficzna prezentacja trasy - bardzo dobrze wygląda na obronie.
 
 **Zadania:**
 - [x] Leaflet + kafelki OpenStreetMap (bez klucza API)

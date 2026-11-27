@@ -680,7 +680,7 @@ L 384.72 49.922812
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_11">
-    <!-- Funkcja celu Z — mniej jest lepiej -->
+    <!-- Funkcja celu Z - mniej jest lepiej -->
     <g transform="translate(111.860938 43.922812) scale(0.12 -0.12)">
      <defs>
       <path id="DejaVuSans-29" d="M 628 4666
@@ -1417,7 +1417,7 @@ L 762.96 49.922812
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_25">
-    <!-- Kalorie MAPE [%] — mniej jest lepiej -->
+    <!-- Kalorie MAPE [%] - mniej jest lepiej -->
     <g transform="translate(481.773125 43.922812) scale(0.12 -0.12)">
      <defs>
       <path id="DejaVuSans-2e" d="M 628 4666
@@ -1959,7 +1959,7 @@ L 1141.2 49.922812
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_39">
-    <!-- Makro MAPE [%] — mniej jest lepiej -->
+    <!-- Makro MAPE [%] - mniej jest lepiej -->
     <g transform="translate(862.349375 43.922812) scale(0.12 -0.12)">
      <use xlink:href="#DejaVuSans-30"/>
      <use xlink:href="#DejaVuSans-44" transform="translate(86.28125 0)"/>
@@ -2051,7 +2051,7 @@ z
    </g>
   </g>
   <g id="text_42">
-   <!-- I-125 — średnia jakość zwróconych planów; błędy i liczebności w tabeli -->
+   <!-- I-125 - średnia jakość zwróconych planów; błędy i liczebności w tabeli -->
    <g transform="translate(362.8425 16.839375) scale(0.12 -0.12)">
     <defs>
      <path id="DejaVuSans-2c" d="M 628 4666

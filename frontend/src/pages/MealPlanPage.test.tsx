@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { MealPlanPage } from './MealPlanPage';
@@ -60,6 +60,10 @@ afterEach(() => {
   cleanup();
   for (const client of clients.splice(0)) client.clear();
 });
+function CheckoutLocation() {
+  const location = useLocation();
+  return <h1>Wybrany plan {new URLSearchParams(location.search).get('mealPlanId')}</h1>;
+}
 function mount(path = '/meal-plan') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -68,7 +72,10 @@ function mount(path = '/meal-plan') {
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
-        <MealPlanPage />
+        <Routes>
+          <Route path="/meal-plan" element={<MealPlanPage />} />
+          <Route path="/checkout" element={<CheckoutLocation />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -114,7 +121,7 @@ it('generates a week, switches the visible day and requires acceptance before ch
     target: { value: '2030-01-15' },
   });
   await user.click(screen.getByRole('button', { name: 'Generuj nowy plan' }));
-  await screen.findByRole('button', { name: 'Akceptuję jadłospis' });
+  await screen.findByRole('button', { name: 'Zamów ten tydzień' });
   expect(generateMealPlan).toHaveBeenCalledWith('2030-01-15');
   expect(screen.getAllByRole('article')).toHaveLength(1);
   expect(screen.getAllByRole('meter')).toHaveLength(4);
@@ -122,18 +129,17 @@ it('generates a week, switches the visible day and requires acceptance before ch
   expect(days.getAllByRole('button')).toHaveLength(7);
   await user.click(days.getAllByRole('button')[6]!);
   expect(screen.getByRole('heading', { name: 'Posiłek 7-5' })).toBeVisible();
-  expect(screen.queryByRole('link', { name: 'Przejdź do zamówienia' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Zamów ten tydzień' })).not.toBeInTheDocument();
   const accepted = mealPlanFixture();
   accepted.plan.status = 'ACCEPTED';
   vi.mocked(acceptMealPlan).mockImplementation(async () => {
     vi.mocked(getPlanBundle).mockResolvedValue(accepted);
     return accepted.plan;
   });
-  await user.click(screen.getByRole('button', { name: 'Akceptuję jadłospis' }));
-  expect(await screen.findByRole('link', { name: 'Przejdź do zamówienia' })).toHaveAttribute(
-    'href',
-    `/checkout?mealPlanId=${accepted.plan.id}`,
-  );
+  await user.click(screen.getByRole('button', { name: 'Zamów ten tydzień' }));
+  expect(
+    await screen.findByRole('heading', { name: `Wybrany plan ${accepted.plan.id}` }),
+  ).toBeVisible();
   expect(acceptMealPlan).toHaveBeenCalledWith(accepted.plan.id, expect.anything());
   expect(screen.queryByRole('button', { name: 'Podmień Posiłek 1-1' })).not.toBeInTheDocument();
 });
@@ -164,7 +170,7 @@ it('retains the first week when the second fails and retries only the missing we
   const weekTwo = await screen.findByRole('link', { name: /Tydzień 2/ });
   await user.click(weekTwo);
   expect(screen.getByRole('link', { name: /Tydzień 2/ })).toHaveAttribute('aria-current', 'page');
-  expect(await screen.findByRole('button', { name: 'Akceptuję ten tydzień' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Zamów ten tydzień' })).toBeVisible();
   expect(vi.mocked(generateMealPlan).mock.calls).toEqual([
     ['2030-01-15'],
     ['2030-01-22'],
@@ -304,7 +310,7 @@ it.each([
   const user = mount();
   await user.click(screen.getByRole('button', { name: 'Generuj nowy plan' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(text);
-  expect(screen.queryByRole('link', { name: 'Przejdź do zamówienia' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Zamów ten tydzień' })).not.toBeInTheDocument();
 });
 it('blocks presentation and acceptance when stored-plan verification fails', async () => {
   vi.mocked(getPlanBundle).mockRejectedValue(new Error('invalid C1-C9'));
@@ -312,8 +318,8 @@ it('blocks presentation and acceptance when stored-plan verification fails', asy
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Nie udało się potwierdzić poprawności',
   );
-  expect(screen.queryByRole('button', { name: 'Akceptuję jadłospis' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Przejdź do zamówienia' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Zamów ten tydzień' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Zamów ten tydzień' })).not.toBeInTheDocument();
 });
 it('does not treat a stale-plan acceptance failure as success', async () => {
   const error = new AxiosError('stale');
@@ -323,8 +329,8 @@ it('does not treat a stale-plan acceptance failure as success', async () => {
   } as AxiosError['response'];
   vi.mocked(acceptMealPlan).mockRejectedValue(error);
   const user = mount(`/meal-plan?id=${mealPlanFixture().plan.id}`);
-  await screen.findByRole('button', { name: 'Akceptuję jadłospis' });
-  await user.click(screen.getByRole('button', { name: 'Akceptuję jadłospis' }));
+  await screen.findByRole('button', { name: 'Zamów ten tydzień' });
+  await user.click(screen.getByRole('button', { name: 'Zamów ten tydzień' }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Wygeneruj nowy plan'));
-  expect(screen.queryByRole('link', { name: 'Przejdź do zamówienia' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Zamów ten tydzień' })).not.toBeInTheDocument();
 });

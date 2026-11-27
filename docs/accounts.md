@@ -1,4 +1,4 @@
-# Konta użytkowników — I-010
+# Konta użytkowników - I-010
 
 Backend jest napisany w TypeScript. `src/auth/routes.ts` odpowiada za walidację
 żądań i sesje, `prisma/schema.prisma` za modele, a `src/outbox.ts` za publikację
@@ -69,7 +69,7 @@ npm run lint
 Testy używają oddzielnej bazy. Sprawdzają również rollback konta po błędzie
 outboxu, brak utraty zdarzenia podczas awarii Redis, CSRF i publikację do Streams.
 
-## Odświeżanie sesji — I-011
+## Odświeżanie sesji - I-011
 
 `POST /api/v1/auth/refresh` wymaga obu cookies z logowania oraz nagłówka
 `X-CSRF-Token` z odkodowaną wartością cookie `csrf_token`. Access JWT nie jest
@@ -98,7 +98,7 @@ nadal wykrywać reuse przodków. Już wydany JWT nadal ma granicę 15 minut.
 
 Testy `refresh.integration.test.ts` obejmują m.in. równoległe odświeżenia,
 zatwierdzenie unieważnienia rodziny, CSRF, limit sesji i czyszczenie tokenów.
-Zmiana nie wymaga nowej migracji — używa modelu RefreshToken z I-010.
+Zmiana nie wymaga nowej migracji - używa modelu RefreshToken z I-010.
 
 ## Dalsza dokumentacja
 

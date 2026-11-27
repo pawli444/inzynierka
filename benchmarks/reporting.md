@@ -1,4 +1,4 @@
-# Raporty benchmarku — I-037
+# Raporty benchmarku - I-037
 
 Generator tworzy pięć wykresów PNG o nominalnym DPI 320 oraz trzy tabele w dwóch
 formatach: Markdown i LaTeX. Strojenie i testy istotności należą do I-038/I-039.
@@ -53,7 +53,7 @@ Nagłówki powtarzają się na kolejnych stronach tabeli; znaki `%`, `_` itd. s�
 - Grupowanie: scenariusz × metoda. Statystyki opisują powtórzenia; ich liczba nie
   zastępuje liczby niezależnych instancji w przyszłych testach parowanych.
 - Kwantyle: interpolacja liniowa w pozycji `(n−1) × p` (typ 7). Odchylenie standardowe
-  jest próbkowe, z mianownikiem `n−1`; dla n<2 jest puste. Braki to `null`/„—”, nie zera.
+  jest próbkowe, z mianownikiem `n−1`; dla n<2 jest puste. Braki to `null`/„-”, nie zera.
 - Jakość i różnorodność obejmują tylko `feasible=true` z zerem naruszeń. Koszt
   przeliczamy z groszy na PLN. Osobna tabela pokazuje statusy i odsetek sukcesów.
 - Czas obejmuje wszystkie statusy z `timingKind=worker-wall`. Pomiary awaryjne

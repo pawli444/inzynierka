@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { AuthSession, type AuthState } from '../api/auth-session';
 import { api, authApi } from '../api/http';
 import { queryClient } from '../lib/query-client';
@@ -14,11 +21,15 @@ export function AuthProvider({
   controller?: AuthSession;
 }) {
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const hadSession = useRef(false);
   useEffect(() => {
     void controller.restore();
   }, [controller]);
   useEffect(() => {
-    if (state.status !== 'authenticated') {
+    if (state.status === 'authenticated') {
+      hadSession.current = true;
+    } else if (hadSession.current) {
+      hadSession.current = false;
       void queryClient.cancelQueries();
       queryClient.clear();
     }
