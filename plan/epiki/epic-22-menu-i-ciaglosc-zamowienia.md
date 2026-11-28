@@ -38,3 +38,7 @@ Przed zmianami i po I-183 dać trzy krótkie zadania osobom, które nie znają i
 3. „Zacznij od gotowego dnia i sprawdź, za jaki okres zapłacisz”. Uczestnik powinien potrafić wskazać kwotę, termin i wyjaśnić, czy włączył odnowienie.
 
 Po pierwszym wydaniu zdecydować na podstawie obserwacji, czy warto finansować trwałe szkice między urządzeniami, pakiety rabatowe, wznowienie subskrypcji po odmowie płatności lub osobne pomijanie i rozliczanie dni. Każda z tych funkcji wymaga własnych reguł biznesowych. Lokalny Mailpit, testowe płatności i lokalne uruchamianie testów wystarczą do odbioru E22.
+
+## Postęp I-180
+
+W katalogu wyszukiwarka pozostaje widoczna na telefonie. Przycisk „Filtry” rozwija pozostałe pola i pokazuje liczbę aktywnych filtrów. Cena jest teraz obok nazwy. Na lokalnym katalogu w Chromium przy 390 × 844 px nazwa pierwszego obiadu zaczynała się na wysokości 685 px, a cena na 689 px. Sprawdzono zmianę kategorii i zgodność identyfikatora porcji między szczegółami a przejściem do logowania przy dodawaniu do tygodnia. Sprawdzono też rozwijanie filtrów klawiaturą i katalog na komputerze. Grupowanie porcji, paginacja przepisów i zdjęcia pozostają otwarte.

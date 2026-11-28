@@ -320,6 +320,41 @@
   .menu-filters {
     @apply mb-6 grid items-end gap-x-4 sm:grid-cols-2 lg:grid-cols-3;
   }
+  .catalog-filter-options {
+    @apply contents;
+  }
+  .menu-filter-toggle {
+    @apply hidden;
+  }
+  .meal-card-heading {
+    @apply flex items-baseline justify-between gap-3;
+  }
+  .meal-card-heading strong {
+    @apply shrink-0 text-brand;
+  }
+  @media (max-width: 639px) {
+    .menu-filters {
+      @apply grid-cols-[minmax(0,1fr)_auto] items-end gap-2;
+    }
+    .menu-filters > .form-field {
+      @apply mb-0;
+    }
+    .menu-filter-toggle {
+      @apply inline-flex min-h-11 items-center gap-1 rounded-lg border border-brand/20 px-3 font-semibold text-brand;
+    }
+    .catalog-filter-options {
+      @apply col-span-full hidden;
+    }
+    .catalog-filter-options[data-open='true'] {
+      @apply grid;
+    }
+    .menu-filters > .text-link {
+      @apply col-span-full justify-self-start;
+    }
+    .catalog-page .menu-order-bar {
+      @apply static;
+    }
+  }
   .menu-filters input[type='range'] {
     @apply px-0 accent-brand;
   }

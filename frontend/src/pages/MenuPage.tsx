@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Heart, ShieldAlert, X } from 'lucide-react';
+import { Heart, ShieldAlert, SlidersHorizontal, X } from 'lucide-react';
 import { MAX_FAVORITE_MEALS } from '@nutriplan/contracts';
 import { z } from 'zod';
 import {
@@ -155,7 +155,10 @@ const MealCard = memo(function MealCard({
       <MealImage key={meal.imageUrl} meal={meal} />
       <div className="meal-card-body">
         <p className="meal-category-label">{categoryLabels[meal.category]}</p>
-        <h2>{meal.name}</h2>
+        <div className="meal-card-heading">
+          <h2>{meal.name}</h2>
+          <strong>{pln(meal.pricePln)}</strong>
+        </div>
         <p className="meal-allergen-summary">
           <strong>Alergeny</strong>{' '}
           {meal.allergens.map(({ name }) => name).join(', ') || 'Brak zadeklarowanych'}
@@ -163,7 +166,6 @@ const MealCard = memo(function MealCard({
         <ConflictWarning meal={meal} restrictions={restrictions} />
         <MealMacros meal={meal} />
         <div className="meal-card-bottom">
-          <strong>{pln(meal.pricePln)}</strong>
           <button
             type="button"
             className="button primary"
@@ -194,6 +196,14 @@ export function MenuPage() {
   const navigate = useNavigate();
   const [selected, setSelected] = useState<{ ownerId: string; week: WeekDraft }>();
   const [notice, setNotice] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = [
+    'category',
+    'dietTags',
+    'maxPrice',
+    'maxCalories',
+    'minProtein',
+  ].filter((key) => params.has(key)).length;
   const pendingAdd = z.uuid().safeParse(params.get('add')).data;
   const week = user
     ? selected?.ownerId === user.id
@@ -352,10 +362,8 @@ export function MenuPage() {
     setParams({});
   };
   return (
-    <section className="admin-page">
-      <span className="eyebrow">Wybierz coś dla siebie</span>
+    <section className="admin-page catalog-page">
       <h1>Nasze menu</h1>
-      <p className="lead">Sprawdź skład, wartości odżywcze i cenę każdego posiłku.</p>
       <div className="menu-order-bar">
         <div>
           <strong>Twój tydzień</strong>
@@ -503,93 +511,112 @@ export function MenuPage() {
                 </p>
               )}
             </div>
-            <div className="form-field">
-              <label htmlFor="meal-category">Kategoria</label>
-              <select
-                id="meal-category"
-                value={params.get('category') ?? ''}
-                onChange={(event) => change('category', event.target.value)}
-              >
-                <option value="">Wszystkie</option>
-                {Object.entries(categoryLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="meal-diet">Dieta</label>
-              <select
-                id="meal-diet"
-                value={params.get('dietTags') ?? ''}
-                onChange={(event) => change('dietTags', event.target.value)}
-              >
-                <option value="">Wszystkie</option>
-                {Object.entries(dietLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <details className="menu-extra-filters">
-              <summary>
-                Cena i wartości odżywcze
-                {['maxPrice', 'maxCalories', 'minProtein'].some((key) => params.has(key))
-                  ? ' (aktywne)'
-                  : ''}
-              </summary>
-              <div className="menu-extra-fields">
-                <div className="form-field">
-                  <label htmlFor="meal-calories">
-                    Maksymalnie kalorii: {params.get('maxCalories') ?? 1500} kcal
-                  </label>
-                  <input
-                    id="meal-calories"
-                    type="range"
-                    min={50}
-                    max={1500}
-                    step={10}
-                    value={params.get('maxCalories') ?? 1500}
-                    onChange={(event) =>
-                      change('maxCalories', event.target.value === '1500' ? '' : event.target.value)
-                    }
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="meal-protein">Minimum białka (g)</label>
-                  <input
-                    id="meal-protein"
-                    type="number"
-                    min={0}
-                    max={999.99}
-                    step={0.1}
-                    value={params.get('minProtein') ?? ''}
-                    onChange={(event) => change('minProtein', event.target.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="meal-price">Maksymalna cena (zł)</label>
-                  <input
-                    id="meal-price"
-                    type="number"
-                    min={0.01}
-                    max={10000}
-                    step={0.01}
-                    value={params.has('maxPrice') ? Number(params.get('maxPrice')) / 100 : ''}
-                    onChange={(event) =>
-                      change(
-                        'maxPrice',
-                        event.target.value
-                          ? String(Math.round(Number(event.target.value) * 100))
-                          : '',
-                      )
-                    }
-                  />
-                </div>
+            <button
+              type="button"
+              className="menu-filter-toggle"
+              aria-controls="catalog-filter-options"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(!filtersOpen)}
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" /> Filtry
+              {activeFilterCount > 0 && ` (${activeFilterCount})`}
+            </button>
+            <div
+              id="catalog-filter-options"
+              className="catalog-filter-options"
+              data-open={filtersOpen}
+            >
+              <div className="form-field">
+                <label htmlFor="meal-category">Kategoria</label>
+                <select
+                  id="meal-category"
+                  value={params.get('category') ?? ''}
+                  onChange={(event) => change('category', event.target.value)}
+                >
+                  <option value="">Wszystkie</option>
+                  {Object.entries(categoryLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </details>
+              <div className="form-field">
+                <label htmlFor="meal-diet">Dieta</label>
+                <select
+                  id="meal-diet"
+                  value={params.get('dietTags') ?? ''}
+                  onChange={(event) => change('dietTags', event.target.value)}
+                >
+                  <option value="">Wszystkie</option>
+                  {Object.entries(dietLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <details className="menu-extra-filters">
+                <summary>
+                  Cena i wartości odżywcze
+                  {['maxPrice', 'maxCalories', 'minProtein'].some((key) => params.has(key))
+                    ? ' (aktywne)'
+                    : ''}
+                </summary>
+                <div className="menu-extra-fields">
+                  <div className="form-field">
+                    <label htmlFor="meal-calories">
+                      Maksymalnie kalorii: {params.get('maxCalories') ?? 1500} kcal
+                    </label>
+                    <input
+                      id="meal-calories"
+                      type="range"
+                      min={50}
+                      max={1500}
+                      step={10}
+                      value={params.get('maxCalories') ?? 1500}
+                      onChange={(event) =>
+                        change(
+                          'maxCalories',
+                          event.target.value === '1500' ? '' : event.target.value,
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="meal-protein">Minimum białka (g)</label>
+                    <input
+                      id="meal-protein"
+                      type="number"
+                      min={0}
+                      max={999.99}
+                      step={0.1}
+                      value={params.get('minProtein') ?? ''}
+                      onChange={(event) => change('minProtein', event.target.value)}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="meal-price">Maksymalna cena (zł)</label>
+                    <input
+                      id="meal-price"
+                      type="number"
+                      min={0.01}
+                      max={10000}
+                      step={0.01}
+                      value={params.has('maxPrice') ? Number(params.get('maxPrice')) / 100 : ''}
+                      onChange={(event) =>
+                        change(
+                          'maxPrice',
+                          event.target.value
+                            ? String(Math.round(Number(event.target.value) * 100))
+                            : '',
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              </details>
+            </div>
             {(!parsed.success ||
               Object.keys(filterEntries).some((key) => key !== 'page') ||
               search) && (
