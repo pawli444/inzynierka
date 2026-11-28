@@ -17,6 +17,8 @@ export const dietLabels: Record<(typeof DIET_TYPES)[number], string> = {
 };
 export const mealSchema = z.object({
   id: z.uuid(),
+  recipeKey: z.string().nullable().optional(),
+  portionLabel: z.string().nullable().optional(),
   name: z.string(),
   description: z.string(),
   category: z.enum(orderMealSlots),
@@ -50,6 +52,17 @@ export async function getMeals(filters: MealFilters, signal?: AbortSignal) {
       meta: z.object({ page: z.number(), total: z.number(), totalPages: z.number() }),
     })
     .parse((await api.get('/meals', { params: { ...filters, limit: 12 }, signal })).data);
+}
+export async function getRecipes(filters: MealFilters, signal?: AbortSignal) {
+  return z
+    .object({
+      data: z.array(z.object({ key: z.string(), portions: z.array(mealSchema).nonempty() })),
+      meta: z.object({ page: z.number(), total: z.number(), totalPages: z.number() }),
+    })
+    .parse(
+      (await api.get('/meals', { params: { ...filters, limit: 12, groupBy: 'recipe' }, signal }))
+        .data,
+    );
 }
 export async function getMeal(id: string, signal?: AbortSignal) {
   return mealSchema.parse(

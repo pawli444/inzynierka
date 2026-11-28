@@ -5,7 +5,7 @@ import { Heart, ShieldAlert, SlidersHorizontal, X } from 'lucide-react';
 import { MAX_FAVORITE_MEALS } from '@nutriplan/contracts';
 import { z } from 'zod';
 import {
-  getMeals,
+  getRecipes,
   getMeal,
   getFavoriteMealIds,
   saveFavoriteMeal,
@@ -32,15 +32,22 @@ import {
   type WeekDraft,
 } from '../lib/week-draft';
 
+const recipePhotos = import.meta.glob<string>('../assets/recipes/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+
 function MealImage({ meal }: { meal: Meal }) {
   const [failed, setFailed] = useState(false);
   const valid = meal.imageUrl && /^https?:\/\//i.test(meal.imageUrl);
-  if (!valid || failed) return null;
+  const src = valid ? meal.imageUrl : recipePhotos[`../assets/recipes/${meal.recipeKey}.webp`];
+  if (!src || failed) return null;
   return (
     <div className="meal-photo">
       <img
-        src={meal.imageUrl!}
-        alt={meal.name}
+        src={src}
+        alt={valid ? meal.name : `Zdjęcie poglądowe: ${meal.name}`}
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
@@ -142,12 +149,16 @@ const MealCard = memo(function MealCard({
   restrictions,
   openMeal,
   actions,
+  portionPicker,
+  title = meal.name,
   addMeal,
 }: {
   meal: Meal;
   restrictions: Restrictions;
   openMeal: (id: string) => void;
   actions: ReactNode;
+  title?: string;
+  portionPicker?: ReactNode;
   addMeal: (id: string) => void;
 }) {
   return (
@@ -156,9 +167,10 @@ const MealCard = memo(function MealCard({
       <div className="meal-card-body">
         <p className="meal-category-label">{categoryLabels[meal.category]}</p>
         <div className="meal-card-heading">
-          <h2>{meal.name}</h2>
+          <h2>{title}</h2>
           <strong>{pln(meal.pricePln)}</strong>
         </div>
+        {portionPicker}
         <p className="meal-allergen-summary">
           <strong>Alergeny</strong>{' '}
           {meal.allergens.map(({ name }) => name).join(', ') || 'Brak zadeklarowanych'}
@@ -188,6 +200,67 @@ const MealCard = memo(function MealCard({
     </article>
   );
 });
+
+function RecipeCard({
+  portions,
+  restrictions,
+  openMeal,
+  addMeal,
+  favorite,
+}: {
+  portions: Meal[];
+  restrictions: Restrictions;
+  openMeal: (id: string) => void;
+  addMeal: (id: string) => void;
+  favorite: (meal: Meal) => ReactNode;
+}) {
+  const [selected, setSelected] = useState<string>();
+  const meal =
+    portions.find((item) => item.id === selected) ??
+    portions.find((item) => item.portionLabel === 'klasyczna') ??
+    portions[0];
+  const title = meal.portionLabel
+    ? meal.name.replace(/\s+[-\u2013\u2014]\s+(.+)$/, (suffix, label) =>
+        label === meal.portionLabel ? '' : suffix,
+      )
+    : meal.name;
+  return (
+    <MealCard
+      meal={meal}
+      title={title}
+      restrictions={restrictions}
+      openMeal={openMeal}
+      addMeal={addMeal}
+      actions={favorite(meal)}
+      portionPicker={
+        meal.portionLabel || portions.length > 1 ? (
+          <label className="recipe-portion">
+            Porcja
+            {portions.length === 1 ? (
+              <strong>
+                {meal.portionLabel} · {meal.weightG} g
+              </strong>
+            ) : (
+              <select
+                aria-label={`Porcja: ${title}`}
+                value={meal.id}
+                onChange={(event) => setSelected(event.target.value)}
+              >
+                {[...portions]
+                  .sort((a, b) => a.weightG - b.weightG)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.portionLabel} · {item.weightG} g
+                    </option>
+                  ))}
+              </select>
+            )}
+          </label>
+        ) : undefined
+      }
+    />
+  );
+}
 
 export function MenuPage() {
   usePageTitle('Menu');
@@ -327,8 +400,8 @@ export function MenuPage() {
   const parsed = mealFiltersSchema.strict().safeParse(filterEntries);
   const filterKey = JSON.stringify(filterEntries);
   const meals = useQuery({
-    queryKey: ['menu', filterKey],
-    queryFn: ({ signal }) => getMeals(parsed.success ? parsed.data : { page: 1 }, signal),
+    queryKey: ['menu', 'recipes', filterKey],
+    queryFn: ({ signal }) => getRecipes(parsed.success ? parsed.data : { page: 1 }, signal),
     enabled: parsed.success && !showingFavorites,
     retry: false,
   });
@@ -648,18 +721,18 @@ export function MenuPage() {
           {parsed.success && meals.data && (
             <>
               <p className="input-hint" role="status">
-                Znaleziono posiłków: {meals.data.meta.total}.
+                Liczba przepisów: {meals.data.meta.total}.
               </p>
               {meals.data.data.length ? (
                 <div className="meal-grid">
-                  {meals.data.data.map((meal) => (
-                    <MealCard
-                      key={meal.id}
-                      meal={meal}
+                  {meals.data.data.map(({ key, portions }) => (
+                    <RecipeCard
+                      key={key}
+                      portions={portions}
                       restrictions={restrictions}
                       openMeal={openMeal}
                       addMeal={requestAdd}
-                      actions={user && favoriteButton(meal.id, meal.name, true)}
+                      favorite={(meal) => user && favoriteButton(meal.id, meal.name, true)}
                     />
                   ))}
                 </div>

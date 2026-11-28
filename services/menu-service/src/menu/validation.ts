@@ -48,6 +48,13 @@ const baseMealSchema = z.strictObject({
     .max(120)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .optional(),
+  recipeKey: z
+    .string()
+    .max(120)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .nullable()
+    .optional(),
+  portionLabel: z.string().trim().min(1).max(40).nullable().optional(),
   name: z.string().trim().min(2).max(160),
   description: z.string().trim().min(10).max(2_000),
   category: z.enum(MEAL_CATEGORIES),

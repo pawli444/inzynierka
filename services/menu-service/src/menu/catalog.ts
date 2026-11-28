@@ -56,6 +56,8 @@ export async function createMeal(db: PrismaClient, raw: unknown) {
     const relations = await resolveRelations(tx, input);
     const meal = await tx.meal.create({
       data: {
+        recipeKey: input.recipeKey,
+        portionLabel: input.portionLabel,
         slug: input.slug ?? slugify(input.name),
         name: input.name,
         description: input.description,
@@ -124,6 +126,8 @@ export async function updateMeal(db: PrismaClient, id: string, raw: unknown) {
     await tx.meal.update({
       where: { id },
       data: {
+        recipeKey: patch.recipeKey,
+        portionLabel: patch.portionLabel,
         slug: patch.slug,
         name: patch.name,
         description: patch.description,

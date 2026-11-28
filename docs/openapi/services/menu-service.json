@@ -26,10 +26,36 @@
                   "additionalProperties": false,
                   "properties": {
                     "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Meal"
-                      }
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Meal"
+                          }
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "key",
+                              "portions"
+                            ],
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "portions": {
+                                "type": "array",
+                                "minItems": 1,
+                                "items": {
+                                  "$ref": "#/components/schemas/Meal"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "meta": {
                       "type": "object",
@@ -330,6 +356,18 @@
             "example": [
               "GLUTEN"
             ]
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "recipe"
+              ]
+            },
+            "description": "Grupuje pasujące porcje przed paginacją. Total oznacza liczbę przepisów.",
+            "example": "recipe"
           }
         ],
         "security": []
@@ -2240,6 +2278,17 @@
           },
           "isAvailable": {
             "type": "boolean"
+          },
+          "recipeKey": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "portionLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
           }
         },
         "description": "Trim tekstów. Kalorie muszą odpowiadać 4B+4W+9T z tolerancją 10%; kody składników i tagi unikalne. Slug generowany z nazwy, gdy pominięty.",
@@ -2425,6 +2474,17 @@
           },
           "isAvailable": {
             "type": "boolean"
+          },
+          "recipeKey": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "portionLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
           }
         },
         "description": "Pola opcjonalne; walidacja wartości po połączeniu z istniejącym posiłkiem. Cena w groszach."
@@ -2571,6 +2631,17 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "recipeKey": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "portionLabel": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
           }
         },
         "required": [

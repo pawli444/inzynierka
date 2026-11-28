@@ -384,11 +384,52 @@ export function createMenuRouter({
           ? { allergens: { none: { allergen: { code: { in: excludedAllergens } } } } }
           : {}),
       };
+      const groupBy = singleQueryValue(req.query.groupBy, 'groupBy');
+      if (groupBy !== undefined && groupBy !== 'recipe')
+        throw new ValidationError('groupBy must be recipe');
+      const orderBy: Prisma.MealOrderByWithRelationInput[] = [
+        { [sortFields[sort as keyof typeof sortFields]]: order },
+        { id: 'asc' },
+      ];
+      if (groupBy === 'recipe') {
+        const result = await db.$transaction(
+          async (tx) => {
+            // Page recipes after filtering portions. Load ingredient lists only for this page.
+            const matches = await tx.meal.findMany({
+              where,
+              orderBy,
+              select: { id: true, category: true, recipeKey: true },
+            });
+            const groups = new Map<string, string[]>();
+            for (const meal of matches) {
+              const key = meal.recipeKey ? meal.category + ':' + meal.recipeKey : meal.id;
+              const group = groups.get(key);
+              if (group) group.push(meal.id);
+              else groups.set(key, [meal.id]);
+            }
+            const pageGroups = Array.from(groups).slice((page - 1) * limit, page * limit);
+            const portions = await tx.meal.findMany({
+              where: { id: { in: pageGroups.flatMap(([, ids]) => ids) } },
+              include: mealRelations,
+            });
+            const byId = new Map(portions.map((meal) => [meal.id, serializeMeal(meal)]));
+            return {
+              data: pageGroups.map(([key, ids]) => ({
+                key,
+                portions: ids.map((id) => byId.get(id)!),
+              })),
+              meta: { page, limit, total: groups.size, totalPages: Math.ceil(groups.size / limit) },
+            };
+          },
+          { isolationLevel: 'RepeatableRead' },
+        );
+        return res.status(200).json(result);
+      }
       const [meals, total] = await db.$transaction([
         db.meal.findMany({
           where,
           include: mealRelations,
-          orderBy: [{ [sortFields[sort as keyof typeof sortFields]]: order }, { id: 'asc' }],
+          orderBy,
           skip: (page - 1) * limit,
           take: limit,
         }),

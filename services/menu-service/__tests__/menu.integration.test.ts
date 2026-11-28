@@ -338,6 +338,48 @@ describe('public and internal menu API', () => {
     await request(app).get('/api/v1/meals?q=').expect(400);
     await request(app).get('/api/v1/meals?q=a&q=b').expect(400);
   });
+  it('paginates recipes after filtering portions and keeps independent meals addressable', async () => {
+    const legacy = (await createFixture()).body.data;
+    for (const [label, price] of [
+      ['small', 1200],
+      ['large', 1900],
+    ] as const) {
+      await request(app)
+        .post('/api/v1/admin/meals')
+        .auth(adminToken, { type: 'bearer' })
+        .send({
+          ...mealBody,
+          slug: 'bowl-' + label,
+          name: 'Bowl ' + label,
+          recipeKey: 'bowl',
+          portionLabel: label,
+          pricePln: price,
+        })
+        .expect(201);
+    }
+    const url = '/api/v1/meals?groupBy=recipe&limit=1';
+    const first = (await request(app).get(url).expect(200)).body;
+    expect(first.meta).toMatchObject({ total: 2, totalPages: 2 });
+    expect(first.data[0].portions).toHaveLength(2);
+    const filtered = (
+      await request(app)
+        .get(url + '&maxPrice=1500')
+        .expect(200)
+    ).body;
+    expect(
+      filtered.data[0].portions.map((meal: { portionLabel: string }) => meal.portionLabel),
+    ).toEqual(['small']);
+    const second = (
+      await request(app)
+        .get(url + '&page=2')
+        .expect(200)
+    ).body;
+    expect(second.data[0].portions).toMatchObject([{ id: legacy.id, recipeKey: null }]);
+    await request(app)
+      .get('/api/v1/meals/' + legacy.id)
+      .expect(200);
+  });
+
   it('filters excluded allergens and rejects malformed filters with 400', async () => {
     await createFixture();
     await request(app)

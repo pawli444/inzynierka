@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { MenuPage } from './MenuPage';
-import { getMeals, getMeal, getFavoriteMealIds, saveFavoriteMeal, type Meal } from '../api/meals';
+import { getRecipes, getMeal, getFavoriteMealIds, saveFavoriteMeal, type Meal } from '../api/meals';
 import { getProfile } from '../api/profile';
 import { loadWeekDraft } from '../lib/week-draft';
 vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'menu-test-user' } }) }));
 vi.mock('../api/meals', async (original) => ({
   ...(await original<typeof import('../api/meals')>()),
-  getMeals: vi.fn(),
+  getRecipes: vi.fn(),
   getMeal: vi.fn(),
   getFavoriteMealIds: vi.fn(),
   saveFavoriteMeal: vi.fn(),
@@ -35,9 +35,12 @@ const meal: Meal = {
 };
 const clients: QueryClient[] = [];
 beforeEach(() => {
-  vi.mocked(getMeals)
+  vi.mocked(getRecipes)
     .mockReset()
-    .mockResolvedValue({ data: [meal], meta: { page: 1, total: 300, totalPages: 25 } });
+    .mockResolvedValue({
+      data: [{ key: meal.id, portions: [meal] }],
+      meta: { page: 1, total: 300, totalPages: 25 },
+    });
   vi.mocked(getMeal).mockReset().mockResolvedValue(meal);
   vi.mocked(getFavoriteMealIds).mockReset().mockResolvedValue([]);
   vi.mocked(saveFavoriteMeal).mockReset();
@@ -97,7 +100,7 @@ it('restores combined filters from the URL and resets pagination when a filter c
     '/menu?category=BREAKFAST&maxCalories=500&minProtein=10&maxPrice=1500&dietTags=VEGETARIAN&page=2',
   );
   await screen.findByRole('heading', { name: 'Owsianka' });
-  expect(getMeals).toHaveBeenCalledWith(
+  expect(getRecipes).toHaveBeenCalledWith(
     {
       category: 'BREAKFAST',
       maxCalories: 500,
@@ -122,7 +125,7 @@ it('debounces text search and sends it alongside the other active filters', asyn
   await user.type(screen.getByLabelText('Szukaj posiłku lub składnika'), 'owsianka');
   expect(screen.getByLabelText('Adres strony').textContent).not.toContain('q=');
   await waitFor(() =>
-    expect(getMeals).toHaveBeenLastCalledWith(
+    expect(getRecipes).toHaveBeenLastCalledWith(
       { category: 'BREAKFAST', q: 'owsianka', page: 1 },
       expect.any(AbortSignal),
     ),
@@ -141,18 +144,18 @@ it('waits for two characters, keeps the last search while typing and rejects lon
   expect(screen.getByLabelText('Adres strony')).toHaveTextContent('q=mleko');
   await user.type(input, 'ws');
   await waitFor(() =>
-    expect(getMeals).toHaveBeenLastCalledWith(
+    expect(getRecipes).toHaveBeenLastCalledWith(
       { category: 'BREAKFAST', q: 'ows', page: 1 },
       expect.any(AbortSignal),
     ),
   );
-  expect(vi.mocked(getMeals).mock.calls).toHaveLength(2);
+  expect(vi.mocked(getRecipes).mock.calls).toHaveLength(2);
   cleanup();
   sessionStorage.clear();
-  vi.mocked(getMeals).mockClear();
+  vi.mocked(getRecipes).mockClear();
   mount(`/menu?q=${'a'.repeat(101)}`);
   expect(screen.getByRole('alert')).toHaveTextContent('nieprawidłowe filtry');
-  expect(getMeals).not.toHaveBeenCalled();
+  expect(getRecipes).not.toHaveBeenCalled();
 });
 it('warns about profile allergens and shows a complete accessible detail dialog', async () => {
   vi.mocked(getProfile).mockResolvedValue({
@@ -205,34 +208,37 @@ it('paginates, supports empty results and rejects invalid URL filters before req
   await screen.findByRole('heading', { name: 'Owsianka' });
   await user.click(screen.getByRole('button', { name: 'Następna' }));
   await waitFor(() =>
-    expect(getMeals).toHaveBeenLastCalledWith({ page: 2 }, expect.any(AbortSignal)),
+    expect(getRecipes).toHaveBeenLastCalledWith({ page: 2 }, expect.any(AbortSignal)),
   );
   cleanup();
   sessionStorage.clear();
   for (const client of clients.splice(0)) client.clear();
-  vi.mocked(getMeals).mockClear();
+  vi.mocked(getRecipes).mockClear();
   mount('/menu?maxCalories=invalid');
   expect(screen.getByRole('alert')).toHaveTextContent('nieprawidłowe filtry');
-  expect(getMeals).not.toHaveBeenCalled();
-  vi.mocked(getMeals).mockResolvedValue({ data: [], meta: { page: 1, total: 0, totalPages: 0 } });
+  expect(getRecipes).not.toHaveBeenCalled();
+  vi.mocked(getRecipes).mockResolvedValue({ data: [], meta: { page: 1, total: 0, totalPages: 0 } });
   await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
   expect(await screen.findByText(/Nie znaleźliśmy posiłków/)).toBeVisible();
 });
 it('shows loading placeholders and reports profile and catalog failures without hiding them', async () => {
-  vi.mocked(getMeals).mockImplementation(() => new Promise(() => {}));
+  vi.mocked(getRecipes).mockImplementation(() => new Promise(() => {}));
   mount();
   expect(screen.getByRole('status', { name: 'Wczytuję menu' })).toBeVisible();
   cleanup();
   sessionStorage.clear();
   for (const client of clients.splice(0)) client.clear();
-  vi.mocked(getMeals).mockRejectedValue(new Error('offline'));
+  vi.mocked(getRecipes).mockRejectedValue(new Error('offline'));
   vi.mocked(getProfile).mockRejectedValue(new Error('offline'));
   mount();
   await screen.findByRole('button', { name: 'Ponów wczytywanie menu' });
   expect(screen.getByRole('button', { name: 'Ponów sprawdzenie profilu' })).toBeVisible();
   fireEvent.change(screen.getByLabelText('Maksymalna cena (zł)'), { target: { value: '17.50' } });
   await waitFor(() =>
-    expect(getMeals).toHaveBeenLastCalledWith({ maxPrice: 1750, page: 1 }, expect.any(AbortSignal)),
+    expect(getRecipes).toHaveBeenLastCalledWith(
+      { maxPrice: 1750, page: 1 },
+      expect.any(AbortSignal),
+    ),
   );
 });
 
@@ -258,4 +264,43 @@ it('adds a dish from the menu card to a selected day and preserves the filter', 
     'href',
     '/meal-plan/manual',
   );
+});
+
+it('uses the chosen portion for nutrition, details and the manual week', async () => {
+  const classic = { ...meal, name: 'Owsianka - klasyczna', portionLabel: 'klasyczna' };
+  const small = {
+    ...meal,
+    id: '00000000-0000-4000-8000-000000000002',
+    name: 'Owsianka - lekka',
+    portionLabel: 'lekka',
+    weightG: 170,
+    calories: 210,
+    proteinG: 10,
+    pricePln: 899,
+    allergens: [],
+  };
+  vi.mocked(getRecipes).mockResolvedValue({
+    data: [{ key: 'BREAKFAST:oats', portions: [small, classic] }],
+    meta: { page: 1, total: 1, totalPages: 1 },
+  });
+  vi.mocked(getMeal).mockResolvedValue(small);
+  const user = mount();
+  const portions = await screen.findByRole('combobox', { name: 'Porcja: Owsianka' });
+  expect(portions).toHaveValue(classic.id);
+  await user.selectOptions(portions, small.id);
+  const card = within(screen.getByRole('article'));
+  expect(card.getByLabelText('Wartości odżywcze porcji')).toHaveTextContent('Białko10 g');
+  expect(card.getByText('Brak zadeklarowanych', { exact: false })).toBeVisible();
+  await user.click(card.getByRole('button', { name: 'Szczegóły: Owsianka - lekka' }));
+  expect(screen.getByLabelText('Adres strony')).toHaveTextContent(small.id);
+  await user.keyboard('{Escape}');
+  await user.click(card.getByRole('button', { name: 'Dodaj do tygodnia: Owsianka - lekka' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Dodaj do tygodnia' }));
+  await user.selectOptions(await dialog.findByRole('combobox'), '2');
+  await user.click(dialog.getByRole('button', { name: 'Dodaj do tygodnia' }));
+  expect(loadWeekDraft('menu-test-user').days[2].BREAKFAST).toMatchObject({
+    id: small.id,
+    calories: 210,
+    pricePln: 899,
+  });
 });

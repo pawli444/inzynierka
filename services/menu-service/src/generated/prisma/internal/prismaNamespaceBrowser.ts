@@ -80,6 +80,8 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const MealScalarFieldEnum = {
   id: 'id',
   slug: 'slug',
+  recipeKey: 'recipeKey',
+  portionLabel: 'portionLabel',
   name: 'name',
   description: 'description',
   category: 'category',

@@ -53,6 +53,8 @@ export type MealSumAggregateOutputType = {
 export type MealMinAggregateOutputType = {
   id: string | null
   slug: string | null
+  recipeKey: string | null
+  portionLabel: string | null
   name: string | null
   description: string | null
   category: $Enums.MealCategory | null
@@ -76,6 +78,8 @@ export type MealMinAggregateOutputType = {
 export type MealMaxAggregateOutputType = {
   id: string | null
   slug: string | null
+  recipeKey: string | null
+  portionLabel: string | null
   name: string | null
   description: string | null
   category: $Enums.MealCategory | null
@@ -99,6 +103,8 @@ export type MealMaxAggregateOutputType = {
 export type MealCountAggregateOutputType = {
   id: number
   slug: number
+  recipeKey: number
+  portionLabel: number
   name: number
   description: number
   category: number
@@ -149,6 +155,8 @@ export type MealSumAggregateInputType = {
 export type MealMinAggregateInputType = {
   id?: true
   slug?: true
+  recipeKey?: true
+  portionLabel?: true
   name?: true
   description?: true
   category?: true
@@ -172,6 +180,8 @@ export type MealMinAggregateInputType = {
 export type MealMaxAggregateInputType = {
   id?: true
   slug?: true
+  recipeKey?: true
+  portionLabel?: true
   name?: true
   description?: true
   category?: true
@@ -195,6 +205,8 @@ export type MealMaxAggregateInputType = {
 export type MealCountAggregateInputType = {
   id?: true
   slug?: true
+  recipeKey?: true
+  portionLabel?: true
   name?: true
   description?: true
   category?: true
@@ -306,6 +318,8 @@ export type MealGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type MealGroupByOutputType = {
   id: string
   slug: string
+  recipeKey: string | null
+  portionLabel: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -353,6 +367,8 @@ export type MealWhereInput = {
   NOT?: Prisma.MealWhereInput | Prisma.MealWhereInput[]
   id?: Prisma.StringFilter<"Meal"> | string
   slug?: Prisma.StringFilter<"Meal"> | string
+  recipeKey?: Prisma.StringNullableFilter<"Meal"> | string | null
+  portionLabel?: Prisma.StringNullableFilter<"Meal"> | string | null
   name?: Prisma.StringFilter<"Meal"> | string
   description?: Prisma.StringFilter<"Meal"> | string
   category?: Prisma.EnumMealCategoryFilter<"Meal"> | $Enums.MealCategory
@@ -380,6 +396,8 @@ export type MealWhereInput = {
 export type MealOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  recipeKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  portionLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -410,6 +428,8 @@ export type MealWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MealWhereInput | Prisma.MealWhereInput[]
   OR?: Prisma.MealWhereInput[]
   NOT?: Prisma.MealWhereInput | Prisma.MealWhereInput[]
+  recipeKey?: Prisma.StringNullableFilter<"Meal"> | string | null
+  portionLabel?: Prisma.StringNullableFilter<"Meal"> | string | null
   name?: Prisma.StringFilter<"Meal"> | string
   description?: Prisma.StringFilter<"Meal"> | string
   category?: Prisma.EnumMealCategoryFilter<"Meal"> | $Enums.MealCategory
@@ -437,6 +457,8 @@ export type MealWhereUniqueInput = Prisma.AtLeast<{
 export type MealOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  recipeKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  portionLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -469,6 +491,8 @@ export type MealScalarWhereWithAggregatesInput = {
   NOT?: Prisma.MealScalarWhereWithAggregatesInput | Prisma.MealScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Meal"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Meal"> | string
+  recipeKey?: Prisma.StringNullableWithAggregatesFilter<"Meal"> | string | null
+  portionLabel?: Prisma.StringNullableWithAggregatesFilter<"Meal"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"Meal"> | string
   description?: Prisma.StringWithAggregatesFilter<"Meal"> | string
   category?: Prisma.EnumMealCategoryWithAggregatesFilter<"Meal"> | $Enums.MealCategory
@@ -493,6 +517,8 @@ export type MealScalarWhereWithAggregatesInput = {
 export type MealCreateInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -520,6 +546,8 @@ export type MealCreateInput = {
 export type MealUncheckedCreateInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -547,6 +575,8 @@ export type MealUncheckedCreateInput = {
 export type MealUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -574,6 +604,8 @@ export type MealUpdateInput = {
 export type MealUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -601,6 +633,8 @@ export type MealUncheckedUpdateInput = {
 export type MealCreateManyInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -625,6 +659,8 @@ export type MealCreateManyInput = {
 export type MealUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -649,6 +685,8 @@ export type MealUpdateManyMutationInput = {
 export type MealUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -681,6 +719,8 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 export type MealCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  recipeKey?: Prisma.SortOrder
+  portionLabel?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -717,6 +757,8 @@ export type MealAvgOrderByAggregateInput = {
 export type MealMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  recipeKey?: Prisma.SortOrder
+  portionLabel?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -740,6 +782,8 @@ export type MealMaxOrderByAggregateInput = {
 export type MealMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  recipeKey?: Prisma.SortOrder
+  portionLabel?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -785,6 +829,10 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 export type EnumMealCategoryFieldUpdateOperationsInput = {
   set?: $Enums.MealCategory
 }
@@ -811,10 +859,6 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
 }
 
 export type BoolFieldUpdateOperationsInput = {
@@ -883,6 +927,8 @@ export type MealUpdateOneRequiredWithoutPriceHistoryNestedInput = {
 export type MealCreateWithoutIngredientsInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -909,6 +955,8 @@ export type MealCreateWithoutIngredientsInput = {
 export type MealUncheckedCreateWithoutIngredientsInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -951,6 +999,8 @@ export type MealUpdateToOneWithWhereWithoutIngredientsInput = {
 export type MealUpdateWithoutIngredientsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -977,6 +1027,8 @@ export type MealUpdateWithoutIngredientsInput = {
 export type MealUncheckedUpdateWithoutIngredientsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -1003,6 +1055,8 @@ export type MealUncheckedUpdateWithoutIngredientsInput = {
 export type MealCreateWithoutAllergensInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -1029,6 +1083,8 @@ export type MealCreateWithoutAllergensInput = {
 export type MealUncheckedCreateWithoutAllergensInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -1071,6 +1127,8 @@ export type MealUpdateToOneWithWhereWithoutAllergensInput = {
 export type MealUpdateWithoutAllergensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -1097,6 +1155,8 @@ export type MealUpdateWithoutAllergensInput = {
 export type MealUncheckedUpdateWithoutAllergensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -1123,6 +1183,8 @@ export type MealUncheckedUpdateWithoutAllergensInput = {
 export type MealCreateWithoutPriceHistoryInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -1149,6 +1211,8 @@ export type MealCreateWithoutPriceHistoryInput = {
 export type MealUncheckedCreateWithoutPriceHistoryInput = {
   id?: string
   slug: string
+  recipeKey?: string | null
+  portionLabel?: string | null
   name: string
   description: string
   category: $Enums.MealCategory
@@ -1191,6 +1255,8 @@ export type MealUpdateToOneWithWhereWithoutPriceHistoryInput = {
 export type MealUpdateWithoutPriceHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -1217,6 +1283,8 @@ export type MealUpdateWithoutPriceHistoryInput = {
 export type MealUncheckedUpdateWithoutPriceHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  recipeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumMealCategoryFieldUpdateOperationsInput | $Enums.MealCategory
@@ -1292,6 +1360,8 @@ export type MealCountOutputTypeCountPriceHistoryArgs<ExtArgs extends runtime.Typ
 export type MealSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   slug?: boolean
+  recipeKey?: boolean
+  portionLabel?: boolean
   name?: boolean
   description?: boolean
   category?: boolean
@@ -1320,6 +1390,8 @@ export type MealSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type MealSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   slug?: boolean
+  recipeKey?: boolean
+  portionLabel?: boolean
   name?: boolean
   description?: boolean
   category?: boolean
@@ -1344,6 +1416,8 @@ export type MealSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type MealSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   slug?: boolean
+  recipeKey?: boolean
+  portionLabel?: boolean
   name?: boolean
   description?: boolean
   category?: boolean
@@ -1368,6 +1442,8 @@ export type MealSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type MealSelectScalar = {
   id?: boolean
   slug?: boolean
+  recipeKey?: boolean
+  portionLabel?: boolean
   name?: boolean
   description?: boolean
   category?: boolean
@@ -1389,7 +1465,7 @@ export type MealSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MealOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "description" | "category" | "pricePln" | "weightG" | "calories" | "proteinG" | "carbsG" | "fatG" | "fiberG" | "imageUrl" | "isAvailable" | "version" | "prepTimeMin" | "dietTags" | "source" | "sourceUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["meal"]>
+export type MealOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "recipeKey" | "portionLabel" | "name" | "description" | "category" | "pricePln" | "weightG" | "calories" | "proteinG" | "carbsG" | "fatG" | "fiberG" | "imageUrl" | "isAvailable" | "version" | "prepTimeMin" | "dietTags" | "source" | "sourceUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["meal"]>
 export type MealInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ingredients?: boolean | Prisma.Meal$ingredientsArgs<ExtArgs>
   allergens?: boolean | Prisma.Meal$allergensArgs<ExtArgs>
@@ -1409,6 +1485,8 @@ export type $MealPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     slug: string
+    recipeKey: string | null
+    portionLabel: string | null
     name: string
     description: string
     category: $Enums.MealCategory
@@ -1856,6 +1934,8 @@ export interface Prisma__MealClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface MealFieldRefs {
   readonly id: Prisma.FieldRef<"Meal", 'String'>
   readonly slug: Prisma.FieldRef<"Meal", 'String'>
+  readonly recipeKey: Prisma.FieldRef<"Meal", 'String'>
+  readonly portionLabel: Prisma.FieldRef<"Meal", 'String'>
   readonly name: Prisma.FieldRef<"Meal", 'String'>
   readonly description: Prisma.FieldRef<"Meal", 'String'>
   readonly category: Prisma.FieldRef<"Meal", 'MealCategory'>

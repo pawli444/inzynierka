@@ -1028,6 +1028,8 @@ const mealRows = recipes.flatMap((recipe) =>
     const name = `${recipe.name} - ${variant.suffix}`;
     return {
       slug: slugify(name),
+      recipeKey: slugify(recipe.name),
+      portionLabel: variant.suffix,
       name,
       description: `${recipe.name} w porcji ${variant.suffix}; wartości wyliczone ze składu i gramatury.`,
       category: recipe.category,
@@ -1086,6 +1088,8 @@ const ingredientCsv = [
 
 const mealHeader = [
   'slug',
+  'recipeKey',
+  'portionLabel',
   'name',
   'description',
   'category',
@@ -1109,6 +1113,8 @@ const mealCsv = [
   ...mealRows.map((meal) =>
     [
       meal.slug,
+      meal.recipeKey,
+      meal.portionLabel,
       meal.name,
       meal.description,
       meal.category,

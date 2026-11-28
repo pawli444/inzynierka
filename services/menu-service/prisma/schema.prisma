@@ -20,6 +20,8 @@ enum MealCategory {
 model Meal {
   id          String       @id @default(uuid())
   slug        String       @unique
+  recipeKey   String?
+  portionLabel String?
   name        String
   description String       @db.Text
   category    MealCategory

@@ -11,6 +11,8 @@ export function serializeMeal(meal: MealWithRelations) {
   return {
     id: meal.id,
     slug: meal.slug,
+    recipeKey: meal.recipeKey,
+    portionLabel: meal.portionLabel,
     name: meal.name,
     description: meal.description,
     category: meal.category,

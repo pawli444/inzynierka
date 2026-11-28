@@ -64,3 +64,7 @@ Chromium 375/1365 px z prawdziwym menu-service, izolowanym PostgreSQL i Redis:
 dodanie → odczyt publicznego menu → edycja gramatury → wyłączenie → podgląd CSV →
 import. Brak błędów JavaScript i przewijania całej strony w poziomie. Sesja testu
 przeglądarkowego jest kontrolowana; prawdziwe logowanie było sprawdzone w I-096.
+
+## Porcje jednego przepisu
+
+W imporcie CSV opcjonalna kolumna `recipeKey` łączy porcje tego samego przepisu w ramach kategorii, np. `chili-sin-carne`. Kolumna `portionLabel` nazywa porcję, np. „klasyczna”. Każdy wiersz ma własny slug, cenę i skład. Pozycja bez klucza ma własną kartę. Katalog klienta używa `GET /api/v1/meals?groupBy=recipe`. Filtry działają na porcjach, a licznik i paginacja dotyczą przepisów. Planer i zamówienia nadal zapisują identyfikator konkretnej porcji.

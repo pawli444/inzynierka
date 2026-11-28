@@ -326,6 +326,20 @@
   .menu-filter-toggle {
     @apply hidden;
   }
+  .recipe-portion {
+    @apply my-3 flex flex-wrap items-center gap-2 text-sm text-muted;
+  }
+  .recipe-portion select {
+    @apply min-h-11 rounded-lg border border-brand/20 bg-white px-2 text-brand;
+  }
+  @media (max-width: 639px) {
+    .meal-card > .meal-photo {
+      @apply float-right mr-4 mt-4 h-16 w-16 rounded-xl;
+    }
+    .meal-card-heading {
+      clear: both;
+    }
+  }
   .meal-card-heading {
     @apply flex items-baseline justify-between gap-3;
   }
@@ -391,7 +405,8 @@
   .meal-card-body > p:not(.eyebrow) {
     @apply text-sm leading-6;
   }
-  .meal-card-body > p:not(.meal-warning):not(.eyebrow):not(.meal-allergen-summary):not(.meal-category-label) {
+  .meal-card-body
+    > p:not(.meal-warning):not(.eyebrow):not(.meal-allergen-summary):not(.meal-category-label) {
     @apply line-clamp-3;
   }
   .meal-macros {
@@ -1591,13 +1606,17 @@
   .set-compare {
     @apply mt-8 rounded-3xl bg-brand-wash p-5 sm:p-8;
   }
-  .set-compare h2, .how-guide section > h2 {
+  .set-compare h2,
+  .how-guide section > h2 {
     @apply text-2xl font-semibold tracking-tight text-brand;
   }
-  .set-compare p, .how-options p, .how-steps p {
+  .set-compare p,
+  .how-options p,
+  .how-steps p {
     @apply mt-2 text-sm leading-6 text-muted;
   }
-  .set-compare-grid, .how-steps {
+  .set-compare-grid,
+  .how-steps {
     @apply mt-5 grid gap-3 lg:grid-cols-3;
   }
   .set-compare-grid li {
@@ -1636,13 +1655,16 @@
   .how-options article + article {
     @apply bg-offer-blue;
   }
-  .how-options h3, .how-steps h2, .set-compare h3 {
+  .how-options h3,
+  .how-steps h2,
+  .set-compare h3 {
     @apply text-lg font-semibold;
   }
   .how-options p {
     @apply mb-4 grow;
   }
-  .how-steps li, .how-price {
+  .how-steps li,
+  .how-price {
     @apply rounded-2xl border border-brand/15 bg-white p-5;
   }
 }

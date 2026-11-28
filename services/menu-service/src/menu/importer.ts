@@ -36,6 +36,8 @@ export function mealInputFromCsvRow(row: CsvRow) {
   });
 
   return {
+    recipeKey: row.recipeKey?.trim() || undefined,
+    portionLabel: row.portionLabel?.trim() || undefined,
     slug: row.slug?.trim() || undefined,
     name: row.name?.trim(),
     description: row.description?.trim(),
@@ -86,6 +88,8 @@ function csvRows(csv: string): CsvRow[] {
         const allowed = [
           ...required,
           'slug',
+          'recipeKey',
+          'portionLabel',
           'fiberG',
           'prepTimeMin',
           'imageUrl',
