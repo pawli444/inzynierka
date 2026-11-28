@@ -61,7 +61,7 @@ export function RegisterPage() {
       </h1>
       <p className="auth-description">
         Masz już konto?{' '}
-        <Link to="/login" className="text-link">
+        <Link to="/login" state={{ from: location.state?.from }} className="text-link">
           Zaloguj się
         </Link>
       </p>

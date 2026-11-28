@@ -29,6 +29,7 @@ import {
   storeWeekDraft,
   weekChoiceCount,
   weekDraftDay,
+  weekDraftStorageKey,
   type WeekDraft,
 } from '../lib/week-draft';
 
@@ -283,6 +284,15 @@ export function MenuPage() {
       ? selected.week
       : loadWeekDraft(user.id)
     : null;
+  useEffect(() => {
+    if (!user) return;
+    const reload = (event: StorageEvent) => {
+      if (event.key === null || event.key === weekDraftStorageKey(user.id))
+        setSelected({ ownerId: user.id, week: loadWeekDraft(user.id) });
+    };
+    window.addEventListener('storage', reload);
+    return () => window.removeEventListener('storage', reload);
+  }, [user]);
   const chosen = week ? weekChoiceCount(week) : 0;
   const toAdd = useQuery({
     queryKey: ['meal', pendingAdd],

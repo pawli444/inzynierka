@@ -61,6 +61,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
   for (const client of clients.splice(0)) client.clear();
 });
 function Location() {
@@ -152,6 +153,7 @@ it('waits for two characters, keeps the last search while typing and rejects lon
   expect(vi.mocked(getRecipes).mock.calls).toHaveLength(2);
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
   vi.mocked(getRecipes).mockClear();
   mount(`/menu?q=${'a'.repeat(101)}`);
   expect(screen.getByRole('alert')).toHaveTextContent('nieprawidłowe filtry');
@@ -212,6 +214,7 @@ it('paginates, supports empty results and rejects invalid URL filters before req
   );
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
   for (const client of clients.splice(0)) client.clear();
   vi.mocked(getRecipes).mockClear();
   mount('/menu?maxCalories=invalid');
@@ -227,6 +230,7 @@ it('shows loading placeholders and reports profile and catalog failures without 
   expect(screen.getByRole('status', { name: 'Wczytuję menu' })).toBeVisible();
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
   for (const client of clients.splice(0)) client.clear();
   vi.mocked(getRecipes).mockRejectedValue(new Error('offline'));
   vi.mocked(getProfile).mockRejectedValue(new Error('offline'));

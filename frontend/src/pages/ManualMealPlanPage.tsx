@@ -5,7 +5,7 @@ import axios from 'axios';
 import { z } from 'zod';
 import { orderMealSlots } from '@nutriplan/contracts';
 import { firstDeliveryDate, generateMealPlan } from '../api/meal-plans';
-import { categoryLabels, getMeals, mealConflicts, pln, type Meal } from '../api/meals';
+import { categoryLabels, getMeal, getMeals, mealConflicts, pln, type Meal } from '../api/meals';
 import { getProfile, type NutritionProfile } from '../api/profile';
 import { apiError } from '../api/http';
 import { ModalDialog } from '../components/ModalDialog';
@@ -13,7 +13,10 @@ import { MealMacros } from '../components/MealMacros';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
 import {
+  emptyWeekDraft,
   loadWeekDraft,
+  weekDraftStorageKey,
+  type WeekDraft,
   mealChoice,
   storeWeekDraft,
   weekChoiceCount,
@@ -145,7 +148,7 @@ function ManualWeek({ userId }: { userId: string }) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const recurring = params.get('weekly') === '1';
-  const [draft, setDraft] = useState(() => loadWeekDraft(userId, recurring));
+  const [draft, setDraftState] = useState(() => loadWeekDraft(userId, recurring));
   const [active, setActive] = useState(0);
   const [picker, setPicker] = useState<Slot>();
   const profile = useQuery({
@@ -153,7 +156,68 @@ function ManualWeek({ userId }: { userId: string }) {
     queryFn: ({ signal }) => getProfile(signal),
     retry: false,
   });
-  useEffect(() => storeWeekDraft(userId, draft), [draft, userId]);
+  function setDraft(next: WeekDraft) {
+    setDraftState(next);
+    storeWeekDraft(userId, next);
+  }
+  useEffect(() => {
+    const reload = (event: StorageEvent) => {
+      if (event.key === null || event.key === weekDraftStorageKey(userId))
+        setDraftState(loadWeekDraft(userId, recurring));
+    };
+    window.addEventListener('storage', reload);
+    return () => window.removeEventListener('storage', reload);
+  }, [userId, recurring]);
+
+  const [confirmClear, setConfirmClear] = useState(false);
+  const ids = [
+    ...new Set(draft.days.flatMap((day) => Object.values(day).map((meal) => meal.id))),
+  ].sort();
+  const catalog = useQuery({
+    queryKey: ['manual-week-offer', userId, ids],
+    enabled: ids.length > 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const current: Record<string, Meal | null> = {};
+      for (let offset = 0; offset < ids.length; offset += 4) {
+        await Promise.all(
+          ids.slice(offset, offset + 4).map(async (id) => {
+            try {
+              current[id] = await getMeal(id, signal);
+            } catch (error) {
+              if (!axios.isAxiosError(error) || error.response?.status !== 404) throw error;
+              current[id] = null;
+            }
+          }),
+        );
+      }
+      return current;
+    },
+  });
+  const changes = draft.days.flatMap((day, index) =>
+    orderMealSlots.flatMap((slot) => {
+      const choice = day[slot];
+      if (!choice || !catalog.data) return [];
+      const current = catalog.data[choice.id];
+      if (
+        current &&
+        current.category === slot &&
+        current.pricePln === choice.pricePln &&
+        current.name === choice.name &&
+        current.calories === choice.calories
+      )
+        return [];
+      return [{ index, slot, choice, current: current?.category === slot ? current : null }];
+    }),
+  );
+  function acceptCatalogChanges() {
+    const days = draft.days.map((day) => ({ ...day }));
+    for (const { index, slot, current } of changes) {
+      if (current) days[index][slot] = mealChoice.parse(current);
+      else delete days[index][slot];
+    }
+    setDraft({ ...draft, days });
+  }
   const count = weekChoiceCount(draft);
   const remaining = weekMealCount - count;
   const save = useMutation({
@@ -180,7 +244,11 @@ function ManualWeek({ userId }: { userId: string }) {
     .flatMap((day) => Object.values(day))
     .reduce((sum, meal) => sum + meal.pricePln, 0);
   const validDate = z.iso.date().safeParse(draft.start).success;
-  const ready = validDate && draft.start >= firstDeliveryDate() && !!profile.data;
+  const ready =
+    validDate &&
+    draft.start >= firstDeliveryDate() &&
+    !!profile.data &&
+    (!count || (catalog.isSuccess && !catalog.isFetching && !changes.length));
   const failure = axios.isAxiosError(save.error) ? save.error.response?.data?.error : undefined;
   const details = failure?.details;
   const fillInfeasible = count > 0 && remaining > 0 && failure?.code === 'OPTIMIZER_INFEASIBLE';
@@ -248,6 +316,18 @@ function ManualWeek({ userId }: { userId: string }) {
             }}
           />
         </label>
+        {validDate && draft.start < firstDeliveryDate() && (
+          <p className="notice">
+            Termin pierwszej dostawy już minął lub jest zbyt blisko.{' '}
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => setDraft({ ...draft, start: emptyWeekDraft(recurring).start })}
+            >
+              Przenieś wybór na najbliższy dostępny tydzień
+            </button>
+          </p>
+        )}
         {recurring && (
           <p className="input-hint mb-4">
             Tydzień do subskrypcji musi zaczynać się w poniedziałek.
@@ -342,9 +422,49 @@ function ManualWeek({ userId }: { userId: string }) {
           )}
         </div>
         <p className="input-hint">
-          Przy zapisie potwierdzimy bieżącą cenę i dostępność. Niedokończony wybór zostaje w tej
-          karcie przeglądarki.
+          Wybrane dania możesz dokończyć na tym koncie w tej przeglądarce.
         </p>
+        {count > 0 && (
+          <button
+            className="text-link"
+            type="button"
+            disabled={save.isPending}
+            onClick={() => setConfirmClear(true)}
+          >
+            Wyczyść rozpoczęty tydzień
+          </button>
+        )}
+        {count > 0 && catalog.isError && (
+          <p className="error-message" role="alert">
+            Nie udało się sprawdzić aktualnej oferty. Twoje wybory są zachowane.{' '}
+            <button type="button" className="text-link" onClick={() => void catalog.refetch()}>
+              Ponów sprawdzenie
+            </button>
+          </p>
+        )}
+        {count > 0 && catalog.isFetching && (
+          <p role="status">Sprawdzam ceny i dostępność wybranych porcji…</p>
+        )}
+        {changes.length > 0 && (
+          <section className="notice">
+            <h3>Zmiany w wybranych daniach</h3>
+            <ul>
+              {changes.map(({ index, slot, choice, current }) => (
+                <li key={index + slot}>
+                  {weekDraftDay(draft.start, index)} · {choice.name} ·{' '}
+                  {current
+                    ? current.pricePln !== choice.pricePln
+                      ? `${pln(choice.pricePln)} → ${pln(current.pricePln)}`
+                      : 'zmieniono dane porcji'
+                    : 'porcja niedostępna, miejsce zostanie zwolnione'}
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="text-link" onClick={acceptCatalogChanges}>
+              Zastosuj zmiany do tygodnia
+            </button>
+          </section>
+        )}
         {save.isError && (
           <div className="error-message" role="alert">
             <p>
@@ -379,6 +499,29 @@ function ManualWeek({ userId }: { userId: string }) {
                 : 'Wygeneruj tydzień'}
         </button>
       </form>
+      {confirmClear && (
+        <ModalDialog titleId="clear-week-title" close={() => setConfirmClear(false)}>
+          <h2 id="clear-week-title">Wyczyścić rozpoczęty tydzień?</h2>
+          <p>Usuniesz wybór {count} z 35 posiłków z tej przeglądarki.</p>
+          <div className="form-actions">
+            <button className="button secondary" onClick={() => setConfirmClear(false)}>
+              Wróć
+            </button>
+            <button
+              className="button primary"
+              onClick={() => {
+                storeWeekDraft(userId, null);
+                setDraftState(emptyWeekDraft(recurring));
+                setActive(0);
+                save.reset();
+                setConfirmClear(false);
+              }}
+            >
+              Wyczyść tydzień
+            </button>
+          </div>
+        </ModalDialog>
+      )}
       {picker && (
         <MealPicker
           slot={picker}
