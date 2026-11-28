@@ -2,7 +2,7 @@ import { issueAccessToken } from '@nutriplan/common';
 import { jest } from '@jest/globals';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import pg from 'pg';
 import request from 'supertest';
 import { createRedisClient } from '@nutriplan/common';
@@ -440,17 +440,13 @@ it('keeps historical order totals and item prices unchanged after a menu API pri
     const setup = await admin.connect();
     try {
       await setup.query(`SET search_path TO "${menuSchema}"`);
-      for (const file of [
-        '202611090001_menu_catalog',
-        '202611090002_menu_search',
-        '202611110001_event_envelopes',
-      ])
-        await setup.query(
-          await readFile(
-            new URL(`../../menu-service/prisma/migrations/${file}/migration.sql`, import.meta.url),
-            'utf8',
-          ),
-        );
+      const migrations = new URL('../../menu-service/prisma/migrations/', import.meta.url);
+      const files = (await readdir(migrations, { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+        .sort();
+      for (const file of files)
+        await setup.query(await readFile(new URL(file + '/migration.sql', migrations), 'utf8'));
     } finally {
       setup.release();
     }

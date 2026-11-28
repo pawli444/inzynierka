@@ -7,6 +7,7 @@ import { orderMealSlots } from '@nutriplan/contracts';
 import { firstDeliveryDate, generateMealPlan } from '../api/meal-plans';
 import { categoryLabels, getMeal, getMeals, mealConflicts, pln, type Meal } from '../api/meals';
 import { getProfile, type NutritionProfile } from '../api/profile';
+import { planDiagnostic } from '../lib/plan-diagnostic';
 import { apiError } from '../api/http';
 import { ModalDialog } from '../components/ModalDialog';
 import { MealMacros } from '../components/MealMacros';
@@ -349,7 +350,9 @@ function ManualWeek({ userId }: { userId: string }) {
             </button>
           ))}
         </nav>
-        <h2 className="mt-5">Dania na dzień {active + 1}</h2>
+        <h2 id="manual-day-title" tabIndex={-1} className="mt-5">
+          Dania na dzień {active + 1}
+        </h2>
         <ul className="manual-options">
           {orderMealSlots.map((slot) => (
             <li key={slot}>
@@ -471,13 +474,12 @@ function ManualWeek({ userId }: { userId: string }) {
         {save.isError && (
           <div className="error-message" role="alert">
             <p>
-              {failure?.code === 'OPTIMIZER_TIMEOUT'
-                ? 'Upłynął czas układania jadłospisu. Możesz ponowić próbę z tym samym wyborem.'
-                : fillInfeasible
+              {planDiagnostic(save.error) ??
+                (fillInfeasible
                   ? 'Nie udało się uzupełnić tygodnia przy tym wyborze. Zmień lub usuń część dań i spróbuj ponownie.'
                   : violations?.length
                     ? 'Popraw poniższe pozycje i sprawdź tydzień ponownie.'
-                    : apiError(save.error)}
+                    : apiError(save.error))}
             </p>
             {!!violations?.length && (
               <ul className="list-disc pl-5">
@@ -485,7 +487,23 @@ function ManualWeek({ userId }: { userId: string }) {
                   <li key={index}>
                     {day ? `Dzień ${day}` : 'Tydzień'}
                     {slot ? ` · ${categoryLabels[slot]}` : ''}.{' '}
-                    {violationLabels[code] ?? 'Sprawdź wybór dań.'}
+                    {violationLabels[code] ?? 'Sprawdź wybór dań.'}{' '}
+                    {day && (
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => {
+                          setActive(day - 1);
+                          if (slot) setPicker(slot);
+                          else
+                            document
+                              .querySelector<HTMLHeadingElement>('#manual-day-title')
+                              ?.focus();
+                        }}
+                      >
+                        Popraw dzień {day}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

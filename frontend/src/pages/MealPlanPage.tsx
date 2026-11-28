@@ -23,6 +23,7 @@ import {
 import { categoryLabels, getMeal, pln, type Meal } from '../api/meals';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageTitle } from '../hooks/use-page-title';
+import { planDiagnostic } from '../lib/plan-diagnostic';
 import { apiError } from '../api/http';
 
 const periods = [
@@ -67,12 +68,14 @@ const formatDate = (value: string) =>
     timeZone: 'UTC',
   }).format(new Date(value));
 function planError(error: unknown) {
+  const diagnosis = planDiagnostic(error);
+  if (diagnosis) return diagnosis;
   if (axios.isAxiosError(error)) {
     const code = error.response?.data?.error?.code;
     if (code === 'NUTRITION_PROFILE_REQUIRED')
       return 'Najpierw uzupełnij profil żywieniowy, abyśmy mogli dobrać posiłki do Twoich potrzeb.';
     if (error.response?.status === 422)
-      return 'Nie udało się dobrać posiłków spełniających wszystkie warunki. Spróbuj zwiększyć budżet lub zmienić preferencje. Zachowaj wykluczenia wynikające z alergii.';
+      return 'Nie udało się dobrać posiłków spełniających wszystkie warunki. Sprawdź dostępne dania. Zachowaj wykluczenia wynikające z alergii.';
     if (error.response?.status === 504)
       return 'Obliczenia trwały zbyt długo. Nie mamy potwierdzonego jadłospisu gotowego do zamówienia. Spróbuj ponownie.';
     if (error.response?.status === 409)
@@ -518,9 +521,19 @@ export function MealPlanPage() {
       {generate.isError && (
         <p className="error-message" role="alert">
           {planError(generate.error)}{' '}
-          <Link className="text-link" to="/profile">
-            Edytuj profil
-          </Link>
+          {axios.isAxiosError(generate.error) &&
+          generate.error.response?.data?.error?.code === 'INSUFFICIENT_MEALS' ? (
+            <Link className="text-link" to="/menu">
+              Sprawdź menu
+            </Link>
+          ) : axios.isAxiosError(generate.error) &&
+            ['BUDGET_TOO_LOW', 'NUTRITION_PROFILE_REQUIRED'].includes(
+              generate.error.response?.data?.error?.code,
+            ) ? (
+            <Link className="text-link" to="/profile">
+              Edytuj profil
+            </Link>
+          ) : null}
         </p>
       )}
       {id && !validId && (

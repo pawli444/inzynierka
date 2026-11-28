@@ -334,3 +334,25 @@ it('does not treat a stale-plan acceptance failure as success', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Wygeneruj nowy plan'));
   expect(screen.queryByRole('link', { name: 'Zamów ten tydzień' })).not.toBeInTheDocument();
 });
+
+it.each([
+  [
+    'INSUFFICIENT_MEALS',
+    { minimumPerCategory: 4, categories: [{ category: 'LUNCH', available: 3 }] },
+    'Obiad: 3 z 4',
+  ],
+  ['BUDGET_TOO_LOW', { weeklyBudgetPln: 20000, minimumBudgetPln: 32145 }, '321,45'],
+  ['CALORIE_TARGET_UNREACHABLE', {}, 'zakresem energii'],
+  ['PLAN_STALE', {}, 'sprawdź aktualne porcje'],
+  ['OPTIMIZER_TIMEOUT', {}, 'z tym samym wyborem'],
+])('shows the actionable reason %s returned by the service', async (code, details, expected) => {
+  const error = new AxiosError('generation failed');
+  error.response = {
+    status: code === 'PLAN_STALE' ? 409 : code === 'OPTIMIZER_TIMEOUT' ? 504 : 422,
+    data: { error: { code, details } },
+  } as AxiosError['response'];
+  vi.mocked(generateMealPlan).mockRejectedValue(error);
+  const user = mount();
+  await user.click(screen.getByRole('button', { name: 'Generuj nowy plan' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(String(expected));
+});
