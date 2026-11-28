@@ -1045,14 +1045,61 @@
 }
 
 @layer components {
-  .catering-section-heading {
-    @apply mb-5 flex flex-wrap items-baseline justify-between gap-3;
+  .home-menu-preview {
+    @apply mt-8 rounded-[2rem] bg-offer-mint p-5 sm:p-8 md:mt-12 md:p-10;
   }
-  .catering-section-heading h2 {
-    @apply mb-0;
+  .home-menu-preview h2 {
+    @apply text-3xl font-semibold tracking-tight text-accent sm:text-4xl;
   }
-  .home-meal {
-    @apply h-full;
+  .home-menu-categories {
+    @apply mb-5 mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap;
+  }
+  .home-menu-categories button {
+    @apply min-h-11 rounded-full border border-accent/25 bg-white px-2 py-2 text-sm font-semibold leading-tight text-accent hover:border-accent sm:px-4;
+  }
+  .home-menu-categories button[aria-pressed='true'] {
+    @apply border-accent bg-accent text-white;
+  }
+  .home-menu-list,
+  .home-menu-preview .loading-list > div {
+    @apply grid gap-3 md:grid-cols-3;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-menu-list {
+      animation: home-menu-enter 180ms ease-out;
+    }
+  }
+  @keyframes home-menu-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .home-menu-list li {
+    @apply min-w-0;
+  }
+  .home-menu-list a {
+    @apply flex h-full flex-col gap-2 rounded-2xl border border-accent/15 bg-white p-4 hover:border-accent sm:p-5;
+  }
+  .home-menu-list h3 {
+    @apply break-words text-lg font-semibold leading-snug text-ink;
+  }
+  .home-menu-list p,
+  .home-menu-message {
+    @apply text-sm leading-6 text-muted;
+  }
+  .home-menu-list a > div {
+    @apply mt-auto flex items-center justify-between gap-2 border-t border-accent/15 pt-3 text-accent;
+  }
+  .home-menu-message {
+    @apply rounded-2xl bg-white p-4;
+  }
+  .home-menu-link {
+    @apply mt-2 inline-flex min-h-11 items-center gap-2 text-sm;
   }
 }
 
@@ -1074,6 +1121,28 @@
   }
   .manual-options li p {
     @apply text-sm text-muted;
+  }
+  .manual-progress {
+    @apply mb-3 mt-5 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 rounded-2xl bg-offer-mint/60 p-4;
+  }
+  .manual-progress label,
+  .manual-progress span {
+    @apply text-sm font-semibold text-accent;
+  }
+  .manual-progress progress {
+    @apply col-span-full h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-accent/15;
+  }
+  .manual-progress progress::-webkit-progress-bar {
+    @apply bg-transparent;
+  }
+  .manual-progress progress::-webkit-progress-value {
+    @apply rounded-full bg-accent;
+  }
+  .manual-progress progress::-moz-progress-bar {
+    @apply rounded-full bg-accent;
+  }
+  .manual-progress p {
+    @apply col-span-full text-sm leading-6 text-muted;
   }
 }
 @layer components {

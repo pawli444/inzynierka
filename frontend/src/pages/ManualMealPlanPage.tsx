@@ -22,6 +22,7 @@ import {
 } from '../lib/week-draft';
 
 type Slot = (typeof orderMealSlots)[number];
+const weekMealCount = 7 * orderMealSlots.length;
 
 const violationLabels: Record<string, string> = {
   MEAL_UNAVAILABLE_OR_RESTRICTED: 'Danie jest niedostępne lub nie pasuje do profilu.',
@@ -154,6 +155,7 @@ function ManualWeek({ userId }: { userId: string }) {
   });
   useEffect(() => storeWeekDraft(userId, draft), [draft, userId]);
   const count = weekChoiceCount(draft);
+  const remaining = weekMealCount - count;
   const save = useMutation({
     mutationFn: () => {
       const selections = draft.days.map((day) =>
@@ -181,10 +183,7 @@ function ManualWeek({ userId }: { userId: string }) {
   const ready = validDate && draft.start >= firstDeliveryDate() && !!profile.data;
   const failure = axios.isAxiosError(save.error) ? save.error.response?.data?.error : undefined;
   const details = failure?.details;
-  const fillFailed =
-    count > 0 &&
-    count < 35 &&
-    ['OPTIMIZER_TIMEOUT', 'OPTIMIZER_INFEASIBLE'].includes(failure?.code);
+  const fillInfeasible = count > 0 && remaining > 0 && failure?.code === 'OPTIMIZER_INFEASIBLE';
   const violations = z
     .array(
       z.object({
@@ -317,12 +316,31 @@ function ManualWeek({ userId }: { userId: string }) {
             Wybrany dzień · {pln(dayPrice)} · {dayCalories} kcal
           </p>
         )}
-        <p className="mt-4">
-          <strong>
-            {count} / 35 dań · {pln(total)}
-          </strong>
-          {profile.data && ` · Budżet ${pln(profile.data.weeklyBudgetPln)}`}
-        </p>
+        <div className="manual-progress">
+          <label htmlFor="manual-week-progress">Wybrane dania</label>
+          <span aria-hidden="true">
+            {count} / {weekMealCount}
+          </span>
+          <progress id="manual-week-progress" value={count} max={weekMealCount} />
+          <p>
+            {count === 0
+              ? 'Możesz wygenerować cały tydzień albo zacząć od wybrania dania.'
+              : remaining > 0
+                ? `Zachowamy Twój wybór i uzupełnimy puste miejsca (${remaining}).`
+                : 'Wszystkie miejsca są uzupełnione. Możesz przejrzeć tydzień przed zamówieniem.'}
+          </p>
+          {(count > 0 || profile.data) && (
+            <p>
+              {count > 0 && (
+                <>
+                  Wybrane dania kosztują <strong>{pln(total)}</strong>
+                </>
+              )}
+              {profile.data &&
+                `${count > 0 ? ' · ' : ''}Budżet tygodniowy ${pln(profile.data.weeklyBudgetPln)}`}
+            </p>
+          )}
+        </div>
         <p className="input-hint">
           Przy zapisie potwierdzimy bieżącą cenę i dostępność. Niedokończony wybór zostaje w tej
           karcie przeglądarki.
@@ -330,11 +348,13 @@ function ManualWeek({ userId }: { userId: string }) {
         {save.isError && (
           <div className="error-message" role="alert">
             <p>
-              {fillFailed
-                ? 'Nie znaleźliśmy tygodnia z tym zestawem. Usuń lub zmień część wyborów i spróbuj ponownie.'
-                : violations?.length
-                  ? 'Popraw poniższe pozycje i sprawdź tydzień ponownie.'
-                  : apiError(save.error)}
+              {failure?.code === 'OPTIMIZER_TIMEOUT'
+                ? 'Upłynął czas układania jadłospisu. Możesz ponowić próbę z tym samym wyborem.'
+                : fillInfeasible
+                  ? 'Nie udało się uzupełnić tygodnia przy tym wyborze. Zmień lub usuń część dań i spróbuj ponownie.'
+                  : violations?.length
+                    ? 'Popraw poniższe pozycje i sprawdź tydzień ponownie.'
+                    : apiError(save.error)}
             </p>
             {!!violations?.length && (
               <ul className="list-disc pl-5">
@@ -352,7 +372,7 @@ function ManualWeek({ userId }: { userId: string }) {
         <button type="submit" className="button primary mt-4" disabled={!ready || save.isPending}>
           {save.isPending
             ? 'Przygotowuję tydzień…'
-            : count === 35
+            : remaining === 0
               ? 'Przejrzyj tydzień'
               : count
                 ? 'Uzupełnij i przejrzyj tydzień'

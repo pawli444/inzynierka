@@ -1,8 +1,8 @@
 import { ArrowRight, CalendarDays, CakeSlice, ChefHat, Truck } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { getMeals, pln } from '../api/meals';
+import { pln } from '../api/meals';
+import { HomeMenuPreview } from '../components/HomeMenuPreview';
 import { usePageTitle } from '../hooks/use-page-title';
 import { demoMealSets } from '../lib/demo-meal-sets';
 
@@ -35,21 +35,6 @@ export function HomePage() {
     'Catering dopasowany do Twojego kalendarza',
     'Poznaj menu NutriPlan i ułóż jadłospis. Przejrzyj posiłki i sprawdź cenę przed zamówieniem.',
   );
-  const meals = useQuery({
-    queryKey: ['menu', 'home-lunches'],
-    queryFn: ({ signal }) => getMeals({ page: 1, category: 'LUNCH' }, signal),
-    select: (result) => {
-      const shown = new Set<string>();
-      return result.data
-        .filter(({ name }) => {
-          const dish = name.replace(/\s+[-–]\s+(klasyczna|lekka|sycąca)$/i, '');
-          if (shown.has(dish)) return false;
-          shown.add(dish);
-          return true;
-        })
-        .slice(0, 3);
-    },
-  });
   return (
     <>
       <section className="catering-hero">
@@ -75,6 +60,7 @@ export function HomePage() {
           height="1100"
         />
       </section>
+      <HomeMenuPreview />
       <section id="zestawy" className="catering-guide" aria-labelledby="meal-sets-heading">
         <div className="offer-section-heading">
           <h2 id="meal-sets-heading">Gotowe zestawy</h2>
@@ -109,32 +95,6 @@ export function HomePage() {
         <Link className="button secondary" to="/menu?category=SNACK">
           Zobacz desery <ArrowRight size={18} aria-hidden="true" />
         </Link>
-      </section>
-      <section className="catering-guide" aria-labelledby="lunch-heading">
-        <div className="catering-section-heading">
-          <h2 id="lunch-heading">Co jest w menu?</h2>
-          <Link className="text-link" to="/menu">
-            Pełne menu
-          </Link>
-        </div>
-        {meals.isPending && <p role="status">Sprawdzam dostępne obiady…</p>}
-        {meals.isError && <p>Nie udało się pobrać podglądu menu.</p>}
-        {meals.data?.length === 0 && (
-          <p>Brak dostępnych obiadów. Sprawdź pozostałe kategorie w menu.</p>
-        )}
-        <div className="catering-guide-grid">
-          {meals.data?.map((meal) => (
-            <article key={meal.id} className="home-meal">
-              <h3>
-                <Link className="text-link" to={`/menu?category=LUNCH&meal=${meal.id}`}>
-                  {meal.name}
-                </Link>
-              </h3>
-              <p>{meal.description}</p>
-              <strong>{pln(meal.pricePln)}</strong>
-            </article>
-          ))}
-        </div>
       </section>
       <section className="catering-guide" aria-labelledby="guide-heading">
         <h2 id="guide-heading">Od menu do dostawy</h2>

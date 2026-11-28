@@ -24,3 +24,12 @@ Operacje na subskrypcjach i szkicu sprawdzono na odpowiedziach testowych API.
 Escape zamyka menu, wybór dania, okno potwierdzenia i czat. Po potwierdzeniu
 wstrzymania subskrypcji lub usunięcia szkicu fokus trafia do komunikatu o wyniku.
 Kompilacja produkcyjna i 103 testy frontendu przeszły lokalnie.
+
+## Dalsze poprawki
+
+- [x] I-175. Dodać na stronie głównej podgląd pięciu kategorii aktualnego katalogu. Wyświetlić do trzech różnych dań, ceny i gramaturę. Po kliknięciu otworzyć szczegóły dania. Uszanować ustawienie ograniczonego ruchu.
+- [x] I-176. Pokazać postęp ręcznego układania tygodnia, koszt wybranych dań i liczbę miejsc do uzupełnienia. Wyświetlić osobne komunikaty przy przekroczeniu czasu i nieudanym uzupełnieniu wybranego zestawu.
+
+Przy podglądzie menu punktem odniesienia były przykładowe dania i link do pełnego katalogu na stronie [Paczki Smaku](https://paczkasmaku.pl/dieta/z-wyborem-menu/) oraz wybór kategorii i dostęp do składu w [Gousto](https://www.gousto.co.uk/food-box/gousto-menu-and-plans).
+
+W Chromium przy 320, 390 i 1440 px sprawdzono pięć kategorii na lokalnym katalogu oraz przejście do składników i alergenów. Sprawdzono też obsługę klawiaturą, ograniczenie animacji, pustą kategorię i ponowienie pobrania. W planerze sprawdzono zmianę postępu po dodaniu i usunięciu dania oraz oba komunikaty błędu na odpowiedziach testowych API.
