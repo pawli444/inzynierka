@@ -7,27 +7,35 @@ flowchart TD
   read -->|awaria zależności| unavailable["503; cache nie zastępuje świeżego menu"]
   read -->|wersja menu niezgodna| conflict["409; ponów na aktualnych danych"]
   read --> profile["Profil optymalizacji, C1–C9, deterministyczny seed"]
-  profile --> diagnose["Diagnoza pełnej puli / filtry twarde"]
+  profile --> choice{"Wybory klienta?"}
+  choice -->|brak| diagnose
+  choice -->|ręczny wybór| validate["Sprawdź dostępność, kategorię, ograniczenia, powtórzenia i koszt"]
+  validate -->|błędne pozycje| invalid["422 INVALID_MEAL_PLAN"]
+  validate -->|pełne 35 pozycji| versions
+  validate -->|częściowy tydzień| diagnose["Diagnoza pełnej puli / filtry twarde"]
   diagnose -->|niewystarczająca pula| insufficient["422: za mała pula / budżet / nieosiągalne kalorie"]
   infeasible["422 OPTIMIZER_INFEASIBLE"]
   diagnose --> cbf["CBF + różnorodna pula Top-N / pełna pula zachowana"]
   cache["Redis: cache puli i preferencji, klucz wersjonowany"] <--> cbf
-  cbf --> queue["Kolejka lokalna: 2 aktywne, 8 oczekujących; oczekiwanie do 3 s zużywa deadline"]
+  cbf --> fixed["Przy częściowym wyborze przywróć wybrane dania do puli Top-N i zablokuj ich dzień i kategorię"]
+  fixed --> queue["Kolejka lokalna: 2 aktywne, 8 oczekujących; oczekiwanie do 3 s zużywa deadline"]
   queue -->|pełna lub minął czas oczekiwania| busy["503 SERVICE_UNAVAILABLE"]
   queue --> strategy{"Skonfigurowana strategia / jawny wybór ADMIN"}
   strategy -->|milp| milp["Menu dzienne MILP, potem assignment MILP; limit próby HTTP 2 s"]
-  strategy -->|genetic| ga["GA; próba do 4 s w pozostałym budżecie"]
+  strategy -->|genetic| ga["GA do 4 s, z zablokowanymi daniami do 1,5 s"]
   strategy -->|greedy| greedy["Greedy w pozostałym budżecie"]
   milp --> evaluate["Kontrola kanonicznych posiłków + niezależne evaluatePlan: C1–C9 i Z"]
   ga --> evaluate
   greedy --> evaluate
   evaluate -->|kandydat dopuszczalny, czas pozostał| versions["Ponowny REST: wersja menu i profilu"]
-  evaluate -->|brak kandydata, budżet pozostał| fallback["Pełna pula i kaskada MILP→GA→Greedy lub GA→MILP→Greedy; strategia Greedy bez kaskady"]
+  evaluate -->|brak kandydata, budżet pozostał| fallback["Pełna pula i kaskada MILP→GA→Greedy lub GA→MILP→Greedy; z blokadami tylko GA i assignment MILP"]
   fallback -->|uruchom następną próbę i oceń jej wynik| evaluate
   evaluate -->|udowodnione INFEASIBLE assignment na pełnej puli| infeasible
   evaluate -->|brak wyniku w deadline| timeout["504 OPTIMIZER_TIMEOUT"]
   versions -->|zmiana wersji| stale["409 PLAN_STALE"]
-  versions --> save["TX PostgreSQL: DRAFT + dni/pozycje + snapshot + outbox mealplan.generated"]
+  versions --> check["Przed zapisem evaluatePlan dla każdego tygodnia, także ręcznego"]
+  check -->|naruszenia| invalid
+  check -->|poprawny| save["TX PostgreSQL: DRAFT + dni/pozycje + snapshot + outbox mealplan.generated"]
   save --> response["201: plan i metadane prób / wersji; cena w groszach"]
   save -.-> publish["Publisher outbox → Redis Streams; osobno od odpowiedzi HTTP"]
   note["Groq nie bierze udziału w solverze. Czat i narracja to osobna ścieżka."]

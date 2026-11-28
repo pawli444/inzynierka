@@ -7,12 +7,42 @@ export function HowItWorksPage() {
     'Sprawdź, jak ułożyć jadłospis NutriPlan, zamówić tydzień i zmienić termin dostawy.',
   );
   return (
-    <section className="reading-page">
-      <h1>Jak działa NutriPlan?</h1>
-      <p className="lead">
-        NutriPlan pomaga pogodzić cele żywieniowe, wybór dań i tygodniowy budżet.
-      </p>
-      <ol className="steps">
+    <section className="how-guide">
+      <header className="how-guide-intro">
+        <div>
+          <h1>Jak działa NutriPlan?</h1>
+          <p className="lead">
+            NutriPlan pomaga pogodzić cele żywieniowe, wybór dań i tygodniowy budżet.
+          </p>
+        </div>
+        <img src="/images/catering-hero.webp" alt="" width="1100" height="1100" />
+      </header>
+      <section aria-labelledby="planning-choice">
+        <h2 id="planning-choice">Jak chcesz ułożyć tydzień?</h2>
+        <div className="how-options">
+          <article>
+            <h3>Chcę wybrać swoje dania</h3>
+            <p>
+              Zacznij od ulubionego obiadu. Możesz dobrać wszystkie posiłki na 7 dni albo zostawić
+              wolne miejsca do uzupełnienia.
+            </p>
+            <Link className="button primary" to="/meal-plan/manual">
+              Ułóż własny tydzień
+            </Link>
+          </article>
+          <article>
+            <h3>Chcę gotową propozycję</h3>
+            <p>
+              Wybierz 7, 14 albo 28 dni. Aplikacja ułoży jadłospis na podstawie profilu i budżetu.
+              Przed zamówieniem możesz wymienić dania.
+            </p>
+            <Link className="button secondary" to="/meal-plan">
+              Zaplanuj jadłospis
+            </Link>
+          </article>
+        </div>
+      </section>
+      <ol className="how-steps">
         <li>
           <h2>Uzupełnij profil</h2>
           <p>
@@ -21,10 +51,10 @@ export function HowItWorksPage() {
           </p>
         </li>
         <li>
-          <h2>Wybierz sposób planowania</h2>
+          <h2>Sprawdź swój tydzień</h2>
           <p>
-            Możesz wybrać samodzielnie każde danie na tydzień lub poprosić aplikację o propozycję na
-            7, 14 albo 28 dni. Każdy tydzień sprawdzasz i zamawiasz osobno.
+            Przejrzyj skład, porcje i koszt posiłków dzień po dniu. Każdy tydzień akceptujesz
+            osobno.
           </p>
         </li>
         <li>
@@ -35,7 +65,7 @@ export function HowItWorksPage() {
           </p>
         </li>
       </ol>
-      <section className="mb-8 space-y-3" aria-labelledby="pricing-heading">
+      <section className="how-price space-y-3" aria-labelledby="pricing-heading">
         <h2 id="pricing-heading" className="text-2xl font-semibold">
           Cennik
         </h2>

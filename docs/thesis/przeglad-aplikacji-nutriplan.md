@@ -388,3 +388,11 @@ Kasa umożliwia cotygodniowe odnowienie w konfiguracji testowej, po ustawieniu
 limitu i wyrażeniu zgody. Powrót do Stripe odczytuje pierwotną zgodę.
 Lokalny transport to Mailpit. Kod integracji SendGrid można włączyć przez
 konfigurację i klucz dostawcy. [Zakres E19](../../plan/epiki/epic-19-przeplyw-zamawiania.md)
+
+### Jak prześledzić drogę użytkownika na diagramach
+
+| Scenariusz | Powiązanie widoku z architekturą |
+|---|---|
+| Gość wybiera kategorię, sprawdza cenę i alergeny | Wejście przez gateway obrazuje [C4 kontenerów](../diagrams/c4-containers.svg), a związki posiłku ze składnikami i alergenami opisuje [ERD menu](../diagrams/erd-menu.svg). |
+| Klient wybiera kilka dań i uzupełnia tydzień | [Generowanie planu](../diagrams/plan-generation.svg) pokazuje walidację ręcznych wyborów i dobór pozostałych pozycji. Przy komplecie 35 dań aplikacja od razu sprawdza aktualność i ocenia plan przed zapisem. |
+| Klient wraca po płatności, aby sprawdzić dostawy | [Saga zamówienia](../diagrams/order-saga.svg) wiąże potwierdzenie płatności z dostawami. [Przepływ zdarzeń](../diagrams/event-flow.svg) wskazuje usługi reagujące na zmianę statusu. |

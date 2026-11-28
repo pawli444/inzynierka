@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { orderMealSlots } from '@nutriplan/contracts';
@@ -7,6 +8,7 @@ import { usePageTitle } from '../hooks/use-page-title';
 import { NotFoundPage } from './NotFoundPage';
 
 export function MealSetPage() {
+  const [slot, setSlot] = useState<(typeof orderMealSlots)[number]>('LUNCH');
   const { slug } = useParams();
   const set = demoMealSets.find((entry) => entry.slug === slug);
   usePageTitle(set?.name ?? 'Zestawy');
@@ -50,6 +52,52 @@ export function MealSetPage() {
           </Link>
         </aside>
       </div>
+      <section className="set-compare" aria-labelledby="compare-heading">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="compare-heading">Porównaj zestawy</h2>
+            <p>
+              Wybierz posiłek, żeby porównać trzy przykładowe menu i orientacyjne ceny całego dnia.
+            </p>
+          </div>
+          <label className="form-field mb-0">
+            Posiłek
+            <select
+              value={slot}
+              onChange={(event) => {
+                const next = orderMealSlots.find((value) => value === event.target.value);
+                if (next) setSlot(next);
+              }}
+            >
+              {orderMealSlots.map((value) => (
+                <option key={value} value={value}>
+                  {categoryLabels[value]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <ul className="set-compare-grid">
+          {demoMealSets.map((entry) => (
+            <li key={entry.slug}>
+              <img src={entry.image} alt="" width="96" height="96" loading="lazy" />
+              <div>
+                <h3>
+                  {entry.slug === slug ? (
+                    entry.name
+                  ) : (
+                    <Link className="text-link" to={`/zestawy/${entry.slug}`}>
+                      {entry.name}
+                    </Link>
+                  )}
+                </h3>
+                <p>{entry.meals[slot]}</p>
+                <strong>{pln(entry.dayPricePln)} / dzień</strong>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }

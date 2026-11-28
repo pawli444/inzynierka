@@ -33,3 +33,7 @@ Kompilacja produkcyjna i 103 testy frontendu przeszły lokalnie.
 Przy podglądzie menu punktem odniesienia były przykładowe dania i link do pełnego katalogu na stronie [Paczki Smaku](https://paczkasmaku.pl/dieta/z-wyborem-menu/) oraz wybór kategorii i dostęp do składu w [Gousto](https://www.gousto.co.uk/food-box/gousto-menu-and-plans).
 
 W Chromium przy 320, 390 i 1440 px sprawdzono pięć kategorii na lokalnym katalogu oraz przejście do składników i alergenów. Sprawdzono też obsługę klawiaturą, ograniczenie animacji, pustą kategorię i ponowienie pobrania. W planerze sprawdzono zmianę postępu po dodaniu i usunięciu dania oraz oba komunikaty błędu na odpowiedziach testowych API.
+
+- [x] I-177. Ułatwić przeglądanie katalogu. Pokazać deklarowane alergeny na karcie, zwinąć filtry szczegółowe i zachować adres filtrowanego menu przy logowaniu. Udostępnić ulubione z konta i powrót z pustej listy do katalogu.
+- [x] I-178. Powiązać trzy scenariusze użytkownika z diagramami w przeglądzie aplikacji. Uzupełnić diagram generowania o pełny i częściowy ręczny wybór oraz sprawdzić źródła i eksporty SVG.
+- [x] I-179. Na stronach zestawów porównać wybraną kategorię posiłku i orientacyjne ceny dnia. W przewodniku połączyć wybór ręcznego i automatycznego planowania z właściwym planerem. W Chromium sprawdzono trzy zestawy i zachowanie celu po przekierowaniu do logowania przy 320, 390 i 1440 px.

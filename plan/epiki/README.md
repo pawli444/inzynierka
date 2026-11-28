@@ -29,7 +29,8 @@ Każdy issue zawiera cel, listę zadań, kryteria akceptacji, etykiety, estymat�
 | **E18** Panel operacyjny | [epic-18-panel-operacyjny.md](epic-18-panel-operacyjny.md) | Po E17 | I-159…I-162 (4) | - |
 | **E19** Przepływ zamawiania | [epic-19-przeplyw-zamawiania.md](epic-19-przeplyw-zamawiania.md) | Po E18 | I-163…I-167 (5) | - |
 | **E20** Oferty i wygląd | [epic-20-oferty-i-wyglad.md](epic-20-oferty-i-wyglad.md) | Po E19 | I-168…I-171 (4) | - |
-| **E21** Przegląd UX i widoki klienta | [epic-21-przeglad-ux.md](epic-21-przeglad-ux.md) | Po E20 | I-172…I-176 (5) | - |
+| **E21** Przegląd UX i widoki klienta | [epic-21-przeglad-ux.md](epic-21-przeglad-ux.md) | Po E20 | I-172…I-179 (8) | - |
+| **E22** Od wyboru dania do kolejnej dostawy | [epic-22-menu-i-ciaglosc-zamowienia.md](epic-22-menu-i-ciaglosc-zamowienia.md) | Po E21 | I-180…I-186 (7) | 10-19 dni |
 
 **Pierwotny zakres: 113 issues, 774 h.** I-007 (5 h) jest poza aktualnym zakresem.
 Pierwotny plan bez I-007 obejmuje 112 zadań. E14 dodaje 3 zadania i 8 h prac, a E15 dodaje 9 zadań.

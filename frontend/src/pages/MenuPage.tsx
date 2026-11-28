@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Heart, ShieldAlert, Utensils, X } from 'lucide-react';
+import { Heart, ShieldAlert, X } from 'lucide-react';
 import { MAX_FAVORITE_MEALS } from '@nutriplan/contracts';
 import { z } from 'zod';
 import {
@@ -35,22 +35,16 @@ import {
 function MealImage({ meal }: { meal: Meal }) {
   const [failed, setFailed] = useState(false);
   const valid = meal.imageUrl && /^https?:\/\//i.test(meal.imageUrl);
+  if (!valid || failed) return null;
   return (
     <div className="meal-photo">
-      {valid && !failed ? (
-        <img
-          src={meal.imageUrl!}
-          alt={meal.name}
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span>
-          <Utensils size={32} aria-hidden="true" />
-          <small>Zdjęcie niedostępne</small>
-        </span>
-      )}
+      <img
+        src={meal.imageUrl!}
+        alt={meal.name}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
     </div>
   );
 }
@@ -160,9 +154,12 @@ const MealCard = memo(function MealCard({
     <article className="meal-card">
       <MealImage key={meal.imageUrl} meal={meal} />
       <div className="meal-card-body">
-        <p className="eyebrow">{categoryLabels[meal.category]}</p>
+        <p className="meal-category-label">{categoryLabels[meal.category]}</p>
         <h2>{meal.name}</h2>
-        <p>{meal.description}</p>
+        <p className="meal-allergen-summary">
+          <strong>Alergeny</strong>{' '}
+          {meal.allergens.map(({ name }) => name).join(', ') || 'Brak zadeklarowanych'}
+        </p>
         <ConflictWarning meal={meal} restrictions={restrictions} />
         <MealMacros meal={meal} />
         <div className="meal-card-bottom">
@@ -420,7 +417,11 @@ export function MenuPage() {
       )}
       {!user && (
         <p className="input-hint">
-          <Link className="text-link" to="/login" state={{ from: '/menu' }}>
+          <Link
+            className="text-link"
+            to="/login"
+            state={{ from: '/menu' + (params.size ? '?' + params.toString() : '') }}
+          >
             Zaloguj się
           </Link>
           , aby zapisać ulubione dania i wybrać posiłek do jadłospisu.
@@ -441,7 +442,16 @@ export function MenuPage() {
           </p>
           {favorites.isPending && <p role="status">Wczytuję ulubione dania…</p>}
           {favorites.data?.length === 0 && (
-            <p className="order-panel">Zapisz pierwsze danie serduszkiem w menu.</p>
+            <div className="order-panel">
+              <p>Zapisz pierwsze danie serduszkiem w menu.</p>
+              <button
+                type="button"
+                className="button secondary mt-3"
+                onClick={() => change('view', '')}
+              >
+                Przeglądaj dania
+              </button>
+            </div>
           )}
           <div className="meal-grid">
             {favoriteDetails.map((query, index) => {
@@ -523,54 +533,70 @@ export function MenuPage() {
                 ))}
               </select>
             </div>
-            <div className="form-field">
-              <label htmlFor="meal-calories">
-                Maksymalnie kalorii: {params.get('maxCalories') ?? 1500} kcal
-              </label>
-              <input
-                id="meal-calories"
-                type="range"
-                min={50}
-                max={1500}
-                step={10}
-                value={params.get('maxCalories') ?? 1500}
-                onChange={(event) =>
-                  change('maxCalories', event.target.value === '1500' ? '' : event.target.value)
-                }
-              />
-            </div>
-            <div className="form-field">
-              <label htmlFor="meal-protein">Minimum białka (g)</label>
-              <input
-                id="meal-protein"
-                type="number"
-                min={0}
-                max={999.99}
-                step={0.1}
-                value={params.get('minProtein') ?? ''}
-                onChange={(event) => change('minProtein', event.target.value)}
-              />
-            </div>
-            <div className="form-field">
-              <label htmlFor="meal-price">Maksymalna cena (zł)</label>
-              <input
-                id="meal-price"
-                type="number"
-                min={0.01}
-                max={10000}
-                step={0.01}
-                value={params.has('maxPrice') ? Number(params.get('maxPrice')) / 100 : ''}
-                onChange={(event) =>
-                  change(
-                    'maxPrice',
-                    event.target.value ? String(Math.round(Number(event.target.value) * 100)) : '',
-                  )
-                }
-              />
-            </div>
-            <button className="button secondary" type="button" onClick={reset}>
-              Wyczyść filtry
-            </button>
+            <details className="menu-extra-filters">
+              <summary>
+                Cena i wartości odżywcze
+                {['maxPrice', 'maxCalories', 'minProtein'].some((key) => params.has(key))
+                  ? ' (aktywne)'
+                  : ''}
+              </summary>
+              <div className="menu-extra-fields">
+                <div className="form-field">
+                  <label htmlFor="meal-calories">
+                    Maksymalnie kalorii: {params.get('maxCalories') ?? 1500} kcal
+                  </label>
+                  <input
+                    id="meal-calories"
+                    type="range"
+                    min={50}
+                    max={1500}
+                    step={10}
+                    value={params.get('maxCalories') ?? 1500}
+                    onChange={(event) =>
+                      change('maxCalories', event.target.value === '1500' ? '' : event.target.value)
+                    }
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="meal-protein">Minimum białka (g)</label>
+                  <input
+                    id="meal-protein"
+                    type="number"
+                    min={0}
+                    max={999.99}
+                    step={0.1}
+                    value={params.get('minProtein') ?? ''}
+                    onChange={(event) => change('minProtein', event.target.value)}
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="meal-price">Maksymalna cena (zł)</label>
+                  <input
+                    id="meal-price"
+                    type="number"
+                    min={0.01}
+                    max={10000}
+                    step={0.01}
+                    value={params.has('maxPrice') ? Number(params.get('maxPrice')) / 100 : ''}
+                    onChange={(event) =>
+                      change(
+                        'maxPrice',
+                        event.target.value
+                          ? String(Math.round(Number(event.target.value) * 100))
+                          : '',
+                      )
+                    }
+                  />
+                </div>
+              </div>
+            </details>
+            {(!parsed.success ||
+              Object.keys(filterEntries).some((key) => key !== 'page') ||
+              search) && (
+              <button className="text-link" type="button" onClick={reset}>
+                Wyczyść filtry
+              </button>
+            )}
           </div>
           {!parsed.success && (
             <p className="error-message" role="alert">

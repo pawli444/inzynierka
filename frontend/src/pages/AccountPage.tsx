@@ -6,6 +6,7 @@ import {
   BookOpen,
   ChevronRight,
   CreditCard,
+  Heart,
   KeyRound,
   Package,
   Repeat,
@@ -21,6 +22,7 @@ import { AddressBook } from '../components/AddressBook';
 
 const planLinks = [
   { title: 'Profil żywieniowy', to: '/profile', icon: Salad },
+  { title: 'Ulubione dania', to: '/menu?view=favorites', icon: Heart },
   { title: 'Zapisane jadłospisy', to: '/meal-plan/saved', icon: BookOpen },
 ];
 const orderLinks = [

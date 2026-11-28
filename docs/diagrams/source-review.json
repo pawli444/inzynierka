@@ -1,5 +1,5 @@
 {
-  "reviewedOn": "2026-11-27",
+  "reviewedOn": "2026-11-28",
   "scope": "Source review of six architecture/process diagrams; ERD/event catalogs checked separately",
   "limitation": "Hash checks detect drift; they do not replace reading and reviewing changed code",
   "reviews": {
@@ -107,7 +107,7 @@
     "services/orders-service/src/states.ts": "2924550dbdf7d2b248bbc1cbcb14f4f35c37dbc6c28b3fdfeb4aa261901a3e7c",
     "services/payments-service/src/app.ts": "83fd698d0c1f7f81ab3fe5f9977ee47c64826f47bc7dc539b2ad19de9ac6ab75",
     "services/payments-service/src/cancellation-compensation.ts": "47ba66b63f9fcbdf62674d9c838a8dd7f1271670632479e83a91c7067b3dfd20",
-    "services/payments-service/src/checkout.ts": "d5ea57e6b7cad7e447473df835398570e0ef260d74553b78e9dee844c7234b8f",
+    "services/payments-service/src/checkout.ts": "5f06ef4084d8b4345c5fed20a69bf78dbdb1237d0136770768c61089dcdb2b70",
     "services/payments-service/src/close-checkout.ts": "70ce008b222b1a0de976fc9bee5be2fca9be60fb35c276dc3d0b56e3efc7fb3b",
     "services/payments-service/src/config.ts": "08d55a19e9ddd575e565322b12aa478fc9bd86780a385a387e2a64c93c53a833",
     "services/payments-service/src/mock-provider.ts": "6f321914b0e7a7a2a23554cb7d9959b281b582ca0abbda79ddcc7867e837395f",
@@ -134,11 +134,11 @@
     "services/recommendations-service/src/server.ts": "e0f83076e659c2a044f306ab5c572e3a4b442011b667230447b8acd31b9de8ee"
   },
   "diagramHashes": {
-    "c4-containers.mmd": "bbed019c2d1fcdef0ba4d3f7f3de85dc5eda1276b35575a449047eae71f359a5",
-    "c4-context.mmd": "3bc6f6e38ebe583bef682b553dbf9dd80455100e8132d4e2ce93af061e7d3ea4",
-    "c4-recommendations.mmd": "891ae4303c43761879d3046ccb80ce4141f378050b5e296a97ae35a289c5bdf3",
+    "c4-containers.mmd": "a5dcbfcfa7812746a56b4bf363739d5c53731104b98b75700528240db66e938b",
+    "c4-context.mmd": "10af737c1ea27cec788e7be7d20ab7464b4f249034a98ac7ad36f9d34158d7a2",
+    "c4-recommendations.mmd": "0eebd857a0a4a5053e8ed7b859a1e8aed902c1e942c7d9aa5e9d613dc3174dd1",
     "event-flow.mmd": "aeeb01c8b2726c08f5bf622d33a2853117718bd0f540f8fcfd74692ed01c8325",
     "order-saga.mmd": "fbd2021c54cbda67a8578303f129f63ac5feeae68e2857e1738738e89b55cfdd",
-    "plan-generation.mmd": "509d78914878aa9aae884921c3539dec78b75bcf8ee06dd1b6537dfe4980c2b0"
+    "plan-generation.mmd": "13ba4d9e1406982ef2a39dcdfa7792b7e9ad420c4290b2662f875f756bc9a062"
   }
 }
