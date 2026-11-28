@@ -64,7 +64,7 @@ export function HomePage() {
       <section id="zestawy" className="catering-guide" aria-labelledby="meal-sets-heading">
         <div className="offer-section-heading">
           <h2 id="meal-sets-heading">Gotowe zestawy</h2>
-          <p>Trzy pomysły na cały dzień. Menu i ceny są przykładowe.</p>
+          <p>Wybierz gotowy dzień z menu lub zobacz przykładowe zestawy.</p>
         </div>
         <div className="meal-set-grid">
           {demoMealSets.map((set) => (
@@ -76,7 +76,13 @@ export function HomePage() {
                   <p>{set.summary}</p>
                   <div className="meal-set-price">
                     <span>
-                      <strong>{pln(set.dayPricePln)}</strong> / dzień
+                      {set.dayPricePln === undefined ? (
+                        <strong>Wybierz dzień</strong>
+                      ) : (
+                        <span>
+                          <strong>{pln(set.dayPricePln)}</strong> / dzień · przykład
+                        </span>
+                      )}
                     </span>
                     <ArrowRight size={21} aria-hidden="true" />
                   </div>

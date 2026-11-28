@@ -5,6 +5,7 @@ import { orderMealSlots } from '@nutriplan/contracts';
 import { categoryLabels, pln } from '../api/meals';
 import { demoMealSets } from '../lib/demo-meal-sets';
 import { usePageTitle } from '../hooks/use-page-title';
+import { CatalogDay } from '../components/CatalogDay';
 import { NotFoundPage } from './NotFoundPage';
 
 export function MealSetPage() {
@@ -21,44 +22,48 @@ export function MealSetPage() {
       </Link>
       <header className="meal-set-feature" data-tone={set.tone}>
         <div>
-          <p className="eyebrow">Zestaw pokazowy</p>
+          <p className="eyebrow">{set.catalogDay ? 'Z aktualnego menu' : 'Zestaw pokazowy'}</p>
           <h1>{set.name}</h1>
           <p>{set.summary}</p>
-          <p className="mt-3">
-            <strong>{pln(set.dayPricePln)} / dzień</strong> · cena orientacyjna
-          </p>
+          {set.dayPricePln !== undefined && (
+            <p className="mt-3">
+              <strong>{pln(set.dayPricePln)} / dzień</strong> · cena orientacyjna
+            </p>
+          )}
         </div>
         <img src={set.image} alt="" width="512" height="540" />
       </header>
-      <div className="meal-set-content">
-        <section aria-labelledby="sample-day">
-          <h2 id="sample-day">Przykładowy dzień</h2>
-          <dl className="meal-set-menu">
-            {orderMealSlots.map((slot) => (
-              <div key={slot}>
-                <dt>{categoryLabels[slot]}</dt>
-                <dd>{set.meals[slot]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-        <aside className="meal-set-info" aria-labelledby="meal-set-info">
-          <h2 id="meal-set-info">Co możesz zamówić?</h2>
-          <p>
-            To przykładowe zestawy i ceny. Dostępne dania i ich aktualne ceny znajdziesz w menu.
-          </p>
-          <Link className="button primary" to={set.menu}>
-            Przejdź do menu <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </aside>
-      </div>
+      {set.catalogDay ? (
+        <CatalogDay slugs={set.catalogDay} />
+      ) : (
+        <div className="meal-set-content">
+          <section aria-labelledby="sample-day">
+            <h2 id="sample-day">Przykładowy dzień</h2>
+            <dl className="meal-set-menu">
+              {orderMealSlots.map((slot) => (
+                <div key={slot}>
+                  <dt>{categoryLabels[slot]}</dt>
+                  <dd>{set.meals[slot]}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <aside className="meal-set-info" aria-labelledby="meal-set-info">
+            <h2 id="meal-set-info">Co możesz zamówić?</h2>
+            <p>
+              To przykładowe zestawy i ceny. Dostępne dania i ich aktualne ceny znajdziesz w menu.
+            </p>
+            <Link className="button primary" to={set.menu}>
+              Przejdź do menu <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </aside>
+        </div>
+      )}
       <section className="set-compare" aria-labelledby="compare-heading">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="compare-heading">Porównaj zestawy</h2>
-            <p>
-              Wybierz posiłek, żeby porównać trzy przykładowe menu i orientacyjne ceny całego dnia.
-            </p>
+            <p>Wybierz posiłek, żeby porównać dania w trzech zestawach.</p>
           </div>
           <label className="form-field mb-0">
             Posiłek
@@ -92,7 +97,13 @@ export function MealSetPage() {
                   )}
                 </h3>
                 <p>{entry.meals[slot]}</p>
-                <strong>{pln(entry.dayPricePln)} / dzień</strong>
+                {entry.dayPricePln === undefined ? (
+                  <Link className="text-link" to={`/zestawy/${entry.slug}#dzien`}>
+                    Aktualne porcje i ceny
+                  </Link>
+                ) : (
+                  <strong>{pln(entry.dayPricePln)} / dzień · przykład</strong>
+                )}
               </div>
             </li>
           ))}

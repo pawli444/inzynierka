@@ -8,7 +8,8 @@ interface DemoMealSet {
   tone: 'tomato' | 'sun' | 'mint';
   summary: string;
   image: string;
-  dayPricePln: number;
+  dayPricePln?: number;
+  catalogDay?: Record<MealSlot, string>;
   menu: string;
   meals: Record<MealSlot, string>;
 }
@@ -21,7 +22,7 @@ export const demoMealSets: readonly DemoMealSet[] = [
     summary: 'Imbir, sezam i sos miso. Zestaw dla fanów wyrazistych smaków.',
     image: '/images/set-fusion.webp',
     dayPricePln: 4990,
-    menu: '/menu?category=LUNCH',
+    menu: '/menu?category=LUNCH&dietTags=KETO',
     meals: {
       BREAKFAST: 'Omlet z pieczarkami i szczypiorkiem',
       SECOND_BREAKFAST: 'Pasta jajeczna z ogórkiem i koperkiem',
@@ -50,16 +51,22 @@ export const demoMealSets: readonly DemoMealSet[] = [
     slug: 'types-of-vege',
     name: 'Types of Vege',
     tone: 'mint',
-    summary: 'Roślinne połączenia z kremowymi sosami i warzywami z pieca.',
+    summary: 'Wegetariański dzień z bakłażanem, hummusem i zupą z soczewicy.',
     image: '/images/set-vege.webp',
-    dayPricePln: 4390,
+    catalogDay: {
+      BREAKFAST: 'gryczanka-z-jab-kiem-i-orzechami-lekka',
+      SECOND_BREAKFAST: 'jab-ko-z-mas-em-orzechowym-klasyczna',
+      LUNCH: 'bak-azan-z-mozzarella-i-ryzem-lekka',
+      SNACK: 'warzywa-z-hummusem-sycaca',
+      DINNER: 'zupa-soczewicowa-z-ryzem-sycaca',
+    },
     menu: '/menu?dietTags=VEGETARIAN',
     meals: {
-      BREAKFAST: 'Jaglanka kokosowa z gruszką',
-      SECOND_BREAKFAST: 'Tost z pastą z białej fasoli',
-      LUNCH: 'Miska z pieczoną dynią i ciecierzycą',
-      SNACK: 'Kokosowy pudding z mango',
-      DINNER: 'Pita z falafelem i sosem ziołowym',
+      BREAKFAST: 'Gryczanka z jabłkiem i orzechami',
+      SECOND_BREAKFAST: 'Jabłko z masłem orzechowym',
+      LUNCH: 'Bakłażan z mozzarellą i ryżem',
+      SNACK: 'Warzywa z hummusem',
+      DINNER: 'Zupa soczewicowa z ryżem',
     },
   },
 ];

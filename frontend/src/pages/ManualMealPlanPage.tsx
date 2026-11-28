@@ -149,7 +149,10 @@ function ManualWeek({ userId }: { userId: string }) {
   const client = useQueryClient();
   const recurring = params.get('weekly') === '1';
   const [draft, setDraftState] = useState(() => loadWeekDraft(userId, recurring));
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() => {
+    const day = z.coerce.number().int().min(1).max(7).safeParse(params.get('day'));
+    return day.success ? day.data - 1 : 0;
+  });
   const [picker, setPicker] = useState<Slot>();
   const profile = useQuery({
     queryKey: ['nutrition-profile', userId],
