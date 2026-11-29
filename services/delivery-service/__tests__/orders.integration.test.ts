@@ -174,18 +174,19 @@ it('exposes own configurable windows and snapshots them only into new deliveries
   const get = () =>
     request(app).get('/api/v1/delivery/preferences').auth(token, { type: 'bearer' });
   expect((await get().expect(200)).body.data).toEqual({
+    timeWindowZone: 'UTC',
     timeWindowFrom: '06:00',
     timeWindowTo: '10:00',
   });
   await request(app)
     .patch('/api/v1/delivery/preferences')
     .auth(token, { type: 'bearer' })
-    .send({ timeWindowFrom: '07:00', timeWindowTo: '09:30' })
+    .send({ timeWindowFrom: '07:00', timeWindowTo: '09:30', timeWindowZone: 'Europe/Warsaw' })
     .expect(200);
   await apply();
   expect(
-    (await db.query('SELECT DISTINCT "timeWindowFrom","timeWindowTo" FROM "Delivery"')).rows,
-  ).toEqual([{ timeWindowFrom: '07:00', timeWindowTo: '09:30' }]);
+    (await db.query('SELECT DISTINCT "timeWindowFrom","timeWindowTo","timeWindowZone" FROM "Delivery"')).rows,
+  ).toEqual([{ timeWindowFrom: '07:00', timeWindowTo: '09:30', timeWindowZone: 'Europe/Warsaw' }]);
   for (const body of [
     { timeWindowFrom: '25:00', timeWindowTo: '26:00' },
     { timeWindowFrom: '10:00', timeWindowTo: '06:00' },

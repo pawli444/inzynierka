@@ -10,7 +10,7 @@ const trackingQuery = `
          ((d."scheduledDate" - 2)::timestamp AT TIME ZONE 'UTC') AS "rescheduleUntil",
          (d.status='SCHEDULED' AND $2::timestamptz <=
            ((d."scheduledDate" - 2)::timestamp AT TIME ZONE 'UTC')) AS "canReschedule",
-         d."timeWindowFrom",d."timeWindowTo",d."deliveredAt",
+         d."timeWindowFrom",d."timeWindowTo",d."timeWindowZone",d."deliveredAt",
          CASE WHEN d.status IN ('ASSIGNED','IN_TRANSIT') THEN s."estimatedAt" END AS "estimatedAt"
     FROM "Delivery" d LEFT JOIN "RouteStop" s ON s."deliveryId"=d.id
    WHERE d."userId"=$1
@@ -30,6 +30,7 @@ export function createDeliveryTrackingApi(db: Pool, jwtSecret: string, now = () 
     route(async (req, res) => {
       const pagination = z
         .object({
+          scope: z.literal('upcoming').optional(),
           orderId: z.uuid().optional(),
           page: z.coerce.number().int().min(1).max(10_000).default(1),
           limit: z.coerce.number().int().min(1).max(50).default(25),
@@ -38,9 +39,14 @@ export function createDeliveryTrackingApi(db: Pool, jwtSecret: string, now = () 
         .safeParse(req.query);
       if (!pagination.success) throw new ValidationError('Nieprawidłowe filtry dostaw');
       const { orderId, page, limit } = pagination.data;
+      const ordering = pagination.data.scope === 'upcoming'
+        ? ` AND d.status IN ('SCHEDULED','ASSIGNED','IN_TRANSIT')
+            AND (d."scheduledDate" >= ($2::timestamptz AT TIME ZONE 'Europe/Warsaw')::date OR d.status='IN_TRANSIT')
+            ORDER BY d."scheduledDate",d."timeWindowFrom",d.id`
+        : ' ORDER BY d."scheduledDate" DESC,d.id';
       const { rows } = await db.query(
         trackingQuery +
-          ' AND ($3::uuid IS NULL OR d."orderId"=$3) ORDER BY d."scheduledDate" DESC,d.id LIMIT $4 OFFSET $5',
+          ' AND ($3::uuid IS NULL OR d."orderId"=$3) ' + ordering + ' LIMIT $4 OFFSET $5',
         [req.user!.id, now(), orderId ?? null, limit + 1, limit * (page - 1)],
       );
       res.set('Cache-Control', 'no-store').json({

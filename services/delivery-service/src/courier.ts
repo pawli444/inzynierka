@@ -15,7 +15,7 @@ export async function routeView(db: Pool, id: string, courierId: string, admin =
     if (!admin && route.courierId !== courierId) throw new ForbiddenError();
     const stops = (
       await connection.query(
-        `SELECT s.id,s.sequence,s."deliveryId",s."estimatedAt",s."completedAt",s."legDistanceM",s."legDurationS",d.status,d."orderId",d."scheduledDate"::text AS "deliveryDate",d.address->>'street' AS street,d.address->>'city' AS city,d.address->>'postalCode' AS "postalCode",d."timeWindowFrom",d."timeWindowTo" FROM "RouteStop" s JOIN "Delivery" d ON d.id=s."deliveryId" WHERE s."routeId"=$1 ORDER BY s.sequence`,
+        `SELECT s.id,s.sequence,s."deliveryId",s."estimatedAt",s."completedAt",s."legDistanceM",s."legDurationS",d.status,d."orderId",d."scheduledDate"::text AS "deliveryDate",d.address->>'street' AS street,d.address->>'city' AS city,d.address->>'postalCode' AS "postalCode",d."timeWindowFrom",d."timeWindowTo",d."timeWindowZone" FROM "RouteStop" s JOIN "Delivery" d ON d.id=s."deliveryId" WHERE s."routeId"=$1 ORDER BY s.sequence`,
         [id],
       )
     ).rows;

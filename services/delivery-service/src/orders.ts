@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { eventEnvelopeSchema, orderMealSlots, orderStatusSchema } from '@nutriplan/contracts';
 export const windowSchema = z
   .object({
+    timeWindowZone: z.enum(['UTC', 'Europe/Warsaw']).default('UTC'),
     timeWindowFrom: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
     timeWindowTo: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   })
@@ -133,13 +134,13 @@ export async function applyOrderEvent(
     else {
       const pref = (
         await client.query(
-          'SELECT "timeWindowFrom","timeWindowTo" FROM "DeliveryPreference" WHERE "userId"=$1',
+          'SELECT "timeWindowFrom","timeWindowTo","timeWindowZone" FROM "DeliveryPreference" WHERE "userId"=$1',
           [payload.userId],
         )
-      ).rows[0] ?? { timeWindowFrom: '06:00', timeWindowTo: '10:00' };
+      ).rows[0] ?? { timeWindowFrom: '06:00', timeWindowTo: '10:00', timeWindowZone: 'UTC' };
       for (const date of dates)
         await client.query(
-          'INSERT INTO "Delivery" ("id","orderId","userId","deliveryDate","address","timeWindowFrom","timeWindowTo") VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT ("orderId","deliveryDate") DO NOTHING',
+          'INSERT INTO "Delivery" ("id","orderId","userId","deliveryDate","address","timeWindowFrom","timeWindowTo","timeWindowZone") VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT ("orderId","deliveryDate") DO NOTHING',
           [
             randomUUID(),
             payload.orderId,
@@ -148,6 +149,7 @@ export async function applyOrderEvent(
             JSON.stringify(order.addressSnapshot),
             pref.timeWindowFrom,
             pref.timeWindowTo,
+            pref.timeWindowZone,
           ],
         );
     }

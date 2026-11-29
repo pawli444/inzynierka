@@ -41,6 +41,7 @@ export const courierRouteSchema = z.object({
       street: z.string(),
       city: z.string(),
       postalCode: z.string(),
+      timeWindowZone: z.enum(['UTC', 'Europe/Warsaw']).optional(),
       timeWindowFrom: z.string(),
       timeWindowTo: z.string(),
     }),

@@ -17,6 +17,7 @@ export async function migrateDelivery(db: Pool) {
       '005_delivery_reminders',
       '006_couriers',
       '007_delivery_rescheduling',
+      '008_window_timezone',
     ]) {
       const version = file.slice(0, 3);
       if (

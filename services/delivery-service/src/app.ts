@@ -72,11 +72,11 @@ export function createDeliveryApp({
     route(async (req, res) => {
       const row = (
         await db.query(
-          'SELECT "timeWindowFrom","timeWindowTo" FROM "DeliveryPreference" WHERE "userId"=$1',
+          'SELECT "timeWindowFrom","timeWindowTo","timeWindowZone" FROM "DeliveryPreference" WHERE "userId"=$1',
           [req.user!.id],
         )
       ).rows[0];
-      res.json({ data: row ?? { timeWindowFrom: '06:00', timeWindowTo: '10:00' } });
+      res.json({ data: row ?? { timeWindowFrom: '06:00', timeWindowTo: '10:00', timeWindowZone: 'UTC' } });
     }),
   );
   app.patch(
@@ -85,11 +85,11 @@ export function createDeliveryApp({
       const parsed = windowSchema.safeParse(req.body);
       if (!parsed.success)
         throw new ValidationError('Podaj poprawne godziny HH:MM; początek musi być przed końcem.');
-      const { timeWindowFrom, timeWindowTo } = parsed.data;
+      const { timeWindowFrom, timeWindowTo, timeWindowZone } = parsed.data;
       const row = (
         await db.query(
-          'INSERT INTO "DeliveryPreference" ("userId","timeWindowFrom","timeWindowTo") VALUES ($1,$2,$3) ON CONFLICT ("userId") DO UPDATE SET "timeWindowFrom"=EXCLUDED."timeWindowFrom","timeWindowTo"=EXCLUDED."timeWindowTo" RETURNING "timeWindowFrom","timeWindowTo"',
-          [req.user!.id, timeWindowFrom, timeWindowTo],
+          'INSERT INTO "DeliveryPreference" ("userId","timeWindowFrom","timeWindowTo","timeWindowZone") VALUES ($1,$2,$3,$4) ON CONFLICT ("userId") DO UPDATE SET "timeWindowFrom"=EXCLUDED."timeWindowFrom","timeWindowTo"=EXCLUDED."timeWindowTo"  ,"timeWindowZone"=EXCLUDED."timeWindowZone" RETURNING "timeWindowFrom","timeWindowTo","timeWindowZone"',
+          [req.user!.id, timeWindowFrom, timeWindowTo, timeWindowZone],
         )
       ).rows[0];
       res.json({ data: row });

@@ -26,3 +26,4 @@ services/payments-service/src/generated/
 /testing/load-results/
 /.observability/
 /.backups/
+/.assistant-handoff/
